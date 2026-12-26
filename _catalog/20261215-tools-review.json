@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "20261215-tools-review",
+  "date": "2026-12-15",
+  "category": "08",
+  "folder": "工具链第三轮修复核验",
+  "title": "第 3 轮工具链缺陷的源码核验",
+  "summary": "与黑盒报告配套的实际处理结果、修复依据、回归覆盖与验收边界。",
+  "tags": [
+    "工具链",
+    "回归",
+    "对照",
+    "验证"
+  ],
+  "kind": "验收记录",
+  "source": "Kiyori/docs/TODO/toolchain_r3_fixes",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "387b8c6d45bed9103f9ba71481c139c766ed2aba",
+  "note": "按输入报告日期编排。已核对该记录中的输入文件大小和 SHA-256。",
+  "links": [
+    "20261215-tools-third"
+  ],
+  "documents": [
+    {
+      "path": "index.md",
+      "title": "第 3 轮工具链源码核验与处理结果"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "index.md": {
+      "bytes": 11467,
+      "sha256": "be103ca038f519b54d7422369701412ddeed09a4b9fad00803d070c10324eea4"
+    }
+  }
+}

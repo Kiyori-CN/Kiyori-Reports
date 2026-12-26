@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "20261226-wave0-perf-startup-apk",
+  "date": "2026-12-26",
+  "category": "05",
+  "folder": "wave0-perf-startup-apk",
+  "title": "Wave 0 · 三个独立工作区冷启动、Android 运行性能与 Debug APK 字节审计",
+  "summary": "三条独立进程路径均在宿主重型初始化前返回。优先处理阅读配置同步首读、图片生成 ViewModel 内退出诊断、工坊语言首读与初始搜索防抖、前台服务同步等待。现包 587,469,119 B，23 段 ZIP 填充共 27,500,562 B。外层 90 个 native 库通过静态 16 KB 段检查，私有 gzip 另含符号。Release 未启用 R8。工单与验收见工作交接包 plan.md。",
+  "kind": "审查报告",
+  "source": "Agent/Codex",
+  "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+  "note": "性能与包体分析 · Codex · 结论以观察时的基线和证据为准。",
+  "tags": [
+    "性能与包体分析",
+    "Android",
+    "Compose",
+    "ANR",
+    "LiquidGlass",
+    "APK",
+    "R8"
+  ],
+  "links": [],
+  "parser": "review-v1",
+  "expected": 29,
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "Wave 0 · 三个独立工作区冷启动、Android 运行性能与 Debug APK 字节审计",
+      "origin": "generated",
+      "source": "report.json"
+    }
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 380928,
+      "sha256": "640aea7394cb70f36d8764236c427cf4c120fbf1c7dd22b43471bf3bdfc2b295"
+    },
+    "report.md": {
+      "bytes": 351103,
+      "sha256": "fce749b13bb0f8272211b535a0ed83f0fbf5e81f12a454ef7cf01684c12f2bb6"
+    }
+  }
+}

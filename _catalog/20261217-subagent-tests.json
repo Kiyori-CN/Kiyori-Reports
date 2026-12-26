@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "20261217-subagent-tests",
+  "date": "2026-12-17",
+  "category": "08",
+  "folder": "子智能体三轮黑盒验收",
+  "title": "子智能体 R1、R2、R3 原始验收",
+  "summary": "逐轮保留 T1 到 T16 的任务、工具返回、预算与权限证据、未能验证的结论。",
+  "tags": [
+    "Subagent",
+    "子智能体",
+    "黑盒",
+    "权限",
+    "预算",
+    "审批"
+  ],
+  "kind": "验收记录",
+  "source": "Codex/历史附件/2026-12-17",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "按本机留存日期归档。含历史用例和当时的会话标识。T 编号代表用例，结果与配套复盘一起看。",
+  "links": [
+    "20261217-subagents",
+    "20261217-subagent-system"
+  ],
+  "documents": [
+    {
+      "path": "R1/已粘贴的文本.txt",
+      "title": "R1 · 基础操作与权限",
+      "format": "plain"
+    },
+    {
+      "path": "R2/已粘贴的文本.txt",
+      "title": "R2 · 工作区与并发",
+      "format": "plain"
+    },
+    {
+      "path": "R3/已粘贴的文本.txt",
+      "title": "R3 · 预算、熔断与续聊",
+      "format": "plain"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "R1/已粘贴的文本.txt": {
+      "bytes": 9087,
+      "sha256": "adbe65ce7b71879bed72047cfc26f455b3f532a73d08c57685cbad5155132f93"
+    },
+    "R2/已粘贴的文本.txt": {
+      "bytes": 9565,
+      "sha256": "7a3db3fb218f1001823c8fd8ea10dcc95f11eea678e2479376820acce72b791c"
+    },
+    "R3/已粘贴的文本.txt": {
+      "bytes": 9924,
+      "sha256": "cfbc4a0ff1c763a8fa10671d971f3f7905c1d1d7d2a38092d4634a3386f68f2f"
+    }
+  }
+}

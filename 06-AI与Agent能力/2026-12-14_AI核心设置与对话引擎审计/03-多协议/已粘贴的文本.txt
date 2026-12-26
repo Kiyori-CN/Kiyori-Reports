@@ -1,0 +1,200 @@
+Kiyori AI 对话引擎、状态机与多协议层深度审计报告
+以下结论全部基于本次实际读取的 Kotlin 与 Rust 源码，未包含未读文件或推测行号。
+
+一、确认的 Bug / 潜在故障
+【高优先级 / P0-P1】
+Chat Completions 通道的 429 / 5xx 重试与多 Key 轮换事实上完全失效
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:2305-2319 (isSafePreSubmissionRetry)、:4121-4133、:4410-4437 (sendMessage catch 分支)
+触发路径：使用任意基于 OpenAIProvider Chat Completions 路径的供应商（OpenAI、DeepSeek、Qwen、OpenRouter、Kimi、Doubao、One-API/New-API 等），上游返回 HTTP 429 或 5xx。
+根因：:4121-4133 抛出 NonRetriableException(statusCode=429) 或 OpenAiHttpResponseException(statusCode=5xx)。:4410-4437 的非 Responses 分支仅以 val canRetry = isSafePreSubmissionRetry(attemptDiagnostics) 决定是否重试，而 isSafePreSubmissionRetry 要求 !requestBodyStarted && !responseHeadersReceived && !responseBodyStarted。只要收到了 HTTP 429/5xx 响应头，responseHeadersReceived 必然为 true，导致 canRetry 恒为 false。
+影响：所有 Chat Completions 请求在遇 429/502/503/504 时 零重试、完全无视 Retry-After、且 永不触发 MultiApiKeyProvider 切 Key 重试。
+RateLimitedAIService 装饰器静默破坏 Usage 统计、Replay Metadata、Rollback 事件流与并发能力
+位置：apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/RateLimitedAIService.kt:10-14, 28-47；apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/MultiServiceManager.kt:393-421；apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:607, 1024, 1284；apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ProviderStreamSessionGate.kt:33-45
+触发路径：用户在模型配置中启用 requestLimitPerMinute > 0 或 maxConcurrentRequests > 0。
+根因：
+RateLimitedAIService 仅实现 AIService by delegate，未转发 ProviderUsageReporting 与 ProviderReplayMetadataConsumer。EnhancedAIService 中的 service as? ProviderUsageReporting 和 service as? ProviderReplayMetadataConsumer 全部返回 null。
+:28-47 用新 stream { ... collect { emit(it) } } 包装底层流，未透传 TextStreamEventCarrier.eventChannel，导致所有 SAVEPOINT / ROLLBACK 修订事件丢失。
+当 maxConcurrentRequests > 1 时，共享的底层 AIService 实例的 ProviderStreamSessionGate.begin()（:33-45）会强行取消前一个活跃会话，并发请求互相掐死。
+影响：一旦开启限流/并发配置，Provider Wire Usage v2 与缓存命中统计彻底归零，Claude thinking signature / Gemini thoughtSignature / OpenAI Responses encrypted_content 无法回传重放（多轮思考/工具调用直接报 400），且流式回滚失效。
+OpenAIProvider 流式输出静默吞掉正文和思考中的字面量 "null" Token
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:1541 (String.isNotNullOrEmpty)、:1570 (emitContent)、:1591 (emitThinkContent)、:2948-2949 (processContentDelta)
+触发路径：模型流式输出代码或 JSON 时，BPE 单个 token 恰好为 "null"（例如 return null、val x = null、{"a": null}）。
+根因：private fun String.isNotNullOrEmpty() = this.isNotEmpty() && this != "null"。这是为了规避 Android org.json.JSONObject.optString("content", "") 在字段值为 JSON null 时返回字符串 "null" 的历史 hack，未改用 !delta.isNull("content")。
+影响：所有流式生成的代码/JSON 中的独立 "null" token 被无声删除，破坏代码与数据正确性。
+ClaudeProvider 在读取 SSE 流前调用 response.peekBody(4096).string() 严重阻塞首字延迟并可能卡死短流
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/ClaudeProvider.kt:1885 (sendMessage)
+根因：建立 SSE 连接后、进入流式读取循环之前，直接调用 response.peekBody(4096).string()，OkHttp 必须从网络读满 4,096 字节或等到流结束才返回。
+影响：Claude 首字延迟（TTFT）被强行拉长到至少 4 KB SSE 帧全部到达之后，短回复甚至退化为非流式（整段完成后才一次性显示）。
+ClaudeProvider 与 GeminiProvider 在用户主动取消时误触发 emitRollback 清空已生成正文
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/ClaudeProvider.kt:2273；apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt:1275
+触发路径：模型流式输出到一半时，用户点击停止生成（触发 UserCancellationException）。
+根因：catch (e: Exception) 块在区分用户取消 / 不可重试错误之前，无条件先执行 emitRollback(requestSavepointId)，把当前请求已流式输出的全部内容回滚为空。
+影响：用户停止生成后，原本已经看到的部分回答瞬间被抹掉。
+工具参数 Schema 在每次请求前被 Prompt Hook 序列化管线剥离 itemType 与 enumValues；Claude/Gemini Schema 构造亦缺失 items/enum
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:3118-3177, 3383 (serializePromptHookToolPrompts / deserializePromptHookToolParameters / getAvailableToolsForFunction)；ClaudeProvider.kt:680-708；GeminiProvider.kt:536-575
+触发路径：任何包含 array 或 enum 参数的工具调用请求。
+根因：getAvailableToolsForFunction 每次都会把工具定义经过 serializePromptHookToolPrompts -> deserializePromptHookToolParameters 往返转换，但两处都漏掉了 itemType 与 enumValues 字段；即使不经过此处，ClaudeProvider 与 GeminiProvider 的 buildSchemaFromStructured 也没有输出 items 和 enum。
+影响：数组参数丢失 items（Gemini 与严格中转站直接 HTTP 400 拒绝）、枚举约束丢失导致模型频繁传非法参数；且 ClaudeProvider 未对 tools/properties 排序，破坏前缀缓存稳定性。
+testConnection() 与工具辅助调用对 Always-Thinking 模型必败，进而污染多 Key 池测活
+位置：ClaudeProvider.kt:1396, 2328-2336；GeminiProvider.kt:1927-1937；GeminiReasoningCompiler.kt:18；ConversationService.kt:497, 1239, 1357, 1402, 1445；ApiKeyPoolAvailabilityTester.kt:184-203
+触发路径：对 Gemini 2.5 Pro / 全部 Gemini 3.x 或 Claude mythos-preview/fable-5/mythos-5 执行「测试连接」、多 Key 池批量测活，或触发标题生成/翻译/多模态分析。
+根因：
+GeminiProvider.testConnection() 硬编码 enableThinking = false, stream = false，触发 GeminiReasoningCompiler.kt:18 的 require(enabled || (is25 && name.contains("flash"))) 必抛 IllegalArgumentException。
+ClaudeProvider.testConnection() 硬编码 enableThinking = false，触发 ClaudeProvider.kt:1396 的 require(enableThinking || !alwaysThinking) 必抛异常。
+仅 OpenAIProvider.kt:264 覆写了 AIService.requiresThinking，ClaudeProvider 与 GeminiProvider 均未覆写；ConversationService 内的标题生成、翻译、音视频图片分析也未按 service.requiresThinking 传参（且标题生成强制 stream = false，在 Codex/Sekiro 等仅流式中转站上必败）。
+影响：上述模型连通性测试 100% 报错；ApiKeyPoolAvailabilityTester 会把所有有效 Key 全部标为 UNAVAILABLE。
+多 Key 池模式下每次请求都会击穿 MultiServiceManager 缓存并重建 AIService
+位置：apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ApiKeyProvider.kt:97 (MultiApiKeyProvider.getApiKey)；apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/MultiServiceManager.kt:218-228 (isCacheValid)
+触发路径：启用 useMultipleApiKeys = true 后连续发起对话。
+根因：MultiApiKeyProvider.getApiKey() 每次取 Key 都会写回 ModelConfigData.currentKeyIndex 到 DataStore；下一次 MultiServiceManager.isCacheValid 做全量 data class 相等比较 cachedService.modelConfig == currentConfig（:225），因为 currentKeyIndex 变了，缓存每次都 miss。
+影响：每轮对话都销毁并重建 AIService（及其连接配置），清空 tokenCacheManager，且连带触发所有订阅 ModelConfigManager.getModelConfigFlow 的地方重解码。
+EnhancedAIService 存在无上限递归自动重试循环（可能无限扣费）
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:2022-2081, 2139-2201 (processStreamCompletion)
+触发路径：模型反复只输出 <think>...</think>（无正文）或反复输出被截断的工具调用 XML。
+根因：两处恢复逻辑均通过 handleToolInvocation -> processToolResults -> serviceForFunction.sendMessage -> processStreamCompletion 递归续跑，完全没有最大连续恢复次数上限。
+影响：在异常模型或 max_tokens 过小时会陷入无限请求循环，持续消耗 Token 费用直到用户手动取消。
+OpenAIProvider 流式图片生成拼接损坏图片文件
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:568-588
+根因：OpenAI Responses image_generation.partial_image / 终态事件每次下发的 base64 都是完整的一帧渐进图片，但 :582 使用 buf.bytes.write(decoded) 将多个完整 PNG/WebP 字节流首尾拼接进同一个 ByteArrayOutputStream。
+影响：生成的图片文件损坏，无法正常解码显示。
+MessageProcessingDelegate 早期取消触发 UninitializedPropertyAccessException，以及后台取消保存错误会话
+位置：apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1255、:793, 1233；ChatServiceCore.kt:221-230
+触发路径：
+在 submitAssistantResponse 赋值 state.aiMessage 之前取消回合（如准备阶段/工具历史修复阶段）。
+用户切到会话 B 后，取消仍在后台运行的会话 A。
+根因：:1255 直接读取 state.aiMessage.timestamp 而未先检查 state.hasAiMessage()，抛出 UninitializedPropertyAccessException 中断审计终态写入与封口；:793, 1233 调用 saveCurrentChat()（在 ChatServiceCore.kt:221-230 中保存的是 chatHistoryDelegate.currentChatId 而非 state.chatId）。
+影响：早期取消漏写审计终态；后台取消会把当前激活会话的 token 统计覆写/漏存被取消会话。
+MessageCoordinationDelegate 群组编排路径丢失 submissionDeferred 导致调用方永久挂起
+位置：apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:707-740 (sendMessageInternal)
+触发路径：通过等待 submissionDeferred 的入口（如 sendUserMessageAndAwaitSubmission）在群组会话发送消息。
+根因：进入群组编排分支（:707）后，若 orchestrateGroupConversation 返回 true，从未 complete(submissionDeferred)；若返回 false 回退到递归 sendMessageInternal(...)（:719-736），也漏传了 submissionDeferred、persistedGroupInput、memorySpaceIdOverride。
+影响：等待提交回执的协程永久挂起（死等）。
+
+【中优先级 / P2】
+EnhancedAIService.CHAT_INSTANCES 与每会话 6 个常驻协程永久内存泄漏
+位置：EnhancedAIService.kt:159-166 (releaseChatInstance)；ChatServiceCore.kt:167-172；TokenStatisticsDelegate.kt:50-61, 156-191；ChatHistoryDelegate.kt:1336-1349, 1501-1524
+根因：全仓搜索确认 EnhancedAIService.releaseChatInstance 没有任何调用方（0 引用），删聊/清空聊天都不释放。且即使调用了，releaseChatInstance 也未取消 initScope/toolProcessingScope，未释放 multiServiceManager 里的本地 MNN/Llama 句柄；同时 TokenStatisticsDelegate 没有 unbindChatService，每打开一个新会话就会在 MAIN 和 FLOATING 两个槽位共派生 6 个永不取消的 collect 协程。
+影响：随打开/切换/删除会话次数增加，进程堆内存、协程数量与原生模型显存/内存单调增长直至 OOM。
+ChatViewModel 生命周期泄漏及跨会话状态污染
+位置：apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:605-608, 637-678, 2783-2793
+根因：
+onCleared() 清除了 uiBridge 和 speakMessageHandler，但 忘记清除 mainChatCore.setOnEnhancedAiServiceReady。单例 ChatServiceCore 长期强引用捕获了 this@ChatViewModel 的闭包，导致 ChatViewModel 泄漏。
+setupInputProcessingStateListener（:642-668）把 service.inputProcessingState 写入 chatHistoryDelegate.currentChatId.value（当前选中的会话），而非该 service 归属的 chatId。切会话后，旧会话的状态事件会污染新会话的加载/错误状态。
+Resumable OpenAI Responses 在外部协程取消时远端任务泄漏且持续计费
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3591-3599
+根因：捕获 CancellationException 时仅在 streamSessionGate.isCancelled(session) 为 true 时调用 finalizeResponsesCancellation（发送 POST /responses/{id}/cancel 并推进本地 Room 终态）。若父作用域直接 cancel 协程而未经过 cancelStreaming()，则跳过远端取消与本地收口。
+影响：OpenAI 侧 background: true 的 Response 继续在云端运行扣费，本地 Room 记录长期停留在 SUBMITTING/STREAMING。
+org.json.JSONObject.put("content", null) 实际会删除 "content" 键而非写入 JSON null
+位置：OpenAIProvider.kt:1111；DeepseekProvider.kt:279；KimiProvider.kt:203
+根因：Android org.json.JSONObject.put(key, null) 语义是 移除该 key，要输出 "content": null 必须传 JSONObject.NULL。
+影响：带有 tool_calls 的 assistant 消息缺失 content 字段，部分严格校验 OpenAI 协议的中转站（如旧版 One-API / vLLM / Azure 代理）返回 400。
+EnhancedAIService 前台服务引用计数 FOREGROUND_REF_COUNT 错乱泄漏
+位置：EnhancedAIService.kt:1482, 3412-3447 (startAiService / stopAiService / cancelConversation)
+根因：startAiService 在 FOREGROUND_REF_COUNT.incrementAndGet() 之后若判断应用在后台会直接 return 而不回退计数（:3427）；主流程遇 CancellationException（:1482）未调用 stopAiService；而 cancelConversation 即使当前空闲也会无条件递减。
+影响：后台前台服务通知常驻无法关闭，或计数被打成负数导致后续长任务在后台被系统杀掉。
+ConversationService 绕过服务租约、吞掉 CancellationException 并泄漏媒体池资源
+位置：apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:229, 495, 526, 1234, 1293, 1317, 1336-1369, 1381-1412, 1424-1455
+根因：
+多处直接调用 getServiceForFunction 而非 acquireServiceForFunction，在配置刷新触发 release() 时对 MNN/Llama 原生句柄存在 use-after-free 风险。
+:526, 1317, 1369, 1412, 1455 捕获 Exception 吞掉 CancellationException。
+analyzeImage/Audio/VideoWithIntent 在 sendMessage 抛出异常或取消时未在 finally 释放 ImagePoolManager / MediaPoolManager 条目。
+重复媒体 ID 在同一条消息中触发 .single 崩溃
+位置：OpenAIProvider.kt:1010-1023；GeminiProvider.kt:602-606
+根因：解析消息内 <link> 媒体标签时调用 .single { it.id == tag.id }。同一条消息引用同一图片/文件两次即抛 IllegalArgumentException: Collection contains more than one matching element。
+ClaudeProvider 低估 Claude 5.x 与中转站 max_tokens，导致高档思考几乎无正文预算，且吞掉 SSE error 事件详情
+位置：ClaudeProvider.kt:1470 (resolveOfficialAnthropicMaxTokens)、:2242
+根因：
+resolveOfficialAnthropicMaxTokens() 未匹配 Claude 5.x（claude-opus-5 / sonnet-5 / fable-5 / mythos-5）及所有 ANTHROPIC_GENERIC 中转站，一律退回 DEFAULT_MAX_TOKENS = 4096。启用 ThinkingFormat.ENABLED + 高质量档（32768）时，budget 被钳制到 4095，仅留 1 token 给正式输出。
+SSE 中 Anthropic 推送 type == "error"（如 overloaded_error、rate_limit_error）时，未在 when 中处理，落入 else 报 Unsupported Anthropic SSE event type 'error'，真实错误码与提示被吞掉。
+ModelConfigManager 多处并发竞态与契约不一致
+位置：apps/android/src/main/java/com/kiyori/data/preferences/ModelConfigManager.kt:56-57, 119-127, 191, 395-399, 421-463, 483-500, 936-969
+根因：
+CONFIG_LIST_KEY 的读写分布在 edit 事务外（TOCTOU 竞态），且部分修改绕过了 DataMaintenanceCoordinator 写锁；importConfigs（:936-969）遇到导入 JSON 内部重复 ID 时未更新内存集合 existingConfigIds。
+updateModelConfig（:483-500）允许修改 apiProviderType 却不联动校准 apiProtocol，导致持久化出非法组合（如 GOOGLE + OPENAI_RESPONSES），后续在 AIServiceFactory 直接抛异常。
+corruptedConfigIdsMutable（:191）是实例级状态，但调用方多次 ModelConfigManager(context) 实例化，损坏配置告警无法跨实例同步。
+:56-57 存在与 ApiPreferences.kt:34 同名（name = "api_settings"）的重复 preferencesDataStore 委托定义（当前未使用，但一旦触及即在 AndroidX DataStore 触发多实例崩溃）。
+SlidingWindowRateLimiter 使用墙钟时间、AIServiceFactory 丢弃 6 个 Llama 配置项、多 Key 轮换策略未实现
+位置：SlidingWindowRateLimiter.kt:15, 19；AIServiceFactory.kt:412-427；ModelConfigData.kt:122；ApiKeyProvider.kt:85-105
+根因：
+SlidingWindowRateLimiter 使用 System.currentTimeMillis()，NTP/手动回拨系统时间会导致限流器长时间假死阻塞。
+buildAndroidLlamaSessionConfig 忽略了 ModelConfigData 中的 llamaBatchSize、llamaUBatchSize、llamaUseMmap、llamaFlashAttention、llamaKvUnified、llamaOffloadKqv 6 个已暴露字段。
+ModelConfigData.keyRotationMode（ROUND_ROBIN / RANDOM）在 MultiApiKeyProvider 中完全未读取，始终顺序轮询。
+
+【低优先级 / P3】
+EndpointCompleter 与 Rust model_profile.rs 破坏带查询参数的端点 URL
+位置：EndpointCompleter.kt:41, 69, 98；crates/kiyori_core/src/assistant/model_profile.rs:142
+根因：直接字符串后缀拼接 /chat/completions 或 /responses，对类似 https://relay.example/v1?api-version=2024-10-21 的 Azure/中转站 URL 会拼出非法路径 ?api-version=.../chat/completions。
+GeminiProvider 吞掉纯 Grounding Chunk、漏转义工具名、硬编码开启 DEBUG = true
+位置：GeminiProvider.kt:142, 1692-1776, 1827
+根因：若 groundingMetadata 落在 parts 为空的尾包上，:1776 提前 return "" 丢弃搜索来源引用；:1827 拼接 <tool name="..."> 未对 toolName 做 XmlEscaper.escape；:142 硬编码 DEBUG = true 导致生产包输出全量调试日志。
+MessageProcessingDelegate 并发写 MutableStateFlow<Map> 非原子、TokenStatisticsDelegate.resetTokenStatistics() 误清全局、ChatHistoryDelegate.saveCurrentChat 检查错历史、AIMessageManager 持非 Application Context
+位置：MessageProcessingDelegate.kt:499-501, 941-957；TokenStatisticsDelegate.kt:211-216；ChatHistoryDelegate.kt:1534-1551；AIMessageManager.kt:98, 102
+根因：MutableStateFlow<Map> 做非原子读-改-写（应改用 .update {}）；resetTokenStatistics() 清空所有聊天缓存并遍历重置全部 EnhancedAIService；saveCurrentChat 在传入 chatIdOverride 时仍检查 _chatHistory.value.isNotEmpty()（当前聊天）；AIMessageManager 持有传入的原始 context 而未取 context.applicationContext。
+
+二、架构债与职责耦合点
+巨型 God Class 群聚，状态与职责严重重叠
+OpenAIProvider.kt（4549 行）：同时承载 Chat Completions、OpenAI Responses（含可恢复后台执行/Room 持久化/JNI 提交）、DeepSeek/Qwen/OpenRouter 公共基类、多模态编解码、工具协议、SSE 解析、图片拼接、重试策略。子类（DeepseekProvider、KimiProvider、QwenAIProvider、OpenRouterProvider）通过覆写脆弱的 protected 钩子修改 JSON，极易因基类变更产生隐蔽回归。
+EnhancedAIService.kt（3607 行）、ChatViewModel.kt（3900 行）、MessageProcessingDelegate.kt（3138 行）、MessageCoordinationDelegate.kt（2458 行）、ClaudeProvider.kt（2408 行）、GeminiProvider.kt（1954 行）、ChatHistoryDelegate.kt（1932 行）均已严重超载。
+双套状态机与双套历史/重试逻辑分叉
+流式/状态所有权分叉：MessageProcessingDelegate 维护每聊天 inputProcessingStateByChatId 与 ChatRuntimeHolder，但 ChatViewModel.setupInputProcessingStateListener（:637-678）又另起一条从 EnhancedAIService.inputProcessingState 回写到 currentChatId 的旁路管道，导致多会话并发时状态互相覆盖。
+重试策略三轨分叉：OpenAIProvider Responses 路径用 LlmRetryPolicy + responses_execution.rs；OpenAIProvider Chat 路径退化为几乎不工作的 isSafePreSubmissionRetry；ClaudeProvider 与 GeminiProvider 各自实现一套 handleRetryableError（且都在取消前误发 emitRollback）。
+工具历史匹配与构建四处复制：OpenAIProvider、DeepseekProvider、KimiProvider、ClaudeProvider、GeminiProvider 各自重复实现 XML 工具调用解析、历史拼接与 tool_call_id 配对，导致同类 Bug（如忽略 provider_call_id 按位置 removeAt(0) 配对、忘记 JSONObject.NULL、忘记 items/enum）在不同 Provider 中反复出现且修复不同步。
+Kotlin / Rust 边界半吊子切分，同一协议维护两份真相源
+crates/kiyori_core/src/assistant/ 已经完整实现了 model_profile.rs、request_compiler.rs、responses_request.rs、prompt_cache.rs、usage.rs、sse.rs、committed_responses.rs，但 Kotlin 侧：
+OpenAIProvider.createRequestBody（:683-781）在调用 Rust request_compiler 生成规范化 JSON 后，又在 Kotlin 里反序列化成 org.json.JSONObject 再次手工拼改并重新序列化，直接破坏了 Rust canonicalJsonText 为前缀缓存保证的确定性键序。
+ModelCapabilityProfile.kt、EndpointCompleter.kt、ServerSentEventReader.kt 与 Rust 侧 model_profile.rs、transport/sse.rs 并存两套规则，端点补全、模型能力判定与 SSE 解析存在漂移风险。
+仅有 OpenAI Responses 路径接入了 Rust committed_responses + usage.rs，Chat Completions / Claude / Gemini 仍大量停留在 Kotlin 手工解析。
+src/compatibility 历史包袱与包名债
+核心入口（EnhancedAIService.kt、OpenAIProvider.kt、ClaudeProvider.kt、ApiPreferences.kt、ModelConfigData.kt）仍留在 apps/android/src/compatibility/java/com/ai/assistance/operit/... 下，而被 com.kiyori.* 主代码广泛直接依赖，形成了「新核心反向依赖旧兼容层」的倒挂结构，既阻碍模块化拆解，也导致同类能力（如 ModelConfigManager 与 ApiPreferences）重复声明 DataStore 或耦合旧模型结构。
+
+三、多模型 / 多协议适配缺口
+OpenAI Chat Completions vs Responses
+Chat 路径缺少 HTTP 429/5xx 退避重试与 Retry-After 解析（见 Bug #1），也未把 tool_call_id 与历史中的 provider_call_id 做精确匹配（OpenAIProvider.kt:1227-1239 仅按位置 removeAt(0)）。
+Responses 路径支持 background: true 可恢复执行，但缺少外部协程取消时的远端取消兜底（Bug #15），且未对 image_generation.partial_image 做覆写语义处理（Bug #10）。
+DeepSeek（官方 V3/R1/V4/V4.1 与中转站）
+DeepseekProvider.kt 实现了当前轮次 reasoning_content 约束，但用户通过 OPENAI_GENERIC / One-API / OpenRouter 调用 DeepSeek 时走的是 OpenAIProvider.kt:1103, 1176, 1183, 1204, 1263，该路径在所有历史轮次（包括已完成旧轮次及 enableThinking=false 时）都会回传 reasoning_content，违反 DeepSeek 仅保留当前活跃工具链轮次推理内容的规范并直接击穿前缀缓存；且连续多条 TOOL_CALL 时 queuedAssistantReasoning = reasoning 会覆盖前序推理而非拼接。
+DeepseekProvider.kt:404-414 读取了 result.callId，但移除 openToolCallIds 时仍硬写 removeAt(0)，强依赖上游 FIFO 顺序。
+Claude 4.x / 5.x（官方与 Anthropic 中转站）
+resolveOfficialAnthropicMaxTokens()（ClaudeProvider.kt:1470）未覆盖 Claude 5.x 及 ANTHROPIC_GENERIC 中转站，默认回落 4096，在高档思考预算下出现 max_tokens - budget = 1 的输出窒息。
+enableClaude1hPromptCache 仅写入 ttl: "1h"，未核验/附带所需的 anthropic-beta 标头（如 extended-cache-ttl-2025-04-11），官方端点易拒收或静默降级。
+工具调用 XML 在 content_block_start / input_json_delta 阶段即流式吐出，未像 OpenAIProvider 一样等待 stop_reason / 终态确认，断流时易产生半截工具调用。
+未设置 LlmRequestTraceContext OkHttp Tag，链路追踪日志一律显示 provider=unknown model=unknown；未解析 SSE type == "error" 事件；testConnection 对 always-thinking 模型必败。
+Gemini 2.5 / 3.x
+testConnection() 硬编码 enableThinking=false, stream=false，与 GeminiReasoningCompiler.kt:18 冲突，导致 Gemini 2.5 Pro 和全系 Gemini 3.x 测活必败。
+buildSchemaFromStructured（:536-575）缺失 array 的 items 和 enum，Gemini API 对无 items 的 array schema 严格返回 400。
+纯 groundingMetadata 尾包（空 parts）被提前丢弃（:1776），导致联网搜索引用丢失。
+国产模型（Kimi / Qwen / Doubao）
+KimiProvider.kt:283-303 在 PromptTurnKind.TOOL_CALL 分支遗漏了 ChatUtils.extractThinkingContent，把 <think>...</think> 原始标签留在 textContent 里，而 reasoning_content 传空字符串；且 enableThinking = true 时未附带 stream_options.include_usage = true，导致流式思考请求缺失准确 usage。
+QwenAIProvider / DoubaoAIProvider 继承 OpenAIProvider Chat 路径，全部继承 Bug #1（429/5xx 零重试）、Bug #3（吞 "null"）与 Bug #16（缺失 "content": null）。
+中转站（One-API / New-API / Sub2API / Codex Relay）与多 Key 健康检查
+ConversationService.generateConversationTitle 等辅助调用强制 stream = false，在 Codex/Sekiro 等强制流式中转站上失败。
+带 query 参数的中转站 URL 在 EndpointCompleter 与 Rust model_profile.rs 中被错误拼坏（Bug #23）。
+多 Key 池存在三个叠加故障：① 429 不重试不切 Key（Bug #1）；② 每次取 Key 写 currentKeyIndex 导致 MultiServiceManager 缓存 100% 击穿（Bug #8）；③ ApiKeyPoolAvailabilityTester 走 testConnection 会误杀 Gemini 2.5 Pro/3.x 和 Claude 5.x 的全部有效 Key（Bug #7），且不支持运行时熔断/冷却（无失败 Key 临时隔离机制，只有手动测活）。
+Prompt Cache 命中率劣化点
+OpenAIProvider.createRequestBody（:753-781）在 Rust canonicalJsonText 之后用 org.json.JSONObject 反序列化再重写，破坏确定性 JSON key 顺序。
+ClaudeProvider 未对 tools 列表及参数 properties 排序（:680-708），且 ttl: "1h" 缺少对应 beta header。
+通过 OpenAIProvider 调用 DeepSeek 时向旧轮次注入 reasoning_content，每次工具链结束都会破坏前缀匹配。
+
+四、性能与体验瓶颈
+主线程密集 runBlocking 阻塞 UI 帧与拉高发送延迟（TTFT 杀手）
+MessageCoordinationDelegate.kt 单次 sendMessageInternal 调用在主线程串行执行多达 8 处 runBlocking，涵盖 Room 读写、DataStore 读取、Mutex 快照拷贝与上下文压缩规划：
+:671 repairAssistantReplayHistoryBeforeBoundary（Room I/O）
+:952 activePromptManager.getActivePrompt()（DataStore）
+:755 resolveRoleCardId(...)（DataStore/DB）
+:1589 & :1602 对同一个 characterCardManager.getCharacterCardFlow(roleCardId).first() 重复 runBlocking 两次
+:802 resolveChatContextSettingsForRequest(...)（DataStore）
+:881 getCurrentRuntimeChatHistorySnapshot()（Mutex + 快照）
+:897 createConversationCompactionPlan(...)（重度 token 计算）
+各 Provider 请求热路径也存在多处同步 runBlocking 读 DataStore：OpenAIProvider.kt:689, 733, 2585、OpenAIResponsesProvider.kt:89、DeepseekProvider.kt:487、ClaudeProvider.kt:1408, 1413、GeminiProvider.kt:1424、QwenAIProvider.kt:134、OpenRouterProvider.kt:146、EnhancedAIService.kt:3416, 3419。
+TTFT 明显延迟点
+ClaudeProvider.kt:1885 的 response.peekBody(4096).string() 强制囤满 4 KB SSE 数据才开始流式吐字。
+OpenAIProvider.kt:2594 当思考超时大于默认读超时时，每次请求都 client.newBuilder().readTimeout(...).build() 重建 OkHttpClient 包装对象。
+多 Key 模式下每次请求都触发 MultiServiceManager 缓存失效并重建 AIService（Bug #8）。
+流式热路径 O(N2) 序列化与 SQLite WAL 写放大
+OpenAI Responses JNI + Room 提交路径（crates/kiyori_core/src/assistant/execution_projection.rs + crates/kiyori_runtime_jni/src/committed.rs + OpenAIProvider.kt）：尽管 Rust 内部用 Arc<OutputItem> 复用未变更 item，但每收到一个 SSE token delta 都会跨 JNI 调用 prepare（把整份包含全部 outputItems 的 messageState 序列化为 JSON 字符串返回 Kotlin）-> 执行一次 Room 事务写入全量快照 -> 再跨 JNI 调用 confirm。长回复下产生明显的 O(N2) JSON 序列化、JNI 字符串分配与 SQLite 写放大。
+摘要流式拼接 O(N2)：ConversationService.kt:345, 370 在每个流式分片上执行 contentBuilder.toString() 构造全量字符串。
+请求构造三次 JSON 往返：OpenAIProvider.createRequestBody（:683-700, 753-781）在 Kotlin 构 JSON -> 传 Rust 编排并规范化 -> 再在 Kotlin JSONObject(jsonString) 解析并二次序列化，长历史上下文下 CPU 与 GC 压力显著。
+DataStore 广播风暴与过度订阅
+ApiPreferences.kt（1303 行）全文件 0 处 .distinctUntilChanged()；ModelConfigManager.kt:395-399 (getModelConfigFlow) 也未加 .distinctUntilChanged()。
+ApiConfigDelegate.kt 为每个 ChatServiceCore 启动 16+ 个常驻 DataStore 收集器（MAIN + FLOATING 两个实例即 32+ 个）。每轮对话结束写入 12+ 个 token/usage 统计键，或每次多 Key 轮换写入 currentKeyIndex，都会唤醒全量 DataStore 订阅者重映射、重解码 JSON 与触发多余状态刷新。
+ApiKeyPoolAvailabilityTester.kt:143-147 每测完 1 个 Key 就整池写盘一次 DataStore，大 Key 池下写放大严重。

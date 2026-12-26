@@ -1,0 +1,38 @@
+🔬 全面测试报告：code_runner / super_admin / 终端
+测试设备：vivo V2507A (PD2507) · Android 16 (SDK 36) · arm64 · 15GB RAM
+终端环境：Ubuntu 26.04.1 proot（root）· 8 核 · /sdcard、/storage 已挂载
+一、code_runner — 8 种语言 × 2 种模式全测
+语言	字符串模式	文件模式	关键验证点
+JavaScript ES5	✅	✅	函数/闭包/递归正常
+Node.js	✅	✅	v24.20.0，异步+原生 fetch 联网成功
+Python	✅	✅	3.14.4 venv，sys.argv 参数传递，文件 IO
+Ruby	✅(补装后)	✅	3.3.8 —— 初始未安装，已 apt 修复
+Go	✅(重试)	✅	1.26.0，goroutine 正常
+Rust	✅	✅	cargo 编译运行正常
+C	✅	✅	OpenMP 8 线程可用，指针正常
+C++	✅	✅	std::thread 多线程正常
+包管理器：pip 安装 pytz ✅（清华镜像）；pnpm 安装 is-number ✅（2.3s）→ 均已实际 import/require 验证可用。
+Unicode：中/日文、emoji 在 Python、Node、终端中全部正常 ✅
+二、super_admin:terminal — 核心机制全测
+功能	结果	说明
+基础命令	✅	root、Ubuntu 26.04、挂载正常
+上下文保持	✅	cwd、export、甚至普通 shell 变量跨命令全部保留（同一持久交互 shell）
+前台超时	✅	timeoutMs=3000 准时触发，发送 Ctrl+C，sessionHealthy=true 不重建会话，上下文不丢
+后台任务	✅	background=true 立即返回；sleep 30s 任务在后台真实运行并完成写文件
+terminal_input	✅	手动输入+回车，含中文命令被 shell 正确执行
+terminal_wait	✅	marker 空闲检测（76ms），超时取消机制正常
+terminal_getscreen	✅	54×78 屏幕内容完整（可见 eval+marker 机制）
+三、super_admin:shell（Android Shell 通道）
+• ✅ 通道正常：uid=2000(shell)，Shizuku/adb 级权限（无 root/su，SELinux Enforcing）
+• ✅ getprop / pm list packages / settings get / dumpsys / 文件写入删除 均可用
+⚠️ 发现的问题（按重要性排序）
+1. 路径语义不一致：run_javascript_file 读取 Android 文件系统（/sdcard/... 成功），而其余 7 种 run__file 读取 Ubuntu 文件系统（/root/... 成功）——文档未说明此差异
+2. ES5 返回值丢失：工具描述称"捕获最终返回值"，实际只返回 console.log 输出，脚本最终表达式值未返回
+3. Ruby 未预装：run_ruby 初始报 ruby: command not found，需自行 apt 安装（已修复可用）
+4. Go 偶发编译失败：完整代码首次报"unexpected ."语法错，重试即成功（疑似长脚本传输偶发问题，建议关键代码用文件模式更稳）
+5. 终端时区偏差：proot 内 TZ 未设置，date 显示 UTC（11:34），设备本地为 CST 19:34（UTC+8）；另有 ps 时间戳异常显示 2023
+6. 后台任务 sessionId 不同：background=true 返回 79d1c119，与主会话 0c0a59b1 不一致（若需跟踪建议用文件副作用轮询）
+总结
+• super_admin 终端：✅ 成熟可靠——上下文保持、超时恢复、后台任务、交互输入全部按文档工作
+• Android Shell：✅ 通道正常（Shizuku 无 root 环境）
+• code_runner：✅ 8 语言全通，包管理可用；但存在 ES5 路径语义不一致、返回值不返回、Ruby 需自行安装 三个待改进点

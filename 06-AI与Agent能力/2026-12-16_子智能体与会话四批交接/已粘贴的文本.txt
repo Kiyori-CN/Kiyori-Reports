@@ -1,0 +1,59 @@
+全部 4 个批次的生产代码修改已直接写入本地工作区（D:\10_Project\Kiyori，main 分支基准 e0c1b2723），共 新增 3 个文件、修改 24 个文件，已确认无任何已删除组件的残留引用。
+
+
+一、核心修改清单（共 27 个文件）
+1. 死锁根治、导航解耦与 Room v34 升级（批次 1）
+apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt
+移除 createSubagentChat 外层多余的 database.withTransaction，改为锁外校验、仅由 conversationAuditRepository.mutateAndAppendEvent 开启唯一 Room 事务，从根源消除多子智能体委派与并发审计写入之间的 Room TransactionExecutor ⇄ payloadLifecycleLock AB-BA 死锁；Fork 历史改为 messageDao.insertMessages(...) 批量插入；新增 isSubagentChat(chatId) 与权限/跨会话审计锚定参数。
+apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt & ConversationAuditDao.kt
+实现协程安全、写者优先的 SuspendReadWriteLock 替换全局排他 payloadLifecycleMutex：多子智能体并发审计写入持共享读锁互不阻挡，仅 cleanupUnreferencedPayloads 垃圾回收持排他写锁。
+reconstructLegacyAuditIfNeeded(chatId) 入口增加无锁 dao.getAudit(chatId) 快速直通通道。
+新增多会话只读查询 getRecentEventsForChats(chatIds, limit) 供编队事件检查与全编队审计视图使用。
+apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt
+historyUpdateMutex 由全应用单锁重构为按 chatId 分片（ConcurrentHashMap<String, Mutex>），彻底隔离后台多子智能体流式落盘与前台切换。
+switchChatAwait 将旧对话统计 saveCurrentChat 移出 selectionMutex 同步阻塞路径改为异步落盘，避免导航卡死。
+syncOpeningStatementIfNoUserMessage 显式跳过 isSubagent == true 会话，防止污染子智能体上下文。
+apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt
+startConversationAuditPaging() 拆分为**「消息列表加载」（独立 isLoadingConversationMessages / conversationMessagesLoadError）与「审计事件分页」**双轨并发协程，审计加载不再阻塞消息页签。
+apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt + 新增 apps/android/src/main/java/com/kiyori/data/agent/ConversationTurnStepStore.kt
+Room 升至 CURRENT_SCHEMA_VERSION = 34，新增 MIGRATION_33_34 并接入 ALL_MIGRATIONS 与 validateStagedRoomMigrationCopy：
+subagent_sessions 新增 permissionProfile（默认 'workspace_write'，旧 readOnlyTools = 1 自动回填 'read_only'）、approvalMode（默认 'inherit'）、allowedToolsJson、deniedToolsJson。
+新增正交表 conversation_turn_steps 及 ConversationTurnStepDao / ConversationTurnStepRepository / 纯聚合函数 groupConversationTurnSteps(...)。
+2. 默认原生可续聊、四档正交权限重构与自定义编队图标（批次 2）
+新增 apps/android/src/main/java/com/kiyori/design/theme/KiyoriSubagentIcons.kt
+自定义 24dp 星簇编队矢量图标 KiyoriSubagentIcons.SubagentSquad（主控菱核 + 双协同节点 + 协作连线），全面替换顶栏胶囊、谱系抽屉、工作台卡片与设置页中的 Icons.Outlined.AccountTree，与左抽屉「工作流」图标彻底区分。
+SubagentStore.kt、AIChatScreen.kt、SubagentUiComponents.kt、ChatViewModel.kt
+彻底移除 SubagentReadOnlyBottomBar 底部替代栏（全仓零残留），所有子智能体页面底部默认展示原生 AgentChatInputSection 输入框。
+状态机与 ChatViewModel / SubagentRuntimeCoordinator.messageSubagent 统一支持终态直接续聊：若原记录为 ONE_SHOT，发送时静默升级为 CONTINUABLE 并记入 SUBAGENT_PROMOTED_ON_USER_REPLY 审计事件。
+SubagentBreadcrumbBar 右侧升级为可点击的权限盾牌徽标，点击直接弹出 SubagentPermissionDialog 实时微调当前子智能体权限与审批策略。
+ApiPreferences.kt、SubagentSettingsSheet.kt、SubagentToolSchemas.kt、SubagentTools.kt、SubagentRuntimeCoordinator.kt、NativeSubagentPlugin.kt、SubagentPermissionBridge.kt、ToolExecutionManager.kt、ToolPermissionSystem.kt
+落地正交四档能力预设（NO_TOOLS 纯推理 / READ_ONLY 只读探索 / WORKSPACE_WRITE 工作区协作 / FULL 继承完全权限）× 三档审批策略（INHERIT 跟随主对话 / ASK_WRITES_ONLY 只读免审 / AUTO_ALLOW 免审放行），严格遵循父子单调递减交集与主对话 enableTools 总开关上限约束。
+主智能体委派工具 spawn_subagent / fork_subagent 支持传入 permission_profile、approval_mode、allowed_tools、denied_tools（兼容旧 read_only 参数），并双向写入结构化跨会话编排审计事件（SUBAGENT_SPAWNED / SUBAGENT_FORKED / SUBAGENT_MESSAGED / SUBAGENT_SETTLED / SUBAGENT_INTERRUPTED / SUBAGENT_APPROVAL_RESOLVED / SUBAGENT_PERMISSION_UPDATED），日志同步注入 [root=… child=…] 追踪前缀。
+3. 详情页新增「编队」Tab 与跨会话「消息 / 审计」视角（批次 3）
+新增 apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationSquadTab.kt + ConversationDetailsScreen.kt + ConversationWorkbench.kt + values/strings_subagent.xml / values-en/strings_subagent.xml
+顶栏升级为 5 等分紧凑导航：工作台 | 变更 | 编队 | 消息 | 审计（有活跃或待审子智能体时「编队」带状态徽点）。
+「编队」面板采用移动端高密度 4 模块卡片流：
+顶部 4 格编队态势 KPI 卡（Agent 数 / 运行中 / 待审或步数 / 总 Token）+ 一键「全部中止」与「编队规则设置」；
+Agent 网络拓扑树卡片（主控锚点 + 缩进成员卡 + 上下文窗口占比进度条 + 可点击权限盾牌 + 原位内嵌「允许 / 始终允许 / 拒绝」待审批操作）；
+跨 Agent 协作泳道图（Canvas 绘制成员生命线与彩色带箭头跨泳道连线，支持 最早 / 最新 切换与点击联动）；
+事件检查流（按 全部 / 委派 / 回报 / 续聊 / 审批 / 异常 与指定成员过滤）+ 0.75f 底部事件详情抽屉（支持 Markdown / 原文 切换、一键复制与直达对话）。
+「消息 / 审计」页签在存在子智能体编队时，顶部展示紧凑成员视角切换条（支持免跳转预览任意成员消息，审计支持切换「全编队时间线」只读合并视图）。
+4. 单步真实埋点与「统计」层级化账本改造（批次 4）
+apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt
+在主请求与工具续轮两处 Provider hop 闭合后捕获真实 TTFT、模型耗时、输出速度、上下文/输出/缓存/推理 Token，在工具执行完成或最终回答落定后异步持久化 ConversationTurnStepEntity（TOOL_CALL / ANSWER）至 conversation_turn_steps。
+apps/android/src/main/java/com/kiyori/feature/chat/components/ChatStatisticsSheet.kt
+在保留现有上下文多色占比卡与 2×2 KPI 卡的基础上，新增「轮次与步骤账本」模块：按 第 N 轮 → 第 M 步 两级可折叠展示，包含红色失败徽标、聚合工具调用 Chips、三色耗时占比条（浅蓝 TTFT / 蓝色生成 / 琥珀色工具）、步骤级详情展开，以及底部 合计行 / 事件行 / 上下文 +Δ / 口径（最新·累计） / 全部展开 维度控制栏；历史无单步记录的对话优雅保留原有汇总视图。
+
+二、交给 Codex 的收尾与验证清单
+因本轮未执行编译、测试及 Git 提交，请直接把以下精准事项交给 Codex 完成：
+同步更新既有单测断言（关键）：
+apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentCoreTest.kt：
+subagentEntity_readOnlyLockedOnlyForTerminalOneShot 与 subagentStateMachine_enforcesContinuableFollowUpsAndOneShotTerminalLock 原断言了旧版 ONE_SHOT 终态锁定只读（isReadOnlyLocked == true、canTransition == false）；现契约已升级为默认始终可续聊，请同步更新这两处断言，并补充：
+SubagentPermissionProfile.intersect & SubagentApprovalMode.restrictWith 单调递减测试；
+groupConversationTurnSteps 轮次分组、+Δ 上下文增量、缓存命中率与失败计数测试。
+apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentCoordinatorTest.kt：
+建议补充一条多协程并发 createSubagentChat + ConversationAuditRepository.appendEvent / reconstructLegacyAuditIfNeeded 压力回归测试，以及 evaluateToolAccess 四档权限拦截测试。
+建议 Codex 串行执行的验证命令：
+单元测试：./gradlew.bat :app:testDebugUnitTest --tests "com.kiyori.runtime.extensions.plugins.subagent.*" --tests "com.kiyori.feature.chat.components.SubagentUiTest" --tests "com.kiyori.feature.chat.details.ConversationDetailsTest" --no-daemon --console=plain
+Debug 构建：./gradlew.bat :app:assembleDebug --no-daemon --console=plain
+检查无编译/Lint 错误并核对 git diff --stat 后按需提交推送。

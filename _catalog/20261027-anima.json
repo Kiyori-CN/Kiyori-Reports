@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20261027-anima",
+  "date": "2026-10-27",
+  "category": "09",
+  "folder": "本地图片生成参考研究",
+  "title": "本地图片生成参考研究与实施取舍",
+  "summary": "界面功能映射、原生制品选择和历史数据保护。",
+  "tags": [
+    "Anima",
+    "生成式图像",
+    "兼容"
+  ],
+  "kind": "技术调研",
+  "source": "Kiyori/docs/TODO/anima_local_generation",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "",
+  "links": [],
+  "documents": [
+    {
+      "path": "reference_research.md",
+      "title": "本地图片生成参考研究与实施取舍"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "reference_research.md": {
+      "bytes": 8768,
+      "sha256": "b1f7e416877fa66b876f825a0db3142f3c17bb990dbc6435e8a9667923cf73d1"
+    }
+  }
+}

@@ -1,0 +1,2558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Route 3 · Kiyori 全仓 UI 遗漏与跨进程玻璃审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-wave0-dsh-ui-gaps">资料目录</a><a href="../index.html#issues?batch=20261226-wave0-dsh-ui-gaps">本批清单 ↗</a><a href="../03-UI与交互设计/2026-12-26_wave0-dsh-ui-gaps/report.md" download>下载正文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-wave0-dsh-ui-gaps" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L5">观察范围与基线</a><a href="#L16">未检查的范围</a><a href="#L21">推荐处理顺序</a><a href="#L116">静态判定口径</a><a href="#L120">适配边界</a><a href="#L124">续跑与证据界限</a><a href="#L128">跨页对照</a><a href="#L132">方向、文案和辅助技术</a><a href="#L136">审查记录</a><a href="#L3829">验证边界与剩余风险</a><h3>原文编号</h3><div class="pills"><a href="#L138">G01-01</a><a href="#L179">G02-01</a><a href="#L220">G02-02</a><a href="#L258">G02-03</a><a href="#L302">G02-04</a><a href="#L342">G03-01</a><a href="#L388">G03-02</a><a href="#L430">G04-01</a><a href="#L469">G04-02</a><a href="#L507">R01-01</a><a href="#L551">R01-02</a><a href="#L604">R02-01</a><a href="#L647">R02-02</a><a href="#L686">R02-03</a><a href="#L725">R02-04</a><a href="#L762">R02-05</a><a href="#L800">R02-06</a><a href="#L838">R01-03</a><a href="#L880">W01-01</a><a href="#L923">W01-02</a><a href="#L964">W01-03</a><a href="#L1004">W02-01</a><a href="#L1045">W02-02</a><a href="#L1086">W03-01</a><a href="#L1125">W03-02</a><a href="#L1165">W04-01</a><a href="#L1212">W05-01</a><a href="#L1251">N01-01</a><a href="#L1295">N01-02</a><a href="#L1334">N01-03</a><a href="#L1373">P01-01</a><a href="#L1413">P01-02</a><a href="#L1454">P02-01</a><a href="#L1495">P02-02</a><a href="#L1536">P03-01</a><a href="#L1577">P03-02</a><a href="#L1615">P03-03</a><a href="#L1653">G05-01</a><a href="#L1694">G05-02</a><a href="#L1733">A01-01</a><a href="#L1778">A01-02</a><a href="#L1819">A01-03</a><a href="#L1857">A02-01</a><a href="#L1894">A02-02</a><a href="#L1931">A02-03</a><a href="#L1973">A02-04</a><a href="#L2011">A03-01</a><a href="#L2049">A03-02</a><a href="#L2092">B01-01</a><a href="#L2129">B01-02</a><a href="#L2170">B02-01</a><a href="#L2210">B02-02</a><a href="#L2247">D01-01</a><a href="#L2287">D01-02</a><a href="#L2325">D02-01</a><a href="#L2364">V01-01</a><a href="#L2403">V01-02</a><a href="#L2440">S01-01</a><a href="#L2478">S01-02</a><a href="#L2518">S02-01</a><a href="#L2557">S02-02</a><a href="#L2596">S03-01</a><a href="#L2633">S04-01</a><a href="#L2671">T01-01</a><a href="#L2708">T02-01</a><a href="#L2748">T02-02</a><a href="#L2787">T03-01</a><a href="#L2825">T03-02</a><a href="#L2863">T04-01</a><a href="#L2902">T04-02</a><a href="#L2940">T04-03</a><a href="#L2978">T04-04</a><a href="#L3018">X01-01</a><a href="#L3058">X01-02</a><a href="#L3096">X02-01</a><a href="#L3135">X02-02</a><a href="#L3173">F01-01</a><a href="#L3213">F01-02</a><a href="#L3254">G06-01</a><a href="#L3296">W06-01</a><a href="#L3339">G07-01</a><a href="#L3380">B03-01</a><a href="#L3420">B03-02</a><a href="#L3461">S05-01</a><a href="#L3502">D01-03</a><a href="#L3546">W01-04</a><a href="#L3590">N01-04</a><a href="#L3631">P03-04</a><a href="#L3670">R02-07</a><a href="#L3710">G05-03</a><a href="#L3750">B01-03</a><a href="#L3789">G05-04</a></div></nav></aside>
+<main>
+<div class="meta"><span>UI与交互设计</span><time>2026-12-26</time><span>Route 3 · Kiyori 全仓 UI 遗漏与跨进程玻璃审计</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L5">观察范围与基线</a><a href="#L16">未检查的范围</a><a href="#L21">推荐处理顺序</a><a href="#L116">静态判定口径</a><a href="#L120">适配边界</a><a href="#L124">续跑与证据界限</a><a href="#L128">跨页对照</a><a href="#L132">方向、文案和辅助技术</a><a href="#L136">审查记录</a><a href="#L3829">验证边界与剩余风险</a><h3>原文编号</h3><div class="pills"><a href="#L138">G01-01</a><a href="#L179">G02-01</a><a href="#L220">G02-02</a><a href="#L258">G02-03</a><a href="#L302">G02-04</a><a href="#L342">G03-01</a><a href="#L388">G03-02</a><a href="#L430">G04-01</a><a href="#L469">G04-02</a><a href="#L507">R01-01</a><a href="#L551">R01-02</a><a href="#L604">R02-01</a><a href="#L647">R02-02</a><a href="#L686">R02-03</a><a href="#L725">R02-04</a><a href="#L762">R02-05</a><a href="#L800">R02-06</a><a href="#L838">R01-03</a><a href="#L880">W01-01</a><a href="#L923">W01-02</a><a href="#L964">W01-03</a><a href="#L1004">W02-01</a><a href="#L1045">W02-02</a><a href="#L1086">W03-01</a><a href="#L1125">W03-02</a><a href="#L1165">W04-01</a><a href="#L1212">W05-01</a><a href="#L1251">N01-01</a><a href="#L1295">N01-02</a><a href="#L1334">N01-03</a><a href="#L1373">P01-01</a><a href="#L1413">P01-02</a><a href="#L1454">P02-01</a><a href="#L1495">P02-02</a><a href="#L1536">P03-01</a><a href="#L1577">P03-02</a><a href="#L1615">P03-03</a><a href="#L1653">G05-01</a><a href="#L1694">G05-02</a><a href="#L1733">A01-01</a><a href="#L1778">A01-02</a><a href="#L1819">A01-03</a><a href="#L1857">A02-01</a><a href="#L1894">A02-02</a><a href="#L1931">A02-03</a><a href="#L1973">A02-04</a><a href="#L2011">A03-01</a><a href="#L2049">A03-02</a><a href="#L2092">B01-01</a><a href="#L2129">B01-02</a><a href="#L2170">B02-01</a><a href="#L2210">B02-02</a><a href="#L2247">D01-01</a><a href="#L2287">D01-02</a><a href="#L2325">D02-01</a><a href="#L2364">V01-01</a><a href="#L2403">V01-02</a><a href="#L2440">S01-01</a><a href="#L2478">S01-02</a><a href="#L2518">S02-01</a><a href="#L2557">S02-02</a><a href="#L2596">S03-01</a><a href="#L2633">S04-01</a><a href="#L2671">T01-01</a><a href="#L2708">T02-01</a><a href="#L2748">T02-02</a><a href="#L2787">T03-01</a><a href="#L2825">T03-02</a><a href="#L2863">T04-01</a><a href="#L2902">T04-02</a><a href="#L2940">T04-03</a><a href="#L2978">T04-04</a><a href="#L3018">X01-01</a><a href="#L3058">X01-02</a><a href="#L3096">X02-01</a><a href="#L3135">X02-02</a><a href="#L3173">F01-01</a><a href="#L3213">F01-02</a><a href="#L3254">G06-01</a><a href="#L3296">W06-01</a><a href="#L3339">G07-01</a><a href="#L3380">B03-01</a><a href="#L3420">B03-02</a><a href="#L3461">S05-01</a><a href="#L3502">D01-03</a><a href="#L3546">W01-04</a><a href="#L3590">N01-04</a><a href="#L3631">P03-04</a><a href="#L3670">R02-07</a><a href="#L3710">G05-03</a><a href="#L3750">B01-03</a><a href="#L3789">G05-04</a></div></nav></details>
+<div class="note">界面和交互评审 · Codex · 结论以观察时的基线和证据为准。<br>代码基线　<code>68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净</code></div>
+<article id="article"><h1 id="L1">Route 3 · Kiyori 全仓 UI 遗漏与跨进程玻璃审计</h1>
+<p id="L3">静态审计共 92 条，按 40 个工单分配。主底栏短名、预览宽度、阅读与聊天的玻璃参数、工坊采样层及共享行反馈存在差异。初稿记录 20 域守卫命中玻璃设置 Slider。已补查 RTL、外部入口标签和深层表单，设备观感待验。</p>
+<h2 id="L5">观察范围与基线</h2>
+<ul>
+<li id="L7">界面和交互评审 · 20261226-wave0-dsh-ui-gaps</li>
+<li id="L8">2026-12-26T14:15:00+08:00</li>
+<li id="L9">Codex · gpt-6.3-astra · local</li>
+<li id="L10">68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净</li>
+<li id="L11">主壳、20 域及其三处例外、兼容目录、服务与外部 Activity</li>
+<li id="L12">阅读、应用工坊、图片生成的桥接与适配输入，工具箱各目录及共享设计系统</li>
+<li id="L13">独立 Gradle 模块 :reader、:webtoapp、:nightmare 及 :app 的 :crash、:repair、播放器界面和 :player 服务边界、服务悬浮窗与外部入口。</li>
+<li id="L14">KiyoriDshLayoutKit、KiyoriPressable、LiquidGlass 与深层弹窗、BottomSheet、表单。按浅色和深色、280dp、2.0×、RTL、无障碍、硬编码文案核查源码与验收条件。</li>
+</ul>
+<h2 id="L16">未检查的范围</h2>
+<ul>
+<li id="L18">未运行产品构建、测试、模拟器、设备、远端服务或第三方下载内容</li>
+<li id="L19">未改原版内核，未展开 terminal 独立子模块、二进制和运行时生成 UI</li>
+</ul>
+<h2 id="L21">推荐处理顺序</h2>
+<ul>
+<li id="L23">G03-01</li>
+<li id="L24">G02-02</li>
+<li id="L25">R01-01</li>
+<li id="L26">W01-01</li>
+<li id="L27">P01-01</li>
+<li id="L28">N01-01</li>
+<li id="L29">G05-01</li>
+<li id="L30">A02-01</li>
+<li id="L31">S03-01</li>
+<li id="L32">P02-02</li>
+<li id="L33">G01-01</li>
+<li id="L34">G02-01</li>
+<li id="L35">G03-02</li>
+<li id="L36">R01-02</li>
+<li id="L37">W01-02</li>
+<li id="L38">W02-01</li>
+<li id="L39">W02-02</li>
+<li id="L40">P01-02</li>
+<li id="L41">A01-01</li>
+<li id="L42">A03-01</li>
+<li id="L43">B01-01</li>
+<li id="L44">T01-01</li>
+<li id="L45">T02-01</li>
+<li id="L46">T03-02</li>
+<li id="L47">F01-01</li>
+<li id="L48">G06-01</li>
+<li id="L49">W06-01</li>
+<li id="L50">G02-03</li>
+<li id="L51">G02-04</li>
+<li id="L52">G04-01</li>
+<li id="L53">G04-02</li>
+<li id="L54">R02-01</li>
+<li id="L55">R02-02</li>
+<li id="L56">R02-04</li>
+<li id="L57">R02-05</li>
+<li id="L58">R02-06</li>
+<li id="L59">R01-03</li>
+<li id="L60">W01-03</li>
+<li id="L61">W03-01</li>
+<li id="L62">W03-02</li>
+<li id="L63">W04-01</li>
+<li id="L64">W05-01</li>
+<li id="L65">N01-02</li>
+<li id="L66">N01-03</li>
+<li id="L67">P02-01</li>
+<li id="L68">P03-01</li>
+<li id="L69">P03-03</li>
+<li id="L70">G05-02</li>
+<li id="L71">A01-02</li>
+<li id="L72">A02-02</li>
+<li id="L73">A02-03</li>
+<li id="L74">A03-02</li>
+<li id="L75">B01-02</li>
+<li id="L76">B02-01</li>
+<li id="L77">B02-02</li>
+<li id="L78">D01-01</li>
+<li id="L79">D01-02</li>
+<li id="L80">D02-01</li>
+<li id="L81">V01-01</li>
+<li id="L82">V01-02</li>
+<li id="L83">S01-01</li>
+<li id="L84">S01-02</li>
+<li id="L85">S02-01</li>
+<li id="L86">S02-02</li>
+<li id="L87">S04-01</li>
+<li id="L88">T02-02</li>
+<li id="L89">T03-01</li>
+<li id="L90">T04-01</li>
+<li id="L91">T04-02</li>
+<li id="L92">T04-03</li>
+<li id="L93">X01-01</li>
+<li id="L94">X01-02</li>
+<li id="L95">X02-01</li>
+<li id="L96">F01-02</li>
+<li id="L97">G07-01</li>
+<li id="L98">B03-01</li>
+<li id="L99">B03-02</li>
+<li id="L100">S05-01</li>
+<li id="L101">D01-03</li>
+<li id="L102">W01-04</li>
+<li id="L103">N01-04</li>
+<li id="L104">G05-03</li>
+<li id="L105">B01-03</li>
+<li id="L106">G05-04</li>
+<li id="L107">R02-03</li>
+<li id="L108">P03-02</li>
+<li id="L109">A01-03</li>
+<li id="L110">A02-04</li>
+<li id="L111">T04-04</li>
+<li id="L112">X02-02</li>
+<li id="L113">P03-04</li>
+<li id="L114">R02-07</li>
+</ul>
+<h2 id="L116">静态判定口径</h2>
+<p id="L118">以 ADR 0010、Kiyori 领域合同、dsh-Go da15c4d81 打磨规范为依据。945 个受守卫约束的已跟踪 Kotlin 文件按原正则逐行复算，唯一命中为 KiyoriLiquidGlassSettingsPage.kt 第 725 行。confirmed 仅确认源码事实。标称尺寸不等于最终热区。</p>
+<h2 id="L120">适配边界</h2>
+<p id="L122">工坊排除被替换的上游副本。图片生成以 ui_adaptation.py 和宿主为准。阅读正文固定实色菜单、视频底色、独占滑杆和动态画布按各自契约保留。工单编号取记录 ID 最后一段前的部分。</p>
+<h2 id="L124">续跑与证据界限</h2>
+<p id="L126">复用初稿 80 条，补充 12 条。按提交对象核对文件及行段摘要，未重跑全仓扫描。原 945 文件与命中数来自初稿。补核仅确认定位、静态分支和标称约束。三路工单按写入路径归属，引用文件可以重叠。</p>
+<h2 id="L128">跨页对照</h2>
+<p id="L130">共享浮层由 LiquidGlass.kt L92–100、121–148 与 167–175 控制。主底栏 L465–478 传全局配置，预览强制启用，聊天另有独立开关和增量，阅读自行解码，工坊经宿主桥。图片生成已接外观快照，未据此认定各面板效果相同。崩溃与救援保留轻量路径。</p>
+<h2 id="L132">方向、文案和辅助技术</h2>
+<p id="L134">AndroidManifest.xml L113 声明 supportsRtl。七个配置语种见 locales_config.xml，强制 RTL 单独检验 N01-04、W01-04、D01-03，不推定已提供 RTL 语种翻译。G05-03 区分命令与选中项。T04-01 保留有据可查的原生字段例外。</p>
+<h2 id="L136">审查记录</h2>
+<h3 id="L138">G01-01 · P1 · 20 域守卫已命中玻璃设置滑杆，整文件豁免仍会漏检</h3>
+<p id="L140">设计系统 · 测试记录 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L142"><strong>影响对象</strong>　开发者</p>
+<p id="L144"><strong>场景</strong>　开发验证 → 玻璃效果</p>
+<p id="L146"><strong>操作步骤</strong>　1. 定位 开发验证 → 玻璃效果<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L149"><strong>当前行为</strong>　守卫只查 main 下 20 根的六种紧邻左括号调用，整文件排除三处。玻璃页直接导入 Material3 Slider，第 725 行符合原正则且不在豁免内。</p>
+<p id="L151"><strong>预期行为</strong>　用 Slider、限定名、换行、别名和 ChatGroupScope.Card 正负夹具验证，玻璃页改后原范围为零，三处仅放行原用途</p>
+<p id="L153"><strong>影响</strong>　历史绿色记录不能证明当前源码仍满足断言，壳和兼容目录也没有这道检查。</p>
+<p id="L155"><strong>证据</strong>　源码 · 守卫只查 main 下 20 根的六种紧邻左括号调用，整文件排除三处。玻璃页直接导入 Material3 Slider，第 725 行符合原正则且不在豁免内。 · main 68fc7760d · 只读源码 · KiyoriDshControlsTest.kt L22、KiyoriDshControlsTest.kt L56、KiyoriDshControlsTest.kt L82<br />
+　源码 · 弹窗与表单另有 main 根检查，兼容目录在该根之外。拍题、状态字段与插件渲染器有独立例外。 · main 68fc7760d · 只读源码 · KiyoriDialogAndFieldContractTest.kt L13–24、37–53、65–81</p>
+<p id="L158"><strong>位置</strong>　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt:22-54 · test<br />
+　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt:56-79 · test<br />
+　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt:82-89 · test<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:49-50 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:724-734 · related_logic<br />
+　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDialogAndFieldContractTest.kt:13-24 · test<br />
+　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDialogAndFieldContractTest.kt:37-53 · test<br />
+　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDialogAndFieldContractTest.kt:65-81 · test</p>
+<p id="L167"><strong>修改建议</strong>　保留零回退断言，按符号和调用用途缩小白名单，增补壳层、兼容及独立库分层检查，区分导入别名与领域 Card 类型。</p>
+<p id="L169"><strong>验收标准</strong>　用 Slider、限定名、换行、别名和 ChatGroupScope.Card 正负夹具验证，玻璃页改后原范围为零，三处仅放行原用途</p>
+<p id="L171"><strong>未验证</strong>　verification_pending · 只复算原扫描表达式，未运行 Gradle 测试。</p>
+<p id="L173"><strong>界面与交互</strong>　页面 · 守卫与豁免<br />
+　路径 · 开发验证 → 玻璃效果<br />
+　原状态 · 守卫只查 main 下 20 根的六种紧邻左括号调用，整文件排除三处。玻璃页直接导入 Material3 Slider，第 725 行符合原正则且不在豁免内。<br />
+　目标状态 · 保留零回退断言，按符号和调用用途缩小白名单，增补壳层、兼容及独立库分层检查，区分导入别名与领域 Card 类型。<br />
+　主题 · unknown</p>
+<h3 id="L179">G02-01 · P1 · 玻璃滑杆沿用原生控件，透明度读数越高底色越浓</h3>
+<p id="L181">设计系统 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L183"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L185"><strong>场景</strong>　设置 → 界面定制 → 玻璃效果</p>
+<p id="L187"><strong>操作步骤</strong>　1. 定位 设置 → 界面定制 → 玻璃效果<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L190"><strong>当前行为</strong>　Slider 直接配色。标题写“透明度”，值原样进入 opacityPercent，实时分支用正向 alpha，微霜分支也是正向加偏置并钳位。</p>
+<p id="L192"><strong>预期行为</strong>　0、42、70 三档断言文案语义及 tint 单调性，四滑杆全部走共享实现</p>
+<p id="L194"><strong>影响</strong>　增大读数会加浓底色，与字面方向冲突。</p>
+<p id="L196"><strong>证据</strong>　源码 · Slider 直接配色。标题写“透明度”，值原样进入 opacityPercent，实时分支用正向 alpha，微霜分支也是正向加偏置并钳位。 · main 68fc7760d · 只读源码 · KiyoriLiquidGlassSettingsPage.kt L164、KiyoriLiquidGlassSettingsPage.kt L683、LiquidGlass.kt L175</p>
+<p id="L198"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:164-238 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:683-735 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:175-185 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:206-210 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:243-266 · related_logic</p>
+<p id="L204"><strong>修改建议</strong>　改 KiyoriSlider 并标不透明度或底色强度，保留范围和既有存储值。</p>
+<p id="L206"><strong>验收标准</strong>　0、42、70 三档断言文案语义及 tint 单调性，四滑杆全部走共享实现</p>
+<p id="L208"><strong>未验证</strong>　verification_pending · 尚未执行 0、42、70 三档断言文案语义及 tint 单调性，四滑杆全部走共享实现</p>
+<p id="L210"><strong>界面与交互</strong>　页面 · 玻璃设置<br />
+　路径 · 设置 → 界面定制 → 玻璃效果<br />
+　原状态 · Slider 直接配色。标题写“透明度”，值原样进入 opacityPercent，实时分支用正向 alpha，微霜分支也是正向加偏置并钳位。<br />
+　目标状态 · 改 KiyoriSlider 并标不透明度或底色强度，保留范围和既有存储值。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 0、42、70 三档断言文案语义及 tint 单调性，四滑杆全部走共享实现<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L220">G02-02 · P1 · 预览底栏的标称横向占位超过窄屏</h3>
+<p id="L222">设计系统 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L224"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L226"><strong>场景</strong>　玻璃效果 → 拖动预览</p>
+<p id="L228"><strong>操作步骤</strong>　1. 定位 玻璃效果 → 拖动预览<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L231"><strong>当前行为</strong>　页面左右各 16，预览行左右各 18，间距 10，加号 58，胶囊内边共 16，三槽 64、56、56。按标称尺寸合计 328dp，280dp 差 48dp。</p>
+<p id="L233"><strong>预期行为</strong>　280、320、360dp 测三槽中心距和图标完整性，拖动不改变槽位</p>
+<p id="L235"><strong>影响</strong>　紧约束下末槽或图标间距可能被压缩，预览难以代表真实底栏。</p>
+<p id="L237"><strong>证据</strong>　源码 · 页面左右各 16，预览行左右各 18，间距 10，加号 58，胶囊内边共 16，三槽 64、56、56。按标称尺寸合计 328dp，280dp 差 48dp。 · main 68fc7760d · 只读源码 · KiyoriLiquidGlassSettingsPage.kt L123、KiyoriLiquidGlassSettingsPage.kt L518</p>
+<p id="L239"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:123-138 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:518-580 · cause</p>
+<p id="L242"><strong>修改建议</strong>　依实际宽度分配等权槽，按 KiyoriFloatingCapsuleBottomBar 的测量原则保留独立加号。</p>
+<p id="L244"><strong>验收标准</strong>　280、320、360dp 测三槽中心距和图标完整性，拖动不改变槽位</p>
+<p id="L246"><strong>未验证</strong>　verification_pending · 尚未执行 280、320、360dp 测三槽中心距和图标完整性，拖动不改变槽位</p>
+<p id="L248"><strong>界面与交互</strong>　页面 · 玻璃设置<br />
+　路径 · 玻璃效果 → 拖动预览<br />
+　原状态 · 页面左右各 16，预览行左右各 18，间距 10，加号 58，胶囊内边共 16，三槽 64、56、56。按标称尺寸合计 328dp，280dp 差 48dp。<br />
+　目标状态 · 依实际宽度分配等权槽，按 KiyoriFloatingCapsuleBottomBar 的测量原则保留独立加号。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 280、320、360dp 测三槽中心距和图标完整性，拖动不改变槽位<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L258">G02-03 · P2 · 预览采样与减少透明效果分支不一致</h3>
+<p id="L260">设计系统 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L262"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L264"><strong>场景</strong>　玻璃效果 → 省电或减少透明效果</p>
+<p id="L266"><strong>操作步骤</strong>　1. 定位 玻璃效果 → 省电或减少透明效果<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L269"><strong>当前行为</strong>　预览只按 API 创建并挂载采样层。标题与圆键只检查 enabled，减少透明时修饰符原样返回，此分支未进入关闭态背景。</p>
+<p id="L271"><strong>预期行为</strong>　组合 API 32/33、省电策略开关及减少透明，检查层创建次数与顶栏背景，禁用实时效果仍能辨认</p>
+<p id="L273"><strong>影响</strong>　可能白做采样，顶栏文字下也可能缺少承托。</p>
+<p id="L275"><strong>证据</strong>　源码 · 预览只按 API 创建并挂载采样层。标题与圆键只检查 enabled，减少透明时修饰符原样返回，此分支未进入关闭态背景。 · main 68fc7760d · 只读源码 · KiyoriLiquidGlassSettingsPage.kt L135、KiyoriLiquidGlassSettingsPage.kt L339、KiyoriLiquidGlassSettingsPage.kt L393</p>
+<p id="L277"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:135-152 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:339-353 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:393-430 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:465-485 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:526-538 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:92-99 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:167-175 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemeCustomizationSection.kt:359-392 · related_logic</p>
+<p id="L286"><strong>修改建议</strong>　用 rememberShouldRenderRealtimeLiquidGlass 控制采样，分开处理预览强制展示与实际顶栏的实体背景。</p>
+<p id="L288"><strong>验收标准</strong>　组合 API 32/33、省电策略开关及减少透明，检查层创建次数与顶栏背景，禁用实时效果仍能辨认</p>
+<p id="L290"><strong>未验证</strong>　verification_pending · 尚未执行 组合 API 32/33、省电策略开关及减少透明，检查层创建次数与顶栏背景，禁用实时效果仍能辨认</p>
+<p id="L292"><strong>界面与交互</strong>　页面 · 玻璃设置<br />
+　路径 · 玻璃效果 → 省电或减少透明效果<br />
+　原状态 · 预览只按 API 创建并挂载采样层。标题与圆键只检查 enabled，减少透明时修饰符原样返回，此分支未进入关闭态背景。<br />
+　目标状态 · 用 rememberShouldRenderRealtimeLiquidGlass 控制采样，分开处理预览强制展示与实际顶栏的实体背景。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 组合 API 32/33、省电策略开关及减少透明，检查层创建次数与顶栏背景，禁用实时效果仍能辨认<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L302">G02-04 · P2 · 玻璃预设与双开关缺少明确选择语义</h3>
+<p id="L304">设计系统 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L306"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L308"><strong>场景</strong>　玻璃效果 → 预设、景深与色散</p>
+<p id="L310"><strong>操作步骤</strong>　1. 定位 玻璃效果 → 预设、景深与色散<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L313"><strong>当前行为</strong>　预设用 clickable 加 RadioButton 角色，选择仅变色和字重，标签取 labelZh。两等宽卡各放图标、单行省略标题和独立开关。</p>
+<p id="L315"><strong>预期行为</strong>　切预设只有一个语义选中项，自定义值不误选。280dp 双开关各有可见名称和独立状态</p>
+<p id="L317"><strong>影响</strong>　小宽度下标题可用空间不足，读屏难区分选择和控制对象。</p>
+<p id="L319"><strong>证据</strong>　源码 · 预设用 clickable 加 RadioButton 角色，选择仅变色和字重，标签取 labelZh。两等宽卡各放图标、单行省略标题和独立开关。 · main 68fc7760d · 只读源码 · KiyoriLiquidGlassSettingsPage.kt L240、KiyoriLiquidGlassSettingsPage.kt L613、KiyoriLiquidGlassSettingsPage.kt L747</p>
+<p id="L321"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:240-273 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:613-676 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:747-780 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:876-902 · related_logic</p>
+<p id="L326"><strong>修改建议</strong>　复用 KiyoriCapsuleChip 的 selectable 与 48dp 外槽，窄屏改全宽 KiyoriSettingsSwitchRow，预设按 ID 取资源。</p>
+<p id="L328"><strong>验收标准</strong>　切预设只有一个语义选中项，自定义值不误选。280dp 双开关各有可见名称和独立状态</p>
+<p id="L330"><strong>未验证</strong>　verification_pending · 尚未执行 切预设只有一个语义选中项，自定义值不误选。280dp 双开关各有可见名称和独立状态</p>
+<p id="L332"><strong>界面与交互</strong>　页面 · 玻璃设置<br />
+　路径 · 玻璃效果 → 预设、景深与色散<br />
+　原状态 · 预设用 clickable 加 RadioButton 角色，选择仅变色和字重，标签取 labelZh。两等宽卡各放图标、单行省略标题和独立开关。<br />
+　目标状态 · 复用 KiyoriCapsuleChip 的 selectable 与 48dp 外槽，窄屏改全宽 KiyoriSettingsSwitchRow，预设按 ID 取资源。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 切预设只有一个语义选中项，自定义值不误选。280dp 双开关各有可见名称和独立状态<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L342">G03-01 · P1 · 五槽主底栏的读屏名走资源，短标题固定中文</h3>
+<p id="L344">主壳 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L346"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L348"><strong>场景</strong>　软件首页 → 五个主目的地</p>
+<p id="L350"><strong>操作步骤</strong>　1. 定位 软件首页 → 五个主目的地<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L353"><strong>当前行为</strong>　五个 shortLabel 固定中文，描述走 stringResource。280dp 无侧 inset 时默认槽宽为 (280−28−10−8)/5 = 46.8dp，标签单行省略，图标取剩余高度。</p>
+<p id="L355"><strong>预期行为</strong>　五项在七语种同义，280dp 下槽位互斥且至少 48dp，2× 下逐项可定位并切换</p>
+<p id="L357"><strong>影响</strong>　其他语言看读可能不一致，大字号下图标和文字争高。46.8 是布局预算，触摸扩展待测。</p>
+<p id="L359"><strong>证据</strong>　源码 · 五个 shortLabel 固定中文，描述走 stringResource。280dp 无侧 inset 时默认槽宽为 (280−28−10−8)/5 = 46.8dp，标签单行省略，图标取剩余高度。 · main 68fc7760d · 只读源码 · KiyoriPrimaryNavigation.kt L57、KiyoriPrimaryNavigation.kt L274、KiyoriBottomBar.kt L309</p>
+<p id="L361"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/shell/KiyoriPrimaryNavigation.kt:57-99 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/shell/KiyoriPrimaryNavigation.kt:274-294 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt:309-338 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt:442-452 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt:612-620 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt:660-670 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt:693-718 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt:736-778 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriChromeGeometry.kt:21-25 · related_logic<br />
+　apps/android/src/main/res/values-en/strings.xml:5970-5974 · related_logic</p>
+<p id="L372"><strong>修改建议</strong>　以资源区分短名与全名，紧凑时缩减外边距和间距，按实际测量分配高度并同步 clearance。</p>
+<p id="L374"><strong>验收标准</strong>　五项在七语种同义，280dp 下槽位互斥且至少 48dp，2× 下逐项可定位并切换</p>
+<p id="L376"><strong>未验证</strong>　verification_pending · 尚未执行 五项在七语种同义，280dp 下槽位互斥且至少 48dp，2× 下逐项可定位并切换</p>
+<p id="L378"><strong>界面与交互</strong>　页面 · 导航与首页<br />
+　路径 · 软件首页 → 五个主目的地<br />
+　原状态 · 五个 shortLabel 固定中文，描述走 stringResource。280dp 无侧 inset 时默认槽宽为 (280−28−10−8)/5 = 46.8dp，标签单行省略，图标取剩余高度。<br />
+　目标状态 · 以资源区分短名与全名，紧凑时缩减外边距和间距，按实际测量分配高度并同步 clearance。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 五项在七语种同义，280dp 下槽位互斥且至少 48dp，2× 下逐项可定位并切换<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L388">G03-02 · P1 · 首页模式切换与两枚浮钮将视觉高度作为交互布局</h3>
+<p id="L390">主壳 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L392"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L394"><strong>场景</strong>　首页 → 搜索或 AI → 天气与窗口</p>
+<p id="L396"><strong>操作步骤</strong>　1. 定位 首页 → 搜索或 AI → 天气与窗口<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L399"><strong>当前行为</strong>　分段高 38dp 再内缩 3dp，选项填满内部并单行省略。天气高 42dp，窗口 42dp 方形。浅色卡底与分段直写色值。玻璃分支已有内容色。</p>
+<p id="L401"><strong>预期行为</strong>　测选项上下缘、天气长按及窗口计数，回归首页横滑、隐藏 AI 层与焦点，浅深主题均检查</p>
+<p id="L403"><strong>影响</strong>　字号变大时标签容易受限，相邻控件的实际命中边界待核。</p>
+<p id="L405"><strong>证据</strong>　源码 · 分段高 38dp 再内缩 3dp，选项填满内部并单行省略。天气高 42dp，窗口 42dp 方形。浅色卡底与分段直写色值。玻璃分支已有内容色。 · main 68fc7760d · 只读源码 · KiyoriSoftwareHome.kt L467、KiyoriSoftwareHome.kt L636、KiyoriSoftwareHome.kt L700</p>
+<p id="L407"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:467-472 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:636-651 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:700-739 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:901-939 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:973-1016 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshPrimitives.kt:325-342 · related_logic</p>
+<p id="L414"><strong>修改建议</strong>　按 KiyoriSegmentedPill 与 KiyoriGlassIconButton 分离视觉和 48dp 触区，用主题中性色保留不透明卡底。</p>
+<p id="L416"><strong>验收标准</strong>　测选项上下缘、天气长按及窗口计数，回归首页横滑、隐藏 AI 层与焦点，浅深主题均检查</p>
+<p id="L418"><strong>未验证</strong>　verification_pending · 尚未执行 测选项上下缘、天气长按及窗口计数，回归首页横滑、隐藏 AI 层与焦点，浅深主题均检查</p>
+<p id="L420"><strong>界面与交互</strong>　页面 · 导航与首页<br />
+　路径 · 首页 → 搜索或 AI → 天气与窗口<br />
+　原状态 · 分段高 38dp 再内缩 3dp，选项填满内部并单行省略。天气高 42dp，窗口 42dp 方形。浅色卡底与分段直写色值。玻璃分支已有内容色。<br />
+　目标状态 · 按 KiyoriSegmentedPill 与 KiyoriGlassIconButton 分离视觉和 48dp 触区，用主题中性色保留不透明卡底。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 测选项上下缘、天气长按及窗口计数，回归首页横滑、隐藏 AI 层与焦点，浅深主题均检查<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L430">G04-01 · P2 · 快捷项管理器仍用原生开关和普通点击行</h3>
+<p id="L432">主壳 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L434"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L436"><strong>场景</strong>　负一屏 → 管理快捷工具、设置图标颜色</p>
+<p id="L438"><strong>操作步骤</strong>　1. 定位 负一屏 → 管理快捷工具、设置图标颜色<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L441"><strong>当前行为</strong>　打开行用 clickable，右侧 Switch，与菜单并列。颜色抽屉已用统一壳，内部仍直接 HorizontalDivider() 并写死中文选项。</p>
+<p id="L443"><strong>预期行为</strong>　点击开关不打开工具，拖动取消不闪，保存中不重复提交，颜色选中只播一次</p>
+<p id="L445"><strong>影响</strong>　按压、分隔及翻译随入口变化。</p>
+<p id="L447"><strong>证据</strong>　源码 · 打开行用 clickable，右侧 Switch，与菜单并列。颜色抽屉已用统一壳，内部仍直接 HorizontalDivider() 并写死中文选项。 · main 68fc7760d · 只读源码 · KiyoriMinusOneQuickToolsPage.kt L226、KiyoriMinusOnePage.kt L479、KiyoriMinusOnePage.kt L581</p>
+<p id="L449"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/shell/KiyoriMinusOneQuickToolsPage.kt:226-249 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriMinusOnePage.kt:479-495 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriMinusOnePage.kt:581-605 · cause</p>
+<p id="L453"><strong>修改建议</strong>　用 kiyoriTactileClickable、KiyoriSwitch、KiyoriListDivider，保留打开、固定、更多三个目标。</p>
+<p id="L455"><strong>验收标准</strong>　点击开关不打开工具，拖动取消不闪，保存中不重复提交，颜色选中只播一次</p>
+<p id="L457"><strong>未验证</strong>　verification_pending · 尚未执行 点击开关不打开工具，拖动取消不闪，保存中不重复提交，颜色选中只播一次</p>
+<p id="L459"><strong>界面与交互</strong>　页面 · 负一屏与文件入口<br />
+　路径 · 负一屏 → 管理快捷工具、设置图标颜色<br />
+　原状态 · 打开行用 clickable，右侧 Switch，与菜单并列。颜色抽屉已用统一壳，内部仍直接 HorizontalDivider() 并写死中文选项。<br />
+　目标状态 · 用 kiyoriTactileClickable、KiyoriSwitch、KiyoriListDivider，保留打开、固定、更多三个目标。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 点击开关不打开工具，拖动取消不闪，保存中不重复提交，颜色选中只播一次<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L469">G04-02 · P2 · 文件首页分组的显示开关绕开共享控件</h3>
+<p id="L471">主壳 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L473"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L475"><strong>场景</strong>　文件首页 → 管理条目</p>
+<p id="L477"><strong>操作步骤</strong>　1. 定位 文件首页 → 管理条目<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L480"><strong>当前行为</strong>　Switch 直接写 hidden 集合，禁用绑定 dragging。附近使用默认分隔，显示描述和移动菜单为中文。</p>
+<p id="L482"><strong>预期行为</strong>　拖动禁用切换，操作一次只更新对应分组，长路径不挤掉菜单</p>
+<p id="L484"><strong>影响</strong>　相同置顶管理场景的状态和反馈缺少共同约束。</p>
+<p id="L486"><strong>证据</strong>　源码 · Switch 直接写 hidden 集合，禁用绑定 dragging。附近使用默认分隔，显示描述和移动菜单为中文。 · main 68fc7760d · 只读源码 · KiyoriFileHomeManager.kt L128、KiyoriFileHomeManager.kt L160</p>
+<p id="L488"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileHomeManager.kt:128-148 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileHomeManager.kt:160-167 · cause</p>
+<p id="L491"><strong>修改建议</strong>　用 KiyoriSwitch 和 KiyoriListDivider，保留拖拽门控、原偏好更新与独立菜单。</p>
+<p id="L493"><strong>验收标准</strong>　拖动禁用切换，操作一次只更新对应分组，长路径不挤掉菜单</p>
+<p id="L495"><strong>未验证</strong>　verification_pending · 尚未执行 拖动禁用切换，操作一次只更新对应分组，长路径不挤掉菜单</p>
+<p id="L497"><strong>界面与交互</strong>　页面 · 负一屏与文件入口<br />
+　路径 · 文件首页 → 管理条目<br />
+　原状态 · Switch 直接写 hidden 集合，禁用绑定 dragging。附近使用默认分隔，显示描述和移动菜单为中文。<br />
+　目标状态 · 用 KiyoriSwitch 和 KiyoriListDivider，保留拖拽门控、原偏好更新与独立菜单。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 拖动禁用切换，操作一次只更新对应分组，长路径不挤掉菜单<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L507">R01-01 · P1 · 阅读端把宿主 61–70 截为 60</h3>
+<p id="L509">阅读 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L511"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L513"><strong>场景</strong>　设置玻璃强度 → 进入阅读或接收新外观</p>
+<p id="L515"><strong>操作步骤</strong>　1. 定位 设置玻璃强度 → 进入阅读或接收新外观<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L518"><strong>当前行为</strong>　主协议范围 0–70，默认 42/18/16/20。阅读 accept 仍按 0–60 和 22/14/20/26 解码。完整快照也会丢高段，旧默认问题仅在缺字段时触发。</p>
+<p id="L520"><strong>预期行为</strong>　用 0/42/60/61/70、缺字段与乱序修订做跨库对拍，启动和广播得到相同结果</p>
+<p id="L522"><strong>影响</strong>　同一外观在两个进程得到不同参数。</p>
+<p id="L524"><strong>证据</strong>　源码 · 主协议范围 0–70，默认 42/18/16/20。阅读 accept 仍按 0–60 和 22/14/20/26 解码。完整快照也会丢高段，旧默认问题仅在缺字段时触发。 · main 68fc7760d · 只读源码 · ReaderDesign.kt L115、ReaderDesign.kt L252、ReaderDesign.kt L288</p>
+<p id="L526"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt:115-123 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt:252-264 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt:288-301 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriGlobalAppearance.kt:120-153 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriCrossProcessAppearance.kt:170-178 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriCrossProcessAppearance.kt:271-280 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:194-205 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:164-178 · related_logic</p>
+<p id="L535"><strong>修改建议</strong>　保持 Intent 键和 revision 规则，按 ReaderHostAppearance 统一默认值和范围，不反依赖 app。</p>
+<p id="L537"><strong>验收标准</strong>　用 0/42/60/61/70、缺字段与乱序修订做跨库对拍，启动和广播得到相同结果</p>
+<p id="L539"><strong>未验证</strong>　verification_pending · 尚未执行 用 0/42/60/61/70、缺字段与乱序修订做跨库对拍，启动和广播得到相同结果</p>
+<p id="L541"><strong>界面与交互</strong>　页面 · 外观协议与采样<br />
+　路径 · 设置玻璃强度 → 进入阅读或接收新外观<br />
+　原状态 · 主协议范围 0–70，默认 42/18/16/20。阅读 accept 仍按 0–60 和 22/14/20/26 解码。完整快照也会丢高段，旧默认问题仅在缺字段时触发。<br />
+　目标状态 · 保持 Intent 键和 revision 规则，按 ReaderHostAppearance 统一默认值和范围，不反依赖 app。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 用 0/42/60/61/70、缺字段与乱序修订做跨库对拍，启动和广播得到相同结果<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L551">R01-02 · P1 · 阅读顶栏与悬浮按钮没有使用省电标志</h3>
+<p id="L553">阅读 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L555"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L557"><strong>场景</strong>　阅读 → 书架、设置及悬浮操作</p>
+<p id="L559"><strong>操作步骤</strong>　1. 定位 阅读 → 书架、设置及悬浮操作<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L562"><strong>当前行为</strong>　标志已解码。阅读自绘顶栏仅查开关、减少透明、API 与 backdrop，直接 drawBackdrop。设置及首页还按本地条件采样。宿主底栏消费端另有省电检查。</p>
+<p id="L564"><strong>预期行为</strong>　模拟 API 32/33、运行中省电切换、策略关闭、减少透明，检查采样与绘制计数，退出后无监听残留</p>
+<p id="L566"><strong>影响</strong>　省电开启时顶栏可继续模糊，底栏即使停止实时绘制仍可能采样。</p>
+<p id="L568"><strong>证据</strong>　源码 · 标志已解码。阅读自绘顶栏仅查开关、减少透明、API 与 backdrop，直接 drawBackdrop。设置及首页还按本地条件采样。宿主底栏消费端另有省电检查。 · main 68fc7760d · 只读源码 · ReaderDesign.kt L179、KiyoriReaderChrome.kt L30、AppTheme.kt L31</p>
+<p id="L570"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt:179-190 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt:30-57 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/theme/AppTheme.kt:31-45 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/AppScaffold.kt:71-110 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/topbar/TopBarLiquidGlass.kt:28-56 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/topbar/TopBarLiquidGlass.kt:115-116 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/AppFloatingActionButton.kt:100-113 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/ReaderSettingsPage.kt:235-248 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/ReaderSettingsPage.kt:343-356 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/main/MainScreen.kt:286-293 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/main/MainScreen.kt:546-554 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/main/MainScreen.kt:697-702 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt:115-123 · related_logic<br />
+　libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt:288-296 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:92-99 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:167-185 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt:114-134 · cause</p>
+<p id="L588"><strong>修改建议</strong>　经 ReaderChrome 提供统一实时判定，生产者和消费者同门控，沿用现有微霜或普通按钮样式。</p>
+<p id="L590"><strong>验收标准</strong>　模拟 API 32/33、运行中省电切换、策略关闭、减少透明，检查采样与绘制计数，退出后无监听残留</p>
+<p id="L592"><strong>未验证</strong>　verification_pending · 尚未执行 模拟 API 32/33、运行中省电切换、策略关闭、减少透明，检查采样与绘制计数，退出后无监听残留</p>
+<p id="L594"><strong>界面与交互</strong>　页面 · 外观协议与采样<br />
+　路径 · 阅读 → 书架、设置及悬浮操作<br />
+　原状态 · 标志已解码。阅读自绘顶栏仅查开关、减少透明、API 与 backdrop，直接 drawBackdrop。设置及首页还按本地条件采样。宿主底栏消费端另有省电检查。<br />
+　目标状态 · 经 ReaderChrome 提供统一实时判定，生产者和消费者同门控，沿用现有微霜或普通按钮样式。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 模拟 API 32/33、运行中省电切换、策略关闭、减少透明，检查采样与绘制计数，退出后无监听残留<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L604">R02-01 · P2 · 正文固定菜单仍挂载通用采样层</h3>
+<p id="L606">阅读 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L608"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L610"><strong>场景</strong>　阅读正文 → 开关菜单与投屏面板</p>
+<p id="L612"><strong>操作步骤</strong>　1. 定位 阅读正文 → 开关菜单与投屏面板<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L615"><strong>当前行为</strong>　菜单已通过 fixedReaderChrome 关闭旧玻璃，路由仍创建 menuBackdrop 并在正文挂 layerBackdrop。CastSheetVisuals 也接收该层。</p>
+<p id="L617"><strong>预期行为</strong>　普通翻页和菜单不采样，投屏面板按需接入，关闭后释放且旧阅读偏好保持</p>
+<p id="L619"><strong>影响</strong>　无消费者时可能多录制正文，不能直接删除投屏所需源。</p>
+<p id="L621"><strong>证据</strong>　源码 · 菜单已通过 fixedReaderChrome 关闭旧玻璃，路由仍创建 menuBackdrop 并在正文挂 layerBackdrop。CastSheetVisuals 也接收该层。 · main 68fc7760d · 只读源码 · ReadBookRouteScreen.kt L214、ReadBookRouteScreen.kt L727、ReadBookRouteScreen.kt L829</p>
+<p id="L623"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt:214-221 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt:727-735 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt:829-844 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt:867-875 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookMenuBar.kt:91-92 · related_logic<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookMenuBar.kt:194-205 · related_logic<br />
+　docs/doc-src/contracts/legado_md3_reading.md:89-96 · contract</p>
+<p id="L631"><strong>修改建议</strong>　保留实色主菜单，以投屏等实际消费者与效果策略共同决定挂载。</p>
+<p id="L633"><strong>验收标准</strong>　普通翻页和菜单不采样，投屏面板按需接入，关闭后释放且旧阅读偏好保持</p>
+<p id="L635"><strong>未验证</strong>　verification_pending · 尚未执行 普通翻页和菜单不采样，投屏面板按需接入，关闭后释放且旧阅读偏好保持</p>
+<p id="L637"><strong>界面与交互</strong>　页面 · 正文与管理页<br />
+　路径 · 阅读正文 → 开关菜单与投屏面板<br />
+　原状态 · 菜单已通过 fixedReaderChrome 关闭旧玻璃，路由仍创建 menuBackdrop 并在正文挂 layerBackdrop。CastSheetVisuals 也接收该层。<br />
+　目标状态 · 保留实色主菜单，以投屏等实际消费者与效果策略共同决定挂载。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 普通翻页和菜单不采样，投屏面板按需接入，关闭后释放且旧阅读偏好保持<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L647">R02-02 · P2 · 正文样式四选项未启用已有滚动能力</h3>
+<p id="L649">阅读 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L651"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L653"><strong>场景</strong>　正文菜单 → 样式</p>
+<p id="L655"><strong>操作步骤</strong>　1. 定位 正文菜单 → 样式<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L658"><strong>当前行为</strong>　四标题两侧留 16dp，调用未传 scrollable，默认等权，最小高度 32dp、单行省略。</p>
+<p id="L660"><strong>预期行为</strong>　大字与长译文下选中项自动可见，信息与更多子路由返回恢复原页</p>
+<p id="L662"><strong>影响</strong>　长译名在 280dp 可能难以区分。</p>
+<p id="L664"><strong>证据</strong>　源码 · 四标题两侧留 16dp，调用未传 scrollable，默认等权，最小高度 32dp、单行省略。 · main 68fc7760d · 只读源码 · ReadStyleSheet.kt L57、CardTabRow.kt L52、CardTabRow.kt L143</p>
+<p id="L666"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/ui/book/read/sheet/ReadStyleSheet.kt:57-86 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/tabRow/CardTabRow.kt:52-76 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/tabRow/CardTabRow.kt:143-176 · cause</p>
+<p id="L670"><strong>修改建议</strong>　按实际文字宽度启用 CardTabRow 已有滚动分支，参照 KiyoriFilterStrip 保留 48dp 交互槽。</p>
+<p id="L672"><strong>验收标准</strong>　大字与长译文下选中项自动可见，信息与更多子路由返回恢复原页</p>
+<p id="L674"><strong>未验证</strong>　verification_pending · 尚未执行 大字与长译文下选中项自动可见，信息与更多子路由返回恢复原页</p>
+<p id="L676"><strong>界面与交互</strong>　页面 · 正文与管理页<br />
+　路径 · 正文菜单 → 样式<br />
+　原状态 · 四标题两侧留 16dp，调用未传 scrollable，默认等权，最小高度 32dp、单行省略。<br />
+　目标状态 · 按实际文字宽度启用 CardTabRow 已有滚动分支，参照 KiyoriFilterStrip 保留 48dp 交互槽。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 大字与长译文下选中项自动可见，信息与更多子路由返回恢复原页<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L686">R02-03 · P3 · 书源分组仍裁为旧 12dp</h3>
+<p id="L688">阅读 · 体验 · 轻微 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L690"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L692"><strong>场景</strong>　阅读 → 书源管理 → 分组筛选</p>
+<p id="L694"><strong>操作步骤</strong>　1. 定位 阅读 → 书源管理 → 分组筛选<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L697"><strong>当前行为</strong>　GroupFilterItem 已有 48dp 和 RadioButton 语义，裁形固定 12dp，阅读控制卡令牌为 14dp。</p>
+<p id="L699"><strong>预期行为</strong>　比较不同角倍率下分组和发现行的轮廓，复测选中与清除</p>
+<p id="L701"><strong>影响</strong>　嵌入筛选无法随宿主圆角调整。</p>
+<p id="L703"><strong>证据</strong>　源码 · GroupFilterItem 已有 48dp 和 RadioButton 语义，裁形固定 12dp，阅读控制卡令牌为 14dp。 · main 68fc7760d · 只读源码 · BookSourceScreen.kt L975、BookSourceScreen.kt L1006、ReaderMistChrome.kt L24</p>
+<p id="L705"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/ui/book/source/manage/BookSourceScreen.kt:975-986 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/source/manage/BookSourceScreen.kt:1006-1028 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/theme/ReaderMistChrome.kt:24-26 · related_logic</p>
+<p id="L709"><strong>修改建议</strong>　沿用 ReaderMistDimensions.controlCardRadius 和阅读缩放函数，保持现有单选语义。</p>
+<p id="L711"><strong>验收标准</strong>　比较不同角倍率下分组和发现行的轮廓，复测选中与清除</p>
+<p id="L713"><strong>未验证</strong>　verification_pending · 尚未执行 比较不同角倍率下分组和发现行的轮廓，复测选中与清除</p>
+<p id="L715"><strong>界面与交互</strong>　页面 · 正文与管理页<br />
+　路径 · 阅读 → 书源管理 → 分组筛选<br />
+　原状态 · GroupFilterItem 已有 48dp 和 RadioButton 语义，裁形固定 12dp，阅读控制卡令牌为 14dp。<br />
+　目标状态 · 沿用 ReaderMistDimensions.controlCardRadius 和阅读缩放函数，保持现有单选语义。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 比较不同角倍率下分组和发现行的轮廓，复测选中与清除<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L725">R02-04 · P2 · 书籍详情的作者与来源紧邻且没有统一热区</h3>
+<p id="L727">阅读 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L729"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L731"><strong>场景</strong>　书籍详情 → 作者或来源</p>
+<p id="L733"><strong>操作步骤</strong>　1. 定位 书籍详情 → 作者或来源<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L736"><strong>当前行为</strong>　作者把短按与长按挂在文本上，下面来源 Box 只声明 32dp 最小高度。</p>
+<p id="L738"><strong>预期行为</strong>　分别点两行交界与长按作者，回调互斥，锁定态不泄露被遮信息</p>
+<p id="L740"><strong>影响</strong>　相邻文字操作可能竞争隐式扩展区。</p>
+<p id="L742"><strong>证据</strong>　源码 · 作者把短按与长按挂在文本上，下面来源 Box 只声明 32dp 最小高度。 · main 68fc7760d · 只读源码 · BookInfoHeaderComponents.kt L694</p>
+<p id="L744"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/ui/book/info/BookInfoHeaderComponents.kt:694-715 · cause</p>
+<p id="L746"><strong>修改建议</strong>　保留动态色和私密遮罩，按 KiyoriListRow 的目标间距为两行独立留位，补长按说明。</p>
+<p id="L748"><strong>验收标准</strong>　分别点两行交界与长按作者，回调互斥，锁定态不泄露被遮信息</p>
+<p id="L750"><strong>未验证</strong>　verification_pending · 尚未执行 分别点两行交界与长按作者，回调互斥，锁定态不泄露被遮信息</p>
+<p id="L752"><strong>界面与交互</strong>　页面 · 正文与管理页<br />
+　路径 · 书籍详情 → 作者或来源<br />
+　原状态 · 作者把短按与长按挂在文本上，下面来源 Box 只声明 32dp 最小高度。<br />
+　目标状态 · 保留动态色和私密遮罩，按 KiyoriListRow 的目标间距为两行独立留位，补长按说明。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 分别点两行交界与长按作者，回调互斥，锁定态不泄露被遮信息<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L762">R02-05 · P2 · 内容质量筛选仍用三块原生填充输入框</h3>
+<p id="L764">阅读 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L766"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L768"><strong>场景</strong>　阅读 → 搜索 → 内容质量</p>
+<p id="L770"><strong>操作步骤</strong>　1. 定位 阅读 → 搜索 → 内容质量<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L773"><strong>当前行为</strong>　章节、关键词、跳过字数均为 Material3 TextField，有标签和说明，未采用阅读晨雾字段层级。</p>
+<p id="L775"><strong>预期行为</strong>　逐项输入后滚动、切换键盘和启动任务，说明与禁用状态完整可达</p>
+<p id="L777"><strong>影响</strong>　深层表单的容器和焦点反馈与搜索入口分离。</p>
+<p id="L779"><strong>证据</strong>　源码 · 章节、关键词、跳过字数均为 Material3 TextField，有标签和说明，未采用阅读晨雾字段层级。 · main 68fc7760d · 只读源码 · SearchScreen.kt L33、SearchScreen.kt L868</p>
+<p id="L781"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/ui/book/search/SearchScreen.kt:33-33 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/search/SearchScreen.kt:868-903 · cause</p>
+<p id="L784"><strong>修改建议</strong>　用阅读本地字段封装对齐 KiyoriOutlinedTextField 的形状、颜色与辅助文本，保留 SearchIntent。</p>
+<p id="L786"><strong>验收标准</strong>　逐项输入后滚动、切换键盘和启动任务，说明与禁用状态完整可达</p>
+<p id="L788"><strong>未验证</strong>　verification_pending · 尚未执行 逐项输入后滚动、切换键盘和启动任务，说明与禁用状态完整可达</p>
+<p id="L790"><strong>界面与交互</strong>　页面 · 正文与管理页<br />
+　路径 · 阅读 → 搜索 → 内容质量<br />
+　原状态 · 章节、关键词、跳过字数均为 Material3 TextField，有标签和说明，未采用阅读晨雾字段层级。<br />
+　目标状态 · 用阅读本地字段封装对齐 KiyoriOutlinedTextField 的形状、颜色与辅助文本，保留 SearchIntent。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 逐项输入后滚动、切换键盘和启动任务，说明与禁用状态完整可达<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L800">R02-06 · P2 · 内部聊天回到底部按钮关闭了最小尺寸约束</h3>
+<p id="L802">阅读 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L804"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L806"><strong>场景</strong>　阅读内部 AI 会话 → 上翻消息</p>
+<p id="L808"><strong>操作步骤</strong>　1. 定位 阅读内部 AI 会话 → 上翻消息<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L811"><strong>当前行为</strong>　SmallPlainButton 接受 36dp 外框且关闭 SeriesButton 最小交互尺寸约束，已有资源描述。</p>
+<p id="L813"><strong>预期行为</strong>　分别验证内部与宿主入口，滚动后单击只触发一次追尾，流式更新不抢焦点</p>
+<p id="L815"><strong>影响</strong>　内部实现如被使用，图标目标可能偏小。宿主聊天另有入口。</p>
+<p id="L817"><strong>证据</strong>　源码 · SmallPlainButton 接受 36dp 外框且关闭 SeriesButton 最小交互尺寸约束，已有资源描述。 · main 68fc7760d · 只读源码 · AiChatScreen.kt L449、SmallPlainButton.kt L17</p>
+<p id="L819"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/ui/ai/chat/AiChatScreen.kt:449-478 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/button/series/SmallPlainButton.kt:17-37 · cause</p>
+<p id="L822"><strong>修改建议</strong>　按 KiyoriGlassIconButton 保留 36dp 视觉与 48dp 外槽，先确认嵌入路由可达性。</p>
+<p id="L824"><strong>验收标准</strong>　分别验证内部与宿主入口，滚动后单击只触发一次追尾，流式更新不抢焦点</p>
+<p id="L826"><strong>未验证</strong>　verification_pending · 尚未执行 分别验证内部与宿主入口，滚动后单击只触发一次追尾，流式更新不抢焦点</p>
+<p id="L828"><strong>界面与交互</strong>　页面 · 正文与管理页<br />
+　路径 · 阅读内部 AI 会话 → 上翻消息<br />
+　原状态 · SmallPlainButton 接受 36dp 外框且关闭 SeriesButton 最小交互尺寸约束，已有资源描述。<br />
+　目标状态 · 按 KiyoriGlassIconButton 保留 36dp 视觉与 48dp 外槽，先确认嵌入路由可达性。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 分别验证内部与宿主入口，滚动后单击只触发一次追尾，流式更新不抢焦点<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L838">R01-03 · P2 · 旧书源弹层用系统夜间标志选择玻璃色</h3>
+<p id="L840">阅读 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L842"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L844"><strong>场景</strong>　阅读 → 传统底部窗口</p>
+<p id="L846"><strong>操作步骤</strong>　1. 定位 阅读 → 传统底部窗口<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L849"><strong>当前行为</strong>　styleLegacySheet 从 resources.uiMode 推导深浅并用默认 mist，Compose 主题按宿主快照解析，传统拉柄高度占位 28dp。</p>
+<p id="L851"><strong>预期行为</strong>　亮系统深应用和反向各开一次旧窗口，检查背景、拉柄触区与返回</p>
+<p id="L853"><strong>影响</strong>　强制深色与系统相反时可能异色，需核对窗口 Context 是否已覆盖。</p>
+<p id="L855"><strong>证据</strong>　源码 · styleLegacySheet 从 resources.uiMode 推导深浅并用默认 mist，Compose 主题按宿主快照解析，传统拉柄高度占位 28dp。 · main 68fc7760d · 只读源码 · KiyoriReaderChrome.kt L30、KiyoriReaderChrome.kt L62、KiyoriReaderChrome.kt L88</p>
+<p id="L857"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt:30-45 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt:62-85 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt:88-110 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/base/BaseBottomSheetDialogFragment.kt:31-36 · related_logic<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/theme/AppTheme.kt:131-136 · related_logic<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/theme/AppTheme.kt:232-234 · related_logic</p>
+<p id="L864"><strong>修改建议</strong>　从同一 appearanceResolver 取实际极性与 sheet 角色，保留 BottomSheetBehavior 和脚本接口。</p>
+<p id="L866"><strong>验收标准</strong>　亮系统深应用和反向各开一次旧窗口，检查背景、拉柄触区与返回</p>
+<p id="L868"><strong>未验证</strong>　verification_pending · 尚未执行 亮系统深应用和反向各开一次旧窗口，检查背景、拉柄触区与返回</p>
+<p id="L870"><strong>界面与交互</strong>　页面 · 传统窗口<br />
+　路径 · 阅读 → 传统底部窗口<br />
+　原状态 · styleLegacySheet 从 resources.uiMode 推导深浅并用默认 mist，Compose 主题按宿主快照解析，传统拉柄高度占位 28dp。<br />
+　目标状态 · 从同一 appearanceResolver 取实际极性与 sheet 角色，保留 BottomSheetBehavior 和脚本接口。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 亮系统深应用和反向各开一次旧窗口，检查背景、拉柄触区与返回<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L880">W01-01 · P1 · 新建项目按钮不在首页的正文采样范围内</h3>
+<p id="L882">应用工坊 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L884"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L886"><strong>场景</strong>　工坊 → 项目 → 新建项目</p>
+<p id="L888"><strong>操作步骤</strong>　1. 定位 工坊 → 项目 → 新建项目<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L891"><strong>当前行为</strong>　ExtendedFab 在 Scaffold 独立槽中固定垫底 80dp。FloatingBackdropBox 只包内容和 overlay 内的底栏。该 FAB 取不到这个兄弟层。</p>
+<p id="L893"><strong>预期行为</strong>　滚动项目页时两者取得同一非空采样源，省电均停止采样，非项目页不显示新建</p>
+<p id="L895"><strong>影响</strong>　没有其他提供者时只走微霜，滚动时底栏与新建按钮材质分离。</p>
+<p id="L897"><strong>证据</strong>　源码 · ExtendedFab 在 Scaffold 独立槽中固定垫底 80dp。FloatingBackdropBox 只包内容和 overlay 内的底栏。该 FAB 取不到这个兄弟层。 · main 68fc7760d · 只读源码 · HomeScreen.kt L441、HomeScreen.kt L580、WtaScaffold.kt L68</p>
+<p id="L899"><strong>位置</strong>　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:441-474 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:580-590 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaScaffold.kt:68-113 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt:281-302 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt:364-376 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshPrimitives.kt:501-518 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:172-185 · related_logic</p>
+<p id="L907"><strong>修改建议</strong>　把按钮与底栏并置到 WebToAppDesign.FloatingBackdropBox 的 overlay，按实测底栏高度留位，不把消费者录入自身。</p>
+<p id="L909"><strong>验收标准</strong>　滚动项目页时两者取得同一非空采样源，省电均停止采样，非项目页不显示新建</p>
+<p id="L911"><strong>未验证</strong>　verification_pending · 尚未执行 滚动项目页时两者取得同一非空采样源，省电均停止采样，非项目页不显示新建</p>
+<p id="L913"><strong>界面与交互</strong>　页面 · 首页与宿主桥<br />
+　路径 · 工坊 → 项目 → 新建项目<br />
+　原状态 · ExtendedFab 在 Scaffold 独立槽中固定垫底 80dp。FloatingBackdropBox 只包内容和 overlay 内的底栏。该 FAB 取不到这个兄弟层。<br />
+　目标状态 · 把按钮与底栏并置到 WebToAppDesign.FloatingBackdropBox 的 overlay，按实测底栏高度留位，不把消费者录入自身。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 滚动项目页时两者取得同一非空采样源，省电均停止采样，非项目页不显示新建<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L923">W01-02 · P1 · 工坊首页底部安全区可能消费两次</h3>
+<p id="L925">应用工坊 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L927"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L929"><strong>场景</strong>　工坊 → 首页 → 三键导航</p>
+<p id="L931"><strong>操作步骤</strong>　1. 定位 工坊 → 首页 → 三键导航<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L934"><strong>当前行为</strong>　WtaScreen 在内容 Box 应用 Scaffold padding 后传零，未同时消费 inset。内容内宿主胶囊默认又加 navigationBars。</p>
+<p id="L936"><strong>预期行为</strong>　注入 0/24/48dp 底栏，量胶囊离安全区底边差值恒定，横屏侧栏和 IME 不重复留白</p>
+<p id="L938"><strong>影响</strong>　若外层 padding 包含底部系统栏会抬高整条底栏，固定 FAB 偏移也随之失配。</p>
+<p id="L940"><strong>证据</strong>　源码 · WtaScreen 在内容 Box 应用 Scaffold padding 后传零，未同时消费 inset。内容内宿主胶囊默认又加 navigationBars。 · main 68fc7760d · 只读源码 · WtaScaffold.kt L71、HomeScreen.kt L369、HomeScreen.kt L579</p>
+<p id="L942"><strong>位置</strong>　libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaScaffold.kt:71-114 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:369-389 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:579-589 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt:294-302 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt:309-329 · related_logic</p>
+<p id="L948"><strong>修改建议</strong>　明确 Scaffold 与 overlay 的唯一 inset 所有者，在实加 padding 处消费，区分带 bottomBar 的子页。</p>
+<p id="L950"><strong>验收标准</strong>　注入 0/24/48dp 底栏，量胶囊离安全区底边差值恒定，横屏侧栏和 IME 不重复留白</p>
+<p id="L952"><strong>未验证</strong>　verification_pending · 尚未执行 注入 0/24/48dp 底栏，量胶囊离安全区底边差值恒定，横屏侧栏和 IME 不重复留白</p>
+<p id="L954"><strong>界面与交互</strong>　页面 · 首页与宿主桥<br />
+　路径 · 工坊 → 首页 → 三键导航<br />
+　原状态 · WtaScreen 在内容 Box 应用 Scaffold padding 后传零，未同时消费 inset。内容内宿主胶囊默认又加 navigationBars。<br />
+　目标状态 · 明确 Scaffold 与 overlay 的唯一 inset 所有者，在实加 padding 处消费，区分带 bottomBar 的子页。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 注入 0/24/48dp 底栏，量胶囊离安全区底边差值恒定，横屏侧栏和 IME 不重复留白<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L964">W01-03 · P2 · 工坊项目操作抽屉四项等宽且单行</h3>
+<p id="L966">应用工坊 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L968"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L970"><strong>场景</strong>　工坊 → 项目操作</p>
+<p id="L972"><strong>操作步骤</strong>　1. 定位 工坊 → 项目操作<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L975"><strong>当前行为</strong>　抽屉左右各 20dp，四按钮共用一排，间隔 8dp，文字单行省略。预览、打包、AI 协助及搜索清除说明直写中文。</p>
+<p id="L977"><strong>预期行为</strong>　七语种验证四项全名与顺序，点击预览、编辑分别保持对应项目，搜索清空后焦点可用</p>
+<p id="L979"><strong>影响</strong>　280dp 每项最多 54dp，减内边距后仅 42dp，长标题难辨。</p>
+<p id="L981"><strong>证据</strong>　源码 · 抽屉左右各 20dp，四按钮共用一排，间隔 8dp，文字单行省略。预览、打包、AI 协助及搜索清除说明直写中文。 · main 68fc7760d · 只读源码 · HomeScreen.kt L1991、HomeScreen.kt L2025、HomeScreen.kt L2059</p>
+<p id="L983"><strong>位置</strong>　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:1991-2006 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:2025-2047 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:2059-2078 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt:253-276 · related_logic</p>
+<p id="L988"><strong>修改建议</strong>　用 KiyoriActionIconStrip 的分组原则，窄屏两列或列表，标签和搜索说明走模块资源。</p>
+<p id="L990"><strong>验收标准</strong>　七语种验证四项全名与顺序，点击预览、编辑分别保持对应项目，搜索清空后焦点可用</p>
+<p id="L992"><strong>未验证</strong>　verification_pending · 尚未执行 七语种验证四项全名与顺序，点击预览、编辑分别保持对应项目，搜索清空后焦点可用</p>
+<p id="L994"><strong>界面与交互</strong>　页面 · 首页与宿主桥<br />
+　路径 · 工坊 → 项目操作<br />
+　原状态 · 抽屉左右各 20dp，四按钮共用一排，间隔 8dp，文字单行省略。预览、打包、AI 协助及搜索清除说明直写中文。<br />
+　目标状态 · 用 KiyoriActionIconStrip 的分组原则，窄屏两列或列表，标签和搜索说明走模块资源。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 七语种验证四项全名与顺序，点击预览、编辑分别保持对应项目，搜索清空后焦点可用<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1004">W02-01 · P1 · 构建主操作只获得其他按钮排完后的剩余宽度</h3>
+<p id="L1006">应用工坊 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L1008"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1010"><strong>场景</strong>　工坊 → 构建与应用导出 → 目标已安装</p>
+<p id="L1012"><strong>操作步骤</strong>　1. 定位 工坊 → 构建与应用导出 → 目标已安装<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1015"><strong>当前行为</strong>　实色底栏已有导航避让和半 dp 线，AAB 与打开在前，构建或安装为 weight(1f) 单行省略。签名摘要与状态按钮含中文。</p>
+<p id="L1017"><strong>预期行为</strong>　已安装与未安装、构建失败、取消中、可安装逐态测量，主操作完整且不可双击</p>
+<p id="L1019"><strong>影响</strong>　重新构建或安装等不同状态可能难以读全。</p>
+<p id="L1021"><strong>证据</strong>　源码 · 实色底栏已有导航避让和半 dp 线，AAB 与打开在前，构建或安装为 weight(1f) 单行省略。签名摘要与状态按钮含中文。 · main 68fc7760d · 只读源码 · BuildApkScreen.kt L428、BuildApkScreen.kt L468、BuildApkScreen.kt L623</p>
+<p id="L1023"><strong>位置</strong>　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt:428-435 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt:468-545 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt:623-631 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt:750-761 · cause<br />
+　docs/doc-src/contracts/webtoapp_packaging.md:13-21 · related_logic</p>
+<p id="L1029"><strong>修改建议</strong>　用 KiyoriPrimaryButton 同规格主行，窄屏将 AAB 和打开移入次行或操作抽屉，签名状态独立资源化。</p>
+<p id="L1031"><strong>验收标准</strong>　已安装与未安装、构建失败、取消中、可安装逐态测量，主操作完整且不可双击</p>
+<p id="L1033"><strong>未验证</strong>　verification_pending · 尚未执行 已安装与未安装、构建失败、取消中、可安装逐态测量，主操作完整且不可双击</p>
+<p id="L1035"><strong>界面与交互</strong>　页面 · 导出与签名<br />
+　路径 · 工坊 → 构建与应用导出 → 目标已安装<br />
+　原状态 · 实色底栏已有导航避让和半 dp 线，AAB 与打开在前，构建或安装为 weight(1f) 单行省略。签名摘要与状态按钮含中文。<br />
+　目标状态 · 用 KiyoriPrimaryButton 同规格主行，窄屏将 AAB 和打开移入次行或操作抽屉，签名状态独立资源化。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 已安装与未安装、构建失败、取消中、可安装逐态测量，主操作完整且不可双击<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1045">W02-02 · P1 · 三组签名显隐按钮没有名称且导入两字段联动</h3>
+<p id="L1047">应用工坊 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1049"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1051"><strong>场景</strong>　工坊 → 项目 APK 配置 → 自定义签名</p>
+<p id="L1053"><strong>操作步骤</strong>　1. 定位 工坊 → 项目 APK 配置 → 自定义签名<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1056"><strong>当前行为</strong>　导入、导出、创建密钥库的显隐 Icon 均传 null，IconButton 没有补名字。导入的库口令与可选密钥口令共同读取 passwordVisible。</p>
+<p id="L1058"><strong>预期行为</strong>　仅用虚拟输入验证三个入口均能按名称定位，切换一栏不改变另一栏，关闭重开回到遮蔽，语义不包含输入值</p>
+<p id="L1060"><strong>影响</strong>　用户难判断按钮的作用对象和当前状态，切换一个字段会同时显示另一个。</p>
+<p id="L1062"><strong>证据</strong>　源码 · 导入、导出、创建密钥库的显隐 Icon 均传 null，IconButton 没有补名字。导入的库口令与可选密钥口令共同读取 passwordVisible。 · main 68fc7760d · 只读源码 · CreateAppApkSection.kt L374、CreateAppApkSection.kt L633、CreateAppApkSection.kt L804</p>
+<p id="L1064"><strong>位置</strong>　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt:374-376 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt:633-651 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt:804-844 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt:939-955 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt:1247-1265 · cause</p>
+<p id="L1070"><strong>修改建议</strong>　采用本地化显示或隐藏动作与明确作用域，字段独立显隐，沿用 WtaAlertDialog 和原校验。</p>
+<p id="L1072"><strong>验收标准</strong>　仅用虚拟输入验证三个入口均能按名称定位，切换一栏不改变另一栏，关闭重开回到遮蔽，语义不包含输入值</p>
+<p id="L1074"><strong>未验证</strong>　verification_pending · 尚未执行 仅用虚拟输入验证三个入口均能按名称定位，切换一栏不改变另一栏，关闭重开回到遮蔽，语义不包含输入值</p>
+<p id="L1076"><strong>界面与交互</strong>　页面 · 导出与签名<br />
+　路径 · 工坊 → 项目 APK 配置 → 自定义签名<br />
+　原状态 · 导入、导出、创建密钥库的显隐 Icon 均传 null，IconButton 没有补名字。导入的库口令与可选密钥口令共同读取 passwordVisible。<br />
+　目标状态 · 采用本地化显示或隐藏动作与明确作用域，字段独立显隐，沿用 WtaAlertDialog 和原校验。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 仅用虚拟输入验证三个入口均能按名称定位，切换一栏不改变另一栏，关闭重开回到遮蔽，语义不包含输入值<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1086">W03-01 · P2 · 网页向导保存条仍用高投影双按钮</h3>
+<p id="L1088">应用工坊 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L1090"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1092"><strong>场景</strong>　工坊 → 创建网页应用 → 预览或保存</p>
+<p id="L1094"><strong>操作步骤</strong>　1. 定位 工坊 → 创建网页应用 → 预览或保存<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1097"><strong>当前行为</strong>　CreateAppBottomBar 采用 3dp 色调、6dp 阴影与两个等权原生按钮，仅显式导航栏留位。</p>
+<p id="L1099"><strong>预期行为</strong>　预览保存中、可保存、键盘打开时主次动作可见，返回先收键盘，内容底部只补一次</p>
+<p id="L1101"><strong>影响</strong>　长译名与输入法同屏时，底部可编辑空间、主次层级待核。</p>
+<p id="L1103"><strong>证据</strong>　源码 · CreateAppBottomBar 采用 3dp 色调、6dp 阴影与两个等权原生按钮，仅显式导航栏留位。 · main 68fc7760d · 只读源码 · CreateAppScreen.kt L252、CreateAppScreen.kt L854、WtaCreateFlowScaffold.kt L39</p>
+<p id="L1105"><strong>位置</strong>　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppScreen.kt:252-285 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppScreen.kt:854-901 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/create/WtaCreateFlowScaffold.kt:39-58 · related_logic</p>
+<p id="L1109"><strong>修改建议</strong>　按 KiyoriSurfaceTokens 的零色调与发丝线实现 Wta 底栏，按宽度换行，沿用现有忙碌状态。</p>
+<p id="L1111"><strong>验收标准</strong>　预览保存中、可保存、键盘打开时主次动作可见，返回先收键盘，内容底部只补一次</p>
+<p id="L1113"><strong>未验证</strong>　verification_pending · 尚未执行 预览保存中、可保存、键盘打开时主次动作可见，返回先收键盘，内容底部只补一次</p>
+<p id="L1115"><strong>界面与交互</strong>　页面 · 向导与预览<br />
+　路径 · 工坊 → 创建网页应用 → 预览或保存<br />
+　原状态 · CreateAppBottomBar 采用 3dp 色调、6dp 阴影与两个等权原生按钮，仅显式导航栏留位。<br />
+　目标状态 · 按 KiyoriSurfaceTokens 的零色调与发丝线实现 Wta 底栏，按宽度换行，沿用现有忙碌状态。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 预览保存中、可保存、键盘打开时主次动作可见，返回先收键盘，内容底部只补一次<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1125">W03-02 · P2 · 两种预览绕过工坊已安装的紧凑顶栏</h3>
+<p id="L1127">应用工坊 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1129"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1131"><strong>场景</strong>　工坊 → 离线包预览或 HTML 预览</p>
+<p id="L1133"><strong>操作步骤</strong>　1. 定位 工坊 → 离线包预览或 HTML 预览<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1136"><strong>当前行为</strong>　两处独立 Scaffold 直接置 TopAppBar，HTML 标题下单行 URL 与源码、刷新、工具动作竞争宽度。WtaTopBar 在宿主已安装时有专门分支。</p>
+<p id="L1138"><strong>预期行为</strong>　验证两层网页返回、缺件提示、刷新及窄屏工具菜单，不改预览进程和地址</p>
+<p id="L1140"><strong>影响</strong>　预览间导航样式不同，长 URL 的可读空间不稳定。</p>
+<p id="L1142"><strong>证据</strong>　源码 · 两处独立 Scaffold 直接置 TopAppBar，HTML 标题下单行 URL 与源码、刷新、工具动作竞争宽度。WtaTopBar 在宿主已安装时有专门分支。 · main 68fc7760d · 只读源码 · OfflinePackPreviewScreen.kt L54、HtmlPreviewActivity.kt L109、CreateOfflinePackScreen.kt L55</p>
+<p id="L1144"><strong>位置</strong>　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/OfflinePackPreviewScreen.kt:54-85 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/codepreview/HtmlPreviewActivity.kt:109-144 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateOfflinePackScreen.kt:55-60 · related_logic<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaScaffold.kt:174-187 · related_logic</p>
+<p id="L1149"><strong>修改建议</strong>　复用 WtaTopBar 到 CompactTopBar 的桥；保留离线 WebView 优先返回与保存，HTML 次操作可折叠。</p>
+<p id="L1151"><strong>验收标准</strong>　验证两层网页返回、缺件提示、刷新及窄屏工具菜单，不改预览进程和地址</p>
+<p id="L1153"><strong>未验证</strong>　verification_pending · 尚未执行 验证两层网页返回、缺件提示、刷新及窄屏工具菜单，不改预览进程和地址</p>
+<p id="L1155"><strong>界面与交互</strong>　页面 · 向导与预览<br />
+　路径 · 工坊 → 离线包预览或 HTML 预览<br />
+　原状态 · 两处独立 Scaffold 直接置 TopAppBar，HTML 标题下单行 URL 与源码、刷新、工具动作竞争宽度。WtaTopBar 在宿主已安装时有专门分支。<br />
+　目标状态 · 复用 WtaTopBar 到 CompactTopBar 的桥；保留离线 WebView 优先返回与保存，HTML 次操作可折叠。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 验证两层网页返回、缺件提示、刷新及窄屏工具菜单，不改预览进程和地址<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1165">W04-01 · P2 · 六处子面板仍直接构造 Material 底部弹层</h3>
+<p id="L1167">应用工坊 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1169"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1171"><strong>场景</strong>　工坊 → Agent 面板、图库设置、插件或长按菜单</p>
+<p id="L1173"><strong>操作步骤</strong>　1. 定位 工坊 → Agent 面板、图库设置、插件或长按菜单<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1176"><strong>当前行为</strong>　四文件分别有 1、1、2、2 个直接调用，插件详情固定 480dp，AgentPanel 有单独的 dismissEnabled 三向门控。</p>
+<p id="L1178"><strong>预期行为</strong>　逐个实例验证标题、可用高度、锁定时 Back/外点/拖动均不关闭，独立壳不依赖宿主</p>
+<p id="L1180"><strong>影响</strong>　面板几何、拖拽与返回分散，直接替换可能破坏锁定态。</p>
+<p id="L1182"><strong>证据</strong>　源码 · 四文件分别有 1、1、2、2 个直接调用，插件详情固定 480dp，AgentPanel 有单独的 dismissEnabled 三向门控。 · main 68fc7760d · 只读源码 · AgentPanel.kt L60、CreateGalleryAppScreen.kt L424、PluginSurface.kt L347</p>
+<p id="L1184"><strong>位置</strong>　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/agent/components/AgentPanel.kt:60-90 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateGalleryAppScreen.kt:424-440 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/plugin/PluginSurface.kt:347-365 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/plugin/PluginSurface.kt:694-703 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/LongPressMenu.kt:44-61 · cause<br />
+　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/LongPressMenu.kt:417-432 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt:65-69 · related_logic<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt:299-310 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt:239-250 · related_logic<br />
+　tools/webtoapp/integration.py:22-42 · related_logic<br />
+　tools/webtoapp/integration.py:258-274 · related_logic</p>
+<p id="L1196"><strong>修改建议</strong>　工作台内接 WebToAppDesign.ModalBottomDrawer；先补齐关闭门控契约，隔离或独立导出壳保留自有实现。</p>
+<p id="L1198"><strong>验收标准</strong>　逐个实例验证标题、可用高度、锁定时 Back/外点/拖动均不关闭，独立壳不依赖宿主</p>
+<p id="L1200"><strong>未验证</strong>　verification_pending · 尚未执行 逐个实例验证标题、可用高度、锁定时 Back/外点/拖动均不关闭，独立壳不依赖宿主</p>
+<p id="L1202"><strong>界面与交互</strong>　页面 · 子面板<br />
+　路径 · 工坊 → Agent 面板、图库设置、插件或长按菜单<br />
+　原状态 · 四文件分别有 1、1、2、2 个直接调用，插件详情固定 480dp，AgentPanel 有单独的 dismissEnabled 三向门控。<br />
+　目标状态 · 工作台内接 WebToAppDesign.ModalBottomDrawer；先补齐关闭门控契约，隔离或独立导出壳保留自有实现。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 逐个实例验证标题、可用高度、锁定时 Back/外点/拖动均不关闭，独立壳不依赖宿主<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1212">W05-01 · P2 · 工坊与阅读带回的 AI 顶栏使用不同底色</h3>
+<p id="L1214">跨入口 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1216"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1218"><strong>场景</strong>　工坊或阅读 → 宿主 AI 会话</p>
+<p id="L1220"><strong>操作步骤</strong>　1. 定位 工坊或阅读 → 宿主 AI 会话<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1223"><strong>当前行为</strong>　工坊以 surface 作常态与滚动底色，阅读用 mist.chromeFill。两处 TopAppBar 都有独立菜单和限宽 180dp 的会话副标题，已考虑安全区。</p>
+<p id="L1225"><strong>预期行为</strong>　两入口分别测试长标题、抽屉、键盘与返回来源，顶栏不重复占用状态栏</p>
+<p id="L1227"><strong>影响</strong>　从不同工具进入同一 AI 界面时顶栏层级和标题预算不同。</p>
+<p id="L1229"><strong>证据</strong>　源码 · 工坊以 surface 作常态与滚动底色，阅读用 mist.chromeFill。两处 TopAppBar 都有独立菜单和限宽 180dp 的会话副标题，已考虑安全区。 · main 68fc7760d · 只读源码 · WebToAppHostAiChatActivity.kt L240、WebToAppHostAiChatActivity.kt L259、ReaderHostAiChatActivity.kt L261</p>
+<p id="L1231"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/integration/webtoapp/WebToAppHostAiChatActivity.kt:240-241 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/webtoapp/WebToAppHostAiChatActivity.kt:259-326 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/reading/ReaderHostAiChatActivity.kt:261-320 · cause</p>
+<p id="L1235"><strong>修改建议</strong>　统一调用 KiyoriCompactTopBar 的导航及标题槽，保留各自抽屉、系统栏与 IME 所有者。</p>
+<p id="L1237"><strong>验收标准</strong>　两入口分别测试长标题、抽屉、键盘与返回来源，顶栏不重复占用状态栏</p>
+<p id="L1239"><strong>未验证</strong>　verification_pending · 尚未执行 两入口分别测试长标题、抽屉、键盘与返回来源，顶栏不重复占用状态栏</p>
+<p id="L1241"><strong>界面与交互</strong>　页面 · AI 桥顶栏<br />
+　路径 · 工坊或阅读 → 宿主 AI 会话<br />
+　原状态 · 工坊以 surface 作常态与滚动底色，阅读用 mist.chromeFill。两处 TopAppBar 都有独立菜单和限宽 180dp 的会话副标题，已考虑安全区。<br />
+　目标状态 · 统一调用 KiyoriCompactTopBar 的导航及标题槽，保留各自抽屉、系统栏与 IME 所有者。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 两入口分别测试长标题、抽屉、键盘与返回来源，顶栏不重复占用状态栏<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1251">N01-01 · P1 · 图片生成独立语言没有覆盖抽屉和设备面板</h3>
+<p id="L1253">图片生成 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1255"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1257"><strong>场景</strong>　图片生成 → 导航、搜索、设备信息</p>
+<p id="L1259"><strong>操作步骤</strong>　1. 定位 图片生成 → 导航、搜索、设备信息<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1262"><strong>当前行为</strong>　主题与 ModalSideDrawer 已接入。抽屉标题、三项快捷入口、搜索清除、菜单描述、设备状态和关闭说明仍直接用中文。</p>
+<p id="L1264"><strong>预期行为</strong>　仅切换图片生成语言，确认导航、清除、状态与关闭说明同步，宿主语言不变</p>
+<p id="L1266"><strong>影响</strong>　切换 Nightmare 独立语言时壳与内容可能显示不同语言。</p>
+<p id="L1268"><strong>证据</strong>　源码 · 主题与 ModalSideDrawer 已接入。抽屉标题、三项快捷入口、搜索清除、菜单描述、设备状态和关闭说明仍直接用中文。 · main 68fc7760d · 只读源码 · KiyoriImageGenerationChrome.kt L248、KiyoriImageGenerationChrome.kt L347、KiyoriImageGenerationChrome.kt L592</p>
+<p id="L1270"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:248-268 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:347-372 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:592-612 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:638-652 · cause<br />
+　docs/doc-src/architecture/nightmare_mobile.md:73-74 · contract<br />
+　docs/doc-src/architecture/nightmare_mobile.md:93-94 · contract<br />
+　tools/nightmare_mobile/ui_adaptation.py:210-219 · related_logic<br />
+　tools/nightmare_mobile/ui_adaptation.py:639-649 · related_logic</p>
+<p id="L1279"><strong>修改建议</strong>　从 Nightmare 当前语言 Context 解析资源，经现有 Chrome 接口传递，保留快捷入口计数和导航互斥。</p>
+<p id="L1281"><strong>验收标准</strong>　仅切换图片生成语言，确认导航、清除、状态与关闭说明同步，宿主语言不变</p>
+<p id="L1283"><strong>未验证</strong>　verification_pending · 尚未执行 仅切换图片生成语言，确认导航、清除、状态与关闭说明同步，宿主语言不变</p>
+<p id="L1285"><strong>界面与交互</strong>　页面 · 宿主壳<br />
+　路径 · 图片生成 → 导航、搜索、设备信息<br />
+　原状态 · 主题与 ModalSideDrawer 已接入。抽屉标题、三项快捷入口、搜索清除、菜单描述、设备状态和关闭说明仍直接用中文。<br />
+　目标状态 · 从 Nightmare 当前语言 Context 解析资源，经现有 Chrome 接口传递，保留快捷入口计数和导航互斥。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 仅切换图片生成语言，确认导航、清除、状态与关闭说明同步，宿主语言不变<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1295">N01-02 · P2 · 设置目录绕过共享行反馈和发丝线</h3>
+<p id="L1297">图片生成 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1299"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1301"><strong>场景</strong>　图片生成 → 设置分类</p>
+<p id="L1303"><strong>操作步骤</strong>　1. 定位 图片生成 → 设置分类<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1306"><strong>当前行为</strong>　五项中文说明与分类键手工映射。56dp Row 用 clickable，HorizontalDivider 只设色和缩进，设备分隔同样未传粗细。</p>
+<p id="L1308"><strong>预期行为</strong>　四类及五类配置分别验证标签、按压取消、减弱动效、返回分类后状态保持</p>
+<p id="L1310"><strong>影响</strong>　目录按压和分组线与宿主设置不同。</p>
+<p id="L1312"><strong>证据</strong>　源码 · 五项中文说明与分类键手工映射。56dp Row 用 clickable，HorizontalDivider 只设色和缩进，设备分隔同样未传粗细。 · main 68fc7760d · 只读源码 · KiyoriImageGenerationChrome.kt L527、KiyoriImageGenerationChrome.kt L579、KiyoriImageGenerationChrome.kt L674</p>
+<p id="L1314"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:527-574 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:579-588 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:674-679 · cause</p>
+<p id="L1318"><strong>修改建议</strong>　使用 KiyoriSettingsNavRow 及 KiyoriSettingsRowDivider，键和 SaveableStateProvider 保持原样。</p>
+<p id="L1320"><strong>验收标准</strong>　四类及五类配置分别验证标签、按压取消、减弱动效、返回分类后状态保持</p>
+<p id="L1322"><strong>未验证</strong>　verification_pending · 尚未执行 四类及五类配置分别验证标签、按压取消、减弱动效、返回分类后状态保持</p>
+<p id="L1324"><strong>界面与交互</strong>　页面 · 宿主壳<br />
+　路径 · 图片生成 → 设置分类<br />
+　原状态 · 五项中文说明与分类键手工映射。56dp Row 用 clickable，HorizontalDivider 只设色和缩进，设备分隔同样未传粗细。<br />
+　目标状态 · 使用 KiyoriSettingsNavRow 及 KiyoriSettingsRowDivider，键和 SaveableStateProvider 保持原样。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 四类及五类配置分别验证标签、按压取消、减弱动效、返回分类后状态保持<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1334">N01-03 · P2 · 日志导出说明未跟随模块语言</h3>
+<p id="L1336">图片生成 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1338"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1340"><strong>场景</strong>　图片生成 → 日志 → 导出完整记录</p>
+<p id="L1342"><strong>操作步骤</strong>　1. 定位 图片生成 → 日志 → 导出完整记录<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1345"><strong>当前行为</strong>　已有 NightmareAlertDialog 和滚动容器，错误筛选、重载、导出范围提醒、四种操作和关闭为中文字面量。</p>
+<p id="L1347"><strong>预期行为</strong>　空、错误筛选、加载和导出对话框的语义快照含四个不同名称，不实际外发</p>
+<p id="L1349"><strong>影响</strong>　用户在非中文模式下难以区分保存与分享范围。</p>
+<p id="L1351"><strong>证据</strong>　源码 · 已有 NightmareAlertDialog 和滚动容器，错误筛选、重载、导出范围提醒、四种操作和关闭为中文字面量。 · main 68fc7760d · 只读源码 · GenerationLogScreen.kt L221、GenerationLogScreen.kt L389、ImageGenerationDesign.kt L69</p>
+<p id="L1353"><strong>位置</strong>　libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogScreen.kt:221-254 · cause<br />
+　libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogScreen.kt:389-401 · cause<br />
+　libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/ImageGenerationDesign.kt:69-88 · related_logic</p>
+<p id="L1357"><strong>修改建议</strong>　保留日志数据、脱敏与分享流程，沿用原弹窗桥，给不同动作提供本地化标题和范围说明。</p>
+<p id="L1359"><strong>验收标准</strong>　空、错误筛选、加载和导出对话框的语义快照含四个不同名称，不实际外发</p>
+<p id="L1361"><strong>未验证</strong>　verification_pending · 尚未执行 空、错误筛选、加载和导出对话框的语义快照含四个不同名称，不实际外发</p>
+<p id="L1363"><strong>界面与交互</strong>　页面 · 宿主壳<br />
+　路径 · 图片生成 → 日志 → 导出完整记录<br />
+　原状态 · 已有 NightmareAlertDialog 和滚动容器，错误筛选、重载、导出范围提醒、四种操作和关闭为中文字面量。<br />
+　目标状态 · 保留日志数据、脱敏与分享流程，沿用原弹窗桥，给不同动作提供本地化标题和范围说明。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 空、错误筛选、加载和导出对话框的语义快照含四个不同名称，不实际外发<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1373">P01-01 · P1 · 独立播放器根只继承环境主题</h3>
+<p id="L1375">播放与悬浮 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L1377"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1379"><strong>场景</strong>　独立播放 → 请求小窗权限</p>
+<p id="L1381"><strong>操作步骤</strong>　1. 定位 独立播放 → 请求小窗权限<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1384"><strong>当前行为</strong>　setContent 直接进入 KiyoriBrowserTheme，未在此根注入 resolved，缺值取外层 MaterialTheme。授权提示单独使用 AlertDialog 和中文文案。:player 声明挂在 PlayerRuntimeService。</p>
+<p id="L1386"><strong>预期行为</strong>　冷启播放与应用内播放分别检查强制深浅、权限返回和更换请求，旧请求不继续</p>
+<p id="L1388"><strong>影响</strong>　独立提示可能不跟随自定义主题，不能把服务隔离误判为播放器 UI 单独进程。</p>
+<p id="L1390"><strong>证据</strong>　源码 · setContent 直接进入 KiyoriBrowserTheme，未在此根注入 resolved，缺值取外层 MaterialTheme。授权提示单独使用 AlertDialog 和中文文案。:player 声明挂在 PlayerRuntimeService。 · main 68fc7760d · 只读源码 · PlayerActivity.kt L85、KiyoriBrowserTheme.kt L10、AndroidManifest.xml L359</p>
+<p id="L1392"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/player/PlayerActivity.kt:85-111 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriBrowserTheme.kt:10-19 · related_logic<br />
+　apps/android/src/main/AndroidManifest.xml:359-375 · related_logic<br />
+　apps/android/src/main/AndroidManifest.xml:514-518 · related_logic</p>
+<p id="L1397"><strong>修改建议</strong>　在 Activity 根应用现有 KiyoriTheme，保留继承型浏览器主题，改 KiyoriAlertDialog，保持 requestId 校验和暗色视频层。</p>
+<p id="L1399"><strong>验收标准</strong>　冷启播放与应用内播放分别检查强制深浅、权限返回和更换请求，旧请求不继续</p>
+<p id="L1401"><strong>未验证</strong>　verification_pending · 尚未执行 冷启播放与应用内播放分别检查强制深浅、权限返回和更换请求，旧请求不继续</p>
+<p id="L1403"><strong>界面与交互</strong>　页面 · 播放窗口<br />
+　路径 · 独立播放 → 请求小窗权限<br />
+　原状态 · setContent 直接进入 KiyoriBrowserTheme，未在此根注入 resolved，缺值取外层 MaterialTheme。授权提示单独使用 AlertDialog 和中文文案。:player 声明挂在 PlayerRuntimeService。<br />
+　目标状态 · 在 Activity 根应用现有 KiyoriTheme，保留继承型浏览器主题，改 KiyoriAlertDialog，保持 requestId 校验和暗色视频层。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 冷启播放与应用内播放分别检查强制深浅、权限返回和更换请求，旧请求不继续<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1413">P01-02 · P1 · 小窗按窗口比例主动缩小触摸目标</h3>
+<p id="L1415">播放与悬浮 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1417"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1419"><strong>场景</strong>　播放 → 视频小窗 → 缩小并显示控制</p>
+<p id="L1421"><strong>操作步骤</strong>　1. 定位 播放 → 视频小窗 → 缩小并显示控制<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1424"><strong>当前行为</strong>　目标边长为 48×min(宽/360,高/202.5)，并重设 minimumTouchTargetSize。以 280×158dp 代入约 37.3dp。已有移动缩放语义，但控制名为固定中文。</p>
+<p id="L1426"><strong>预期行为</strong>　给定尺寸验证目标互不覆盖，拖动、快进、下一集和恢复可达，核实实际允许的最小窗口</p>
+<p id="L1428"><strong>影响</strong>　紧凑窗口可用空间不足，盲目放大还会抢进度或缩放柄。</p>
+<p id="L1430"><strong>证据</strong>　源码 · 目标边长为 48×min(宽/360,高/202.5)，并重设 minimumTouchTargetSize。以 280×158dp 代入约 37.3dp。已有移动缩放语义，但控制名为固定中文。 · main 68fc7760d · 只读源码 · PlayerFloatingWindow.kt L82、PlayerFloatingWindow.kt L103、PlayerFloatingWindow.kt L116</p>
+<p id="L1432"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/player/PlayerFloatingWindow.kt:82-94 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/player/PlayerFloatingWindow.kt:103-105 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/player/PlayerFloatingWindow.kt:116-141 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/player/PlayerFloatingWindow.kt:177-199 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/player/PlayerChrome.kt:278-286 · related_logic</p>
+<p id="L1438"><strong>修改建议</strong>　按宽高分档保留关闭、还原、暂停的独立 48dp 槽，次操作进可访问菜单并资源化。</p>
+<p id="L1440"><strong>验收标准</strong>　给定尺寸验证目标互不覆盖，拖动、快进、下一集和恢复可达，核实实际允许的最小窗口</p>
+<p id="L1442"><strong>未验证</strong>　verification_pending · 尚未执行 给定尺寸验证目标互不覆盖，拖动、快进、下一集和恢复可达，核实实际允许的最小窗口</p>
+<p id="L1444"><strong>界面与交互</strong>　页面 · 播放窗口<br />
+　路径 · 播放 → 视频小窗 → 缩小并显示控制<br />
+　原状态 · 目标边长为 48×min(宽/360,高/202.5)，并重设 minimumTouchTargetSize。以 280×158dp 代入约 37.3dp。已有移动缩放语义，但控制名为固定中文。<br />
+　目标状态 · 按宽高分档保留关闭、还原、暂停的独立 48dp 槽，次操作进可访问菜单并资源化。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 给定尺寸验证目标互不覆盖，拖动、快进、下一集和恢复可达，核实实际允许的最小窗口<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1454">P02-01 · P2 · 悬浮根缺少明确的默认前景色</h3>
+<p id="L1456">播放与悬浮 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L1458"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1460"><strong>场景</strong>　悬浮聊天 → 主窗口及状态指示</p>
+<p id="L1462"><strong>操作步骤</strong>　1. 定位 悬浮聊天 → 主窗口及状态指示<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1465"><strong>当前行为</strong>　两棵 ComposeView 传色板和字体，FloatingWindowTheme 只包 MaterialTheme，未像主主题显式提供 LocalContentColor。指示器另用 8dp Card。</p>
+<p id="L1467"><strong>预期行为</strong>　用深色快照在两个根挂无显色文本及图标探针，检查继承值和实际对比，显式媒体色不变</p>
+<p id="L1469"><strong>影响</strong>　依赖隐式前景的 Box 子树需检查，内层 Surface 或显式 tint 可消除风险，未证实黑字。</p>
+<p id="L1471"><strong>证据</strong>　源码 · 两棵 ComposeView 传色板和字体，FloatingWindowTheme 只包 MaterialTheme，未像主主题显式提供 LocalContentColor。指示器另用 8dp Card。 · main 68fc7760d · 只读源码 · FloatingWindowTheme.kt L16、FloatingWindowManager.kt L171、FloatingWindowManager.kt L367</p>
+<p id="L1473"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/floating/FloatingWindowTheme.kt:16-31 · cause<br />
+　apps/android/src/main/java/com/kiyori/platform/services/floating/FloatingWindowManager.kt:171-183 · cause<br />
+　apps/android/src/main/java/com/kiyori/platform/services/floating/FloatingWindowManager.kt:367-395 · cause<br />
+　apps/android/src/main/java/com/kiyori/platform/services/floating/FloatingWindowManager.kt:402-418 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriTheme.kt:36-48 · related_logic</p>
+<p id="L1479"><strong>修改建议</strong>　在服务主题投影 onBackground，卡面局部指定 onSurface 或对应容器色，沿用回调快照。</p>
+<p id="L1481"><strong>验收标准</strong>　用深色快照在两个根挂无显色文本及图标探针，检查继承值和实际对比，显式媒体色不变</p>
+<p id="L1483"><strong>未验证</strong>　verification_pending · 尚未执行 用深色快照在两个根挂无显色文本及图标探针，检查继承值和实际对比，显式媒体色不变</p>
+<p id="L1485"><strong>界面与交互</strong>　页面 · 服务窗口<br />
+　路径 · 悬浮聊天 → 主窗口及状态指示<br />
+　原状态 · 两棵 ComposeView 传色板和字体，FloatingWindowTheme 只包 MaterialTheme，未像主主题显式提供 LocalContentColor。指示器另用 8dp Card。<br />
+　目标状态 · 在服务主题投影 onBackground，卡面局部指定 onSurface 或对应容器色，沿用回调快照。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 用深色快照在两个根挂无显色文本及图标探针，检查继承值和实际对比，显式媒体色不变<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1495">P02-02 · P2 · 全屏语音的容器与消息色绕开主题包</h3>
+<p id="L1497">播放与悬浮 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1499"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1501"><strong>场景</strong>　悬浮 → 全屏语音和消息</p>
+<p id="L1503"><strong>操作步骤</strong>　1. 定位 悬浮 → 全屏语音和消息<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1506"><strong>当前行为</strong>　各自按 surface 亮度分支，并手写底、弱文、AI 和系统消息颜色。</p>
+<p id="L1508"><strong>预期行为</strong>　对浅、深、反色背景包检查消息、芯片和底栏成对前景，录音相位仍可辨</p>
+<p id="L1510"><strong>影响</strong>　同一主题包的中性阶在浮窗断开。</p>
+<p id="L1512"><strong>证据</strong>　源码 · 各自按 surface 亮度分支，并手写底、弱文、AI 和系统消息颜色。 · main 68fc7760d · 只读源码 · FloatingFullscreenScreen.kt L369、FloatingFullscreenScreen.kt L397、GlassyChip.kt L40</p>
+<p id="L1514"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/screen/FloatingFullscreenScreen.kt:369-373 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/screen/FloatingFullscreenScreen.kt:397-414 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/components/GlassyChip.kt:40-49 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/components/GlassyChip.kt:68-74 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/components/MessageDisplay.kt:81-90 · cause</p>
+<p id="L1520"><strong>修改建议</strong>　用 resolveKiyoriIsDarkSurface、晨雾层及语义色投影，保留波形、粒子和相位动画。</p>
+<p id="L1522"><strong>验收标准</strong>　对浅、深、反色背景包检查消息、芯片和底栏成对前景，录音相位仍可辨</p>
+<p id="L1524"><strong>未验证</strong>　verification_pending · 尚未执行 对浅、深、反色背景包检查消息、芯片和底栏成对前景，录音相位仍可辨</p>
+<p id="L1526"><strong>界面与交互</strong>　页面 · 服务窗口<br />
+　路径 · 悬浮 → 全屏语音和消息<br />
+　原状态 · 各自按 surface 亮度分支，并手写底、弱文、AI 和系统消息颜色。<br />
+　目标状态 · 用 resolveKiyoriIsDarkSurface、晨雾层及语义色投影，保留波形、粒子和相位动画。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 对浅、深、反色背景包检查消息、芯片和底栏成对前景，录音相位仍可辨<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1536">P03-01 · P2 · 崩溃窗口只跟随深浅两档</h3>
+<p id="L1538">诊断与外部 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L1540"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1542"><strong>场景</strong>　崩溃诊断 → 重启或返回</p>
+<p id="L1544"><strong>操作步骤</strong>　1. 定位 崩溃诊断 → 重启或返回<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1547"><strong>当前行为</strong>　工具主题读取明暗模式并用固定字形、形状。诊断页为单行 TopAppBar 和标准恢复按钮，已有滚动与宽屏字体分流。</p>
+<p id="L1549"><strong>预期行为</strong>　模拟加载、缺失、失败、就绪及播放器来源，2× 可重试、返回，恢复中不重复触发</p>
+<p id="L1551"><strong>影响</strong>　大字下标题易省略，诊断窗口与主界面层级分离。</p>
+<p id="L1553"><strong>证据</strong>　源码 · 工具主题读取明暗模式并用固定字形、形状。诊断页为单行 TopAppBar 和标准恢复按钮，已有滚动与宽屏字体分流。 · main 68fc7760d · 只读源码 · CrashReportScreen.kt L126、CrashReportScreen.kt L178、KiyoriUtilityTheme.kt L16</p>
+<p id="L1555"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/error/CrashReportScreen.kt:126-145 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/error/CrashReportScreen.kt:178-213 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/common/KiyoriUtilityTheme.kt:16-35 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/error/CrashReportActivity.kt:45-73 · related_logic<br />
+　apps/android/src/main/AndroidManifest.xml:467-474 · related_logic</p>
+<p id="L1561"><strong>修改建议</strong>　沿用轻量依赖，静态令牌配 KiyoriPrimaryButton 和可增高标题，避免为崩溃路径加载完整主题包。</p>
+<p id="L1563"><strong>验收标准</strong>　模拟加载、缺失、失败、就绪及播放器来源，2× 可重试、返回，恢复中不重复触发</p>
+<p id="L1565"><strong>未验证</strong>　verification_pending · 尚未执行 模拟加载、缺失、失败、就绪及播放器来源，2× 可重试、返回，恢复中不重复触发</p>
+<p id="L1567"><strong>界面与交互</strong>　页面 · 崩溃与救援<br />
+　路径 · 崩溃诊断 → 重启或返回<br />
+　原状态 · 工具主题读取明暗模式并用固定字形、形状。诊断页为单行 TopAppBar 和标准恢复按钮，已有滚动与宽屏字体分流。<br />
+　目标状态 · 沿用轻量依赖，静态令牌配 KiyoriPrimaryButton 和可增高标题，避免为崩溃路径加载完整主题包。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 模拟加载、缺失、失败、就绪及播放器来源，2× 可重试、返回，恢复中不重复触发<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1577">P03-02 · P3 · 救援页保留实色默认顶栏与独立卡片</h3>
+<p id="L1579">诊断与外部 · 体验 · 轻微 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1581"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1583"><strong>场景</strong>　数据救援 → 查询结果</p>
+<p id="L1585"><strong>操作步骤</strong>　1. 定位 数据救援 → 查询结果<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1588"><strong>当前行为</strong>　TopAppBar 固定 surface，RecoverySection 自组 Card，标题与结果行数直写中文。</p>
+<p id="L1590"><strong>预期行为</strong>　空数据和长结果下标题、操作与表格可达，不执行真实数据恢复</p>
+<p id="L1592"><strong>影响</strong>　恢复路径视觉与翻译覆盖不一致。</p>
+<p id="L1594"><strong>证据</strong>　源码 · TopAppBar 固定 surface，RecoverySection 自组 Card，标题与结果行数直写中文。 · main 68fc7760d · 只读源码 · DataRecoveryActivity.kt L103、DataRecoveryActivity.kt L322</p>
+<p id="L1596"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/recovery/DataRecoveryActivity.kt:103-120 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/recovery/DataRecoveryActivity.kt:322-346 · cause</p>
+<p id="L1599"><strong>修改建议</strong>　采用轻量 KiyoriFloatingTopBar 布局与 KiyoriGlassCard 静态层，保持表格双向滚动。</p>
+<p id="L1601"><strong>验收标准</strong>　空数据和长结果下标题、操作与表格可达，不执行真实数据恢复</p>
+<p id="L1603"><strong>未验证</strong>　verification_pending · 尚未执行 空数据和长结果下标题、操作与表格可达，不执行真实数据恢复</p>
+<p id="L1605"><strong>界面与交互</strong>　页面 · 崩溃与救援<br />
+　路径 · 数据救援 → 查询结果<br />
+　原状态 · TopAppBar 固定 surface，RecoverySection 自组 Card，标题与结果行数直写中文。<br />
+　目标状态 · 采用轻量 KiyoriFloatingTopBar 布局与 KiyoriGlassCard 静态层，保持表格双向滚动。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 空数据和长结果下标题、操作与表格可达，不执行真实数据恢复<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1615">P03-03 · P2 · 桌面组件选择缺少共享列表按压与横向安全区声明</h3>
+<p id="L1617">诊断与外部 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1619"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1621"><strong>场景</strong>　桌面组件 → 选择组件</p>
+<p id="L1623"><strong>操作步骤</strong>　1. 定位 桌面组件 → 选择组件<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1626"><strong>当前行为</strong>　顶栏仅传 statusBars，列表 Card 上直接 clickable，点击更新 selectedKey 并立即回调。</p>
+<p id="L1628"><strong>预期行为</strong>　侧切口下取消完整，空列表可退出，键盘选择一次只回传一个组件</p>
+<p id="L1630"><strong>影响</strong>　侧切口与键盘焦点表现待验，行触感与设置列表不同。</p>
+<p id="L1632"><strong>证据</strong>　源码 · 顶栏仅传 statusBars，列表 Card 上直接 clickable，点击更新 selectedKey 并立即回调。 · main 68fc7760d · 只读源码 · ToolPkgDesktopWidgetConfigActivity.kt L125、ToolPkgDesktopWidgetConfigActivity.kt L176</p>
+<p id="L1634"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/widget/ToolPkgDesktopWidgetConfigActivity.kt:125-141 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/widget/ToolPkgDesktopWidgetConfigActivity.kt:176-202 · cause</p>
+<p id="L1637"><strong>修改建议</strong>　采用 safeDrawing 顶部及横向边和 KiyoriListRow，保留取消与选择结果回传。</p>
+<p id="L1639"><strong>验收标准</strong>　侧切口下取消完整，空列表可退出，键盘选择一次只回传一个组件</p>
+<p id="L1641"><strong>未验证</strong>　verification_pending · 尚未执行 侧切口下取消完整，空列表可退出，键盘选择一次只回传一个组件</p>
+<p id="L1643"><strong>界面与交互</strong>　页面 · 崩溃与救援<br />
+　路径 · 桌面组件 → 选择组件<br />
+　原状态 · 顶栏仅传 statusBars，列表 Card 上直接 clickable，点击更新 selectedKey 并立即回调。<br />
+　目标状态 · 采用 safeDrawing 顶部及横向边和 KiyoriListRow，保留取消与选择结果回传。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 侧切口下取消完整，空列表可退出，键盘选择一次只回传一个组件<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1653">G05-01 · P1 · 两个共享行只有普通点击反馈</h3>
+<p id="L1655">设计系统 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1657"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1659"><strong>场景</strong>　共享列表与设置 → 点击或按住后滚动</p>
+<p id="L1661"><strong>操作步骤</strong>　1. 定位 共享列表与设置 → 点击或按住后滚动<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1664"><strong>当前行为</strong>　KiyoriListRow 创建交互源只传给 clickable 与 ripple，KiyoriSettingsNavRow 也直接 clickable。两者未在此处使用滚动延迟、按压缩放和焦点环。</p>
+<p id="L1666"><strong>预期行为</strong>　按下、滚动接管、键盘聚焦、禁用和减少动效分别断言，尾部开关不触发行导航</p>
+<p id="L1668"><strong>影响</strong>　页面即使改用共享行也不一定获得统一触感，外层另有反馈时还需防止双重缩放。</p>
+<p id="L1670"><strong>证据</strong>　源码 · KiyoriListRow 创建交互源只传给 clickable 与 ripple，KiyoriSettingsNavRow 也直接 clickable。两者未在此处使用滚动延迟、按压缩放和焦点环。 · main 68fc7760d · 只读源码 · KiyoriDshLayoutKit.kt L580、KiyoriDshLayoutKit.kt L662、KiyoriSettingsControls.kt L233</p>
+<p id="L1672"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:580-627 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:662-718 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsControls.kt:233-275 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriPressable.kt:109-121 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriPressable.kt:215-249 · related_logic</p>
+<p id="L1678"><strong>修改建议</strong>　按行轮廓使用 kiyoriTactileClickable 或同源按压实现，非交互行不加语义，尾控件独立。</p>
+<p id="L1680"><strong>验收标准</strong>　按下、滚动接管、键盘聚焦、禁用和减少动效分别断言，尾部开关不触发行导航</p>
+<p id="L1682"><strong>未验证</strong>　verification_pending · 尚未执行 按下、滚动接管、键盘聚焦、禁用和减少动效分别断言，尾部开关不触发行导航</p>
+<p id="L1684"><strong>界面与交互</strong>　页面 · 点击反馈与弹层<br />
+　路径 · 共享列表与设置 → 点击或按住后滚动<br />
+　原状态 · KiyoriListRow 创建交互源只传给 clickable 与 ripple，KiyoriSettingsNavRow 也直接 clickable。两者未在此处使用滚动延迟、按压缩放和焦点环。<br />
+　目标状态 · 按行轮廓使用 kiyoriTactileClickable 或同源按压实现，非交互行不加语义，尾控件独立。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 按下、滚动接管、键盘聚焦、禁用和减少动效分别断言，尾部开关不触发行导航<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1694">G05-02 · P2 · 共享弹层关闭槽仍按 44dp 排版</h3>
+<p id="L1696">设计系统 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1698"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1700"><strong>场景</strong>　弹层标题 → 关闭</p>
+<p id="L1702"><strong>操作步骤</strong>　1. 定位 弹层标题 → 关闭<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1705"><strong>当前行为</strong>　外 Box 44dp 并 clickable，内部圆 32dp；已有关闭说明。玻璃图标按钮外槽为 48dp。</p>
+<p id="L1707"><strong>预期行为</strong>　带多动作标题测关闭槽四角、相邻点击、RTL 和长标题，关闭只触发一次</p>
+<p id="L1709"><strong>影响</strong>　紧邻 actions 时可能依赖隐式热区扩展。</p>
+<p id="L1711"><strong>证据</strong>　源码 · 外 Box 44dp 并 clickable，内部圆 32dp；已有关闭说明。玻璃图标按钮外槽为 48dp。 · main 68fc7760d · 只读源码 · KiyoriDshControls.kt L1020、KiyoriDshControls.kt L1108、KiyoriDshPrimitives.kt L326</p>
+<p id="L1713"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:1020-1062 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:1108-1115 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshPrimitives.kt:326-342 · related_logic</p>
+<p id="L1717"><strong>修改建议</strong>　保持圆形视觉，将外槽对齐 48dp，校准标题末端留白。</p>
+<p id="L1719"><strong>验收标准</strong>　带多动作标题测关闭槽四角、相邻点击、RTL 和长标题，关闭只触发一次</p>
+<p id="L1721"><strong>未验证</strong>　verification_pending · 尚未执行 带多动作标题测关闭槽四角、相邻点击、RTL 和长标题，关闭只触发一次</p>
+<p id="L1723"><strong>界面与交互</strong>　页面 · 点击反馈与弹层<br />
+　路径 · 弹层标题 → 关闭<br />
+　原状态 · 外 Box 44dp 并 clickable，内部圆 32dp；已有关闭说明。玻璃图标按钮外槽为 48dp。<br />
+　目标状态 · 保持圆形视觉，将外槽对齐 48dp，校准标题末端留白。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 带多动作标题测关闭槽四角、相邻点击、RTL 和长标题，关闭只触发一次<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1733">A01-01 · P1 · 输入与消息采样计划未排除省电和减少透明</h3>
+<p id="L1735">AI 对话 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1737"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1739"><strong>场景</strong>　AI 对话 → 开启输入框或气泡玻璃</p>
+<p id="L1741"><strong>操作步骤</strong>　1. 定位 AI 对话 → 开启输入框或气泡玻璃<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1744"><strong>当前行为</strong>　计划接收 API 能力、私有开关、样式和遮挡，不接收省电或减少透明。绘制端会在上述模式停用实时效果。</p>
+<p id="L1746"><strong>预期行为</strong>　两聊天样式逐项切换省电、减少透明、遮挡和水波纹，检查两层创建与释放，无自采样</p>
+<p id="L1748"><strong>影响</strong>　可在消费端已停止实时绘制时继续记录背景和聊天视口，帧耗未测。</p>
+<p id="L1750"><strong>证据</strong>　源码 · 计划接收 API 能力、私有开关、样式和遮挡，不接收省电或减少透明。绘制端会在上述模式停用实时效果。 · main 68fc7760d · 只读源码 · AIChatScreen.kt L1132、AIChatScreen.kt L1207、AIChatScreen.kt L1267</p>
+<p id="L1752"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:1132-1168 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:1207-1209 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:1267-1271 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:3088-3139 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/KiyoriSharedComposerComponents.kt:217-235 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/KiyoriSharedComposerComponents.kt:248-268 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:167-185 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:273-295 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:270-295 · related_logic</p>
+<p id="L1762"><strong>修改建议</strong>　在 remember 外按聊天独立启用语义计算实时资格，纳入采样记忆键与纯函数。Modifier.liquidGlass 会强制 enabled，不能直接套用主壳总开关。分开核对 WaterGlass 门控与遮挡。</p>
+<p id="L1764"><strong>验收标准</strong>　两聊天样式逐项切换省电、减少透明、遮挡和水波纹，检查两层创建与释放，无自采样</p>
+<p id="L1766"><strong>未验证</strong>　verification_pending · 尚未执行 两聊天样式逐项切换省电、减少透明、遮挡和水波纹，检查两层创建与释放，无自采样</p>
+<p id="L1768"><strong>界面与交互</strong>　页面 · 对话 采样与输入<br />
+　路径 · AI 对话 → 开启输入框或气泡玻璃<br />
+　原状态 · 计划接收 API 能力、私有开关、样式和遮挡，不接收省电或减少透明。绘制端会在上述模式停用实时效果。<br />
+　目标状态 · 在 remember 外按聊天独立启用语义计算实时资格，纳入采样记忆键与纯函数。Modifier.liquidGlass 会强制 enabled，不能直接套用主壳总开关。分开核对 WaterGlass 门控与遮挡。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 两聊天样式逐项切换省电、减少透明、遮挡和水波纹，检查两层创建与释放，无自采样<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1778">A01-02 · P2 · 外部分享选择器叠加两层大边距</h3>
+<p id="L1780">AI 对话 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L1782"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1784"><strong>场景</strong>　分享文字或文件 → 选择会话</p>
+<p id="L1786"><strong>操作步骤</strong>　1. 定位 分享文字或文件 → 选择会话<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1789"><strong>当前行为</strong>　默认平台 Dialog 内外各加 24dp 水平边距，Surface 色调高度 6dp，另套带 16dp 内边的玻璃卡。已有滚动和高度上限。</p>
+<p id="L1791"><strong>预期行为</strong>　分别分享文字、单文件、多文件，取消不发送，选目标只消费一次，长名称可辨</p>
+<p id="L1793"><strong>影响</strong>　窄屏可用正文宽度进一步收缩，长会话名难辨。</p>
+<p id="L1795"><strong>证据</strong>　源码 · 默认平台 Dialog 内外各加 24dp 水平边距，Surface 色调高度 6dp，另套带 16dp 内边的玻璃卡。已有滚动和高度上限。 · main 68fc7760d · 只读源码 · SharedFileTargetDialog.kt L55、SharedFileTargetDialog.kt L97、SharedFileTargetDialog.kt L249</p>
+<p id="L1797"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/chat/components/SharedFileTargetDialog.kt:55-90 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/components/SharedFileTargetDialog.kt:97-124 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/components/SharedFileTargetDialog.kt:249-276 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:565-572 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/app/startup/KiyoriMainIntentDecoder.kt:125-132 · related_logic</p>
+<p id="L1803"><strong>修改建议</strong>　用 KiyoriModalBottomDrawer 配 KiyoriListRow 或等宽受控弹窗，保留取消与消费队列。</p>
+<p id="L1805"><strong>验收标准</strong>　分别分享文字、单文件、多文件，取消不发送，选目标只消费一次，长名称可辨</p>
+<p id="L1807"><strong>未验证</strong>　verification_pending · 尚未执行 分别分享文字、单文件、多文件，取消不发送，选目标只消费一次，长名称可辨</p>
+<p id="L1809"><strong>界面与交互</strong>　页面 · 对话 采样与输入<br />
+　路径 · 分享文字或文件 → 选择会话<br />
+　原状态 · 默认平台 Dialog 内外各加 24dp 水平边距，Surface 色调高度 6dp，另套带 16dp 内边的玻璃卡。已有滚动和高度上限。<br />
+　目标状态 · 用 KiyoriModalBottomDrawer 配 KiyoriListRow 或等宽受控弹窗，保留取消与消费队列。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 分别分享文字、单文件、多文件，取消不发送，选目标只消费一次，长名称可辨<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1819">A01-03 · P3 · 全屏输入仍自组标题和默认分隔</h3>
+<p id="L1821">AI 对话 · 体验 · 轻微 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1823"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1825"><strong>场景</strong>　AI 对话 → 全屏编辑</p>
+<p id="L1827"><strong>操作步骤</strong>　1. 定位 AI 对话 → 全屏编辑<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1830"><strong>当前行为</strong>　已处理 systemBars 与 IME，标题用手排 Row，HorizontalDivider 未定厚度，TextField 透明且有提及变换。</p>
+<p id="L1832"><strong>预期行为</strong>　输入法开合、提及选区、保存和关闭各回写一次，底边无额外空带</p>
+<p id="L1834"><strong>影响</strong>　编辑页面边界切换时标题和分隔线不同。</p>
+<p id="L1836"><strong>证据</strong>　源码 · 已处理 systemBars 与 IME，标题用手排 Row，HorizontalDivider 未定厚度，TextField 透明且有提及变换。 · main 68fc7760d · 只读源码 · FullscreenInputDialog.kt L51、FullscreenInputDialog.kt L110</p>
+<p id="L1838"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/chat/components/FullscreenInputDialog.kt:51-94 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/components/FullscreenInputDialog.kt:110-134 · cause</p>
+<p id="L1841"><strong>修改建议</strong>　用 KiyoriCompactTopBar 与共享发丝线，保留透明编辑器、选区和提及变换。</p>
+<p id="L1843"><strong>验收标准</strong>　输入法开合、提及选区、保存和关闭各回写一次，底边无额外空带</p>
+<p id="L1845"><strong>未验证</strong>　verification_pending · 尚未执行 输入法开合、提及选区、保存和关闭各回写一次，底边无额外空带</p>
+<p id="L1847"><strong>界面与交互</strong>　页面 · 对话 采样与输入<br />
+　路径 · AI 对话 → 全屏编辑<br />
+　原状态 · 已处理 systemBars 与 IME，标题用手排 Row，HorizontalDivider 未定厚度，TextField 透明且有提及变换。<br />
+　目标状态 · 用 KiyoriCompactTopBar 与共享发丝线，保留透明编辑器、选区和提及变换。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 输入法开合、提及选区、保存和关闭各回写一次，底边无额外空带<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1857">A02-01 · P2 · 变更页未绑定时两个操作都固定单行</h3>
+<p id="L1859">AI 对话 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L1861"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1863"><strong>场景</strong>　对话详情 → 变更 → 未绑定目录</p>
+<p id="L1865"><strong>操作步骤</strong>　1. 定位 对话详情 → 变更 → 未绑定目录<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1868"><strong>当前行为</strong>　两个回调同时可用时等权排列，两个中文目录动作均设单行省略，已有 busy 门控。</p>
+<p id="L1870"><strong>预期行为</strong>　两个回调齐全和各缺一个都可用，默认路径失败后可再次选择</p>
+<p id="L1872"><strong>影响</strong>　放大后可能无法读出默认和其他目录的差异。</p>
+<p id="L1874"><strong>证据</strong>　源码 · 两个回调同时可用时等权排列，两个中文目录动作均设单行省略，已有 busy 门控。 · main 68fc7760d · 只读源码 · ConversationChangesTab.kt L408</p>
+<p id="L1876"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:408-447 · cause</p>
+<p id="L1878"><strong>修改建议</strong>　空态按 KiyoriEmptyState 突出主操作，次操作窄屏下移，保留失败提示。</p>
+<p id="L1880"><strong>验收标准</strong>　两个回调齐全和各缺一个都可用，默认路径失败后可再次选择</p>
+<p id="L1882"><strong>未验证</strong>　verification_pending · 尚未执行 两个回调齐全和各缺一个都可用，默认路径失败后可再次选择</p>
+<p id="L1884"><strong>界面与交互</strong>　页面 · 对话 详情五页签<br />
+　路径 · 对话详情 → 变更 → 未绑定目录<br />
+　原状态 · 两个回调同时可用时等权排列，两个中文目录动作均设单行省略，已有 busy 门控。<br />
+　目标状态 · 空态按 KiyoriEmptyState 突出主操作，次操作窄屏下移，保留失败提示。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 两个回调齐全和各缺一个都可用，默认路径失败后可再次选择<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1894">A02-02 · P2 · 活跃编队摘要把三个指标挤在单行</h3>
+<p id="L1896">AI 对话 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L1898"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1900"><strong>场景</strong>　对话详情 → 编队 → 有活跃任务</p>
+<p id="L1902"><strong>操作步骤</strong>　1. 定位 对话详情 → 编队 → 有活跃任务<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1905"><strong>当前行为</strong>　图标、权重标题列、中止按钮和设置同排；并发、深度、事件数共用一行省略。</p>
+<p id="L1907"><strong>预期行为</strong>　0 与多成员、长数字、最大字号下指标分别可读，打开设置不触发中止</p>
+<p id="L1909"><strong>影响</strong>　活跃时可供读数的宽度更小，误将统计与危险操作混为一组。</p>
+<p id="L1911"><strong>证据</strong>　源码 · 图标、权重标题列、中止按钮和设置同排；并发、深度、事件数共用一行省略。 · main 68fc7760d · 只读源码 · ConversationSquadTab.kt L371</p>
+<p id="L1913"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationSquadTab.kt:371-426 · cause</p>
+<p id="L1915"><strong>修改建议</strong>　用 KiyoriCompactMetricBar 或换行 HeroStat 把指标移出标题行，保留二次确认。</p>
+<p id="L1917"><strong>验收标准</strong>　0 与多成员、长数字、最大字号下指标分别可读，打开设置不触发中止</p>
+<p id="L1919"><strong>未验证</strong>　verification_pending · 尚未执行 0 与多成员、长数字、最大字号下指标分别可读，打开设置不触发中止</p>
+<p id="L1921"><strong>界面与交互</strong>　页面 · 对话 详情五页签<br />
+　路径 · 对话详情 → 编队 → 有活跃任务<br />
+　原状态 · 图标、权重标题列、中止按钮和设置同排；并发、深度、事件数共用一行省略。<br />
+　目标状态 · 用 KiyoriCompactMetricBar 或换行 HeroStat 把指标移出标题行，保留二次确认。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 0 与多成员、长数字、最大字号下指标分别可读，打开设置不触发中止<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1931">A02-03 · P2 · 消息和审计工具条线宽及筛选资源未收口</h3>
+<p id="L1933">AI 对话 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1935"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1937"><strong>场景</strong>　对话详情 → 消息或审计</p>
+<p id="L1939"><strong>操作步骤</strong>　1. 定位 对话详情 → 消息或审计<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1942"><strong>当前行为</strong>　基础筛选走资源，压缩、分支、钩子、备注、系统直接中文。工具条及 Tab 分隔仅调颜色。五页签本身已有测宽和滚动。</p>
+<p id="L1944"><strong>预期行为</strong>　带所有事件类别切七语种，筛选计数和成员切换正确，五页签大字仍能滚动</p>
+<p id="L1946"><strong>影响</strong>　同一筛选行可能混用语言，分隔层级与卡片不同。</p>
+<p id="L1948"><strong>证据</strong>　源码 · 基础筛选走资源，压缩、分支、钩子、备注、系统直接中文。工具条及 Tab 分隔仅调颜色。五页签本身已有测宽和滚动。 · main 68fc7760d · 只读源码 · ConversationDetailsScreen.kt L170、ConversationDetailsScreen.kt L1085、ConversationDetailsScreen.kt L1238</p>
+<p id="L1950"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:170-180 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:1085-1104 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:1238-1248 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationMessages.kt:245-273 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceComponents.kt:526-554 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceComponents.kt:582-604 · related_logic</p>
+<p id="L1957"><strong>修改建议</strong>　保留现有横向筛选、搜索和成员作用域，按 KiyoriListDivider 统一线宽，资源化所有类别。</p>
+<p id="L1959"><strong>验收标准</strong>　带所有事件类别切七语种，筛选计数和成员切换正确，五页签大字仍能滚动</p>
+<p id="L1961"><strong>未验证</strong>　verification_pending · 尚未执行 带所有事件类别切七语种，筛选计数和成员切换正确，五页签大字仍能滚动</p>
+<p id="L1963"><strong>界面与交互</strong>　页面 · 对话 详情五页签<br />
+　路径 · 对话详情 → 消息或审计<br />
+　原状态 · 基础筛选走资源，压缩、分支、钩子、备注、系统直接中文。工具条及 Tab 分隔仅调颜色。五页签本身已有测宽和滚动。<br />
+　目标状态 · 保留现有横向筛选、搜索和成员作用域，按 KiyoriListDivider 统一线宽，资源化所有类别。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 带所有事件类别切七语种，筛选计数和成员切换正确，五页签大字仍能滚动<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L1973">A02-04 · P3 · 工作台重命名只有字段已统一</h3>
+<p id="L1975">AI 对话 · 体验 · 轻微 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L1977"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L1979"><strong>场景</strong>　对话详情 → 工作台 → 修改标题</p>
+<p id="L1981"><strong>操作步骤</strong>　1. 定位 对话详情 → 工作台 → 修改标题<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L1984"><strong>当前行为</strong>　弹窗和字段已经使用共享封装，保存仍使用实心 Button，取消用 TextButton。</p>
+<p id="L1986"><strong>预期行为</strong>　空白不可保存，相同标题不写入，忙态不能重复确认</p>
+<p id="L1988"><strong>影响</strong>　相同确认动作与其他对话框权重及忙态表现有差异。</p>
+<p id="L1990"><strong>证据</strong>　源码 · 弹窗和字段已经使用共享封装，保存仍使用实心 Button，取消用 TextButton。 · main 68fc7760d · 只读源码 · ConversationWorkbench.kt L396、KiyoriAlertDialog.kt L103</p>
+<p id="L1992"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt:396-431 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriAlertDialog.kt:103-133 · related_logic</p>
+<p id="L1995"><strong>修改建议</strong>　接 KiyoriDialogConfirmButton 与 KiyoriDialogDismissButton，保留去空格和 busy。</p>
+<p id="L1997"><strong>验收标准</strong>　空白不可保存，相同标题不写入，忙态不能重复确认</p>
+<p id="L1999"><strong>未验证</strong>　verification_pending · 尚未执行 空白不可保存，相同标题不写入，忙态不能重复确认</p>
+<p id="L2001"><strong>界面与交互</strong>　页面 · 对话 详情五页签<br />
+　路径 · 对话详情 → 工作台 → 修改标题<br />
+　原状态 · 弹窗和字段已经使用共享封装，保存仍使用实心 Button，取消用 TextButton。<br />
+　目标状态 · 接 KiyoriDialogConfirmButton 与 KiyoriDialogDismissButton，保留去空格和 busy。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 空白不可保存，相同标题不写入，忙态不能重复确认<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2011">A03-01 · P1 · 快捷路径加号没有可读操作名称</h3>
+<p id="L2013">AI 对话 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2015"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2017"><strong>场景</strong>　工作区 → 文件 → 添加目录</p>
+<p id="L2019"><strong>操作步骤</strong>　1. 定位 工作区 → 文件 → 添加目录<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2022"><strong>当前行为</strong>　加号发起 addSafLauncher，QuickPathChip 过滤加号文字，图标描述为 null，FilterChip 高度 36dp。</p>
+<p id="L2024"><strong>预期行为</strong>　语义树含唯一添加目录动作，取消选择不新增，书签长按与选中互斥</p>
+<p id="L2026"><strong>影响</strong>　仅图标动作缺失明确名称，普通路径也缺少外部 48dp 槽。</p>
+<p id="L2028"><strong>证据</strong>　源码 · 加号发起 addSafLauncher，QuickPathChip 过滤加号文字，图标描述为 null，FilterChip 高度 36dp。 · main 68fc7760d · 只读源码 · FileManager.kt L992、FileManager.kt L1171</p>
+<p id="L2030"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/FileManager.kt:992-1001 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/FileManager.kt:1171-1207 · cause</p>
+<p id="L2033"><strong>修改建议</strong>　加号独立用 KiyoriGlassIconButton 和资源名，路径用 KiyoriCapsuleChip，保留书签长按。</p>
+<p id="L2035"><strong>验收标准</strong>　语义树含唯一添加目录动作，取消选择不新增，书签长按与选中互斥</p>
+<p id="L2037"><strong>未验证</strong>　verification_pending · 尚未执行 语义树含唯一添加目录动作，取消选择不新增，书签长按与选中互斥</p>
+<p id="L2039"><strong>界面与交互</strong>　页面 · 对话 兼容工作区<br />
+　路径 · 工作区 → 文件 → 添加目录<br />
+　原状态 · 加号发起 addSafLauncher，QuickPathChip 过滤加号文字，图标描述为 null，FilterChip 高度 36dp。<br />
+　目标状态 · 加号独立用 KiyoriGlassIconButton 和资源名，路径用 KiyoriCapsuleChip，保留书签长按。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 语义树含唯一添加目录动作，取消选择不新增，书签长按与选中互斥<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2049">A03-02 · P2 · 工作区管理仍有四类原生弹窗及命令空卡</h3>
+<p id="L2051">AI 对话 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2053"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2055"><strong>场景</strong>　AI → 已绑定工作区 → 管理</p>
+<p id="L2057"><strong>操作步骤</strong>　1. 定位 AI → 已绑定工作区 → 管理<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2060"><strong>当前行为</strong>　解绑、改名、保存确认、恢复中直接 AlertDialog，改名用 OutlinedTextField，空命令和路径仍用 Card。</p>
+<p id="L2062"><strong>预期行为</strong>　四弹窗分别检查取消、确认、恢复中返回和错误，空命令仅一处提示</p>
+<p id="L2064"><strong>影响</strong>　兼容目录绕过共享弹窗、空态与表单。</p>
+<p id="L2066"><strong>证据</strong>　源码 · 解绑、改名、保存确认、恢复中直接 AlertDialog，改名用 OutlinedTextField，空命令和路径仍用 Card。 · main 68fc7760d · 只读源码 · WorkspaceManager.kt L1243、WorkspaceManager.kt L1279、WorkspaceManager.kt L1366</p>
+<p id="L2068"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:1243-1254 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:1279-1302 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:1366-1376 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:1421-1432 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:1843-1858 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:1887-1899 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceScreen.kt:37-48 · related_logic</p>
+<p id="L2076"><strong>修改建议</strong>　用 KiyoriAlertDialog、KiyoriOutlinedTextField、KiyoriEmptyState 与 KiyoriGlassCard，保留恢复锁。</p>
+<p id="L2078"><strong>验收标准</strong>　四弹窗分别检查取消、确认、恢复中返回和错误，空命令仅一处提示</p>
+<p id="L2080"><strong>未验证</strong>　verification_pending · 尚未执行 四弹窗分别检查取消、确认、恢复中返回和错误，空命令仅一处提示</p>
+<p id="L2082"><strong>界面与交互</strong>　页面 · 对话 兼容工作区<br />
+　路径 · AI → 已绑定工作区 → 管理<br />
+　原状态 · 解绑、改名、保存确认、恢复中直接 AlertDialog，改名用 OutlinedTextField，空命令和路径仍用 Card。<br />
+　目标状态 · 用 KiyoriAlertDialog、KiyoriOutlinedTextField、KiyoriEmptyState 与 KiyoriGlassCard，保留恢复锁。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 四弹窗分别检查取消、确认、恢复中返回和错误，空命令仅一处提示<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2092">B01-01 · P1 · 翻译条在语言选择之间只给互换 28dp</h3>
+<p id="L2094">浏览与文件 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L2096"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2098"><strong>场景</strong>　浏览器 → 网页翻译</p>
+<p id="L2100"><strong>操作步骤</strong>　1. 定位 浏览器 → 网页翻译<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2103"><strong>当前行为</strong>　同排两个语言锚、28dp 互换、最小高 34dp 的单行翻译按钮与 34dp 图标按钮，表面直接取 surface 并加 7dp 阴影。</p>
+<p id="L2105"><strong>预期行为</strong>　自动识别禁用互换，手动语言可互换，280dp 与 2× 还原、收起和设置不误触</p>
+<p id="L2107"><strong>影响</strong>　窄屏下相邻目标和进度文字争夺宽度。</p>
+<p id="L2109"><strong>证据</strong>　源码 · 同排两个语言锚、28dp 互换、最小高 34dp 的单行翻译按钮与 34dp 图标按钮，表面直接取 surface 并加 7dp 阴影。 · main 68fc7760d · 只读源码 · BrowserTranslationUi.kt L255</p>
+<p id="L2111"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/browser/BrowserTranslationUi.kt:255-294 · cause</p>
+<p id="L2113"><strong>修改建议</strong>　按 KiyoriGlassIconButton 外槽重排，次操作移到第二行或更多，保留进度与还原状态。</p>
+<p id="L2115"><strong>验收标准</strong>　自动识别禁用互换，手动语言可互换，280dp 与 2× 还原、收起和设置不误触</p>
+<p id="L2117"><strong>未验证</strong>　verification_pending · 尚未执行 自动识别禁用互换，手动语言可互换，280dp 与 2× 还原、收起和设置不误触</p>
+<p id="L2119"><strong>界面与交互</strong>　页面 · 浏览器控件<br />
+　路径 · 浏览器 → 网页翻译<br />
+　原状态 · 同排两个语言锚、28dp 互换、最小高 34dp 的单行翻译按钮与 34dp 图标按钮，表面直接取 surface 并加 7dp 阴影。<br />
+　目标状态 · 按 KiyoriGlassIconButton 外槽重排，次操作移到第二行或更多，保留进度与还原状态。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 自动识别禁用互换，手动语言可互换，280dp 与 2× 还原、收起和设置不误触<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2129">B01-02 · P2 · 网页字号与拦截开关留在壳层原生控件</h3>
+<p id="L2131">浏览与文件 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2133"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2135"><strong>场景</strong>　设置 → 浏览器 → 网页文字或拦截管理</p>
+<p id="L2137"><strong>操作步骤</strong>　1. 定位 设置 → 浏览器 → 网页文字或拦截管理<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2140"><strong>当前行为</strong>　字号 Slider 自配轨道，订阅和规则行的 Switch 独立重配四色。</p>
+<p id="L2142"><strong>预期行为</strong>　滑动与加减边界一致，结束提交一次，刷新中禁止二次切换</p>
+<p id="L2144"><strong>影响</strong>　共享对比策略、按压尺寸无法随设计系统更新。</p>
+<p id="L2146"><strong>证据</strong>　源码 · 字号 Slider 自配轨道，订阅和规则行的 Switch 独立重配四色。 · main 68fc7760d · 只读源码 · KiyoriBrowserTextSizePage.kt L164、KiyoriAdBlockSettingsPage.kt L1232、KiyoriAdBlockSettingsPage.kt L1526</p>
+<p id="L2148"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriBrowserTextSizePage.kt:164-204 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAdBlockSettingsPage.kt:1232-1245 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAdBlockSettingsPage.kt:1526-1540 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:187-207 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:243-266 · related_logic</p>
+<p id="L2154"><strong>修改建议</strong>　使用 KiyoriSlider 和 KiyoriSwitch，透传步数、完成回调和刷新禁用。</p>
+<p id="L2156"><strong>验收标准</strong>　滑动与加减边界一致，结束提交一次，刷新中禁止二次切换</p>
+<p id="L2158"><strong>未验证</strong>　verification_pending · 尚未执行 滑动与加减边界一致，结束提交一次，刷新中禁止二次切换</p>
+<p id="L2160"><strong>界面与交互</strong>　页面 · 浏览器控件<br />
+　路径 · 设置 → 浏览器 → 网页文字或拦截管理<br />
+　原状态 · 字号 Slider 自配轨道，订阅和规则行的 Switch 独立重配四色。<br />
+　目标状态 · 使用 KiyoriSlider 和 KiyoriSwitch，透传步数、完成回调和刷新禁用。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 滑动与加减边界一致，结束提交一次，刷新中禁止二次切换<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2170">B02-01 · P2 · 文件上下文面板按背景决定投影极性</h3>
+<p id="L2172">浏览与文件 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2174"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2176"><strong>场景</strong>　文件管理 → 上下文菜单</p>
+<p id="L2178"><strong>操作步骤</strong>　1. 定位 文件管理 → 上下文菜单<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2181"><strong>当前行为</strong>　按 background.luminance 设置拉柄和 24/16dp 阴影，自画顶线。主题包可只覆盖 backdropTop，使背景和 surface 分离。</p>
+<p id="L2183"><strong>预期行为</strong>　用相反极性的 background 和 surface 验证拉柄、投影、圆角，返回只关菜单</p>
+<p id="L2185"><strong>影响</strong>　深浅混合主题下手柄与面板边缘可用错色阶。</p>
+<p id="L2187"><strong>证据</strong>　源码 · 按 background.luminance 设置拉柄和 24/16dp 阴影，自画顶线。主题包可只覆盖 backdropTop，使背景和 surface 分离。 · main 68fc7760d · 只读源码 · FileContextMenu.kt L163、KiyoriGlobalAppearance.kt L745、KiyoriSurfaceTokens.kt L47</p>
+<p id="L2189"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/files/components/FileContextMenu.kt:163-210 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriGlobalAppearance.kt:745-754 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriSurfaceTokens.kt:47-50 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriSurfaceTokens.kt:370-376 · related_logic</p>
+<p id="L2194"><strong>修改建议</strong>　复用 resolveKiyoriIsDarkSurface 和 bottomSheetShadowElevation，对齐 KiyoriDraggableBottomDrawer，保留遮罩与滚动。</p>
+<p id="L2196"><strong>验收标准</strong>　用相反极性的 background 和 surface 验证拉柄、投影、圆角，返回只关菜单</p>
+<p id="L2198"><strong>未验证</strong>　verification_pending · 尚未执行 用相反极性的 background 和 surface 验证拉柄、投影、圆角，返回只关菜单</p>
+<p id="L2200"><strong>界面与交互</strong>　页面 · 文件操作<br />
+　路径 · 文件管理 → 上下文菜单<br />
+　原状态 · 按 background.luminance 设置拉柄和 24/16dp 阴影，自画顶线。主题包可只覆盖 backdropTop，使背景和 surface 分离。<br />
+　目标状态 · 复用 resolveKiyoriIsDarkSurface 和 bottomSheetShadowElevation，对齐 KiyoriDraggableBottomDrawer，保留遮罩与滚动。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 用相反极性的 background 和 surface 验证拉柄、投影、圆角，返回只关菜单<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2210">B02-02 · P2 · 重命名确认没有复用忙态按钮且状态文案固定中文</h3>
+<p id="L2212">浏览与文件 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2214"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2216"><strong>场景</strong>　文件管理 → 重命名</p>
+<p id="L2218"><strong>操作步骤</strong>　1. 定位 文件管理 → 重命名<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2221"><strong>当前行为</strong>　字段已封装并处理 Done，确认仍直接 Button，处理中、关闭及取消是固定中文，unknown 单独禁用确认。</p>
+<p id="L2223"><strong>预期行为</strong>　空值、重复名、运行中、未知结果和正常提交，Done 与按钮行为一致</p>
+<p id="L2225"><strong>影响</strong>　未知结果状态在其他语言下难区分。</p>
+<p id="L2227"><strong>证据</strong>　源码 · 字段已封装并处理 Done，确认仍直接 Button，处理中、关闭及取消是固定中文，unknown 单独禁用确认。 · main 68fc7760d · 只读源码 · FileManagerRenameDialog.kt L32</p>
+<p id="L2229"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/files/components/FileManagerRenameDialog.kt:32-54 · cause</p>
+<p id="L2231"><strong>修改建议</strong>　接 KiyoriDialogConfirmButton，资源化动作，保持未知状态禁止重提。</p>
+<p id="L2233"><strong>验收标准</strong>　空值、重复名、运行中、未知结果和正常提交，Done 与按钮行为一致</p>
+<p id="L2235"><strong>未验证</strong>　verification_pending · 尚未执行 空值、重复名、运行中、未知结果和正常提交，Done 与按钮行为一致</p>
+<p id="L2237"><strong>界面与交互</strong>　页面 · 文件操作<br />
+　路径 · 文件管理 → 重命名<br />
+　原状态 · 字段已封装并处理 Done，确认仍直接 Button，处理中、关闭及取消是固定中文，unknown 单独禁用确认。<br />
+　目标状态 · 接 KiyoriDialogConfirmButton，资源化动作，保持未知状态禁止重提。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 空值、重复名、运行中、未知结果和正常提交，Done 与按钮行为一致<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2247">D01-01 · P2 · 小说样式主动降低交互布局下限</h3>
+<p id="L2249">文档与音乐 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2251"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2253"><strong>场景</strong>　文档 → 小说样式或控制面板</p>
+<p id="L2255"><strong>操作步骤</strong>　1. 定位 文档 → 小说样式或控制面板<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2258"><strong>当前行为</strong>　三处将 LocalMinimumInteractiveComponentSize 设为 36dp。样式内有按钮、滑条和 toggleable 行。专用阅读滑条另有 Initial 手势契约。</p>
+<p id="L2260"><strong>预期行为</strong>　相邻按钮边缘无串触，斜向拖动不带动面板，预览取消后恢复原值</p>
+<p id="L2262"><strong>影响</strong>　紧邻操作更依赖系统触摸扩展。</p>
+<p id="L2264"><strong>证据</strong>　源码 · 三处将 LocalMinimumInteractiveComponentSize 设为 36dp。样式内有按钮、滑条和 toggleable 行。专用阅读滑条另有 Initial 手势契约。 · main 68fc7760d · 只读源码 · DocumentNovelStyleDrawer.kt L61、DocumentNovelControls.kt L318、DocumentNovelControls.kt L414</p>
+<p id="L2266"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/documents/DocumentNovelStyleDrawer.kt:61-83 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentNovelControls.kt:318-330 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentNovelControls.kt:414-429 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentReaderSlider.kt:45-76 · related_logic</p>
+<p id="L2271"><strong>修改建议</strong>　按 KiyoriSettingsSwitchRow 恢复 48dp 外槽，滑条保留触摸独占，不批量替换。</p>
+<p id="L2273"><strong>验收标准</strong>　相邻按钮边缘无串触，斜向拖动不带动面板，预览取消后恢复原值</p>
+<p id="L2275"><strong>未验证</strong>　verification_pending · 尚未执行 相邻按钮边缘无串触，斜向拖动不带动面板，预览取消后恢复原值</p>
+<p id="L2277"><strong>界面与交互</strong>　页面 · 文档工作台<br />
+　路径 · 文档 → 小说样式或控制面板<br />
+　原状态 · 三处将 LocalMinimumInteractiveComponentSize 设为 36dp。样式内有按钮、滑条和 toggleable 行。专用阅读滑条另有 Initial 手势契约。<br />
+　目标状态 · 按 KiyoriSettingsSwitchRow 恢复 48dp 外槽，滑条保留触摸独占，不批量替换。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 相邻按钮边缘无串触，斜向拖动不带动面板，预览取消后恢复原值<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2287">D01-02 · P2 · 批注清除与撤销重做紧邻 34dp</h3>
+<p id="L2289">文档与音乐 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L2291"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2293"><strong>场景</strong>　文档 → Office → 批注</p>
+<p id="L2295"><strong>操作步骤</strong>　1. 定位 文档 → Office → 批注<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2298"><strong>当前行为</strong>　撤销、重做、清除三个 IconButton 均为 34dp，书签删除指定 36dp。</p>
+<p id="L2300"><strong>预期行为</strong>　三按钮与书签删除的语义边界互斥，左右边缘点击只调用预期动作</p>
+<p id="L2302"><strong>影响</strong>　密集操作里删除与可逆操作不易分开。</p>
+<p id="L2304"><strong>证据</strong>　源码 · 撤销、重做、清除三个 IconButton 均为 34dp，书签删除指定 36dp。 · main 68fc7760d · 只读源码 · DocumentOfficeChrome.kt L1206、DocumentViewerDrawers.kt L799</p>
+<p id="L2306"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:1206-1216 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentViewerDrawers.kt:799-809 · cause</p>
+<p id="L2309"><strong>修改建议</strong>　参照 KiyoriActionIconStrip 留足独立目标，分离清除与撤销组，长说明可换行。</p>
+<p id="L2311"><strong>验收标准</strong>　三按钮与书签删除的语义边界互斥，左右边缘点击只调用预期动作</p>
+<p id="L2313"><strong>未验证</strong>　verification_pending · 尚未执行 三按钮与书签删除的语义边界互斥，左右边缘点击只调用预期动作</p>
+<p id="L2315"><strong>界面与交互</strong>　页面 · 文档工作台<br />
+　路径 · 文档 → Office → 批注<br />
+　原状态 · 撤销、重做、清除三个 IconButton 均为 34dp，书签删除指定 36dp。<br />
+　目标状态 · 参照 KiyoriActionIconStrip 留足独立目标，分离清除与撤销组，长说明可换行。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 三按钮与书签删除的语义边界互斥，左右边缘点击只调用预期动作<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2325">D02-01 · P2 · 搜索类型与榜单动作仍按紧凑视觉尺寸布局</h3>
+<p id="L2327">文档与音乐 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2329"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2331"><strong>场景</strong>　音乐 → 在线搜索、榜单</p>
+<p id="L2333"><strong>操作步骤</strong>　1. 定位 音乐 → 在线搜索、榜单<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2336"><strong>当前行为</strong>　搜索顶栏已统一但 Tab 自绘为高 34dp 的 clickable Box，榜单播放与随机均 36dp。专用进度条有自绘轨道。</p>
+<p id="L2338"><strong>预期行为</strong>　切类型只更新一次，单曲不露随机，多曲播放准确，长名称下两按钮不互盖</p>
+<p id="L2340"><strong>影响</strong>　高字阶和连续点击时易受限，与播放页手感不同。</p>
+<p id="L2342"><strong>证据</strong>　源码 · 搜索顶栏已统一但 Tab 自绘为高 34dp 的 clickable Box，榜单播放与随机均 36dp。专用进度条有自绘轨道。 · main 68fc7760d · 只读源码 · MusicSearchUi.kt L43、MusicDiscoveryUi.kt L746、MusicPlayerSettingsDrawer.kt L253</p>
+<p id="L2344"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/music/MusicSearchUi.kt:43-83 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/music/MusicDiscoveryUi.kt:746-766 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/music/MusicPlayerSettingsDrawer.kt:253-277 · related_logic</p>
+<p id="L2348"><strong>修改建议</strong>　用 KiyoriFilterStrip 的外槽与选择语义，榜单动作按玻璃图标外槽处理，保留进度条例外。</p>
+<p id="L2350"><strong>验收标准</strong>　切类型只更新一次，单曲不露随机，多曲播放准确，长名称下两按钮不互盖</p>
+<p id="L2352"><strong>未验证</strong>　verification_pending · 尚未执行 切类型只更新一次，单曲不露随机，多曲播放准确，长名称下两按钮不互盖</p>
+<p id="L2354"><strong>界面与交互</strong>　页面 · 音乐浏览<br />
+　路径 · 音乐 → 在线搜索、榜单<br />
+　原状态 · 搜索顶栏已统一但 Tab 自绘为高 34dp 的 clickable Box，榜单播放与随机均 36dp。专用进度条有自绘轨道。<br />
+　目标状态 · 用 KiyoriFilterStrip 的外槽与选择语义，榜单动作按玻璃图标外槽处理，保留进度条例外。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 切类型只更新一次，单曲不露随机，多曲播放准确，长名称下两按钮不互盖<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2364">V01-01 · P2 · 番剧详情观看入口未采用悬浮材质</h3>
+<p id="L2366">影音 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2368"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2370"><strong>场景</strong>　番剧 → 详情 → 开始观看</p>
+<p id="L2372"><strong>操作步骤</strong>　1. 定位 番剧 → 详情 → 开始观看<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2375"><strong>当前行为</strong>　详情 ExtendedFloatingActionButton 直接展示中文，后续选源已用可拖拽抽屉，列表背景已有采样层。</p>
+<p id="L2377"><strong>预期行为</strong>　开关、省电、选源和选集分别核查，返回先退路线再退抽屉</p>
+<p id="L2379"><strong>影响</strong>　从列表到详情的悬浮操作不消费同一材质策略。</p>
+<p id="L2381"><strong>证据</strong>　源码 · 详情 ExtendedFloatingActionButton 直接展示中文，后续选源已用可拖拽抽屉，列表背景已有采样层。 · main 68fc7760d · 只读源码 · AnimeDetail.kt L187、AnimeScreen.kt L482、AnimeScreen.kt L750</p>
+<p id="L2383"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/anime/AnimeDetail.kt:187-208 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:482-498 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:750-759 · related_logic</p>
+<p id="L2387"><strong>修改建议</strong>　用 KiyoriLiquidGlassExtendedFab，在详情实际层级确认兄弟采样，保留选源与返回。</p>
+<p id="L2389"><strong>验收标准</strong>　开关、省电、选源和选集分别核查，返回先退路线再退抽屉</p>
+<p id="L2391"><strong>未验证</strong>　verification_pending · 尚未执行 开关、省电、选源和选集分别核查，返回先退路线再退抽屉</p>
+<p id="L2393"><strong>界面与交互</strong>　页面 · 番剧与哔哩哔哩<br />
+　路径 · 番剧 → 详情 → 开始观看<br />
+　原状态 · 详情 ExtendedFloatingActionButton 直接展示中文，后续选源已用可拖拽抽屉，列表背景已有采样层。<br />
+　目标状态 · 用 KiyoriLiquidGlassExtendedFab，在详情实际层级确认兄弟采样，保留选源与返回。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 开关、省电、选源和选集分别核查，返回先退路线再退抽屉<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2403">V01-02 · P2 · 视频详情播放下载与字幕层级各自排版</h3>
+<p id="L2405">影音 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2407"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2409"><strong>场景</strong>　哔哩哔哩 → 分集播放与下载</p>
+<p id="L2411"><strong>操作步骤</strong>　1. 定位 哔哩哔哩 → 分集播放与下载<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2414"><strong>当前行为</strong>　播放 Button、下载 FilledTonalButton、批量 OutlinedButton 和字幕前默认分隔并存，加载和限制说明为中文。已有 FlowRow。</p>
+<p id="L2416"><strong>预期行为</strong>　单集、多集、试看、无字幕和重试状态逐项检查，禁用规则不改变</p>
+<p id="L2418"><strong>影响</strong>　跨语言下未登录、试看与下载状态难统一理解。</p>
+<p id="L2420"><strong>证据</strong>　源码 · 播放 Button、下载 FilledTonalButton、批量 OutlinedButton 和字幕前默认分隔并存，加载和限制说明为中文。已有 FlowRow。 · main 68fc7760d · 只读源码 · BiliDetailContent.kt L234</p>
+<p id="L2422"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/bilibili/BiliDetailContent.kt:234-274 · cause</p>
+<p id="L2424"><strong>修改建议</strong>　KiyoriPrimaryButton 承担播放，保留可流动次操作，使用 0.5dp 分隔与资源化状态。</p>
+<p id="L2426"><strong>验收标准</strong>　单集、多集、试看、无字幕和重试状态逐项检查，禁用规则不改变</p>
+<p id="L2428"><strong>未验证</strong>　verification_pending · 尚未执行 单集、多集、试看、无字幕和重试状态逐项检查，禁用规则不改变</p>
+<p id="L2430"><strong>界面与交互</strong>　页面 · 番剧与哔哩哔哩<br />
+　路径 · 哔哩哔哩 → 分集播放与下载<br />
+　原状态 · 播放 Button、下载 FilledTonalButton、批量 OutlinedButton 和字幕前默认分隔并存，加载和限制说明为中文。已有 FlowRow。<br />
+　目标状态 · KiyoriPrimaryButton 承担播放，保留可流动次操作，使用 0.5dp 分隔与资源化状态。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 单集、多集、试看、无字幕和重试状态逐项检查，禁用规则不改变<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2440">S01-01 · P2 · 账号找回两处各自实现重置密码开关</h3>
+<p id="L2442">深层设置 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2444"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2446"><strong>场景</strong>　我的账号 → 找回 → 重置密码</p>
+<p id="L2448"><strong>操作步骤</strong>　1. 定位 我的账号 → 找回 → 重置密码<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2451"><strong>当前行为</strong>　两处均为 Row 加原生 Switch，已有读屏名，关掉时分别清除本地草稿。</p>
+<p id="L2453"><strong>预期行为</strong>　点击标签或开关都只翻转一次，关闭清空两字段，忙态不变</p>
+<p id="L2455"><strong>影响</strong>　同一敏感选择的手感与触区容易分化。</p>
+<p id="L2457"><strong>证据</strong>　源码 · 两处均为 Row 加原生 Switch，已有读屏名，关掉时分别清除本地草稿。 · main 68fc7760d · 只读源码 · KiyoriAccountSection.kt L1341、KiyoriAccountSheets.kt L768</p>
+<p id="L2459"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAccountSection.kt:1341-1359 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAccountSheets.kt:768-795 · cause</p>
+<p id="L2462"><strong>修改建议</strong>　改用 KiyoriSettingsSwitchRow，保留各自的字段清空和 busy 禁用。</p>
+<p id="L2464"><strong>验收标准</strong>　点击标签或开关都只翻转一次，关闭清空两字段，忙态不变</p>
+<p id="L2466"><strong>未验证</strong>　verification_pending · 尚未执行 点击标签或开关都只翻转一次，关闭清空两字段，忙态不变</p>
+<p id="L2468"><strong>界面与交互</strong>　页面 · 账号与代理<br />
+　路径 · 我的账号 → 找回 → 重置密码<br />
+　原状态 · 两处均为 Row 加原生 Switch，已有读屏名，关掉时分别清除本地草稿。<br />
+　目标状态 · 改用 KiyoriSettingsSwitchRow，保留各自的字段清空和 busy 禁用。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 点击标签或开关都只翻转一次，关闭清空两字段，忙态不变<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2478">S01-02 · P2 · 网络代理筛选条与规则开关未接入共享控件</h3>
+<p id="L2480">深层设置 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2482"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2484"><strong>场景</strong>　设置 → 网络代理 → 日志、分组与自定义规则</p>
+<p id="L2486"><strong>操作步骤</strong>　1. 定位 设置 → 网络代理 → 日志、分组与自定义规则<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2489"><strong>当前行为</strong>　规则 Switch、分组 FilterChip 及日志级别、来源、匹配动作共五处 FilterChip 调用。来源可再次点击清空。</p>
+<p id="L2491"><strong>预期行为</strong>　验证来源全选及二次取消、计数、已选规则与禁用态，仅测试界面回调</p>
+<p id="L2493"><strong>影响</strong>　选择态颜色、触摸和焦点规则由页面重复定义。</p>
+<p id="L2495"><strong>证据</strong>　源码 · 规则 Switch、分组 FilterChip 及日志级别、来源、匹配动作共五处 FilterChip 调用。来源可再次点击清空。 · main 68fc7760d · 只读源码 · KiyoriNetworkProxyComponents.kt L411、KiyoriNetworkProxyComponents.kt L510、KiyoriNetworkProxySettingsPage.kt L1032</p>
+<p id="L2497"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriNetworkProxyComponents.kt:411-431 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriNetworkProxyComponents.kt:510-535 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriNetworkProxySettingsPage.kt:1032-1069 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriNetworkProxySettingsPage.kt:1789-1809 · cause</p>
+<p id="L2502"><strong>修改建议</strong>　KiyoriSwitch 与 KiyoriFilterStrip 分组，允许取消的来源显式处理重复选择，动作短名资源化。</p>
+<p id="L2504"><strong>验收标准</strong>　验证来源全选及二次取消、计数、已选规则与禁用态，仅测试界面回调</p>
+<p id="L2506"><strong>未验证</strong>　verification_pending · 尚未执行 验证来源全选及二次取消、计数、已选规则与禁用态，仅测试界面回调</p>
+<p id="L2508"><strong>界面与交互</strong>　页面 · 账号与代理<br />
+　路径 · 设置 → 网络代理 → 日志、分组与自定义规则<br />
+　原状态 · 规则 Switch、分组 FilterChip 及日志级别、来源、匹配动作共五处 FilterChip 调用。来源可再次点击清空。<br />
+　目标状态 · KiyoriSwitch 与 KiyoriFilterStrip 分组，允许取消的来源显式处理重复选择，动作短名资源化。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 验证来源全选及二次取消、计数、已选规则与禁用态，仅测试界面回调<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2518">S02-01 · P2 · 三组预设与筛选绕过胶囊选择语义</h3>
+<p id="L2520">深层设置 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2522"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2524"><strong>场景</strong>　设置 → 语音超时、播放器视觉预设、权限状态</p>
+<p id="L2526"><strong>操作步骤</strong>　1. 定位 设置 → 语音超时、播放器视觉预设、权限状态<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2529"><strong>当前行为</strong>　超时在 FlowRow 中用 FilterChip，播放器与权限为可滚行另配颜色，后者还显示动态计数。</p>
+<p id="L2531"><strong>预期行为</strong>　0 秒语义保持为从不，权限计数变化不清除选择，预设切换保留窄屏单列</p>
+<p id="L2533"><strong>影响</strong>　相似互斥选择缺少统一单选反馈。</p>
+<p id="L2535"><strong>证据</strong>　源码 · 超时在 FlowRow 中用 FilterChip，播放器与权限为可滚行另配颜色，后者还显示动态计数。 · main 68fc7760d · 只读源码 · KiyoriAssistantExperienceSettingsPages.kt L832、KiyoriPlayerSettingsPage.kt L813、KiyoriPermissionsSettingsPage.kt L354</p>
+<p id="L2537"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAssistantExperienceSettingsPages.kt:832-853 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriPlayerSettingsPage.kt:813-843 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriPermissionsSettingsPage.kt:354-383 · cause</p>
+<p id="L2541"><strong>修改建议</strong>　超时保留换行并使用 KiyoriCapsuleChip，其他两处按 KiyoriFilterStrip 处理。</p>
+<p id="L2543"><strong>验收标准</strong>　0 秒语义保持为从不，权限计数变化不清除选择，预设切换保留窄屏单列</p>
+<p id="L2545"><strong>未验证</strong>　verification_pending · 尚未执行 0 秒语义保持为从不，权限计数变化不清除选择，预设切换保留窄屏单列</p>
+<p id="L2547"><strong>界面与交互</strong>　页面 · 语音与权限<br />
+　路径 · 设置 → 语音超时、播放器视觉预设、权限状态<br />
+　原状态 · 超时在 FlowRow 中用 FilterChip，播放器与权限为可滚行另配颜色，后者还显示动态计数。<br />
+　目标状态 · 超时保留换行并使用 KiyoriCapsuleChip，其他两处按 KiyoriFilterStrip 处理。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 0 秒语义保持为从不，权限计数变化不清除选择，预设切换保留窄屏单列<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2557">S02-02 · P2 · 工具权限展开行缺少状态与按压联动</h3>
+<p id="L2559">深层设置 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2561"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2563"><strong>场景</strong>　设置 → 工具权限 → 工具条目</p>
+<p id="L2565"><strong>操作步骤</strong>　1. 定位 设置 → 工具权限 → 工具条目<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2568"><strong>当前行为</strong>　普通 clickable 切换 editing，只用无描述箭头表达展开收起，未在该行提供展开状态说明。</p>
+<p id="L2570"><strong>预期行为</strong>　关闭与展开可听辨，写入锁定不响应，滚动取消无残留高亮</p>
+<p id="L2572"><strong>影响</strong>　读屏用户难获知是否已展开，滚动接管缺少共享反馈。</p>
+<p id="L2574"><strong>证据</strong>　源码 · 普通 clickable 切换 editing，只用无描述箭头表达展开收起，未在该行提供展开状态说明。 · main 68fc7760d · 只读源码 · ToolPermissionSettingsScreen.kt L277<br />
+　源码 · 共享展开行有中文默认说明与箭头描述，用 clickable 切换并已有减弱动效处理。 · main 68fc7760d · 只读源码 · KiyoriSettingsControls.kt L503–559</p>
+<p id="L2577"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/settings/screens/ToolPermissionSettingsScreen.kt:277-311 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsControls.kt:503-559 · related_logic</p>
+<p id="L2580"><strong>修改建议</strong>　参考 KiyoriSettingsExpandableRow 的结构，显式传本地化说明。该组件本身仍为普通点击，需由 G05 统一按压与展开状态，工具权限页避免重复朗读。</p>
+<p id="L2582"><strong>验收标准</strong>　关闭与展开可听辨，写入锁定不响应，滚动取消无残留高亮</p>
+<p id="L2584"><strong>未验证</strong>　verification_pending · 尚未执行 关闭与展开可听辨，写入锁定不响应，滚动取消无残留高亮</p>
+<p id="L2586"><strong>界面与交互</strong>　页面 · 语音与权限<br />
+　路径 · 设置 → 工具权限 → 工具条目<br />
+　原状态 · 普通 clickable 切换 editing，只用无描述箭头表达展开收起，未在该行提供展开状态说明。<br />
+　目标状态 · 参考 KiyoriSettingsExpandableRow 的结构，显式传本地化说明。该组件本身仍为普通点击，需由 G05 统一按压与展开状态，工具权限页避免重复朗读。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 关闭与展开可听辨，写入锁定不响应，滚动取消无残留高亮<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2596">S03-01 · P1 · 主题包应用与取消挤在缩进后的 34dp 行</h3>
+<p id="L2598">深层设置 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L2600"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2602"><strong>场景</strong>　设置 → 界面定制 → 主题包 → 预览</p>
+<p id="L2604"><strong>操作步骤</strong>　1. 定位 设置 → 界面定制 → 主题包 → 预览<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2607"><strong>当前行为</strong>　整行首尾再留 48/8dp，应用、取消预览、预览等四种按钮定高 34dp 并直接使用中文。</p>
+<p id="L2609"><strong>预期行为</strong>　280dp、2×、长译名下预览和提交均可达，取消恢复原包，忙态禁用</p>
+<p id="L2611"><strong>影响</strong>　窄屏大字可能难以同时辨认预览和提交，影响撤销选择。</p>
+<p id="L2613"><strong>证据</strong>　源码 · 整行首尾再留 48/8dp，应用、取消预览、预览等四种按钮定高 34dp 并直接使用中文。 · main 68fc7760d · 只读源码 · KiyoriThemePacksSection.kt L677</p>
+<p id="L2615"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemePacksSection.kt:677-734 · cause</p>
+<p id="L2617"><strong>修改建议</strong>　按 KiyoriPrimaryButton 和次操作分级，窄屏撤掉前导缩进并换行，触区至少 48dp。</p>
+<p id="L2619"><strong>验收标准</strong>　280dp、2×、长译名下预览和提交均可达，取消恢复原包，忙态禁用</p>
+<p id="L2621"><strong>未验证</strong>　verification_pending · 尚未执行 280dp、2×、长译名下预览和提交均可达，取消恢复原包，忙态禁用</p>
+<p id="L2623"><strong>界面与交互</strong>　页面 · 主题包操作<br />
+　路径 · 设置 → 界面定制 → 主题包 → 预览<br />
+　原状态 · 整行首尾再留 48/8dp，应用、取消预览、预览等四种按钮定高 34dp 并直接使用中文。<br />
+　目标状态 · 按 KiyoriPrimaryButton 和次操作分级，窄屏撤掉前导缩进并换行，触区至少 48dp。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 280dp、2×、长译名下预览和提交均可达，取消恢复原包，忙态禁用<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2633">S04-01 · P2 · 引导重看标题和进度缺少大字空间</h3>
+<p id="L2635">深层设置 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L2637"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2639"><strong>场景</strong>　首启或设置 → 使用引导</p>
+<p id="L2641"><strong>操作步骤</strong>　1. 定位 首启或设置 → 使用引导<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2644"><strong>当前行为</strong>　顶栏固定 48dp，返回始终占位，标题、重看、进度、跳过均限单行，重看为中文字面量。已有 paneTitle。</p>
+<p id="L2646"><strong>预期行为</strong>　六页逐屏测试首启和重看、返回占位、横滑取消及读屏焦点，不改变同意流程</p>
+<p id="L2648"><strong>影响</strong>　长步骤名与跳过同排时关键信息可能被挤掉。</p>
+<p id="L2650"><strong>证据</strong>　源码 · 顶栏固定 48dp，返回始终占位，标题、重看、进度、跳过均限单行，重看为中文字面量。已有 paneTitle。 · main 68fc7760d · 只读源码 · KiyoriOnboardingScreen.kt L868、KiyoriOnboardingDesign.kt L26</p>
+<p id="L2652"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:868-946 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingDesign.kt:26-33 · related_logic</p>
+<p id="L2655"><strong>修改建议</strong>　按 KiyoriCompactTopBar 的最小高度思路给进度第二行，保留唯一触摸手势入口。</p>
+<p id="L2657"><strong>验收标准</strong>　六页逐屏测试首启和重看、返回占位、横滑取消及读屏焦点，不改变同意流程</p>
+<p id="L2659"><strong>未验证</strong>　verification_pending · 尚未执行 六页逐屏测试首启和重看、返回占位、横滑取消及读屏焦点，不改变同意流程</p>
+<p id="L2661"><strong>界面与交互</strong>　页面 · 引导与首启<br />
+　路径 · 首启或设置 → 使用引导<br />
+　原状态 · 顶栏固定 48dp，返回始终占位，标题、重看、进度、跳过均限单行，重看为中文字面量。已有 paneTitle。<br />
+　目标状态 · 按 KiyoriCompactTopBar 的最小高度思路给进度第二行，保留唯一触摸手势入口。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 六页逐屏测试首启和重看、返回占位、横滑取消及读屏焦点，不改变同意流程<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2671">T01-01 · P1 · 题图移除操作直接绑定在 14dp 图标</h3>
+<p id="L2673">工具子页 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2675"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2677"><strong>场景</strong>　题库 → 编辑题目 → 多个题图附件</p>
+<p id="L2679"><strong>操作步骤</strong>　1. 定位 题库 → 编辑题目 → 多个题图附件<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2682"><strong>当前行为</strong>　附件间隔 6dp，关闭 Icon 使用 size(14.dp).clickable，所有图片同名“移除图片”，动作按 idx 删除。</p>
+<p id="L2684"><strong>预期行为</strong>　添加三图，按语义和边缘点击中图，仅删除第二项，重排后序号与焦点一致</p>
+<p id="L2686"><strong>影响</strong>　目标小且名称重复，容易选错附件。</p>
+<p id="L2688"><strong>证据</strong>　源码 · 附件间隔 6dp，关闭 Icon 使用 size(14.dp).clickable，所有图片同名“移除图片”，动作按 idx 删除。 · main 68fc7760d · 只读源码 · QuestionBankSharedUi.kt L1025</p>
+<p id="L2690"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/ui/QuestionBankSharedUi.kt:1025-1058 · cause</p>
+<p id="L2692"><strong>修改建议</strong>　保留图形大小，加 48dp 外部按钮和带序号的资源名，FlowRow 按实宽换行。</p>
+<p id="L2694"><strong>验收标准</strong>　添加三图，按语义和边缘点击中图，仅删除第二项，重排后序号与焦点一致</p>
+<p id="L2696"><strong>未验证</strong>　verification_pending · 尚未执行 添加三图，按语义和边缘点击中图，仅删除第二项，重排后序号与焦点一致</p>
+<p id="L2698"><strong>界面与交互</strong>　页面 · 题库<br />
+　路径 · 题库 → 编辑题目 → 多个题图附件<br />
+　原状态 · 附件间隔 6dp，关闭 Icon 使用 size(14.dp).clickable，所有图片同名“移除图片”，动作按 idx 删除。<br />
+　目标状态 · 保留图形大小，加 48dp 外部按钮和带序号的资源名，FlowRow 按实宽换行。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 添加三图，按语义和边缘点击中图，仅删除第二项，重排后序号与焦点一致<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2708">T02-01 · P1 · 外部编辑导出最多三个次动作挤在一行</h3>
+<p id="L2710">工具子页 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L2712"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2714"><strong>场景</strong>　外部 EDIT 或分享 → 图片编辑 → 导出</p>
+<p id="L2716"><strong>操作步骤</strong>　1. 定位 外部 EDIT 或分享 → 图片编辑 → 导出<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2719"><strong>当前行为</strong>　API 29 起支持回传副本时，另排保存图库、SAF、分享三等份，两侧各 16dp、间隔 8dp。另有指定输出动作。</p>
+<p id="L2721"><strong>预期行为</strong>　回传、内部保存及指定输出三分支下 2× 字号和 IME 可滚达全部操作，点击只派发一次</p>
+<p id="L2723"><strong>影响</strong>　280dp 三槽每个至多约 77dp，图标和内距后长译文可用空间很少。</p>
+<p id="L2725"><strong>证据</strong>　源码 · API 29 起支持回传副本时，另排保存图库、SAF、分享三等份，两侧各 16dp、间隔 8dp。另有指定输出动作。 · main 68fc7760d · 只读源码 · EditorExportSheet.kt L352、ImageEditorActivity.kt L59、ImageEditorScreen.kt L844</p>
+<p id="L2727"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/imageprocessing/EditorExportSheet.kt:352-433 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/imageprocessing/ImageEditorActivity.kt:59-71 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/imageprocessing/ImageEditorScreen.kt:844-858 · related_logic<br />
+　apps/android/src/main/AndroidManifest.xml:136-162 · related_logic</p>
+<p id="L2732"><strong>修改建议</strong>　保留首要返回动作，次操作按 KiyoriListRow 分行或自适应换行，保持 DeferredExportAction 互斥。</p>
+<p id="L2734"><strong>验收标准</strong>　回传、内部保存及指定输出三分支下 2× 字号和 IME 可滚达全部操作，点击只派发一次</p>
+<p id="L2736"><strong>未验证</strong>　verification_pending · 尚未执行 回传、内部保存及指定输出三分支下 2× 字号和 IME 可滚达全部操作，点击只派发一次</p>
+<p id="L2738"><strong>界面与交互</strong>　页面 · 图片编辑与剪辑<br />
+　路径 · 外部 EDIT 或分享 → 图片编辑 → 导出<br />
+　原状态 · API 29 起支持回传副本时，另排保存图库、SAF、分享三等份，两侧各 16dp、间隔 8dp。另有指定输出动作。<br />
+　目标状态 · 保留首要返回动作，次操作按 KiyoriListRow 分行或自适应换行，保持 DeferredExportAction 互斥。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 回传、内部保存及指定输出三分支下 2× 字号和 IME 可滚达全部操作，点击只派发一次<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2748">T02-02 · P2 · 剪辑导出页各阶段固定双列并重复默认线</h3>
+<p id="L2750">工具子页 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L2752"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2754"><strong>场景</strong>　剪辑 → 导出 → 开始、处理中</p>
+<p id="L2756"><strong>操作步骤</strong>　1. 定位 剪辑 → 导出 → 开始、处理中<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2759"><strong>当前行为</strong>　导出页上下分隔只调色，空闲按 38/62 分配，运行时取消与禁用进度按钮等宽。主编辑页导出已有 48dp。</p>
+<p id="L2761"><strong>预期行为</strong>　空闲、进行中、取消中与失败的可点击集合正确，2× 下取消入口完整</p>
+<p id="L2763"><strong>影响</strong>　处理状态占掉一半操作宽度，易与可执行按钮混淆。</p>
+<p id="L2765"><strong>证据</strong>　源码 · 导出页上下分隔只调色，空闲按 38/62 分配，运行时取消与禁用进度按钮等宽。主编辑页导出已有 48dp。 · main 68fc7760d · 只读源码 · StudioExportSheet.kt L159、StudioExportSheet.kt L515、MediaStudioScreen.kt L539</p>
+<p id="L2767"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/ui/StudioExportSheet.kt:159-179 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/ui/StudioExportSheet.kt:515-559 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/ui/MediaStudioScreen.kt:539-556 · cause</p>
+<p id="L2771"><strong>修改建议</strong>　KiyoriPrimaryButton 配状态说明和独立取消，窄屏纵排，使用 outlineWidth。</p>
+<p id="L2773"><strong>验收标准</strong>　空闲、进行中、取消中与失败的可点击集合正确，2× 下取消入口完整</p>
+<p id="L2775"><strong>未验证</strong>　verification_pending · 尚未执行 空闲、进行中、取消中与失败的可点击集合正确，2× 下取消入口完整</p>
+<p id="L2777"><strong>界面与交互</strong>　页面 · 图片编辑与剪辑<br />
+　路径 · 剪辑 → 导出 → 开始、处理中<br />
+　原状态 · 导出页上下分隔只调色，空闲按 38/62 分配，运行时取消与禁用进度按钮等宽。主编辑页导出已有 48dp。<br />
+　目标状态 · KiyoriPrimaryButton 配状态说明和独立取消，窄屏纵排，使用 outlineWidth。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 空闲、进行中、取消中与失败的可点击集合正确，2× 下取消入口完整<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2787">T03-01 · P2 · 天气城市和设置各自固定顶栏高度</h3>
+<p id="L2789">工具子页 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L2791"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2793"><strong>场景</strong>　天气 → 城市管理或天气设置</p>
+<p id="L2795"><strong>操作步骤</strong>　1. 定位 天气 → 城市管理或天气设置<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2798"><strong>当前行为</strong>　两处保留状态栏、安全区和 IME，另写 56dp 顶行、48dp 返回与中文大标题。设置根已提供内容色。</p>
+<p id="L2800"><strong>预期行为</strong>　侧切口、三键与键盘切换时标题不裁切，顶边仅消费一次，返回恢复天空页</p>
+<p id="L2802"><strong>影响</strong>　长标题大字号时可用高度受限，不能随共享顶栏策略变化。</p>
+<p id="L2804"><strong>证据</strong>　源码 · 两处保留状态栏、安全区和 IME，另写 56dp 顶行、48dp 返回与中文大标题。设置根已提供内容色。 · main 68fc7760d · 只读源码 · WeatherCityManageScreen.kt L143、WeatherSettingsScreen.kt L111</p>
+<p id="L2806"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/weather/ui/WeatherCityManageScreen.kt:143-177 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/weather/ui/WeatherSettingsScreen.kt:111-154 · cause</p>
+<p id="L2809"><strong>修改建议</strong>　改 KiyoriCompactTopBar，保留安全区唯一消费和天空页独立配色，抽取标题资源。</p>
+<p id="L2811"><strong>验收标准</strong>　侧切口、三键与键盘切换时标题不裁切，顶边仅消费一次，返回恢复天空页</p>
+<p id="L2813"><strong>未验证</strong>　verification_pending · 尚未执行 侧切口、三键与键盘切换时标题不裁切，顶边仅消费一次，返回恢复天空页</p>
+<p id="L2815"><strong>界面与交互</strong>　页面 · 天气与监控<br />
+　路径 · 天气 → 城市管理或天气设置<br />
+　原状态 · 两处保留状态栏、安全区和 IME，另写 56dp 顶行、48dp 返回与中文大标题。设置根已提供内容色。<br />
+　目标状态 · 改 KiyoriCompactTopBar，保留安全区唯一消费和天空页独立配色，抽取标题资源。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 侧切口、三键与键盘切换时标题不裁切，顶边仅消费一次，返回恢复天空页<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2825">T03-02 · P1 · 采样间隔弹窗用非滚动列承载四条长说明</h3>
+<p id="L2827">工具子页 · 风险 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L2829"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2831"><strong>场景</strong>　性能监控 → 采样间隔设置</p>
+<p id="L2833"><strong>操作步骤</strong>　1. 定位 性能监控 → 采样间隔设置<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2836"><strong>当前行为</strong>　四个两行以上的候选在 Column 内，锁定时再加提示。Surface 用 clickable 和视觉选中标记，未给出单选语义。通用弹窗将 text 原样转发。</p>
+<p id="L2838"><strong>预期行为</strong>　短屏 2× 能滚到末项并关闭，读屏恰有一个选中项，记录中选择无效</p>
+<p id="L2840"><strong>影响</strong>　短窗口大字时末项可能难触达，读屏不易辨认当前采样值。</p>
+<p id="L2842"><strong>证据</strong>　源码 · 四个两行以上的候选在 Column 内，锁定时再加提示。Surface 用 clickable 和视觉选中标记，未给出单选语义。通用弹窗将 text 原样转发。 · main 68fc7760d · 只读源码 · PerformanceMonitorScreen.kt L806、KiyoriAlertDialog.kt L68</p>
+<p id="L2844"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/performance/PerformanceMonitorScreen.kt:806-861 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriAlertDialog.kt:68-100 · related_logic</p>
+<p id="L2847"><strong>修改建议</strong>　改为有界可滚列表与 selectableGroup，按 KiyoriChoiceDialog 模式保留说明和记录锁。</p>
+<p id="L2849"><strong>验收标准</strong>　短屏 2× 能滚到末项并关闭，读屏恰有一个选中项，记录中选择无效</p>
+<p id="L2851"><strong>未验证</strong>　verification_pending · 尚未执行 短屏 2× 能滚到末项并关闭，读屏恰有一个选中项，记录中选择无效</p>
+<p id="L2853"><strong>界面与交互</strong>　页面 · 天气与监控<br />
+　路径 · 性能监控 → 采样间隔设置<br />
+　原状态 · 四个两行以上的候选在 Column 内，锁定时再加提示。Surface 用 clickable 和视觉选中标记，未给出单选语义。通用弹窗将 text 原样转发。<br />
+　目标状态 · 改为有界可滚列表与 selectableGroup，按 KiyoriChoiceDialog 模式保留说明和记录锁。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 短屏 2× 能滚到末项并关闭，读屏恰有一个选中项，记录中选择无效<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2863">T04-01 · P2 · 拍题追问提示与操作名称固定中文，24dp 为已登记例外</h3>
+<p id="L2865">工具子页 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2867"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2869"><strong>场景</strong>　拍题 → AI 回答 → 继续追问</p>
+<p id="L2871"><strong>操作步骤</strong>　1. 定位 拍题 → AI 回答 → 继续追问<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2874"><strong>当前行为</strong>　追问占位、复制反馈和发送描述直接写中文。24dp 原生字段在 KiyoriDialogAndFieldContractTest 中有明确例外，发送按钮为 48dp。</p>
+<p id="L2876"><strong>预期行为</strong>　空草稿与缺少会话禁发，三行输入、键盘关闭和取消不丢草稿</p>
+<p id="L2878"><strong>影响</strong>　切换语言时提示与读屏动作名仍为中文。未判定例外字段的焦点或外观有缺陷。</p>
+<p id="L2880"><strong>证据</strong>　源码 · 追问占位、复制反馈和发送描述直接写中文。24dp 原生字段在 KiyoriDialogAndFieldContractTest 中有明确例外，发送按钮为 48dp。 · main 68fc7760d · 只读源码 · PhotoWorkbenchScreen.kt L545、KiyoriDialogAndFieldContractTest.kt L70–81</p>
+<p id="L2882"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/camera/PhotoWorkbenchScreen.kt:545-559 · cause<br />
+　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDialogAndFieldContractTest.kt:70-81 · test</p>
+<p id="L2885"><strong>修改建议</strong>　保留已登记的 24dp 胶囊与三行限制，将操作说明、占位与复制反馈改为资源，保持草稿所有权。</p>
+<p id="L2887"><strong>验收标准</strong>　空草稿与缺少会话禁发，三行输入、键盘关闭和取消不丢草稿<br />
+　切换语言验证发送名称与复制反馈，例外只覆盖既有追问字段。</p>
+<p id="L2890"><strong>未验证</strong>　verification_pending · 尚未执行 空草稿与缺少会话禁发，三行输入、键盘关闭和取消不丢草稿</p>
+<p id="L2892"><strong>界面与交互</strong>　页面 · 拍题与数据工具<br />
+　路径 · 拍题 → AI 回答 → 继续追问<br />
+　原状态 · 追问占位、复制反馈和发送描述直接写中文。24dp 原生字段在 KiyoriDialogAndFieldContractTest 中有明确例外，发送按钮为 48dp。<br />
+　目标状态 · 保留已登记的 24dp 胶囊与三行限制，将操作说明、占位与复制反馈改为资源，保持草稿所有权。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 空草稿与缺少会话禁发，三行输入、键盘关闭和取消不丢草稿<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2902">T04-02 · P2 · SQL 可访问列表的单元格点击行没有最低高度</h3>
+<p id="L2904">工具子页 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2906"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2908"><strong>场景</strong>　SQL 查看 → 列表 → 单元格</p>
+<p id="L2910"><strong>操作步骤</strong>　1. 定位 SQL 查看 → 列表 → 单元格<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2913"><strong>当前行为</strong>　每行直接 clickable 后只加上下 4dp，值最多两行。底部切换和复制已有 48dp。</p>
+<p id="L2915"><strong>预期行为</strong>　单行、空值和长值分别按键盘及点击选取，打开正确列，分页后仍可读</p>
+<p id="L2917"><strong>影响</strong>　短值密排时相邻选择容易混淆。</p>
+<p id="L2919"><strong>证据</strong>　源码 · 每行直接 clickable 后只加上下 4dp，值最多两行。底部切换和复制已有 48dp。 · main 68fc7760d · 只读源码 · SqlViewerScreen.kt L302、SqlViewerScreen.kt L337</p>
+<p id="L2921"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/sqlviewer/SqlViewerScreen.kt:302-315 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/sqlviewer/SqlViewerScreen.kt:337-362 · cause</p>
+<p id="L2924"><strong>修改建议</strong>　使用 KiyoriListRow 或等价 48dp 交互行，保留完整值弹窗及表格模式。</p>
+<p id="L2926"><strong>验收标准</strong>　单行、空值和长值分别按键盘及点击选取，打开正确列，分页后仍可读</p>
+<p id="L2928"><strong>未验证</strong>　verification_pending · 尚未执行 单行、空值和长值分别按键盘及点击选取，打开正确列，分页后仍可读</p>
+<p id="L2930"><strong>界面与交互</strong>　页面 · 拍题与数据工具<br />
+　路径 · SQL 查看 → 列表 → 单元格<br />
+　原状态 · 每行直接 clickable 后只加上下 4dp，值最多两行。底部切换和复制已有 48dp。<br />
+　目标状态 · 使用 KiyoriListRow 或等价 48dp 交互行，保留完整值弹窗及表格模式。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 单行、空值和长值分别按键盘及点击选取，打开正确列，分页后仍可读<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2940">T04-03 · P2 · 日志回到底部按钮缩到 44dp 且缺本地列表采样</h3>
+<p id="L2942">工具子页 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2944"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2946"><strong>场景</strong>　日志控制台 → 实时流 → 上翻列表</p>
+<p id="L2948"><strong>操作步骤</strong>　1. 定位 日志控制台 → 实时流 → 上翻列表<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2951"><strong>当前行为</strong>　已改 KiyoriLiquidGlassFab，但传 size 44dp。该文件未给 FAB 挂列表兄弟采样，导航栏避让已设置。</p>
+<p id="L2953"><strong>预期行为</strong>　超过 12 条且离开末尾才出现，点击追尾，省电释放层，Snackbar 不遮挡</p>
+<p id="L2955"><strong>影响</strong>　目标仍偏紧，若无外层源只呈微霜。</p>
+<p id="L2957"><strong>证据</strong>　源码 · 已改 KiyoriLiquidGlassFab，但传 size 44dp。该文件未给 FAB 挂列表兄弟采样，导航栏避让已设置。 · main 68fc7760d · 只读源码 · LogConsoleScreen.kt L757、KiyoriDshPrimitives.kt L425</p>
+<p id="L2959"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/logcat/LogConsoleScreen.kt:757-788 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshPrimitives.kt:425-454 · related_logic</p>
+<p id="L2962"><strong>修改建议</strong>　恢复完整外槽，列表与按钮拆为 KiyoriLiquidGlassBackdropBox 两层。</p>
+<p id="L2964"><strong>验收标准</strong>　超过 12 条且离开末尾才出现，点击追尾，省电释放层，Snackbar 不遮挡</p>
+<p id="L2966"><strong>未验证</strong>　verification_pending · 尚未执行 超过 12 条且离开末尾才出现，点击追尾，省电释放层，Snackbar 不遮挡</p>
+<p id="L2968"><strong>界面与交互</strong>　页面 · 拍题与数据工具<br />
+　路径 · 日志控制台 → 实时流 → 上翻列表<br />
+　原状态 · 已改 KiyoriLiquidGlassFab，但传 size 44dp。该文件未给 FAB 挂列表兄弟采样，导航栏避让已设置。<br />
+　目标状态 · 恢复完整外槽，列表与按钮拆为 KiyoriLiquidGlassBackdropBox 两层。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 超过 12 条且离开末尾才出现，点击追尾，省电释放层，Snackbar 不遮挡<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L2978">T04-04 · P3 · 调试工具在玻璃卡上叠放多个独立 FAB</h3>
+<p id="L2980">工具子页 · 体验 · 轻微 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L2982"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L2984"><strong>场景</strong>　UI 调试 → 悬浮操作组</p>
+<p id="L2986"><strong>操作步骤</strong>　1. 定位 UI 调试 → 悬浮操作组<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L2989"><strong>当前行为</strong>　操作容器指定 24dp，内部分析、监听、最小化使用独立 FloatingActionButton；反馈卡为 16dp。</p>
+<p id="L2991"><strong>预期行为</strong>　最小化回调存在和缺席都检查，监听和分析状态可独立辨别</p>
+<p id="L2993"><strong>影响</strong>　重复高强调底色导致同层动作主次不清。</p>
+<p id="L2995"><strong>证据</strong>　源码 · 操作容器指定 24dp，内部分析、监听、最小化使用独立 FloatingActionButton；反馈卡为 16dp。 · main 68fc7760d · 只读源码 · UIDebuggerComponents.kt L232、UIDebuggerComponents.kt L266、UIDebuggerComponents.kt L296</p>
+<p id="L2997"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/uidebugger/UIDebuggerComponents.kt:232-249 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/uidebugger/UIDebuggerComponents.kt:266-286 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/uidebugger/UIDebuggerComponents.kt:296-335 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/screens/uidebugger/UIDebuggerComponents.kt:352-362 · cause</p>
+<p id="L3002"><strong>修改建议</strong>　按 KiyoriActionIconStrip 分配统一 48dp 槽，保留监听状态色，卡面归一到形状令牌。</p>
+<p id="L3004"><strong>验收标准</strong>　最小化回调存在和缺席都检查，监听和分析状态可独立辨别</p>
+<p id="L3006"><strong>未验证</strong>　verification_pending · 尚未执行 最小化回调存在和缺席都检查，监听和分析状态可独立辨别</p>
+<p id="L3008"><strong>界面与交互</strong>　页面 · 拍题与数据工具<br />
+　路径 · UI 调试 → 悬浮操作组<br />
+　原状态 · 操作容器指定 24dp，内部分析、监听、最小化使用独立 FloatingActionButton；反馈卡为 16dp。<br />
+　目标状态 · 按 KiyoriActionIconStrip 分配统一 48dp 槽，保留监听状态色，卡面归一到形状令牌。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 最小化回调存在和缺席都检查，监听和分析状态可独立辨别<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3018">X01-01 · P2 · 记忆目录内层对话框仍是原生表单</h3>
+<p id="L3020">记忆与扩展 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3022"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3024"><strong>场景</strong>　记忆库 → 目录 → 空间管理</p>
+<p id="L3026"><strong>操作步骤</strong>　1. 定位 记忆库 → 目录 → 空间管理<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L3029"><strong>当前行为</strong>　外层已是 KiyoriModalBottomDrawer；创建改名和删除空间直接 AlertDialog，名称和路径仍 OutlinedTextField。</p>
+<p id="L3031"><strong>预期行为</strong>　新增、改名、删除与路径错误各走原回调，Back 只关顶层</p>
+<p id="L3033"><strong>影响</strong>　抽屉进二级弹窗出现两套表单样式。</p>
+<p id="L3035"><strong>证据</strong>　源码 · 外层已是 KiyoriModalBottomDrawer；创建改名和删除空间直接 AlertDialog，名称和路径仍 OutlinedTextField。 · main 68fc7760d · 只读源码 · FolderNavigator.kt L107、FolderNavigator.kt L149、FolderNavigator.kt L607</p>
+<p id="L3037"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/memory/screens/FolderNavigator.kt:107-126 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/memory/screens/FolderNavigator.kt:149-166 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/memory/screens/FolderNavigator.kt:607-617 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/knowledge/screens/MemoryScreen.kt:295-305 · related_logic</p>
+<p id="L3042"><strong>修改建议</strong>　KiyoriAlertDialog 与 KiyoriOutlinedTextField，保留默认空间约束、路径错误和一次性确认。</p>
+<p id="L3044"><strong>验收标准</strong>　新增、改名、删除与路径错误各走原回调，Back 只关顶层</p>
+<p id="L3046"><strong>未验证</strong>　verification_pending · 尚未执行 新增、改名、删除与路径错误各走原回调，Back 只关顶层</p>
+<p id="L3048"><strong>界面与交互</strong>　页面 · 记忆库<br />
+　路径 · 记忆库 → 目录 → 空间管理<br />
+　原状态 · 外层已是 KiyoriModalBottomDrawer；创建改名和删除空间直接 AlertDialog，名称和路径仍 OutlinedTextField。<br />
+　目标状态 · KiyoriAlertDialog 与 KiyoriOutlinedTextField，保留默认空间约束、路径错误和一次性确认。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 新增、改名、删除与路径错误各走原回调，Back 只关顶层<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3058">X01-02 · P2 · 图谱与列表浮动操作均绕开玻璃组件</h3>
+<p id="L3060">记忆与扩展 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3062"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3064"><strong>场景</strong>　记忆库 → 列表新增或图谱框选</p>
+<p id="L3066"><strong>操作步骤</strong>　1. 定位 记忆库 → 列表新增或图谱框选<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L3069"><strong>当前行为</strong>　图谱按状态堆叠移动、删除、框选和连线四个 FAB，列表为 ExtendedFloatingActionButton；已有导航栏避让。</p>
+<p id="L3071"><strong>预期行为</strong>　列表、框选、空选和连线各态验证，操作不误触节点，删除仍需确认</p>
+<p id="L3073"><strong>影响</strong>　多个同等醒目的入口占据图谱右下角。</p>
+<p id="L3075"><strong>证据</strong>　源码 · 图谱按状态堆叠移动、删除、框选和连线四个 FAB，列表为 ExtendedFloatingActionButton；已有导航栏避让。 · main 68fc7760d · 只读源码 · MemoryScreen.kt L236、MemoryLibraryContent.kt L665</p>
+<p id="L3077"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/knowledge/screens/MemoryScreen.kt:236-282 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/knowledge/screens/MemoryLibraryContent.kt:665-686 · cause</p>
+<p id="L3080"><strong>修改建议</strong>　列表用 KiyoriLiquidGlassExtendedFab，图谱选中后用动作条分组保留红色危险语义，采样不含控件。</p>
+<p id="L3082"><strong>验收标准</strong>　列表、框选、空选和连线各态验证，操作不误触节点，删除仍需确认</p>
+<p id="L3084"><strong>未验证</strong>　verification_pending · 尚未执行 列表、框选、空选和连线各态验证，操作不误触节点，删除仍需确认</p>
+<p id="L3086"><strong>界面与交互</strong>　页面 · 记忆库<br />
+　路径 · 记忆库 → 列表新增或图谱框选<br />
+　原状态 · 图谱按状态堆叠移动、删除、框选和连线四个 FAB，列表为 ExtendedFloatingActionButton；已有导航栏避让。<br />
+　目标状态 · 列表用 KiyoriLiquidGlassExtendedFab，图谱选中后用动作条分组保留红色危险语义，采样不含控件。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 列表、框选、空选和连线各态验证，操作不误触节点，删除仍需确认<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3096">X02-01 · P2 · 发布按钮未跟随市场浮层样式</h3>
+<p id="L3098">记忆与扩展 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3100"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3102"><strong>场景</strong>　扩展市场 → 登录后管理</p>
+<p id="L3104"><strong>操作步骤</strong>　1. 定位 扩展市场 → 登录后管理<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L3107"><strong>当前行为</strong>　MarketManageScaffold 在登录后使用普通加号 FloatingActionButton，CustomScaffold 原样转交 FAB 并将内容 inset 设零。</p>
+<p id="L3109"><strong>预期行为</strong>　未登录不显示，登录发布一次，三键和横屏下检查底距及省电状态</p>
+<p id="L3111"><strong>影响</strong>　发布入口未共享玻璃和按压策略，边缘距离还取决于外层。</p>
+<p id="L3113"><strong>证据</strong>　源码 · MarketManageScaffold 在登录后使用普通加号 FloatingActionButton，CustomScaffold 原样转交 FAB 并将内容 inset 设零。 · main 68fc7760d · 只读源码 · MarketManageComponents.kt L62、UnifiedMarketManageScreen.kt L128、CustomScaffold.kt L15</p>
+<p id="L3115"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/extensions/components/MarketManageComponents.kt:62-97 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/extensions/screens/UnifiedMarketManageScreen.kt:128-139 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/CustomScaffold.kt:15-38 · related_logic</p>
+<p id="L3119"><strong>修改建议</strong>　用 KiyoriLiquidGlassFab 和页面兄弟采样，外层已消费时不重复加安全区。</p>
+<p id="L3121"><strong>验收标准</strong>　未登录不显示，登录发布一次，三键和横屏下检查底距及省电状态</p>
+<p id="L3123"><strong>未验证</strong>　verification_pending · 尚未执行 未登录不显示，登录发布一次，三键和横屏下检查底距及省电状态</p>
+<p id="L3125"><strong>界面与交互</strong>　页面 · 扩展市场<br />
+　路径 · 扩展市场 → 登录后管理<br />
+　原状态 · MarketManageScaffold 在登录后使用普通加号 FloatingActionButton，CustomScaffold 原样转交 FAB 并将内容 inset 设零。<br />
+　目标状态 · 用 KiyoriLiquidGlassFab 和页面兄弟采样，外层已消费时不重复加安全区。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 未登录不显示，登录发布一次，三键和横屏下检查底距及省电状态<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3135">X02-02 · P3 · 脚本编辑器外壳留有旧圆角和固定高度</h3>
+<p id="L3137">记忆与扩展 · 体验 · 轻微 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3139"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3141"><strong>场景</strong>　扩展 → 执行脚本 → 编辑代码</p>
+<p id="L3143"><strong>操作步骤</strong>　1. 定位 扩展 → 执行脚本 → 编辑代码<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L3146"><strong>当前行为</strong>　代码区使用 16dp KiyoriGlassCard 包固定 160dp 透明 TextField，参数区已用 KiyoriOutlinedTextField。</p>
+<p id="L3148"><strong>预期行为</strong>　2× 和 IME 下光标可见，执行中不可写，长 prompt 不退化成单行</p>
+<p id="L3150"><strong>影响</strong>　长脚本放大后可见行数少，旧圆角和周边字段不同。</p>
+<p id="L3152"><strong>证据</strong>　源码 · 代码区使用 16dp KiyoriGlassCard 包固定 160dp 透明 TextField，参数区已用 KiyoriOutlinedTextField。 · main 68fc7760d · 只读源码 · ScriptExecutionDialog.kt L117、ScriptExecutionDialog.kt L167</p>
+<p id="L3154"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/extensions/dialogs/ScriptExecutionDialog.kt:117-151 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/extensions/dialogs/ScriptExecutionDialog.kt:167-188 · cause</p>
+<p id="L3157"><strong>修改建议</strong>　按 KiyoriUiShapes.card 和行数约束调整，保留等宽编辑、执行只读及参数多行。</p>
+<p id="L3159"><strong>验收标准</strong>　2× 和 IME 下光标可见，执行中不可写，长 prompt 不退化成单行</p>
+<p id="L3161"><strong>未验证</strong>　verification_pending · 尚未执行 2× 和 IME 下光标可见，执行中不可写，长 prompt 不退化成单行</p>
+<p id="L3163"><strong>界面与交互</strong>　页面 · 扩展市场<br />
+　路径 · 扩展 → 执行脚本 → 编辑代码<br />
+　原状态 · 代码区使用 16dp KiyoriGlassCard 包固定 160dp 透明 TextField，参数区已用 KiyoriOutlinedTextField。<br />
+　目标状态 · 按 KiyoriUiShapes.card 和行数约束调整，保留等宽编辑、执行只读及参数多行。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 2× 和 IME 下光标可见，执行中不可写，长 prompt 不退化成单行<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3173">F01-01 · P1 · 画布节点未给触控回调提供等价语义动作</h3>
+<p id="L3175">工作流 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3177"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3179"><strong>场景</strong>　工作流 → 画布 → 打开或长按节点</p>
+<p id="L3181"><strong>操作步骤</strong>　1. 定位 工作流 → 画布 → 打开或长按节点<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L3184"><strong>当前行为</strong>　120×80dp 原生 Card 通过两个 pointerInput 分别处理点按长按和拖动，tryAwaitRelease 的结果未参与点击条件，调用者传入节点回调。节点本体无等价点击和长按语义。</p>
+<p id="L3186"><strong>预期行为</strong>　语义点击与长按各触发一次，拖动或取消不触发点击，缩放后对应正确节点</p>
+<p id="L3188"><strong>影响</strong>　辅助技术可能只能读取文字，取消手势也需验证是否误开。</p>
+<p id="L3190"><strong>证据</strong>　源码 · 120×80dp 原生 Card 通过两个 pointerInput 分别处理点按长按和拖动，tryAwaitRelease 的结果未参与点击条件，调用者传入节点回调。节点本体无等价点击和长按语义。 · main 68fc7760d · 只读源码 · DraggableNodeCard.kt L108、DraggableNodeCard.kt L221、DraggableNodeCard.kt L306</p>
+<p id="L3192"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/workflows/components/DraggableNodeCard.kt:108-160 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/workflows/components/DraggableNodeCard.kt:221-233 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/workflows/components/DraggableNodeCard.kt:306-316 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/workflows/components/GridWorkflowCanvas.kt:687-741 · related_logic</p>
+<p id="L3197"><strong>修改建议</strong>　保留自定义拖动和几何例外，补充命名的语义操作、键盘激活、明确取消路径和同源反馈。</p>
+<p id="L3199"><strong>验收标准</strong>　语义点击与长按各触发一次，拖动或取消不触发点击，缩放后对应正确节点</p>
+<p id="L3201"><strong>未验证</strong>　verification_pending · 尚未执行 语义点击与长按各触发一次，拖动或取消不触发点击，缩放后对应正确节点</p>
+<p id="L3203"><strong>界面与交互</strong>　页面 · 节点交互<br />
+　路径 · 工作流 → 画布 → 打开或长按节点<br />
+　原状态 · 120×80dp 原生 Card 通过两个 pointerInput 分别处理点按长按和拖动，tryAwaitRelease 的结果未参与点击条件，调用者传入节点回调。节点本体无等价点击和长按语义。<br />
+　目标状态 · 保留自定义拖动和几何例外，补充命名的语义操作、键盘激活、明确取消路径和同源反馈。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 语义点击与长按各触发一次，拖动或取消不触发点击，缩放后对应正确节点<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3213">F01-02 · P2 · 列表与详情使用两套展开按钮</h3>
+<p id="L3215">工作流 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3217"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3219"><strong>场景</strong>　工作流 → 列表与详情 → 展开动作</p>
+<p id="L3221"><strong>操作步骤</strong>　1. 定位 工作流 → 列表与详情 → 展开动作<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L3224"><strong>当前行为</strong>　列表已用玻璃 FAB 却在外部旋转整个按钮，详情用原生 FAB 且只转图标。两文件未给此槽布置自己的采样源。</p>
+<p id="L3226"><strong>预期行为</strong>　展开、收起、返回、禁用动效和省电组合下，图标状态与菜单一致且只触发一次</p>
+<p id="L3228"><strong>影响</strong>　相同操作的材质、旋转范围与减弱动效行为不一致。</p>
+<p id="L3230"><strong>证据</strong>　源码 · 列表已用玻璃 FAB 却在外部旋转整个按钮，详情用原生 FAB 且只转图标。两文件未给此槽布置自己的采样源。 · main 68fc7760d · 只读源码 · WorkflowListScreen.kt L95、WorkflowListScreen.kt L170、WorkflowDetailScreen.kt L146</p>
+<p id="L3232"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/workflows/screens/WorkflowListScreen.kt:95-103 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/workflows/screens/WorkflowListScreen.kt:170-185 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/workflows/screens/WorkflowDetailScreen.kt:146-155 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/workflows/screens/WorkflowDetailScreen.kt:236-253 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/CustomScaffold.kt:15-38 · related_logic</p>
+<p id="L3238"><strong>修改建议</strong>　统一 KiyoriLiquidGlassFab 的图标动画及展开状态，内容采样和 FAB 分层。</p>
+<p id="L3240"><strong>验收标准</strong>　展开、收起、返回、禁用动效和省电组合下，图标状态与菜单一致且只触发一次</p>
+<p id="L3242"><strong>未验证</strong>　verification_pending · 尚未执行 展开、收起、返回、禁用动效和省电组合下，图标状态与菜单一致且只触发一次</p>
+<p id="L3244"><strong>界面与交互</strong>　页面 · 节点交互<br />
+　路径 · 工作流 → 列表与详情 → 展开动作<br />
+　原状态 · 列表已用玻璃 FAB 却在外部旋转整个按钮，详情用原生 FAB 且只转图标。两文件未给此槽布置自己的采样源。<br />
+　目标状态 · 统一 KiyoriLiquidGlassFab 的图标动画及展开状态，内容采样和 FAB 分层。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 展开、收起、返回、禁用动效和省电组合下，图标状态与菜单一致且只触发一次<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3254">G06-01 · P1 · 17 个共享组件文案键在五个目标语种未见专属翻译</h3>
+<p id="L3256">设计系统 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3258"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3260"><strong>场景</strong>　切换应用语言 → 搜索、日志或安装按钮</p>
+<p id="L3262"><strong>操作步骤</strong>　1. 定位 切换应用语言 → 搜索、日志或安装按钮<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L3265"><strong>当前行为</strong>　locales_config 声明七语种。解析 app 主资源下所有 values 目录的 string，组件默认文件的 17 个键在英语全部有定义，在 ko、es、ms、id、pt-rBR 与 pt 均为零。</p>
+<p id="L3267"><strong>预期行为</strong>　逐个 locale 对拍 17 个键和参数，强制切换后检查搜索、复制、展开与安装状态语义。</p>
+<p id="L3269"><strong>影响</strong>　搜索清除、日志折叠和安装状态即使通过资源读取，非中英文仍可能回到默认中文。</p>
+<p id="L3271"><strong>证据</strong>　源码 · locales_config 声明七语种。解析 app 主资源下所有 values 目录的 string，组件默认文件的 17 个键在英语全部有定义，在 ko、es、ms、id、pt-rBR 与 pt 均为零。 · main 68fc7760d · 只读源码 · strings_dsh_components.xml L3、locales_config.xml L2</p>
+<p id="L3273"><strong>位置</strong>　apps/android/src/main/res/values/strings_dsh_components.xml:3-19 · related_logic<br />
+　apps/android/src/main/res/values-en/strings_dsh_components.xml:3-19 · related_logic<br />
+　apps/android/src/main/res/xml/locales_config.xml:2-10 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:755-774 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:988-1012 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:1128-1155 · related_logic</p>
+<p id="L3280"><strong>修改建议</strong>　沿现有资源补齐五语种，保持名称与格式参数，优先覆盖读屏状态和短标签。</p>
+<p id="L3282"><strong>验收标准</strong>　逐个 locale 对拍 17 个键和参数，强制切换后检查搜索、复制、展开与安装状态语义。</p>
+<p id="L3284"><strong>未验证</strong>　verification_pending · 逐个 locale 对拍 17 个键和参数，强制切换后检查搜索、复制、展开与安装状态语义。</p>
+<p id="L3286"><strong>界面与交互</strong>　页面 · 七语种共享资源<br />
+　路径 · 切换应用语言 → 搜索、日志或安装按钮<br />
+　原状态 · locales_config 声明七语种。解析 app 主资源下所有 values 目录的 string，组件默认文件的 17 个键在英语全部有定义，在 ko、es、ms、id、pt-rBR 与 pt 均为零。<br />
+　目标状态 · 沿现有资源补齐五语种，保持名称与格式参数，优先覆盖读屏状态和短标签。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 逐个 locale 对拍 17 个键和参数，强制切换后检查搜索、复制、展开与安装状态语义。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3296">W06-01 · P1 · 签名开关走工坊独立配色，未使用宿主对比策略</h3>
+<p id="L3298">应用工坊 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3300"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3302"><strong>场景</strong>　工坊 → 构建 → 独立签名</p>
+<p id="L3304"><strong>操作步骤</strong>　1. 定位 工坊 → 构建 → 独立签名<br />
+　2. 按所列行段核对状态条件和控件，再在隔离测试环境执行验收。</p>
+<p id="L3307"><strong>当前行为</strong>　构建行调用 WtaSwitch。上游 WtaControls 未列入替换集，直接给原生 Switch 配色和触感。宿主 KiyoriSwitch 会检查浅色旋钮与强调色对比并显示勾选。</p>
+<p id="L3309"><strong>预期行为</strong>　用明亮与暗色强调色、禁用和自带图标逐项检查，点行与开关均只变更一次，不修改签名状态所有者。</p>
+<p id="L3311"><strong>影响</strong>　相同主题下开关形态和状态提示不同，简单替换还可能重复触感。</p>
+<p id="L3313"><strong>证据</strong>　源码 · 构建行调用 WtaSwitch。上游 WtaControls 未列入替换集，直接给原生 Switch 配色和触感。宿主 KiyoriSwitch 会检查浅色旋钮与强调色对比并显示勾选。 · main 68fc7760d · 只读源码 · WtaControls.kt L112、WebToAppDesign.kt L53、integration.py L22</p>
+<p id="L3315"><strong>位置</strong>　libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/design/WtaControls.kt:112-144 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt:53-78 · cause<br />
+　tools/webtoapp/integration.py:22-42 · cause<br />
+　tools/webtoapp/integration.py:258-274 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt:751-760 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:187-231 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt:239-277 · cause</p>
+<p id="L3323"><strong>修改建议</strong>　由工坊设计桥为宿主路径提供统一 Switch 插槽，保留原 thumbContent、禁用与单次触感。集中处理其他工坊改造的生成接线。</p>
+<p id="L3325"><strong>验收标准</strong>　用明亮与暗色强调色、禁用和自带图标逐项检查，点行与开关均只变更一次，不修改签名状态所有者。</p>
+<p id="L3327"><strong>未验证</strong>　verification_pending · 用明亮与暗色强调色、禁用和自带图标逐项检查，点行与开关均只变更一次，不修改签名状态所有者。</p>
+<p id="L3329"><strong>界面与交互</strong>　页面 · 控件适配与上游接线<br />
+　路径 · 工坊 → 构建 → 独立签名<br />
+　原状态 · 构建行调用 WtaSwitch。上游 WtaControls 未列入替换集，直接给原生 Switch 配色和触感。宿主 KiyoriSwitch 会检查浅色旋钮与强调色对比并显示勾选。<br />
+　目标状态 · 由工坊设计桥为宿主路径提供统一 Switch 插槽，保留原 thumbContent、禁用与单次触感。集中处理其他工坊改造的生成接线。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 用明亮与暗色强调色、禁用和自带图标逐项检查，点行与开关均只变更一次，不修改签名状态所有者。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3339">G07-01 · P2 · 聊天玻璃的二次限幅会压平高段设置</h3>
+<p id="L3341">设计系统 · 体验 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L3343"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3345"><strong>场景</strong>　玻璃效果 → AI 对话 → 透明输入框</p>
+<p id="L3347"><strong>操作步骤</strong>　1. 定位 玻璃效果 → AI 对话 → 透明输入框<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3350"><strong>当前行为</strong>　全局接受 0–70。输入框叠加 0.06 或 0.10，Modifier.liquidGlass 把和限制在 4–60 后强制启用。以 60、61、70 输入均得到 60，主底栏直接传递全局配置。</p>
+<p id="L3352"><strong>预期行为</strong>　对拍 0、42、50、54、60、61、70 及两种增量，固定选定曲线端点与单调性，分别验证浅深背景的文字对比。</p>
+<p id="L3354"><strong>影响</strong>　同档位下两处传给浮层的参数不同。局部增色可能用于保证可读性，像素差异待测。</p>
+<p id="L3356"><strong>证据</strong>　源码 · 全局接受 0–70。输入框叠加 0.06 或 0.10，Modifier.liquidGlass 把和限制在 4–60 后强制启用。以 60、61、70 输入均得到 60，主底栏直接传递全局配置。 · main 68fc7760d · 只读源码 · LiquidGlass.kt L273–292</p>
+<p id="L3358"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:273-292 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/KiyoriSharedComposerComponents.kt:260-268 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriGlobalAppearance.kt:121-136 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt:465-478 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:164-177 · related_logic</p>
+<p id="L3364"><strong>修改建议</strong>　把叠加和截断抽为纯函数。先确认聊天对比度意图，再按全局上限归一或明确保留专用曲线，不改独立开关和存储值。</p>
+<p id="L3366"><strong>验收标准</strong>　对拍 0、42、50、54、60、61、70 及两种增量，固定选定曲线端点与单调性，分别验证浅深背景的文字对比。</p>
+<p id="L3368"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3370"><strong>界面与交互</strong>　页面 · 透明输入框<br />
+　路径 · 玻璃效果 → AI 对话 → 透明输入框<br />
+　原状态 · 全局接受 0–70。输入框叠加 0.06 或 0.10，Modifier.liquidGlass 把和限制在 4–60 后强制启用。以 60、61、70 输入均得到 60，主底栏直接传递全局配置。<br />
+　目标状态 · 把叠加和截断抽为纯函数。先确认聊天对比度意图，再按全局上限归一或明确保留专用曲线，不改独立开关和存储值。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 对拍 0、42、50、54、60、61、70 及两种增量，固定选定曲线端点与单调性，分别验证浅深背景的文字对比。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3380">B03-01 · P2 · 大小过滤抽屉的操作和字段提示未随语言切换</h3>
+<p id="L3382">浏览与文件 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3384"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3386"><strong>场景</strong>　文件管理设置 → 过滤小图片或小文档 → 自定义大小</p>
+<p id="L3388"><strong>操作步骤</strong>　1. 定位 文件管理设置 → 过滤小图片或小文档 → 自定义大小<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3391"><strong>当前行为</strong>　抽屉与描边字段已共享，底部仍为原生 TextButton 和 Button。预设、单位说明、非法值提示、两处摘要是中文。测试按中文字面量定位。</p>
+<p id="L3393"><strong>预期行为</strong>　分别验证图片和文档偏好。0、负数、溢出禁用提交，取消零写入，合法 KB 仅换算并提交一次，280dp 加 IME 仍可确认。</p>
+<p id="L3395"><strong>影响</strong>　切语言时输入错误及提交动作仍沿用中文。直接替换文案会牵动现有测试定位。</p>
+<p id="L3397"><strong>证据</strong>　源码 · 抽屉与描边字段已共享，底部仍为原生 TextButton 和 Button。预设、单位说明、非法值提示、两处摘要是中文。测试按中文字面量定位。 · main 68fc7760d · 只读源码 · FileSizeFilterSheet.kt L19–65、KiyoriFileManagerSettingsPage.kt L156–161</p>
+<p id="L3399"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/ai/shell/FileSizeFilterSheet.kt:19-65 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagerSettingsPage.kt:156-161 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagerSettingsPage.kt:241-250 · entry<br />
+　apps/android/src/test/java/com/kiyori/app/ai/shell/FileSizeFilterSheetTest.kt:22-52 · test</p>
+<p id="L3404"><strong>修改建议</strong>　保留 KiyoriModalBottomDrawer、KiyoriDrawerScaffold 与单选组，接 KiyoriPrimaryButton 和取消槽，入口与选项共用带参数的资源，测试按当前语言取值。</p>
+<p id="L3406"><strong>验收标准</strong>　分别验证图片和文档偏好。0、负数、溢出禁用提交，取消零写入，合法 KB 仅换算并提交一次，280dp 加 IME 仍可确认。</p>
+<p id="L3408"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3410"><strong>界面与交互</strong>　页面 · 自定义大小<br />
+　路径 · 文件管理设置 → 过滤小图片或小文档 → 自定义大小<br />
+　原状态 · 抽屉与描边字段已共享，底部仍为原生 TextButton 和 Button。预设、单位说明、非法值提示、两处摘要是中文。测试按中文字面量定位。<br />
+　目标状态 · 保留 KiyoriModalBottomDrawer、KiyoriDrawerScaffold 与单选组，接 KiyoriPrimaryButton 和取消槽，入口与选项共用带参数的资源，测试按当前语言取值。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 分别验证图片和文档偏好。0、负数、溢出禁用提交，取消零写入，合法 KB 仅换算并提交一次，280dp 加 IME 仍可确认。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3420">B03-02 · P2 · 四个路径设置行和编辑弹窗保留局部按压与动作样式</h3>
+<p id="L3422">浏览与文件 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3424"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3426"><strong>场景</strong>　文件管理设置 → 启动目录或工作区 → 编辑路径</p>
+<p id="L3428"><strong>操作步骤</strong>　1. 定位 文件管理设置 → 启动目录或工作区 → 编辑路径<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3431"><strong>当前行为</strong>　四项共享 FileSettingsPathRow。行用普通 clickable，尾箭头已自动镜像。编辑弹窗和字段已共享，确认与取消仍为 TextButton，动作与校验提示写在页面中。</p>
+<p id="L3433"><strong>预期行为</strong>　四种入口用长路径和 RTL 验证单次打开、滚动取消、保存错误不关闭及空值规则，沿用 Linux 工作区独立校验。</p>
+<p id="L3435"><strong>影响</strong>　路径较长时需保留整行说明空间，直接换成固定尾值槽会挤压路径。滚动取消和焦点反馈待测。</p>
+<p id="L3437"><strong>证据</strong>　源码 · 四项共享 FileSettingsPathRow。行用普通 clickable，尾箭头已自动镜像。编辑弹窗和字段已共享，确认与取消仍为 TextButton，动作与校验提示写在页面中。 · main 68fc7760d · 只读源码 · KiyoriFileManagerSettingsPage.kt L341–397、KiyoriFileManagerSettingsPage.kt L441–463</p>
+<p id="L3439"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagerSettingsPage.kt:190-196 · entry<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagerSettingsPage.kt:341-397 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagerSettingsPage.kt:441-463 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriPressable.kt:215-240 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriAlertDialog.kt:103-133 · related_logic</p>
+<p id="L3445"><strong>修改建议</strong>　保留路径占满正文的布局，采用 KiyoriListRow 的标题结构或同轮廓 kiyoriTactileClickable，接 KiyoriDialogConfirmButton 与 KiyoriDialogDismissButton，文案走资源。</p>
+<p id="L3447"><strong>验收标准</strong>　四种入口用长路径和 RTL 验证单次打开、滚动取消、保存错误不关闭及空值规则，沿用 Linux 工作区独立校验。</p>
+<p id="L3449"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3451"><strong>界面与交互</strong>　页面 · 编辑路径<br />
+　路径 · 文件管理设置 → 启动目录或工作区 → 编辑路径<br />
+　原状态 · 四项共享 FileSettingsPathRow。行用普通 clickable，尾箭头已自动镜像。编辑弹窗和字段已共享，确认与取消仍为 TextButton，动作与校验提示写在页面中。<br />
+　目标状态 · 保留路径占满正文的布局，采用 KiyoriListRow 的标题结构或同轮廓 kiyoriTactileClickable，接 KiyoriDialogConfirmButton 与 KiyoriDialogDismissButton，文案走资源。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 四种入口用长路径和 RTL 验证单次打开、滚动取消、保存错误不关闭及空值规则，沿用 Linux 工作区独立校验。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3461">S05-01 · P2 · Codex 两个编辑抽屉和配置预览的动作规格分散</h3>
+<p id="L3463">深层设置 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3465"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3467"><strong>场景</strong>　Codex 设置 → 补充指令、默认工作区路径和配置预览</p>
+<p id="L3469"><strong>操作步骤</strong>　1. 定位 Codex 设置 → 补充指令、默认工作区路径和配置预览<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3472"><strong>当前行为</strong>　三个抽屉已用统一外壳。两个编辑器的主次按钮等权，最低 46dp，预览复制按钮最低 44dp。标题、校验和复制状态直接写中文。</p>
+<p id="L3474"><strong>预期行为</strong>　280dp、2.0× 加 IME 验证清空、跟随默认和保存。保持 2000 与 512 限制、路径判断、去空格与禁用规则，复制只用模拟数据。</p>
+<p id="L3476"><strong>影响</strong>　长译名与窄窗下动作布局需要复测，最低布局值本身不能确定触控面积。</p>
+<p id="L3478"><strong>证据</strong>　源码 · 三个抽屉已用统一外壳。两个编辑器的主次按钮等权，最低 46dp，预览复制按钮最低 44dp。标题、校验和复制状态直接写中文。 · main 68fc7760d · 只读源码 · CodexSettingsPage.kt L1012–1057、CodexSettingsPage.kt L1062–1109、CodexSettingsPage.kt L1114–1162</p>
+<p id="L3480"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/app/ai/shell/CodexSettingsPage.kt:1012-1057 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/CodexSettingsPage.kt:1062-1109 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/CodexSettingsPage.kt:1114-1162 · cause<br />
+　apps/android/src/main/java/com/kiyori/app/ai/shell/CodexSettingsPage.kt:1164-1170 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:1124-1143 · related_logic</p>
+<p id="L3486"><strong>修改建议</strong>　复用 KiyoriSheetActionRow 的排版与 KiyoriPrimaryButton，按可用宽度换行。保留 KiyoriOutlinedTextField、等宽预览和复制状态，操作文案资源化。</p>
+<p id="L3488"><strong>验收标准</strong>　280dp、2.0× 加 IME 验证清空、跟随默认和保存。保持 2000 与 512 限制、路径判断、去空格与禁用规则，复制只用模拟数据。</p>
+<p id="L3490"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3492"><strong>界面与交互</strong>　页面 · 补充指令、默认工作区路径和配置预览<br />
+　路径 · Codex 设置 → 补充指令、默认工作区路径和配置预览<br />
+　原状态 · 三个抽屉已用统一外壳。两个编辑器的主次按钮等权，最低 46dp，预览复制按钮最低 44dp。标题、校验和复制状态直接写中文。<br />
+　目标状态 · 复用 KiyoriSheetActionRow 的排版与 KiyoriPrimaryButton，按可用宽度换行。保留 KiyoriOutlinedTextField、等宽预览和复制状态，操作文案资源化。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 280dp、2.0× 加 IME 验证清空、跟随默认和保存。保持 2000 与 512 限制、路径判断、去空格与禁用规则，复制只用模拟数据。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3502">D01-03 · P2 · Office 子栏返回与阅读设置前进箭头固定物理方向</h3>
+<p id="L3504">文档与音乐 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3506"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3508"><strong>场景</strong>　文档 → Office 格式子栏或小说设置 → 返回与下钻</p>
+<p id="L3510"><strong>操作步骤</strong>　1. 定位 文档 → Office 格式子栏或小说设置 → 返回与下钻<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3513"><strong>当前行为</strong>　应用声明支持 RTL。三处返回格式传 ChevronLeft 给 40dp 的 SecondaryIconButton，列表及小说分组使用 ChevronRight。缩进和撤销另有 AutoMirrored 实现。</p>
+<p id="L3515"><strong>预期行为</strong>　在 LTR、RTL 逐项进入并返回原分组，断言图标方向、语义顺序、独立 48dp 槽和原命令参数。</p>
+<p id="L3517"><strong>影响</strong>　强制 RTL 下，导航方向可能与自动镜像的同页操作不一致。分组标题还用作回调参数。</p>
+<p id="L3519"><strong>证据</strong>　源码 · 应用声明支持 RTL。三处返回格式传 ChevronLeft 给 40dp 的 SecondaryIconButton，列表及小说分组使用 ChevronRight。缩进和撤销另有 AutoMirrored 实现。 · main 68fc7760d · 只读源码 · DocumentOfficeChrome.kt L228–231、249–252、284–287、421–430、1318–1329，DocumentNovelControls.kt L329–342</p>
+<p id="L3521"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:228-231 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:249-252 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:284-287 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:421-430 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:1318-1329 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/documents/DocumentNovelControls.kt:329-342 · cause<br />
+　apps/android/src/main/AndroidManifest.xml:110-115 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:719-725 · related_logic</p>
+<p id="L3530"><strong>修改建议</strong>　逻辑导航采用 AutoMirrored，按 KiyoriGlassIconButton 外槽与 KiyoriListRow 处理。分离分组显示名与原回调值，勿反转文档坐标与翻页偏好。</p>
+<p id="L3532"><strong>验收标准</strong>　在 LTR、RTL 逐项进入并返回原分组，断言图标方向、语义顺序、独立 48dp 槽和原命令参数。</p>
+<p id="L3534"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3536"><strong>界面与交互</strong>　页面 · 返回与下钻<br />
+　路径 · 文档 → Office 格式子栏或小说设置 → 返回与下钻<br />
+　原状态 · 应用声明支持 RTL。三处返回格式传 ChevronLeft 给 40dp 的 SecondaryIconButton，列表及小说分组使用 ChevronRight。缩进和撤销另有 AutoMirrored 实现。<br />
+　目标状态 · 逻辑导航采用 AutoMirrored，按 KiyoriGlassIconButton 外槽与 KiyoriListRow 处理。分离分组显示名与原回调值，勿反转文档坐标与翻页偏好。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 在 LTR、RTL 逐项进入并返回原分组，断言图标方向、语义顺序、独立 48dp 槽和原命令参数。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3546">W01-04 · P2 · 工坊工具行保留普通点击与固定右箭头</h3>
+<p id="L3548">应用工坊 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3550"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3552"><strong>场景</strong>　应用工坊 → 工具入口 → AI 协作打包</p>
+<p id="L3554"><strong>操作步骤</strong>　1. 定位 应用工坊 → 工具入口 → AI 协作打包<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3557"><strong>当前行为</strong>　HomeScreen 内有 17 处 KiyoriToolRow 调用。双行布局最低 56dp，仅徽章经设计桥，行用 clickable，尾图标 ChevronRight。AI 创作卡也固定朝右。</p>
+<p id="L3559"><strong>预期行为</strong>　对 17 个调用点核对原回调，长译文和 RTL 检查双行至少 64dp、滚动取消、键盘聚焦及一次激活。</p>
+<p id="L3561"><strong>影响</strong>　与共享导航行的高度及 RTL 表达不同。17 是静态调用数，并非同时可见行数。</p>
+<p id="L3563"><strong>证据</strong>　源码 · HomeScreen 内有 17 处 KiyoriToolRow 调用。双行布局最低 56dp，仅徽章经设计桥，行用 clickable，尾图标 ChevronRight。AI 创作卡也固定朝右。 · main 68fc7760d · 只读源码 · HomeScreen.kt L1817–1842、HomeScreen.kt L2135–2170</p>
+<p id="L3565"><strong>位置</strong>　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:1570-1593 · entry<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:1817-1842 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:2135-2170 · cause<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt:138-150 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt:379-389 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsControls.kt:217-233 · related_logic<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:1594-1687 · entry<br />
+　libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:1763-1788 · entry</p>
+<p id="L3574"><strong>修改建议</strong>　由 W06 单独维护 WebToAppChrome 行插槽，宿主委托 KiyoriSettingsNavRow 或 KiyoriListRow。W01 只接入调用、镜像前进箭头并资源化标签。</p>
+<p id="L3576"><strong>验收标准</strong>　对 17 个调用点核对原回调，长译文和 RTL 检查双行至少 64dp、滚动取消、键盘聚焦及一次激活。</p>
+<p id="L3578"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3580"><strong>界面与交互</strong>　页面 · AI 协作打包<br />
+　路径 · 应用工坊 → 工具入口 → AI 协作打包<br />
+　原状态 · HomeScreen 内有 17 处 KiyoriToolRow 调用。双行布局最低 56dp，仅徽章经设计桥，行用 clickable，尾图标 ChevronRight。AI 创作卡也固定朝右。<br />
+　目标状态 · 由 W06 单独维护 WebToAppChrome 行插槽，宿主委托 KiyoriSettingsNavRow 或 KiyoriListRow。W01 只接入调用、镜像前进箭头并资源化标签。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 对 17 个调用点核对原回调，长译文和 RTL 检查双行至少 64dp、滚动取消、键盘聚焦及一次激活。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3590">N01-04 · P2 · 设置分类的进入与局部返回未采用镜像导航图标</h3>
+<p id="L3592">图片生成 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3594"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3596"><strong>场景</strong>　图片生成 → 设置分类 → 全部设置</p>
+<p id="L3598"><strong>操作步骤</strong>　1. 定位 图片生成 → 设置分类 → 全部设置<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3601"><strong>当前行为</strong>　分类末尾固定 ChevronRight，page 为空时返回按钮固定 ChevronLeft。常规返回另经 page.back 和 BackHandler，分类按稳定键保存。</p>
+<p id="L3603"><strong>预期行为</strong>　注入有、无 page 两个环境，LTR 和 RTL 下进入与返回方向互反。动态移除性能分类不串页，返回仅触发一次。</p>
+<p id="L3605"><strong>影响</strong>　强制 RTL 时两种层级导航缺乏统一方向约束。局部返回只在没有页面导航上下文时显示。</p>
+<p id="L3607"><strong>证据</strong>　源码 · 分类末尾固定 ChevronRight，page 为空时返回按钮固定 ChevronLeft。常规返回另经 page.back 和 BackHandler，分类按稳定键保存。 · main 68fc7760d · 只读源码 · KiyoriImageGenerationChrome.kt L550–559、KiyoriImageGenerationChrome.kt L579–589</p>
+<p id="L3609"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:501-517 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:550-559 · cause<br />
+　apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:579-589 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsControls.kt:319-329 · related_logic<br />
+　apps/android/src/main/AndroidManifest.xml:110-115 · related_logic</p>
+<p id="L3615"><strong>修改建议</strong>　分类接带 AutoMirrored 箭头的 KiyoriSettingsNavRow，局部返回用 AutoMirrored.ArrowBack，资源化带分类名的标签，保留原返回分派。</p>
+<p id="L3617"><strong>验收标准</strong>　注入有、无 page 两个环境，LTR 和 RTL 下进入与返回方向互反。动态移除性能分类不串页，返回仅触发一次。</p>
+<p id="L3619"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3621"><strong>界面与交互</strong>　页面 · 全部设置<br />
+　路径 · 图片生成 → 设置分类 → 全部设置<br />
+　原状态 · 分类末尾固定 ChevronRight，page 为空时返回按钮固定 ChevronLeft。常规返回另经 page.back 和 BackHandler，分类按稳定键保存。<br />
+　目标状态 · 分类接带 AutoMirrored 箭头的 KiyoriSettingsNavRow，局部返回用 AutoMirrored.ArrowBack，资源化带分类名的标签，保留原返回分派。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 注入有、无 page 两个环境，LTR 和 RTL 下进入与返回方向互反。动态移除性能分类不串页，返回仅触发一次。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3631">P03-04 · P3 · 两个 Tasker 配置入口和语音引擎的系统标签写死</h3>
+<p id="L3633">诊断与外部 · 体验 · 轻微 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3635"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3637"><strong>场景</strong>　外部入口 → Tasker 配置列表或系统文字转语音引擎选择</p>
+<p id="L3639"><strong>操作步骤</strong>　1. 定位 外部入口 → Tasker 配置列表或系统文字转语音引擎选择<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3642"><strong>当前行为</strong>　两个导出配置 Activity 的 android:label 分别为 AI Agent Action 和 Kiyori Workflow，导出的 TTS 服务标签为 Kiyori 语音引擎，均用字面量。</p>
+<p id="L3644"><strong>预期行为</strong>　校验合并清单只改变标签引用，按 locale 读取三项资源，外部宿主显示与重载另验。</p>
+<p id="L3646"><strong>影响</strong>　系统或第三方读取应用标签时拿到固定语言。实际展示取决于外部宿主。</p>
+<p id="L3648"><strong>证据</strong>　源码 · 两个导出配置 Activity 的 android:label 分别为 AI Agent Action 和 Kiyori Workflow，导出的 TTS 服务标签为 Kiyori 语音引擎，均用字面量。 · main 68fc7760d · 只读源码 · AndroidManifest.xml L538–546、AndroidManifest.xml L692–700、AndroidManifest.xml L762–773</p>
+<p id="L3650"><strong>位置</strong>　apps/android/src/main/AndroidManifest.xml:538-546 · cause<br />
+　apps/android/src/main/AndroidManifest.xml:692-700 · cause<br />
+　apps/android/src/main/AndroidManifest.xml:762-773 · cause</p>
+<p id="L3654"><strong>修改建议</strong>　仅将三处 label 指向字符串资源，保留产品名、组件、导出标志、过滤器和服务元数据。</p>
+<p id="L3656"><strong>验收标准</strong>　校验合并清单只改变标签引用，按 locale 读取三项资源，外部宿主显示与重载另验。</p>
+<p id="L3658"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3660"><strong>界面与交互</strong>　页面 · Tasker 配置列表或系统文字转语音引擎选择<br />
+　路径 · 外部入口 → Tasker 配置列表或系统文字转语音引擎选择<br />
+　原状态 · 两个导出配置 Activity 的 android:label 分别为 AI Agent Action 和 Kiyori Workflow，导出的 TTS 服务标签为 Kiyori 语音引擎，均用字面量。<br />
+　目标状态 · 仅将三处 label 指向字符串资源，保留产品名、组件、导出标志、过滤器和服务元数据。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 校验合并清单只改变标签引用，按 locale 读取三项资源，外部宿主显示与重载另验。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3670">R02-07 · P3 · 文档交接失败提示未使用阅读资源</h3>
+<p id="L3672">阅读 · 体验 · 轻微 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3674"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3676"><strong>场景</strong>　文档工作台 → 交给阅读 → 只读文档打开失败</p>
+<p id="L3678"><strong>操作步骤</strong>　1. 定位 文档工作台 → 交给阅读 → 只读文档打开失败<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3681"><strong>当前行为</strong>　非导出 DocumentReadActivity 捕获普通异常时以中文 Toast 提示，取消异常继续抛出。外部 ReaderImportActivity 对无效输入使用独立字符串资源。</p>
+<p id="L3683"><strong>预期行为</strong>　模拟普通失败、取消与成功。仅普通失败显示一次对应语言提示，不泄露 URI 或正文，外部导入提示不变。</p>
+<p id="L3685"><strong>影响</strong>　阅读语言变化时交接错误仍为中文，不能与外部导入参数无效混为同一错误。</p>
+<p id="L3687"><strong>证据</strong>　源码 · 非导出 DocumentReadActivity 捕获普通异常时以中文 Toast 提示，取消异常继续抛出。外部 ReaderImportActivity 对无效输入使用独立字符串资源。 · main 68fc7760d · 只读源码 · DocumentReadActivity.kt L38–64</p>
+<p id="L3689"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/embedded/DocumentReadActivity.kt:38-64 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderImportActivity.kt:16-28 · related_logic<br />
+　libraries/reader/app/src/main/AndroidManifest.xml:29-35 · entry<br />
+　libraries/reader/app/src/main/AndroidManifest.xml:132-132 · entry</p>
+<p id="L3694"><strong>修改建议</strong>　在阅读模块增加独立错误资源，沿用 Toast 与 finish，保留取消传播、只读授权、任务栈及脱敏日志。</p>
+<p id="L3696"><strong>验收标准</strong>　模拟普通失败、取消与成功。仅普通失败显示一次对应语言提示，不泄露 URI 或正文，外部导入提示不变。</p>
+<p id="L3698"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3700"><strong>界面与交互</strong>　页面 · 只读文档打开失败<br />
+　路径 · 文档工作台 → 交给阅读 → 只读文档打开失败<br />
+　原状态 · 非导出 DocumentReadActivity 捕获普通异常时以中文 Toast 提示，取消异常继续抛出。外部 ReaderImportActivity 对无效输入使用独立字符串资源。<br />
+　目标状态 · 在阅读模块增加独立错误资源，沿用 Toast 与 finish，保留取消传播、只读授权、任务栈及脱敏日志。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 模拟普通失败、取消与成功。仅普通失败显示一次对应语言提示，不泄露 URI 或正文，外部导入提示不变。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3710">G05-03 · P2 · 抽屉动作行的选中状态只影响装饰与字重</h3>
+<p id="L3712">设计系统 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3714"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3716"><strong>场景</strong>　工具箱 → 工具操作抽屉 → 固定与取消固定</p>
+<p id="L3718"><strong>操作步骤</strong>　1. 定位 工具箱 → 工具操作抽屉 → 固定与取消固定<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3721"><strong>当前行为</strong>　KiyoriSheetActionRow 用普通 clickable 和 Button 角色，selected 只影响字重与无描述勾选，带 trailing 时不画勾。工具箱传入 favorite、inAiDrawer，部分标题已有动作提示。</p>
+<p id="L3723"><strong>预期行为</strong>　以普通命令、已固定、未固定、带尾槽及保存中为夹具，检查状态仅播一次、取消不触发及双行至少 64dp。</p>
+<p id="L3725"><strong>影响</strong>　读屏可以读到动作标签，但共享行没有提供独立选择状态。普通执行命令不应统一播报未选中。</p>
+<p id="L3727"><strong>证据</strong>　源码 · KiyoriSheetActionRow 用普通 clickable 和 Button 角色，selected 只影响字重与无描述勾选，带 trailing 时不画勾。工具箱传入 favorite、inAiDrawer，部分标题已有动作提示。 · main 68fc7760d · 只读源码 · KiyoriDshControls.kt L1124–1157、KiyoriDshControls.kt L1185–1224</p>
+<p id="L3729"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:1124-1157 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:1185-1224 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxPage.kt:687-727 · entry<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriPressable.kt:215-260 · related_logic</p>
+<p id="L3734"><strong>修改建议</strong>　区分命令和有状态选项，只为后者加本地化状态或选中语义，复用同源按压与焦点环。保留现有动作名、禁用门控与尾控件。</p>
+<p id="L3736"><strong>验收标准</strong>　以普通命令、已固定、未固定、带尾槽及保存中为夹具，检查状态仅播一次、取消不触发及双行至少 64dp。</p>
+<p id="L3738"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3740"><strong>界面与交互</strong>　页面 · 固定与取消固定<br />
+　路径 · 工具箱 → 工具操作抽屉 → 固定与取消固定<br />
+　原状态 · KiyoriSheetActionRow 用普通 clickable 和 Button 角色，selected 只影响字重与无描述勾选，带 trailing 时不画勾。工具箱传入 favorite、inAiDrawer，部分标题已有动作提示。<br />
+　目标状态 · 区分命令和有状态选项，只为后者加本地化状态或选中语义，复用同源按压与焦点环。保留现有动作名、禁用门控与尾控件。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 以普通命令、已固定、未固定、带尾槽及保存中为夹具，检查状态仅播一次、取消不触发及双行至少 64dp。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3750">B01-03 · P2 · 浏览器媒体候选动作抽屉仍指定两处 16dp 卡片</h3>
+<p id="L3752">浏览与文件 · 体验 · 一般 · 已确认依据 · 成本未知 · 回归风险未知</p>
+<p id="L3754"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3756"><strong>场景</strong>　浏览器 → 媒体候选 → 操作抽屉</p>
+<p id="L3758"><strong>操作步骤</strong>　1. 定位 浏览器 → 媒体候选 → 操作抽屉<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3761"><strong>当前行为</strong>　BrowserMediaCandidateActionDialog 已用 KiyoriModalBottomDrawer 和 KiyoriSheetActionRow。两处卡片指定 16dp，播放、边下边播和悬浮小窗播放等动作直接写中文，分隔已用标准宽度。</p>
+<p id="L3763"><strong>预期行为</strong>　核对音频和视频、可播与仅可下载、支持与不支持小窗的动作集合，280dp 大字能到达末项且只触发一次。</p>
+<p id="L3765"><strong>影响</strong>　外壳统一后内部圆角与语言仍不一致，候选就绪状态会改变可用操作。</p>
+<p id="L3767"><strong>证据</strong>　源码 · BrowserMediaCandidateActionDialog 已用 KiyoriModalBottomDrawer 和 KiyoriSheetActionRow。两处卡片指定 16dp，播放、边下边播和悬浮小窗播放等动作直接写中文，分隔已用标准宽度。 · main 68fc7760d · 只读源码 · WebSessionMediaCandidateSheet.kt L634–663、WebSessionMediaCandidateSheet.kt L701–773</p>
+<p id="L3769"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/browser/WebSessionMediaCandidateSheet.kt:634-663 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/browser/WebSessionMediaCandidateSheet.kt:701-773 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:120-126 · related_logic</p>
+<p id="L3773"><strong>修改建议</strong>　摘要卡采用 KiyoriUiShapes.card，动作组采用 groupCard，动作文本按资源解析，保留现有抽屉、动作行与发丝线。</p>
+<p id="L3775"><strong>验收标准</strong>　核对音频和视频、可播与仅可下载、支持与不支持小窗的动作集合，280dp 大字能到达末项且只触发一次。</p>
+<p id="L3777"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3779"><strong>界面与交互</strong>　页面 · 操作抽屉<br />
+　路径 · 浏览器 → 媒体候选 → 操作抽屉<br />
+　原状态 · BrowserMediaCandidateActionDialog 已用 KiyoriModalBottomDrawer 和 KiyoriSheetActionRow。两处卡片指定 16dp，播放、边下边播和悬浮小窗播放等动作直接写中文，分隔已用标准宽度。<br />
+　目标状态 · 摘要卡采用 KiyoriUiShapes.card，动作组采用 groupCard，动作文本按资源解析，保留现有抽屉、动作行与发丝线。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 核对音频和视频、可播与仅可下载、支持与不支持小窗的动作集合，280dp 大字能到达末项且只触发一次。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h3 id="L3789">G05-04 · P2 · 概览卡页脚有独立点击源但没有对应缩放反馈</h3>
+<p id="L3791">设计系统 · 体验 · 一般 · 条件成立 · 成本未知 · 回归风险未知</p>
+<p id="L3793"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L3795"><strong>场景</strong>　共享概览卡 → 分别激活标题和页脚</p>
+<p id="L3797"><strong>操作步骤</strong>　1. 定位 共享概览卡 → 分别激活标题和页脚<br />
+　2. 在隔离夹具中按验收条件切换配置，记录布局、语义和回调。</p>
+<p id="L3800"><strong>当前行为</strong>　KiyoriDshOverviewCard 将 headInteraction 的 kiyoriPressScale 放在整张卡上。页脚 footerInteraction 只连接 clickable 和 ripple。页脚已有 48dp 可点击布局。</p>
+<p id="L3802"><strong>预期行为</strong>　四种回调组合分别验证有无点击语义、焦点环、滚动取消、减弱动效和回调互斥。</p>
+<p id="L3804"><strong>影响</strong>　头部按压可影响整卡，页脚却不驱动相同反馈。是否在具体页面出现取决于双回调配置。</p>
+<p id="L3806"><strong>证据</strong>　源码 · KiyoriDshOverviewCard 将 headInteraction 的 kiyoriPressScale 放在整张卡上。页脚 footerInteraction 只连接 clickable 和 ripple。页脚已有 48dp 可点击布局。 · main 68fc7760d · 只读源码 · KiyoriDshLayoutKit.kt L275–300、KiyoriDshLayoutKit.kt L360–383</p>
+<p id="L3808"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:275-300 · cause<br />
+　apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:360-383 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriMotion.kt:204-229 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriPressable.kt:215-260 · related_logic</p>
+<p id="L3813"><strong>修改建议</strong>　对头部和页脚分别绑定各自的交互源及轮廓，使用 kiyoriTactileClickable 或同源焦点与缩放，去掉重复整卡缩放。</p>
+<p id="L3815"><strong>验收标准</strong>　四种回调组合分别验证有无点击语义、焦点环、滚动取消、减弱动效和回调互斥。</p>
+<p id="L3817"><strong>未验证</strong>　verification_pending · 未执行场景验收、真机渲染与交互检查。</p>
+<p id="L3819"><strong>界面与交互</strong>　页面 · 分别激活标题和页脚<br />
+　路径 · 共享概览卡 → 分别激活标题和页脚<br />
+　原状态 · KiyoriDshOverviewCard 将 headInteraction 的 kiyoriPressScale 放在整张卡上。页脚 footerInteraction 只连接 clickable 和 ripple。页脚已有 48dp 可点击布局。<br />
+　目标状态 · 对头部和页脚分别绑定各自的交互源及轮廓，使用 kiyoriTactileClickable 或同源焦点与缩放，去掉重复整卡缩放。<br />
+　窗口 · 待测 280dp、360dp、600dp 与横屏短窗<br />
+　字体倍率 · 待测 1.0 / 1.3 / 2.0<br />
+　主题 · both<br />
+　交互 · 待验 四种回调组合分别验证有无点击语义、焦点环、滚动取消、减弱动效和回调互斥。<br />
+　无障碍 · verification_pending · TalkBack 名称、角色、状态与焦点顺序，键盘、触控边界</p>
+<h2 id="L3829">验证边界与剩余风险</h2>
+<ul>
+<li id="L3831">verification_pending · 280dp、2.0×、浅深及对比主题、API 32/33、三键与手势、IME、TalkBack、七语种和进程切换均未现场执行。</li>
+<li id="L3832">扫描以 Git 跟踪输入为准。文本级命中用于定位，不推断所有调用已在运行，也不推断实际能耗、读屏结果或像素。</li>
+<li id="L3833">createdAt 沿用初稿观察时间。agent.model 为初稿自报标识，续跑未独立核验，不代表续跑模型。</li>
+<li id="L3834">verification_pending · 真机渲染与交互、强制 RTL、实际触控边界和外部宿主展示均未执行。每个文件对应报告内证据，并非对未列页面的无遗漏保证。</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20261226-wave0-dsh-ui-gaps">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

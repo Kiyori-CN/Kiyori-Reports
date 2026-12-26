@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20261010-onboarding",
+  "date": "2026-10-10",
+  "category": "02",
+  "folder": "首次引导与协议风险核查",
+  "title": "首次引导与模块数据风险核查",
+  "summary": "保存协议正文、使用场景、模块数据范围及当时尚未关闭的核查事项。",
+  "tags": [
+    "首次引导",
+    "协议",
+    "数据范围"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/kiyori_onboarding_first_run",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "9e8734bc53a34bc2b3ba406b5f2b422d78510016",
+  "note": "原文为工程核查记录，相关适用性以最新复核为准。",
+  "links": [],
+  "documents": [
+    {
+      "path": "05_legal_documents_review.md",
+      "title": "协议正文与模块数据风险核查"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "05_legal_documents_review.md": {
+      "bytes": 9486,
+      "sha256": "e7e74915b6d0455df1b80572f69af058277b01b7f10d5c1447d4241a6ed878f1"
+    }
+  }
+}

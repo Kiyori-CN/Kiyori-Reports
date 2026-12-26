@@ -1,0 +1,89 @@
+已完成 **Kiyori**（`D:\10_Project\Kiyori`，`main` 分支）两大核心模块的架构设计与全量代码编写：**25 个现有文件修改（+1,184 / -118 行）+ 1 个新增组件文件**，未执行本地构建、单测或 Git 提交，可直接交由本地 Codex 进行测试、构建与推送。
+
+---
+
+## 一、Subagent R1–R3 审计深度修复与可观测性升级
+
+### 1. 可回放的派发权限决策引擎（`SubagentDispatchPolicyResolver`）
+- **根因彻底消除**：原先 `parentPlanModeEnabled=true` 或兼容参数 `read_only=true` 会在 `missing_workspace` 检查前静默将 `workspace_write` 钳制为 `read_only`，导致模型和用户均无法直观判断为何写工具消失。
+- **纯函数决策器**：在 `SubagentToolPolicy.kt` 中新增 `SubagentDispatchPolicyResolver.resolve(...)` 与 `SubagentDispatchDecision`，显式计算并输出 `requested_permission_profile`、`effective_permission_profile`、`restriction_reasons`（如 `parent_plan_mode`、`legacy_read_only`、`parent_session_ceiling`、`global_tools_disabled`、`empty_allowed_intersection`）与 `workspace_check`（`bound` / `missing` / `not_required`）。
+- **严格前置能力校验**：在 `SubagentToolSchemas.kt` 与 `SubagentTools.kt` 中为 `spawn_subagent` / `fork_subagent` 新增可选参数 `require_requested_profile` 与 `required_tools`。当请求的权限被降级或必需工具缺失时，派发前直接返回结构化失败 `stop_reason = "required_capability_unavailable"` 并写入 `SUBAGENT_DISPATCH_REJECTED` 审计事件，避免空转浪费 Token。
+
+### 2. 熔断器精度、可注入时钟与回合级可追溯性
+- **修复误触发熔断**：重构 `SubagentTurnGuardrailState`，将原先混用成功/失败计数的连续调用检测拆分为 `lastSuccessCall` / `consecutiveSameSuccessSignature`（失败时清零，修复 `成功 -> 失败 -> 成功` 误触发 `circuit_breaker_repeated_call` 的隐患），成功恢复后同步重置权限/缺失试探计数，并新增 `approvalWaitMs(nowMs)` 暴露审批等待耗时。
+- **可注入单调时钟**：`SubagentRuntimeCoordinator` 内部构造器支持注入 `monotonicClock: () -> Long`，确保审批暂停计时（T17）和审批中断恢复（T18–T19）可在 JVM 单测中确定性复现。
+- **单回合 vs 会话累计解耦 & 历史回合保留**：在 `SubagentRuntimeCoordinator.kt` 中记录每回合基线 Token，统一输出 `turn_usage`、`session_usage`、`turn_duration_ms`、`active_ms`、`approval_wait_ms`、`turn_id`；为每个子会话维护最多 8 轮的 `recent_turns` 环形记录并在 `check_subagent(id)` 中返回，解决 T14 失败被 T16 成功覆盖后无法追溯的问题。
+- **Linux 工作区显式指引**：`NativeSubagentPlugin.kt` 的系统提示词 Hook 在 `workspace_write` + Linux 工作区场景下显式注入 `environment="linux"` 与绑定路径提示，避免子智能体误用 Android 路径或默认环境。
+
+### 3. 子智能体卡片 UI 与 8 语言国际化
+- **`SubagentPresentation.kt` & `SubagentUiComponents.kt`**：支持解析 `required_capability_unavailable`、`requested_permission_profile`、`restriction_reasons`、`workspace_check`、`turn_usage`、`active_ms`、`approval_wait_ms`；当实际权限低于请求权限时，在 `SubagentToolResultCard` 中渲染琥珀色可操作提示条，直白告知降级前后的权限与原因（如“权限已收紧：工作区 → 只读（主对话处于规划模式）”），并为必需能力受限渲染独立红色标签。
+- **全量 8 语言资源同步**：更新 `values`、`values-en`、`values-es`、`values-id`、`values-ko`、`values-ms`、`values-pt`、`values-pt-rBR` 的 `strings_subagent.xml`，零缺失翻译风险。
+
+---
+
+## 二、反重力风格：左抽屉长按拖出引用 & 上下排序
+
+### 1. 交互与手势架构（零手势冲突）
+为兼顾**点击切换、短滑编辑/删除、上下拖拽排序、长按菜单**以及新增的**向右拖出引用到输入框**，采用明确的手势分层：
+- **点击条目**：切换对话（不变）。
+- **左右短滑**：`SwipeableActionsBox` 编辑/删除（不变）。
+- **左侧拖拽手柄上下拖**：`sh.calvin.reorderable` 列表重排（不变，避免与列表滚动和横向拖出抢手势）。
+- **长按条目主体**：
+  - 长按后直接松手（横向位移 `< 42dp`）：照常弹出底部操作菜单（新增**一键「引用到当前对话」**快捷项作为单手兜底）。
+  - 长按后向右拖出（`dx >= 42dp` 且横向主导）：触发二次触觉反馈，进入跨层拖拽态。
+
+### 2. 跨层拖拽不断流的核心方案
+- **保持抽屉挂载**：在 `AIChatScreen.kt` 中，拖拽激活时**不卸载** `ChatHistorySelectorPanel`，而是通过 `graphicsLayer { translationX = -size.width * drawerDragProgress; alpha = ... }` 与遮罩渐隐将抽屉平滑移出视口，确保 Compose 指针流全程不中断；坐标转换使用 `LayoutCoordinates.localToRoot(...)`，完全免疫父级 `graphicsLayer` 偏移。
+- **视觉与动效反馈（`ConversationDragToReference.kt`）**：
+  - `ConversationDragGhostOverlay`：在手指上方 `54dp` 处悬浮磨砂胶囊预览（防止拇指遮挡），进入输入区时带弹性微缩吸附动效。
+  - `ConversationDropZoneOverlay`：覆盖在 `ChatInputBottomBar` 上方的发光投放区，提供向上延伸 `120dp` 的宽松命中热区与高亮提示（“拖到此处引用对话内容” → “松手添加到输入框”）。
+  - **三标签页全覆盖**：通过 `LocalConversationDragController` 与 `UnifiedHistoryChatRow` 统一接入**最近、项目、归档**三个抽屉视图。
+
+### 3. 数据清洗与附件渲染
+- **`AttachmentDelegate.kt` & `ChatViewModel.kt`**：新增 `CONVERSATION_REF_ATTACHMENT_PREFIX = "conversation_ref:"` 与 `attachConversationReference(...)`，过滤 `system` 与空消息、剥离 `<think>` 思考过程、按 16,000 字符预算保留最新对话并在头部标注省略条数、转义 `</attachment>` 防注入，且重复引用同一对话时按路径覆盖去重。
+- **`AttachmentChip.kt`**：为对话引用附件提供专属 `Icons.Outlined.Forum` 图标与主色系半透明胶囊样式，与普通文件附件清晰区分。
+
+---
+
+## 三、审计报告 6 项核心问题逐一答复
+
+| 编号 | 审计问题 | 状态分类 | 结论与处理 |
+|---|---|---|---|
+| **Q1** | 6 次 `workspace_write` 均落为 `read_only` 的根因 | **已明确根因并修复** | 根因是父会话 `parentPlanModeEnabled=true` 或 `read_only=true` 在 `missing_workspace` 前静默钳制；现已由 `SubagentDispatchPolicyResolver` 显式输出 `requested_permission_profile`、`effective_permission_profile`、`restriction_reasons`，并支持 `require_requested_profile` 前置拒绝。现场旧日志未记录父会话 Plan Mode 快照，故新版本已在派发事件中补齐完整决策字段。 |
+| **Q2** | 10 个只读工具来源及 `calculate` 缺失原因 | **已明确根因** | 17 个基础 AI 工具与 `READ_ONLY_BASE_TOOLS` 静态交集恰好得到报告中的 10 个工具；`calculate` 注册在 `MediaAndToolboxToolRegistrations.kt` 并声明于 `SystemToolPromptsInternal.kt`，不在标准 AI 公开分类中，属预期工具分组行为。 |
+| **Q3** | 步数/Token/熔断语义与 `success->fail->success` 边界 | **已明确根因并修复** | 已在 Schema 明确 `max_steps` 为模型响应步数、`max_tokens` 为响应后累计阈值；已修复 `SubagentTurnGuardrailState` 混合序列误触发 `circuit_breaker_repeated_call` 的问题并补充边界单测。 |
+| **Q4** | T14 失败被 T16 成功覆盖后不可追溯 & Token 口径混淆 | **已明确根因并修复** | `check_subagent(id)` 现同时返回 `turn_usage`、`session_usage` 及最多 8 轮的 `recent_turns` 历史数组，历史失败回合完整保留。 |
+| **Q5** | Linux 工作区工具调用缺少 `environment="linux"` 提示 | **已明确根因并修复** | `NativeSubagentPlugin.kt` 在 `workspace_write` + Linux 工作区时显式在子智能体系统提示中注明绑定路径及 `environment="linux"`。 |
+| **Q6** | 审批等待不计入超时（T17）与审批中中断/恢复（T18–T19） | **已通过单测覆盖 / 真机尚未运行** | 已为 `SubagentRuntimeCoordinator` 注入单调时钟并编写确定性 JVM 单测覆盖 T17–T19；因未执行本地 Gradle 与真机实测，需 Codex 跑单测并视需要补跑真机回归。 |
+
+---
+
+## 四、交接给本地 Codex 的清单与验证命令
+
+### 1. 变更文件清单（共 26 个文件）
+- **Subagent 核心与策略**：`SubagentToolPolicy.kt`、`SubagentTools.kt`、`SubagentToolSchemas.kt`、`SubagentRuntimeCoordinator.kt`、`NativeSubagentPlugin.kt`
+- **Subagent UI 与多语言**：`SubagentPresentation.kt`、`SubagentUiComponents.kt`、8 份 `apps/android/src/main/res/values*/strings_subagent.xml`
+- **左抽屉拖出引用功能**：`ConversationDragToReference.kt`（新增）、`AttachmentDelegate.kt`、`AttachmentChip.kt`、`ChatViewModel.kt`、`AIChatScreen.kt`、`ChatScreenContent.kt`、`ChatHistorySelector.kt`、`ChatHistoryProjectDrawer.kt`
+- **单元测试**：`SubagentCoreTest.kt`、`SubagentCoordinatorTest.kt`、`SubagentUiTest.kt`
+
+### 2. 推荐 Codex 执行的 PowerShell 验证命令
+```powershell
+# 1. 运行 Subagent 核心、调度器（含 T17-T19 与 A-H 矩阵）及 UI/对话引用单测
+.\gradlew.bat :apps:android:testDebugUnitTest --tests "com.kiyori.runtime.extensions.plugins.subagent.SubagentCoreTest" --tests "com.kiyori.runtime.extensions.plugins.subagent.SubagentCoordinatorTest" --tests "com.kiyori.feature.chat.components.SubagentUiTest"
+
+# 2. 编译 Debug APK 验证 Compose / 资源 / 依赖完整性
+.\gradlew.bat :apps:android:assembleDebug
+
+# 3. 检查 Git 变更并按需提交推送
+git status
+git diff --stat
+```
+
+### 3. 建议真机手测重点
+1. **左抽屉拖拽引用**：打开左抽屉，长按任意对话向右拖出，确认抽屉平滑左移让出主界面、手指上方悬浮胶囊跟手流畅、拖入底部输入框时投放区高亮且松手后自动关闭抽屉并生成主色系对话引用 Chip；再验证长按原地松手仍正常弹出底部操作菜单（含「引用到当前对话」）、左滑/右滑与左侧手柄上下排序均不受影响。
+2. **Subagent 权限降级提示**：在主对话开启规划模式后委派 `workspace_write` 子智能体，确认卡片正确展示琥珀色权限收紧提示条，且传入 `require_requested_profile=true` 时在派发前直接返回 `required_capability_unavailable`。
+
+```text
+GB_FILES_V1
+{"files":[{"label":"SubagentToolPolicy.kt","fileRef":"gbf_6381cd93b54743cc7e226a2fa2eab979"},{"label":"SubagentUiComponents.kt","fileRef":"gbf_7bccda72b0560506321ba041667c2965"},{"label":"AttachmentDelegate.kt","fileRef":"gbf_10d77bf0821d11db9d74d9e35f5b011e"},{"label":"AIChatScreen.kt","fileRef":"gbf_dd8e11336399dec66a54bc4f77f066c5"},{"label":"ChatHistoryProjectDrawer.kt","fileRef":"gbf_895c1121108e8bd8e116acff86cfbb96"},{"label":"SubagentCoreTest.kt","fileRef":"gbf_688c3e221881f8f791875dd1a59324b6"},{"label":"SubagentCoordinatorTest.kt","fileRef":"gbf_4c7c85460c36ca6f60018a1530e94f6d"},{"label":"SubagentUiTest.kt","fileRef":"gbf_5ae817fe4d0ac347adaf218239050b04"}]}
+```

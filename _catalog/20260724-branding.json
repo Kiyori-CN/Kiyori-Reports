@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20260724-branding",
+  "date": "2026-07-24",
+  "category": "08",
+  "folder": "品牌与设备路径验收",
+  "title": "品牌与设备路径残留审计",
+  "summary": "页面品牌、设备存储路径、兼容标识与构建产物核验记录。",
+  "tags": [
+    "品牌",
+    "路径",
+    "验收"
+  ],
+  "kind": "验收记录",
+  "source": "Kiyori/docs/TODO/kiyori_brand_assets_and_device_paths",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "c1947b1fea58b3ce47a4b0637bdf1c0cec66ba47",
+  "note": "按原始构建验收日期，代码起点取自所属专项索引。",
+  "links": [],
+  "documents": [
+    {
+      "path": "03_validation.md",
+      "title": "残留审计与构建验收"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "03_validation.md": {
+      "bytes": 3722,
+      "sha256": "8973352a891fd1ce8c19eedf3e780cdac48b12c3dec791bfa547f834d515e39c"
+    }
+  }
+}

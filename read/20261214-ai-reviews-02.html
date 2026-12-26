@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>AI 助手设置及相关子页面深度审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261214-ai-reviews">资料目录</a><a href="../06-AI与Agent能力/2026-12-14_AI核心设置与对话引擎审计/02-助手设置/已粘贴的文本.txt" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261214-ai-reviews" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L4">一、AI 助手设置全页面信息架构全景图</a><a href="#L44">二、确认的 Bug 与配置缺陷</a><a href="#L45">P0 — 数据丢失、安全泄漏与崩溃级缺陷</a><a href="#L65">P1 — 自动保存竞态/丢失、校验缺陷与功能损坏</a><a href="#L116">P2 — 搜索目录与测试覆盖脱节</a><a href="#L120">三、信息架构与 UX 重构机会</a><a href="#L152">四、视觉与设计规范合规审查</a><a href="#L180">五、建议修复与重构优先级路线图</a><h3>同批资料</h3><a href="../read/20261214-ai-reviews-01.html">AI 核心子系统深度审计</a><a href="../read/20261214-ai-reviews-02.html" aria-current="page">AI 助手设置及相关子页面深度审计</a><a href="../read/20261214-ai-reviews-03.html">AI 对话引擎、状态机与多协议层深度审计</a></nav></aside>
+<main>
+<div class="meta"><span>AI与Agent能力</span><time>2026-12-14</time><span>AI 核心、设置与多协议深度审计　/　02 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L4">一、AI 助手设置全页面信息架构全景图</a><a href="#L44">二、确认的 Bug 与配置缺陷</a><a href="#L45">P0 — 数据丢失、安全泄漏与崩溃级缺陷</a><a href="#L65">P1 — 自动保存竞态/丢失、校验缺陷与功能损坏</a><a href="#L116">P2 — 搜索目录与测试覆盖脱节</a><a href="#L120">三、信息架构与 UX 重构机会</a><a href="#L152">四、视觉与设计规范合规审查</a><a href="#L180">五、建议修复与重构优先级路线图</a><h3>同批资料</h3><a href="../read/20261214-ai-reviews-01.html">AI 核心子系统深度审计</a><a href="../read/20261214-ai-reviews-02.html" aria-current="page">AI 助手设置及相关子页面深度审计</a><a href="../read/20261214-ai-reviews-03.html">AI 对话引擎、状态机与多协议层深度审计</a></nav></details>
+<div class="note">按附件留存日期归档。原三份报告各出现三次，相同内容按 SHA-256 及字节比对去重。分级与源码定位由原作者给出，未附当时的提交号。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><div class="literal"><h1 id="L1">Kiyori「设置 -&gt; AI 助手」及相关子页面深度审计报告</h1>
+<p id="L2">审计范围：apps/android/src/main/java/com/kiyori/app/ai/shell/、apps/android/src/main/java/com/kiyori/app/ai/screens/AiScreens.kt、apps/android/src/main/java/com/kiyori/feature/settings/（共 68 个源码文件，约 41,204 行）及相关 Preference/Repository/测试层。以下全部结论均基于源码实读与精确行号。</p>
+<h2 id="L4">一、AI 助手设置全页面信息架构全景图</h2>
+<h3 id="L5">1.1 顶层入口与四大关联设置域</h3>
+<p id="L6">从设置主页（KiyoriSettingsHomePage）进入的 AI 相关四大设置子根（KiyoriApplicationSettingsPages.kt）：</p>
+<p id="L7">AI 助手 (Screen.Settings → KiyoriAiAssistantSettingsPage，4 组 12 入口，受 KiyoriSettingsPagesTest.kt:535-648 严格断言分组数量 [3, 4, 3, 2] 与 tone 唯一性)：</p>
+<p id="L8">组 1：模型与生成（3 项）：模型与 API (ModelConfig)、功能模型分配 (FunctionalConfig)、角色卡和提示词 (ModelPromptsSettings)</p>
+<p id="L9">组 2：个性化与交互（4 项）：用户资料 (UserPreferencesSettings)、虚拟形象 (AvatarSettings)、回复与表情 (WaifuModeSettings)、语音唤醒 (VoiceWakeupSettings)</p>
+<p id="L10">组 3：上下文与工具（3 项）：上下文与总结 (ContextSummarySettings)、AI 工具授权 (ToolPermission)、AI 产物存储 (ArtifactStorageSettings)</p>
+<p id="L11">组 4：服务与用量（2 项）：AI 用量与费用 (TokenUsageStatistics)、局域网与自动化 (ExternalHttpChatSettings)</p>
+<p id="L12">界面定制 (Screen.AppearanceSettings → KiyoriAppearanceSettingsPage，2 组 4 入口)：语言 (LanguageSettings)、主题与外观 (ThemeSettings)、全局显示 (GlobalDisplaySettings)、布局调整 (LayoutAdjustmentSettings)</p>
+<p id="L13">数据备份 (Screen.DataManagementSettings → KiyoriDataSettingsPage，2 组 2 入口)：数据备份与恢复 (ChatBackupSettings)、聊天历史管理 (ChatHistorySettings)</p>
+<p id="L14">工具箱 › 语音转换（KiyoriToolboxSettingsPage.kt:412-419）：文本转语音 (TextToSpeechSettings → SpeechServicesSettingsScreen → TtsSettingsScreen)、语音转文本 (SpeechToTextSettings → SpeechToTextSettingsScreen) — 注意：资源键仍为 kiyori_ai_settings_tts / kiyori_ai_settings_stt，但与 VoiceWakeupSettings 物理割裂。</p>
+<h3 id="L15">1.2 全部子页面清单、代码规模与健康度评级</h3>
+<p id="L16">评级标准：A（健康） / B（良好，有局部缺口） / C（存在明确 Bug 或结构债） / D（高风险/重度臃肿或严重缺陷）</p>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L17"><td>归属分组</td><td>页面 / 核心文件</td><td>职责</td><td>行数</td><td>健康度</td><td>核心问题摘要</td></tr><tr id="L18"><td>导航壳与搜索</td><td>KiyoriApplicationSettingsPages.kt</td><td>AI/界面/数据/账号 4 个二级根页</td><td>524</td><td>B</td><td>仅 AI 页 i18n，界面/数据页硬编码中文；仅 4/12 项有实时值摘要</td></tr><tr id="L19"><td>导航壳与搜索</td><td>KiyoriSettingsSearchCatalog.kt</td><td>全量设置搜索目录投影</td><td>182</td><td>C</td><td>AI 12 项仅 1 项有 keywords；缺失 MNN/表情/标签市场/人设生成索引；路径硬编码中文</td></tr><tr id="L20"><td>模型与生成</td><td>ModelConfigScreen.kt + ModelConfigAutoSaveSupport.kt</td><td>模型配置切换/增删/测连/自定义请求头/上下文摘要</td><td>1,784 + 175</td><td>D</td><td>自动保存协调器僵尸异常；ContextSummary 未注册 flush；切配置未取消在途测试；Locale 格式化故障</td></tr><tr id="L21"><td>模型与生成</td><td>sections/ModelApiSettingsSection.kt + ModelApiProviderPresentation.kt + ApiKeyVisualTransformation.kt</td><td>提供商/协议/端点/Key/模型标签/MNN/llama.cpp/能力开关</td><td>2,139 + 195 + 39</td><td>D</td><td>切换服务商残留 API Key 与专有开关；上游元数据拉取后丢弃；Drawer 关闭竞态；徽标对比度差</td></tr><tr id="L22"><td>模型与生成</td><td>sections/ModelParametersSection.kt</td><td>标准/自定义生成参数管理</td><td>1,472</td><td>D</td><td>重置参数不刷新输入框；无范围校验；非法 JSON 直接落盘；改类型崩溃；逐键写盘且不刷新服务</td></tr><tr id="L23"><td>模型与生成</td><td>sections/AdvancedSettingsSection.kt</td><td>限流队列 + API Key 池测活/导入导出</td><td>740</td><td>C</td><td>限流输入未接入 saveCoordinator 易丢；&gt;20 Key 隐藏列表且 ≤20 无清空按钮；明文导出无警告</td></tr><tr id="L24"><td>模型与生成</td><td>components/UpstreamModelPickerSheet.kt + ModelNameTagEditor.kt</td><td>上游模型多选拉取与标签排序</td><td>552 + 929</td><td>B</td><td>点应用即关抽屉覆盖拦截提示；LazyColumn 无 key；模型能力元数据未回填配置</td></tr><tr id="L25"><td>模型与生成</td><td>FunctionalConfigScreen.kt</td><td>11 类功能任务绑定与专项测连</td><td>1,130</td><td>C</td><td>测连创建的 AIService 从未 release()（本地模型泄露）；测试报错 5 秒自动消失；错误页无重试</td></tr><tr id="L26"><td>模型与生成</td><td>MnnModelDownloadScreen.kt</td><td>MNN 离线模型浏览/下载/删除</td><td>683</td><td>C</td><td>重复不可达 Completed 分支；组合期间同步读盘；失败页重复文案；无下载源切换</td></tr><tr id="L27"><td>模型与生成</td><td>ModelPromptsSettingsScreen.kt + CharacterCardDialog.kt</td><td>角色卡/群组/提示词标签 + PNG 导入导出</td><td>3,705 + 1,841</td><td>D</td><td>3,705 行超级巨石文件；4 个自制浮层提示重叠；原生 OutlinedTextField 未传主题色</td></tr><tr id="L28"><td>模型与生成</td><td>PersonaCardGenerationScreen.kt + TagMarketScreen.kt</td><td>AI 对话式生成人设卡 / 预设标签市场</td><td>1,039 + 234</td><td>C</td><td>打开页面即静默覆盖群组为角色卡；4 个导航参数全死；逐键全量读写；标签市场暴露原始枚举名</td></tr><tr id="L29"><td>个性化与交互</td><td>UserPreferencesSettingsScreen.kt</td><td>user.md Markdown 编辑与预览</td><td>583</td><td>A</td><td>设计最规范：TextFieldState + BackHandler + 未保存守卫 + 正确 IME owner</td></tr><tr id="L30"><td>个性化与交互</td><td>KiyoriAssistantExperienceSettingsPages.kt</td><td>虚拟形象预览配置 + 语音唤醒</td><td>911</td><td>D</td><td>AvatarController 每次重组重建；唤醒词清空被强制回填；无正则校验；录制未查麦克风权限</td></tr><tr id="L31"><td>个性化与交互</td><td>WaifuModeSettingsScreen.kt</td><td>回复分句、合并发送、表情、自拍与指令</td><td>409</td><td>C</td><td>多行提示词逐键无防抖写盘 + Flow 回流吃字；主开关关闭后子项未禁用</td></tr><tr id="L32"><td>个性化与交互</td><td>CustomEmojiManagementScreen.kt + CustomEmojiViewModel.kt</td><td>角色绑定自定义表情分类与图片管理</td><td>572 + 248</td><td>D</td><td>remember { CustomEmojiViewModel(context) } 永久泄漏 viewModelScope；进度条被 fillMaxSize() 挤出屏外</td></tr><tr id="L33"><td>上下文与工具</td><td>ContextSummarySettingsScreen.kt</td><td>对话模型上下文、自动总结、自定义规则、媒体历史保留</td><td>1,077</td><td>D</td><td>与 ModelConfigScreen 严重重复且字段不对称；4 个防抖均无退出 flush；错误提示与后端规则失配</td></tr><tr id="L34"><td>上下文与工具</td><td>ToolPermissionSettingsScreen.kt</td><td>全局工具策略 + 例外分组</td><td>448</td><td>C</td><td>仅暴露 ALLOW/FORBID 两分组，全局设为 ALLOW 时无法为单个危险工具设 ASK</td></tr><tr id="L35"><td>上下文与工具</td><td>ArtifactStorageSettingsScreen.kt</td><td>AI 产物 Android/Ubuntu 目录与可写探测</td><td>239</td><td>A-</td><td>实现严谨（双向同步+NonCancellable），但存在双路由入口且漏加 KiyoriSettingsPagesTest</td></tr><tr id="L36"><td>服务与用量</td><td>TokenUsageStatisticsScreen.kt + Components.kt</td><td>费用/Token 仪表盘、趋势图、汇率与自定义定价</td><td>1,173 + 756</td><td>C</td><td>无法设 0 元免费定价；允许负单价；非 ALL 区间点击重置无效；Top 对话忽略时间窗；中文硬编码</td></tr><tr id="L37"><td>服务与用量</td><td>ExternalHttpChatSettingsScreen.kt</td><td>本地 HTTP/Web/Intent 自动化接入</td><td>866</td><td>C</td><td>隐藏的 Bearer Token 在下方示例明文暴露 4 次；LAN IP 永不刷新；新开关硬编码中文</td></tr><tr id="L38"><td>外观与语言</td><td>ThemeSettingsScreen.kt + screens/theme/*.kt + sections/ThemeSettings*.kt</td><td>5 Tab 主题、气泡实时预览、背景、输入、接口</td><td>28 + 3,864 + 2,378</td><td>C</td><td>主题保存无 Mutex 竞态；全局 vs 角色卡绑定作用域不清晰；ThemeSettingsChatTab 达 1,776 行</td></tr><tr id="L39"><td>外观与语言</td><td>LayoutAdjustmentSettingsScreen.kt + LanguageSettingsScreen.kt</td><td>置顶实时排版预览 + 边距行高 / 语言切换</td><td>375 + 215</td><td>A-</td><td>质量高；仅首项 chatSettingsButtonEndPadding 未在预览卡体现</td></tr><tr id="L40"><td>外观与语言</td><td>GlobalDisplaySettingsScreen.kt</td><td>界面显示 + 网页/Hook 超时 + 虚拟屏 + Root su</td><td>662</td><td>D</td><td>严重信息架构错位（混入 5 个存储层与 Root/虚拟屏/保活）；保存提示误用 theme_saved</td></tr><tr id="L41"><td>语音（工具箱）</td><td>SpeechServicesSettingsScreen.kt + TtsSettingsScreen.kt + SpeechToTextSettingsScreen.kt</td><td>TTS/STT 多配置草稿编辑器</td><td>9 + 261 + 624</td><td>C</td><td>TtsSettingsScreen 100% 硬编码中文 + 清洗正则无法换行；SpeechToTextSettingsScreen 乐观提示删除成功 + 双重 IME/导航栏 padding</td></tr><tr id="L42"><td>数据与历史</td><td>ChatHistorySettingsScreen.kt + ChatBackupSettingsScreen.kt (+ components/backup)</td><td>角色统计/批量归类/工作区清理 + 备份恢复</td><td>2,352 + 1,287 (+ 2,700)</td><td>C</td><td>模型配置导入后未刷新 EnhancedAIService；未迁移旧字段且同 JSON 重 ID 写重复；未导出功能映射</td></tr></tbody></table></div>
+<h2 id="L44">二、确认的 Bug 与配置缺陷</h2>
+<h2 id="L45">P0 — 数据丢失、安全泄漏与崩溃级缺陷</h2>
+<h3 id="L46">切换模型服务商残留旧 API Key（跨服务商凭据泄漏）与专有开关脏字段</h3>
+<p id="L47">位置：ModelApiSettingsSection.kt:889-913（切换服务商）、1092-1125（专有开关）</p>
+<p id="L48">复现：当前为 OpenAI 配置并填写了 sk-... 密钥，切换到 DeepSeek / 任意第三方兼容服务商后，端点自动切换为新服务商默认地址，但 apiKeyInput 不会被清空或二次确认；700ms 后自动保存生效，用户下次拉取模型列表或测连时，OpenAI 密钥会直接发往第三方端点。</p>
+<p id="L49">同时，enableGoogleSearchInput、enableClaude1hPromptCacheInput、disableEncryptedReasoningReplayInput 在切换服务商/协议后仅从 UI 隐藏，状态值未重置，继续持久化在配置中。</p>
+<h3 id="L50">自动保存协调器“僵尸异常”污染后续所有保存/测连</h3>
+<p id="L51">位置：ModelConfigAutoSaveSupport.kt:78-80, 141-144</p>
+<p id="L52">根因：某个 section 离开组合（onDispose，例如切换配置或 LazyColumn 滚出视口）触发 flushInBackground(key) 并随后 unregister(key)；若该后台 flush 失败，异常留在 backgroundFlushFailures[key] 中。由于 key 已注销，后续任何 flushAll()（如点击「测试模型」）都永远不会再执行或清理该 key，line 79 永远读到这个陈旧异常并抛出，导致后续所有测连全部失败。</p>
+<h3 id="L53">ViewModel 直接放在 remember {} 中导致永久协程与内存泄漏</h3>
+<p id="L54">位置：CustomEmojiManagementScreen.kt:56 + CustomEmojiViewModel.kt:36, 45-113</p>
+<p id="L55">根因：val viewModel = remember { CustomEmojiViewModel(context) } 绕过 ViewModelStoreOwner，离开页面时 onCleared() 永不调用；init 里的 viewModelScope.launch { categories.collect { ... } } 永久存活并持续订阅底层 DataStore/Repository 流，每次进出页面累加泄漏。</p>
+<h3 id="L56">编辑自定义模型参数切换类型直接崩溃 (NumberFormatException)</h3>
+<p id="L57">位置：ModelParametersSection.kt:1074 + 643, 660</p>
+<p id="L58">根因：编辑已有自定义参数（如 STRING 类型，当前值 &quot;hello&quot;）并把 valueType 改为 INT（默认值自动重置为 &quot;0&quot;），保存时 line 1074 仍写入 currentValue = existingParam?.currentValue ?: defaultValue（即 &quot;hello&quot;），紧接着 convertCustomParameterDataToModelParameter 执行 customParam.currentValue.toInt() 直接崩溃。</p>
+<h3 id="L59">TTS 朗读清洗正则输入框无法按回车换行</h3>
+<p id="L60">位置：TtsSettingsScreen.kt:247-248</p>
+<p id="L61">根因：value = profile.cleanerRegexs.joinToString(&quot;\n&quot;)，而 onValueChange 立刻执行 value.lines().filter(String::isNotBlank)；用户按下回车产生的尾随空行立即被过滤并弹回，导致无法输入第二条清洗规则。</p>
+<h3 id="L62">Bearer Token 遮罩被同屏 4 处明文示例彻底击穿</h3>
+<p id="L63">位置：ExternalHttpChatSettingsScreen.kt:128-170, 502-507</p>
+<p id="L64">根因：输入框默认用 PasswordVisualTransformation() 隐藏 bearerToken，但页面下方的 syncCurl、asyncCurl、healthCurl、intentAdbExample 全部直接内联原始 bearerToken 明文（不受 isTokenVisible 控制），录屏或旁观者可直接读取完整令牌。</p>
+<h2 id="L65">P1 — 自动保存竞态/丢失、校验缺陷与功能损坏</h2>
+<p id="L66">多处 700ms 防抖配置未接入 saveCoordinator（返回/切配置/测连即静默丢数据）</p>
+<p id="L67">ModelConfigScreen.kt:1369-1512（ContextSummarySettingsSection 未注册到 saveCoordinator）</p>
+<p id="L68">AdvancedSettingsSection.kt:169-186（请求队列限流 requestLimitPerMinute / maxConcurrentRequests 未注册到 saveCoordinator，同文件仅注册了 api-key-pool）</p>
+<p id="L69">ContextSummarySettingsScreen.kt:202-235, 393-612（全部 4 个 700ms 防抖 effect 均无退出/ON_STOP flush）</p>
+<p id="L70">同时 ModelConfigScreen.kt:832-886 在 LazyColumn 中渲染 5 个 section 且无稳定 key，滚动出视口即触发 onDispose -&gt; flushInBackground；且 ModelApiSettingsSection.kt:162-215 与 AdvancedSettingsSection.kt:77-98 仅用 remember(config.id) 无外部变更同步，点击损坏恢复重置配置（id 不变）后旧内存态仍可能回写覆盖。</p>
+<h3 id="L71">区域小数点导致模型上下文与摘要阈值在西/葡/欧语系永久校验失败</h3>
+<p id="L72">位置：ModelConfigScreen.kt:1782-1784</p>
+<p id="L73">根因：String.format(Locale.getDefault(), &quot;%.2f&quot;, value) 在 values-es/values-pt-rBR 等逗号小数区输出 &quot;0,75&quot;，随后 line 1375/1457 的 toFloatOrNull() 返回 null，触发永久报错且无法保存。</p>
+<p id="L74">模型参数模块 4 项并发与校验缺陷</p>
+<p id="L75">ModelParametersSection.kt:253-278：逐键无防抖、无互斥锁并发调用 configManager.updateParameters(...)，且从未调用 EnhancedAIService.refreshAllServices(...)，改参数不会即时刷新已缓存服务实例。</p>
+<p id="L76">ModelParametersSection.kt:1289, 1329, 1396：textValue 无 key，点击「重置参数」(resetParameters) 后输入框仍显示旧值。</p>
+<p id="L77">ModelParametersSection.kt:1298-1300, 1338-1340：完全未校验 minValue..maxValue（允许 temperature = 999、负数或 NaN）；line 1410 对 OBJECT 类型即使 JSON 校验失败仍调用 onValueChange(it) 落盘脏 JSON。</p>
+<p id="L78">ModelParametersSection.kt:1442-1472：对所有服务商/模型硬编码推荐 temperature = 1.3（对 Claude 等上限 1.0 的模型具有误导性）。</p>
+<p id="L79">受控文本 + 无防抖写盘导致输入“吃字”或无法清空</p>
+<p id="L80">WaifuModeSettingsScreen.kt:144-152, 358-360, 387-389：selfiePromptText / customPromptText 逐键全量持久化到 DataStore + CharacterCard，DataStore 异步回流旧值触发 LaunchedEffect 覆盖正在输入的新文本。</p>
+<p id="L81">KiyoriAssistantExperienceSettingsPages.kt:352-371, 502-511, 638-646, 681-689：删除唤醒词/问候语/分组名至空字符串时，onValueChange 立刻将默认值写入 DataStore，随即 LaunchedEffect 见 isBlank() 又把默认值强行回填，用户无法正常清空改写。</p>
+<p id="L82">ModelConfigScreen.kt:1084-1086, 1210-1215：自定义请求头新增空行后，若另一行触发 700ms 自动保存，serializeHeaderEntries 丢弃空 key 后 Flow 回流会直接把正在编辑的新空行清空。</p>
+<h3 id="L83">功能模型测连资源泄漏 + 报错 5 秒自动消失</h3>
+<p id="L84">位置：FunctionalConfigScreen.kt:540-545, 549-567, 807-820, 375-380</p>
+<p id="L85">AIServiceFactory.createService(...) 创建的 service 从未在 finally 调用 service.release()（MNN/llama.cpp 本地引擎直接泄漏原生资源）；对 SUMMARY/TITLE_GENERATION/TRANSLATION 创建了 service 却根本没用，反而调用了全局 EnhancedAIService。</p>
+<p id="L86">LaunchedEffect(testResult) { delay(5000); testResult = null } 导致失败诊断信息在用户点开 ExpandableStatusText 阅读中途被强行抹除。</p>
+<h3 id="L87">上下文窗口与绝对压缩阈值冲突时报错不透明，且可能导致无法关闭自动总结</h3>
+<p id="L88">位置：ModelConfigManager.kt:721-724, 749-752；ModelConfigScreen.kt:1383, 1405-1412, 1666；ContextSummarySettingsScreen.kt:292, 405, 452-462</p>
+<p id="L89">降低 contextLength 低于已配置的 summaryTokenLimit 时，UI 校验放行但 Manager 抛 IllegalArgumentException，UI 吞掉原因仅显示泛化「保存失败」。更严重的是，若配置处于 summaryTokenLimit &gt;= contextLength 异常态，updateSummarySettings(enableSummary = false) 仍执行 line 749 校验并抛异常，导致用户连关闭自动总结都失败。</p>
+<p id="L90">两处页面的 summaryTokenLimitInput 均缺 unitText = &quot;K&quot; 且 onValueChange 漏清 summaryError = null。</p>
+<p id="L91">虚拟形象控制器每次重组重建 &amp; 唤醒录制缺权限检查</p>
+<p id="L92">KiyoriAssistantExperienceSettingsPages.kt:94-97：avatarControllerFactory.createController(model) 未包裹 remember(uiState.currentAvatarModel)，任意状态变化（折叠预览、弹 Snackbar、加载中）都会反复创建新控制器。</p>
+<p id="L93">KiyoriAssistantExperienceSettingsPages.kt:520-532：开启正则匹配后对唤醒词无任何 Regex 合法性校验。</p>
+<p id="L94">KiyoriAssistantExperienceSettingsPages.kt:850-883：个人声纹录制直接调用 PersonalWakeEnrollment.recordOneTemplate(context)，未检查/申请 RECORD_AUDIO 权限。</p>
+<h3 id="L95">AI 工具授权缺少 ASK 例外组，全局设为「允许」时无法对高危工具单独设「询问」</h3>
+<p id="L96">位置：ToolPermissionSettingsScreen.kt:79-94, 156-173</p>
+<p id="L97">仅提供 ALLOW 与 FORBID 两个例外卡片，取消选中只是清除覆盖（回退到全局策略而非 ASK），第 82 行注释与实际行为不符。</p>
+<p id="L98">Token 用量与定价统计的 4 项逻辑缺陷</p>
+<p id="L99">TokenUsageStatisticsScreen.kt:190：将 0.0 当作未配置回退默认价，无法把有默认定价的模型设为 0 元免费。</p>
+<p id="L100">TokenUsageStatisticsScreen.kt:750-755：定价弹窗未校验 &gt;= 0.0 与 isFinite()，允许保存负单价。</p>
+<p id="L101">TokenUsageStatisticsScreen.kt:875-906：重置计数仅清空 ApiPreferences（影响 ALL 视图），不清理 Room 消息明细，导致在「今日/近7天/近30天」视角点重置后数字毫无变化。</p>
+<p id="L102">TokenUsageStatisticsScreen.kt:380-384, 460：「近 30 天」趋势图硬编码截断为 14 天；「最耗对话」占比完全忽略时间范围筛选。</p>
+<p id="L103">多设备备份与恢复兼容缺陷</p>
+<p id="L104">ChatBackupSettingsScreen.kt:404-422：导入模型配置后未调用 EnhancedAIService.refreshAllServices(context)，运行时继续用旧配置。</p>
+<p id="L105">ModelConfigManager.kt:936-970：导入 JSON 不做字段规范化（旧备份 enableMaxContextMode = true 原样写入，随后任意编辑上下文即触发 require(!enableMaxContextMode) 失败）；若 JSON 含两条相同新 ID，existingConfigIds 未实时更新会导致 CONFIG_LIST_KEY 写入重复 ID；且导出模型配置时未附带 FunctionalConfigManager 功能绑定映射，换机恢复后全部功能回落 &quot;default&quot;。</p>
+<p id="L106">AdvancedSettingsSection.kt:188-201：Key 池明文导出 api_keys.txt 无安全提示弹窗（而 ChatBackupSettingsScreen 有警告弹窗）。</p>
+<p id="L107">其他确认的功能/交互 Bug</p>
+<p id="L108">ModelConfigScreen.kt:565-633, 251-259：测连进行中切换 selectedConfigId 不取消在途 connectionTestJob，旧配置测连结果会串写到新配置卡片上；刚输入新模型名未满 700ms 防抖时，「测试模型」按钮因判断已落盘 selectedConfig.value 而被禁用。</p>
+<p id="L109">UpstreamModelPickerSheet.kt:501-504 vs ModelApiSettingsSection.kt:657-667：点击应用立刻同步 dismissDrawer()，导致被绑定拦截时原意保留抽屉的逻辑失效。</p>
+<p id="L110">PersonaCardGenerationScreen.kt:230-234, 310-316：用户当前为「角色群组」时，仅打开人设卡生成页即静默将全局 ActivePrompt 改写为第一张角色卡；且 cards 为空时 refreshData() 会以 &quot;&quot; 调用 getCharacterCard(&quot;&quot;)；4 个 onNavigateTo* 回调参数全部未使用。</p>
+<p id="L111">CustomEmojiManagementScreen.kt:229-260, 505-515：EmojiGrid 使用 fillMaxSize() 将下方 LinearProgressIndicator 永久挤出屏幕；卡片右上角红色删除图标不可单独点击（点击整卡却是预览，长按才删除）。</p>
+<p id="L112">MnnModelDownloadScreen.kt:388 &amp; 602：DownloadState.Completed 分支重复（line 602 不可达）；组合中同步调 isModelDownloaded() 磁盘 I/O；加载失败界面重复渲染两行相同的 mnn_load_failed 且隐藏真实错误原因。</p>
+<p id="L113">SpeechToTextSettingsScreen.kt:599-603：删除配置未等异步结果即乐观弹出「已删除」。</p>
+<p id="L114">GlobalDisplaySettingsScreen.kt:205, 564：保存全局用户名与自定义 su 命令误弹 R.string.theme_saved（「主题设置已保存」）；PNG 模式下仍显示无效的 JPEG 质量滑块；回复通知关闭时音效/震动子开关未禁用。</p>
+<p id="L115">ExternalHttpChatSettingsScreen.kt:123-127, 215-219：LAN IP 仅在 savedPort 变化时主线程同步读取一次，切换 Wi-Fi 不更新；Token 校验未 .trim() 允许 6 个空格通过；asyncCurl/healthCurl 缺复制按钮。</p>
+<h2 id="L116">P2 — 搜索目录与测试覆盖脱节</h2>
+<p id="L117">KiyoriSettingsSearchCatalog.kt:46-66：12 个 AI 入口除 OPEN_MODEL_CONFIG 外 keywords 全为空字符串；且二级高频子页 MnnModelDownload、CustomEmojiManagement、TagMarket、PersonaCardGeneration 完全未录入搜索目录；GlobalDisplaySettings 里隐藏的虚拟屏、后台保活、Root su、Hook 超时也搜不到。</p>
+<p id="L118">KiyoriSettingsPagesTest.kt:726-793：Screen.ArtifactStorageSettings 漏加于路由往返测试与 usesEmbeddedSettingsTopBar 断言集合中（同时该页面存在 Screen.ArtifactStorageSettings 与 KiyoriSettingsRoute.ARTIFACT_STORAGE 两套并行挂载路由：AiScreens.kt:666 &amp; KiyoriAppShell.kt:906）。</p>
+<h2 id="L120">三、信息架构与 UX 重构机会</h2>
+<h3 id="L121">3.1 消除三大结构性割裂与臃肿</h3>
+<p id="L122">拆解「全局显示」垃圾桶 (GlobalDisplaySettingsScreen.kt)</p>
+<p id="L123">现状：挂在「设置 › 界面定制 › 全局显示」下，却混入 5 个存储源：聊天交互（Enter 发送、长文本转文件、工具折叠）+ 通知反馈 + AI 网页/ToolPkg 超时 + 后台保活/虚拟屏/截图压缩 + Root su 执行模式。</p>
+<p id="L124">建议：</p>
+<p id="L125">界面定制 › 聊天与显示：仅保留工具折叠、消息通知、Enter 发送、启动新对话、长文本转文件、动画/FPS。</p>
+<p id="L126">AI 助手 › 自动化与执行环境（或并入上下文与工具）：承接后台保活、虚拟屏参数、截图压缩、网页等待与 ToolPkg Hook 超时。</p>
+<p id="L127">更多功能 › 权限管理：承接 Root 执行模式与自定义 su 命令。</p>
+<p id="L128">合并重复的「上下文与总结」入口</p>
+<p id="L129">现状：ModelConfigScreen.kt (L1317-1721) 与 ContextSummarySettingsScreen.kt (1,077 行) 重复实现了上下文窗口与自动总结表单，前者缺「自定义总结规则」，后者只能改当前对话模型且不能切换其他配置。</p>
+<p id="L130">建议：单一事实源拆分——模型上下文上限（contextLength / maxContextLength）归模型自身元数据；自动总结策略、自定义总结规则与历史媒体保留归「上下文与总结」统一管理（并支持在页顶切换查看/覆盖单模型策略），彻底删除 ModelConfigScreen 内冗余的 400 行重复卡片。</p>
+<p id="L131">统一语音链路 &amp; 拆解超级巨石页</p>
+<p id="L132">语音链路：TTS/STT 在「工具箱 › 语音转换」，而「语音唤醒」在「AI 助手 › 个性化与交互」，互相无跳转。建议在语音唤醒页顶/引擎区提供直达「语音转文本（STT）引擎」与「文本转语音（TTS）音色」的快捷状态行（显示当前生效引擎名称），并在搜索目录同时挂接 AI 语义关键词。</p>
+<p id="L133">巨石文件拆分：ModelPromptsSettingsScreen.kt (3,705 行)、ChatHistorySettingsScreen.kt (2,352 行)、ModelApiSettingsSection.kt (2,139 行)、CharacterCardDialog.kt (1,841 行)、ThemeSettingsChatTab.kt (1,776 行) 均应按 Tab/Sheet/StateHolder 拆分为独立文件 + 正式 ViewModel（统一生命周期与并发互斥，消除 remember { ... } 散落状态）。</p>
+<h3 id="L134">3.2 「模型与 API」配置体验升级（对标 Cherry Studio / Kelivo / RikkaHub 最佳实践）</h3>
+<p id="L135">当前 ModelConfigScreen 仍是“单下拉框切配置 + 5 张超长折叠卡 + 逗号拼接模型名”的传统表单模型，建议做系统性升级：</p>
+<p id="L136">服务商—模型一体化架构（Provider Hub → Model Cards）</p>
+<p id="L137">将顶层「下拉框切配置」升级为服务商列表 + 启用开关 + 状态灯（已配置/可用模型数/最近测速延迟），支持内置主流服务商一键启用与自定义兼容服务商新建，并明确隔离不同服务商的凭据作用域（切换服务商模板时绝不沿用旧 Key）。</p>
+<p id="L138">拉取上游模型时自动水合元数据（零浪费）</p>
+<p id="L139">UpstreamModelPickerSheet.kt:406-428 已经解析了 contextWindow、maxOutputTokens、inputModalities、supportedEndpointTypes、supportedEfforts——应在勾选模型后自动回填该模型对应的上下文长度、视觉/音频能力标记、默认协议与内置定价匹配，而非丢弃为纯字符串 ID。</p>
+<p id="L140">模型级能力与独立参数覆盖</p>
+<p id="L141">当前 enableDirectImageProcessing / contextLength / temperature 绑定在「配置组」而非单个模型上（导致一个配置组里混装文本模型和视觉模型时冲突，例如 FunctionalConfigScreen 只能按整组检查视觉开关）。升级为「服务商共用连接/Key/请求头，单模型可覆盖能力标签（Vision/Reasoning/Tools）、上下文窗口与定价」。</p>
+<p id="L142">一站式测速与分项诊断</p>
+<p id="L143">测连支持选择具体模型（而非只测列表第 1 个）、展示 TTFT（首字延迟）+ 总耗时 + 协议路径，并支持一键「复制诊断报告（自动脱敏 API Key）」。</p>
+<p id="L144">快速导入 / 模板化自定义参数与请求头</p>
+<p id="L145">支持剪切板一键识别 Base URL + API Key 快速建配（含主流中转站/OneAPI/NewAPI 识别）；自定义参数与请求头改为直观 Key-Value 表格 + 常用预设模板（如 OpenRouter HTTP-Referer、思维链 reasoning_effort、Prompt Cache 开关）+ 校验阻断无效 JSON 落盘。</p>
+<p id="L146">API Key 安全交互统一</p>
+<p id="L147">取消“聚焦即全明文”（ModelApiSettingsSection.kt:1052），统一使用「显式眼睛切换 + 脱敏复制/粘贴 + 导出明文前二次确认」，Key 池支持按分组搜索、标签备注、去重导入与一键测活清理失效 Key（取消 &gt;20 条直接隐藏列表的武断阈值）。</p>
+<h3 id="L148">3.3 角色卡/提示词与主题预览体验提升</h3>
+<p id="L149">角色卡与系统提示词分层：将 CharacterCardDialog（1,841 行超长单弹窗）改为分 Tab 页面或分步工作区：基础身份（头像/名称/开场白）→ 人设与提示词（带 Token 估算与变量高亮）→ 绑定与权限（模型/记忆空间/工具白名单）→ 语音与表情扩展，解决当前「角色卡」「回复与表情」「自定义表情」「主题」四处隐式绑定同一 ActivePrompt 却缺乏统一视角的问题。</p>
+<p id="L150">主题作用域显性化 + 全域联动预览：在 ThemeSettingsScreen 顶部明确标注当前编辑的是「全局默认主题」还是「角色卡 XXX 专属主题」（提供一键切换/解绑），并将 LayoutAdjustmentSettings 的排版滑块与 ThemeSettings 的气泡/字体/背景预览打通（至少在 LayoutAdjustmentSettingsScreen 预览卡补齐 chatSettingsButtonEndPadding 视觉反馈）。</p>
+<h2 id="L152">四、视觉与设计规范合规审查</h2>
+<p id="L153">总体来看，前期视觉统一专项已使绝大多数页面用上了 KiyoriSettingsWorkspacePage、KiyoriUiShapes、KiyoriAlertDialog 与 KiyoriOutlinedTextField，但仍排查出以下明确的合规违例与碎片化问题：</p>
+<h3 id="L154">4.1 非统一控件与样式硬编码</h3>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L155"><td>类别</td><td>精确位置</td><td>违例详情</td></tr><tr id="L156"><td>原生 OutlinedTextField</td><td>CharacterCardDialog.kt:1627, 1728</td><td>未使用 KiyoriOutlinedTextField，且未传 kiyoriSettingsOutlinedTextFieldColors()</td></tr><tr id="L157"><td>原生 OutlinedTextField</td><td>ModelPromptsSettingsScreen.kt:3448, 3458, 3468</td><td>TagDialog 直接使用原生 OutlinedTextField（虽传了 colors，但与包装组件分裂）</td></tr><tr id="L158"><td>错误的 TextField 配色</td><td>ChatHistorySettingsScreen.kt:1686, 1744</td><td>给 KiyoriOutlinedTextField 传入了 ExposedDropdownMenuDefaults.textFieldColors()（Filled 配色），破坏轮廓样式</td></tr><tr id="L159"><td>原生 Dialog</td><td>CharacterCardDialog.kt:266, 1165, 1392, 1681、ModelPromptsSettingsScreen.kt:3092、ToolPermissionSettingsScreen.kt:317、CustomEmojiManagementScreen.kt:328</td><td>直接使用裸 Dialog，弹窗圆角/边宽/padding 规格不完全一致</td></tr><tr id="L160"><td>硬编码颜色</td><td>ThemeSettingsCoreSections.kt:481-482 (Color.Red)、ThemeSettingsComponents.kt:150 (Color.White)、ThemeSettingsChatTab.kt:474-475, 1655-1656 (Color.Gray/Color.White)、ThemeSettingsPreviewComponents.kt:671-674</td><td>绕过语义色系（预览玻璃高光可保留，但裁剪线/默认工具栏色/描边应走语义 Token）</td></tr><tr id="L161"><td>对比度缺陷</td><td>ModelApiSettingsSection.kt:2048-2054, 2109, 2134-2137</td><td>提供商头像圆圈前景写死 onPrimary，背景却混用 surfaceVariant / primaryContainer / alpha = 0.4f，浅深模式下文字不可读</td></tr><tr id="L162"><td>硬编码正文主色</td><td>ContextSummarySettingsScreen.kt:977, 1061</td><td>多行输入框正文使用 colorScheme.primary（强调色）而非 onSurface</td></tr><tr id="L163"><td>卡片容器色不统一</td><td>ModelConfigScreen.kt:381 (settingsColors.cardBackground) vs 1135, 1523, 1610 (colorScheme.surface) vs ModelApiSettingsSection.kt:833 (kiyoriSurfaceColors().card)</td><td>同一页面内同时存在 3 种不同的卡片底色 Token，视觉层次割裂</td></tr><tr id="L164"><td>4 套设置原语并存</td><td>KiyoriSettingsUi.kt (KiyoriSettingsGroupSection/Row)、KiyoriSettingsSectionPrimitives.kt (KiyoriSettingsSectionCard/SwitchRow)、ModelApiSettingsSection.kt 内部 SettingsSwitchRow/SettingsSelectorRow、ContextSummarySettingsScreen.kt 内部私有 SettingsSwitchRow/SettingsInputField、ExternalHttpChatSettingsScreen.kt 内部私有 SettingsCard</td><td>相同语义的开关行/卡片在 5 处重复实现，圆角/间距/点击态各异</td></tr><tr id="L165"><td>硬编码 RoundedCornerShape</td><td>ThemeSettingsPreviewComponents.kt:134, 411, 413, 417, 419</td><td>聊天气泡预览可保留动态圆角，其余未使用 import 需清理（KiyoriAssistantExperienceSettingsPages.kt:18、ChatHistorySettingsScreen.kt:20、ColorPickerDialog.kt:7、MnnModelDownloadScreen.kt:28、AdvancedSettingsSection.kt:36）</td></tr></tbody></table></div>
+<h3 id="L166">4.2 滚动与 IME 避让合规问题</h3>
+<p id="L167">IME 双重避让 Bug：AppContent.kt:242, 386-388 已为所有 usesEmbeddedSettingsTopBar = true 的页面统一施加了外层 imePadding 与 SOFT_INPUT_ADJUST_RESIZE（见 KiyoriSettingsTransitionPolicy.kt:18）。但 SpeechToTextSettingsScreen.kt:127, 136 再次手写了 .imePadding() 和 .navigationBarsPadding()，触发注释中明确警告的“双重顶起 / 底部多余留白”问题。</p>
+<p id="L168">无效的冗余配置：UserPreferencesSettingsScreen.kt:128-129 与 ArtifactStorageSettingsScreen.kt:85-86 显式设置了 setUseScreenImePadding(true)，而 ModelConfigScreen、WaifuModeSettingsScreen、ContextSummarySettingsScreen、PersonaCardGenerationScreen 依赖外层 settingsOwnsIme 自动接管；需统一约定唯一 IME 接管契约并移除子页重复 .imePadding()。</p>
+<p id="L169">自定义通知遮挡：ModelPromptsSettingsScreen.kt:1072-1215 自绘底部浮层提示卡替代 SnackbarHostState，与底部操作区/键盘重叠；KiyoriAssistantExperienceSettingsPages.kt:210-216, 789-795 手动摆放 SnackbarHost(padding(bottom = 24.dp)) 脱离 KiyoriSettingsWorkspacePage 宿主。</p>
+<h3 id="L170">4.3 国际化（i18n）断裂汇总</h3>
+<p id="L171">以下页面在多语言环境中会直接暴露硬编码中文：</p>
+<p id="L172">TtsSettingsScreen.kt（全文件 100% 硬编码中文，零 stringResource）</p>
+<p id="L173">KiyoriApplicationSettingsPages.kt:217-301, 406-414, 438（界面定制、数据备份、我的账号页全部硬编码中文）</p>
+<p id="L174">ExternalHttpChatSettingsScreen.kt:283, 371-399, 421-441（LAN 访问与 Tasker 广播区域硬编码中文）</p>
+<p id="L175">TokenUsageStatisticsScreen.kt:80-91, 467, 546（时间范围、排序标签、账本说明硬编码中文）</p>
+<p id="L176">ModelConfigScreen.kt:329-370（配置损坏恢复横幅硬编码中文）</p>
+<p id="L177">KiyoriSettingsSearchCatalog.kt:44, 61, 68, 85, 93（搜索路径面包屑硬编码中文，与英文标题混排）</p>
+<p id="L178">TagMarketScreen.kt:197（直接渲染 preset.tagType.name 枚举原名）</p>
+<h2 id="L180">五、建议修复与重构优先级路线图</h2>
+<p id="L181">第一批（立即可修的高危 Bug，低风险高收益）：</p>
+<p id="L182">修复 ModelConfigAutoSaveSupport.kt 僵尸异常清理；给 ContextSummarySettingsSection、AdvancedSettingsSection（限流）、ContextSummarySettingsScreen 补全退出 flush；修复 ModelConfigScreen.kt:1783 Locale.US 格式化。</p>
+<p id="L183">修复 CustomEmojiManagementScreen.kt:56 的 ViewModel 泄漏与进度条布局；修复 KiyoriAssistantExperienceSettingsPages.kt:94 的 AvatarController 重建。</p>
+<p id="L184">修复 ModelParametersSection.kt 切类型崩溃、无范围校验、重置不同步与刷新服务缺失；修复 TtsSettingsScreen.kt:248 无法换行与 FunctionalConfigScreen.kt:540 AIService 泄漏。</p>
+<p id="L185">修复 ModelApiSettingsSection.kt 切换服务商清空/确认 API Key 与重置专有开关；修复 ExternalHttpChatSettingsScreen.kt 示例中明文暴露 Bearer Token。</p>
+<p id="L186">修复 KiyoriAssistantExperienceSettingsPages.kt 唤醒词无法清空与 WaifuModeSettingsScreen.kt 提示词回流吃字。</p>
+<p id="L187">第二批（数据一致性与合规收敛）：</p>
+<p id="L188">补全 ToolPermissionSettingsScreen 的 ASK 例外支持；修复 TokenUsageStatisticsScreen 0 元免费定价/负价校验/重置与时间窗联动；修复 ChatBackupSettingsScreen 导入后刷新服务与 ModelConfigManager.importConfigs 规范化/去重。</p>
+<p id="L189">补齐 KiyoriSettingsSearchCatalog 关键词与二级页面索引；清理 SpeechToTextSettingsScreen 双重 IME/导航栏 padding；消除硬编码中文与 3 套卡片底色冲突。</p>
+<p id="L190">第三批（架构与体验跃迁）：</p>
+<p id="L191">合并 ContextSummarySettings 重复入口；拆分 GlobalDisplaySettingsScreen 错位项；将 ModelConfigScreen 升级为服务商—模型一体化、元数据自动水合、单模型能力/定价/测速的新一代模型中心；拆解 ModelPromptsSettingsScreen 与 CharacterCardDialog 巨石文件。</p></div></article>
+<footer><a href="../index.html#library?open=20261214-ai-reviews">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

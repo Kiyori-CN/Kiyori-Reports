@@ -1,0 +1,2257 @@
+{
+  "schema": 1,
+  "stats": {
+    "batches": 48,
+    "documents": 90,
+    "files": 142,
+    "originals": 135,
+    "restored": 1,
+    "excerpts": 3,
+    "issues": 481,
+    "reviews": 68,
+    "generated": 3,
+    "relations": 0,
+    "source": {
+      "observedAt": "2026-12-18T19:04:07.043670+08:00",
+      "repositories": {
+        "Kiyori": {
+          "commit": "23588bd714b61fd75db098c2ec9daf25937690ea",
+          "branch": "main",
+          "worktree": "clean"
+        }
+      },
+      "counts": {
+        "ambiguous": 1,
+        "exact": 294,
+        "missing": 2,
+        "modified": 741,
+        "relocated": 363,
+        "unverified": 615
+      },
+      "references": 2016,
+      "issues": 391
+    },
+    "suggested": 288,
+    "independentReviews": 0,
+    "changes": 172,
+    "references": 206,
+    "categoryCount": 10
+  },
+  "categories": {
+    "01": "综合审查",
+    "02": "产品与功能设计",
+    "03": "UI与交互设计",
+    "04": "架构与代码质量",
+    "05": "性能与包体优化",
+    "06": "AI与Agent能力",
+    "07": "专项问题调查",
+    "08": "测试与验收",
+    "09": "技术调研与竞品分析",
+    "10": "重构与演进方案"
+  },
+  "batches": [
+    {
+      "id": "20261226-wave0-perf-startup-apk",
+      "title": "Wave 0 · 三个独立工作区冷启动、Android 运行性能与 Debug APK 字节审计",
+      "category": "05",
+      "kind": "审查报告",
+      "date": "2026-12-26",
+      "directory": "05-性能与包体优化/2026-12-26_wave0-perf-startup-apk",
+      "source": "Agent/Codex",
+      "sourceHead": "",
+      "tags": [
+        "性能与包体分析",
+        "Android",
+        "Compose",
+        "ANR",
+        "LiquidGlass",
+        "APK",
+        "R8"
+      ],
+      "summary": "三条独立进程路径均在宿主重型初始化前返回。优先处理阅读配置同步首读、图片生成 ViewModel 内退出诊断、工坊语言首读与初始搜索防抖、前台服务同步等待。现包 587,469,119 B，23 段 ZIP 填充共 27,500,562 B。外层 90 个 native 库通过静态 16 KB 段检查，私有 gzip 另含符号。Release 未启用 R8。工单与验收见工作交接包 plan.md。",
+      "note": "性能与包体分析 · Codex · 结论以观察时的基线和证据为准。",
+      "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+      "expected": 29,
+      "files": 2,
+      "originals": 1,
+      "generated": 1,
+      "format": "kiyori.review/1",
+      "report": "05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.json",
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "report.md",
+          "title": "Wave 0 · 三个独立工作区冷启动、Android 运行性能与 Debug APK 字节审计",
+          "origin": "generated",
+          "source": "report.json",
+          "page": "read/20261226-wave0-perf-startup-apk-01.html",
+          "original": "05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261226-wave0-perf-startup-apk-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261226-wave0-perf-startup-apk.json"
+    },
+    {
+      "id": "20261226-wave0-dsh-ui-gaps",
+      "title": "Route 3 · Kiyori 全仓 UI 遗漏与跨进程玻璃审计",
+      "category": "03",
+      "kind": "审查报告",
+      "date": "2026-12-26",
+      "directory": "03-UI与交互设计/2026-12-26_wave0-dsh-ui-gaps",
+      "source": "Agent/Codex",
+      "sourceHead": "",
+      "tags": [
+        "界面和交互评审",
+        "Route 3",
+        "Compose",
+        "LiquidGlass",
+        "无障碍",
+        "dsh-Go"
+      ],
+      "summary": "静态审计共 92 条，按 40 个工单分配。主底栏短名、预览宽度、阅读与聊天的玻璃参数、工坊采样层及共享行反馈存在差异。初稿记录 20 域守卫命中玻璃设置 Slider。已补查 RTL、外部入口标签和深层表单，设备观感待验。",
+      "note": "界面和交互评审 · Codex · 结论以观察时的基线和证据为准。",
+      "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+      "expected": 92,
+      "files": 2,
+      "originals": 1,
+      "generated": 1,
+      "format": "kiyori.review/1",
+      "report": "03-UI与交互设计/2026-12-26_wave0-dsh-ui-gaps/report.json",
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "report.md",
+          "title": "Route 3 · Kiyori 全仓 UI 遗漏与跨进程玻璃审计",
+          "origin": "generated",
+          "source": "report.json",
+          "page": "read/20261226-wave0-dsh-ui-gaps-01.html",
+          "original": "03-UI与交互设计/2026-12-26_wave0-dsh-ui-gaps/report.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261226-wave0-dsh-ui-gaps-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261226-wave0-dsh-ui-gaps.json"
+    },
+    {
+      "id": "20261226-wave0-deadcode-arch-docs",
+      "title": "Route 4｜Kiyori 依赖边界、代码清理与 Markdown 治理审计",
+      "category": "04",
+      "kind": "审查报告",
+      "date": "2026-12-26",
+      "directory": "04-架构与代码质量/2026-12-26_wave0-deadcode-arch-docs",
+      "source": "Agent/Codex",
+      "sourceHead": "",
+      "tags": [
+        "架构评审",
+        "Route 4",
+        "Wave 0",
+        "Wave 3",
+        "Wave 4",
+        "architecture",
+        "deadcode",
+        "documentation",
+        "Kotlin"
+      ],
+      "summary": "同一干净提交实测架构检查失败 728 条，任务对照数 642 少计 86 条，缺少旧明细，不能推断新增回归。618 条直接依赖中天气、设置组件、聊天组件、app.ai 目标合计 478 条。另有 44 条旧边计数和 66 条其他契约诊断。识别 3 个可单独移除的私有函数与 1 个空占位，保护动态入口。8,508 份 Kotlin/Java 中 389 份超过千行。文档门禁仅报完整目录缺一行，另有 Room、模块表与脚本指引漂移。优先隔离日志暴露风险，按 Wave 3/4 分批验证。",
+      "note": "架构评审 · Codex · 结论以观察时的基线和证据为准。",
+      "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+      "expected": 17,
+      "files": 2,
+      "originals": 1,
+      "generated": 1,
+      "format": "kiyori.review/1",
+      "report": "04-架构与代码质量/2026-12-26_wave0-deadcode-arch-docs/report.json",
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "report.md",
+          "title": "Route 4｜Kiyori 依赖边界、代码清理与 Markdown 治理审计",
+          "origin": "generated",
+          "source": "report.json",
+          "page": "read/20261226-wave0-deadcode-arch-docs-01.html",
+          "original": "04-架构与代码质量/2026-12-26_wave0-deadcode-arch-docs/report.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261226-wave0-deadcode-arch-docs-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261226-wave0-deadcode-arch-docs.json"
+    },
+    {
+      "id": "20261218-full",
+      "title": "全产品只读审查",
+      "category": "01",
+      "kind": "审查报告",
+      "date": "2026-12-18",
+      "directory": "01-综合审查/2026-12-18_全产品只读审查",
+      "source": "Codex/2026-12-18/Kiyori-review-20261218",
+      "sourceHead": "",
+      "tags": [
+        "Android",
+        "对话",
+        "文件管理",
+        "数据恢复",
+        "题库",
+        "包体"
+      ],
+      "summary": "从对话、计划和子智能体，到文件移动、备份恢复与题库。含八组优先事项、分项验收方案和合成验证。",
+      "note": "14 份专项另附一份汇总。APK 样本与源码基线独立，未进行设备验收。",
+      "baseline": "4ea5240df17ce0beffa384f9dd7a6cbbdc6aee17",
+      "expected": 172,
+      "files": 41,
+      "originals": 41,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "00-Overview.md",
+          "title": "本轮汇总与八组优先事项",
+          "page": "read/20261218-full-01.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/00-Overview.md"
+        },
+        {
+          "path": "01-APK.md",
+          "title": "安装包从哪里长出来",
+          "page": "read/20261218-full-02.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/01-APK.md"
+        },
+        {
+          "path": "02-Plan.md",
+          "title": "计划、澄清与开始实施",
+          "page": "read/20261218-full-03.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/02-Plan.md"
+        },
+        {
+          "path": "03-Chat.md",
+          "title": "对话草稿、发送队列和历史",
+          "page": "read/20261218-full-04.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/03-Chat.md"
+        },
+        {
+          "path": "04-Group.md",
+          "title": "群聊编排、跨窗口并发与工具进度",
+          "page": "read/20261218-full-05.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/04-Group.md"
+        },
+        {
+          "path": "05-External.md",
+          "title": "聊天工具、外部调用和 Agent 收到的结果",
+          "page": "read/20261218-full-06.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/05-External.md"
+        },
+        {
+          "path": "06-Web.md",
+          "title": "网页聊天的输入、排队和历史阅读",
+          "page": "read/20261218-full-07.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/06-Web.md"
+        },
+        {
+          "path": "07-WebBridge.md",
+          "title": "网页聊天与 Android 之间的状态、附件和终态",
+          "page": "read/20261218-full-08.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/07-WebBridge.md"
+        },
+        {
+          "path": "08-Subagents.md",
+          "title": "子智能体的结果归属、历史与预算",
+          "page": "read/20261218-full-09.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/08-Subagents.md"
+        },
+        {
+          "path": "09-AgentUX.md",
+          "title": "子智能体的中止、授权与运行反馈",
+          "page": "read/20261218-full-10.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/09-AgentUX.md"
+        },
+        {
+          "path": "10-Transfers.md",
+          "title": "文件移动、冲突处理与结果可恢复性",
+          "page": "read/20261218-full-11.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/10-Transfers.md"
+        },
+        {
+          "path": "11-Archives.md",
+          "title": "压缩包预览、编辑副本与解压事务",
+          "page": "read/20261218-full-12.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/11-Archives.md"
+        },
+        {
+          "path": "12-Database.md",
+          "title": "数据库备份的可恢复性与维护状态",
+          "page": "read/20261218-full-13.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/12-Database.md"
+        },
+        {
+          "path": "13-Snapshots.md",
+          "title": "应用文件快照、数据范围和多库一致性",
+          "page": "read/20261218-full-14.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/13-Snapshots.md"
+        },
+        {
+          "path": "14-Bank.md",
+          "title": "换题库后，原来的笔记、试卷与学习记录还在原处吗",
+          "page": "read/20261218-full-15.html",
+          "original": "01-综合审查/2026-12-18_全产品只读审查/14-Bank.md"
+        }
+      ],
+      "links": [
+        "20261211-perf",
+        "20261211-enterprise",
+        "20261217-subagents"
+      ],
+      "entry": "01-综合审查/2026-12-18_全产品只读审查/overview.html",
+      "bundle": "01-综合审查/2026-12-18_全产品只读审查/Kiyori-review-20261218.zip",
+      "nativeIndex": "01-综合审查/2026-12-18_全产品只读审查/index.html",
+      "receipt": "_catalog/20261218-full.json"
+    },
+    {
+      "id": "20261217-virtual-screen",
+      "title": "虚拟屏自动化测试",
+      "category": "06",
+      "kind": "验收记录",
+      "date": "2026-12-17",
+      "directory": "06-AI与Agent能力/2026-12-17_虚拟屏自动化现场测试",
+      "source": "HONOR Share/2026-12-17",
+      "sourceHead": "",
+      "tags": [
+        "AI",
+        "控屏",
+        "虚拟屏",
+        "自动化",
+        "小窗"
+      ],
+      "summary": "任务可见性、虚拟屏释放与复用、应用匹配、截图和测试数据残留。",
+      "note": "收录 12 月 17 日已有的成文测试。没有读取或改写并行开发的测试输出，也没有在当前设备重放任务。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "虚拟屏自动化测试报告_2026-12-17.md",
+          "title": "虚拟屏自动化测试报告",
+          "page": "read/20261217-virtual-screen-01.html",
+          "original": "06-AI与Agent能力/2026-12-17_虚拟屏自动化现场测试/虚拟屏自动化测试报告_2026-12-17.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261217-virtual-screen-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261217-virtual-screen.json"
+    },
+    {
+      "id": "20261217-subagents",
+      "title": "子智能体 R1–R3 专项复盘",
+      "category": "06",
+      "kind": "审查报告",
+      "date": "2026-12-17",
+      "directory": "06-AI与Agent能力/2026-12-17_子智能体R1至R3复盘",
+      "source": "Kiyori/work",
+      "sourceHead": "",
+      "tags": [
+        "Agent",
+        "子智能体",
+        "审批",
+        "预算"
+      ],
+      "summary": "重访 T1 至 T16 的观察与判定，核对工具可用性、预算、权限、审批和回合归属。",
+      "note": "16 个验收用例的判定保留在原表中。复盘包含历史交接指令，仅供阅读。",
+      "baseline": "130d198b4e72370a53bdea23fcab0dc59906ec8e",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "Kiyori-Subagent-R1-R3-Gemini-20261217.md",
+          "title": "子智能体 R1–R3 专项复盘",
+          "page": "read/20261217-subagents-01.html",
+          "original": "06-AI与Agent能力/2026-12-17_子智能体R1至R3复盘/Kiyori-Subagent-R1-R3-Gemini-20261217.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261217-subagents-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261217-subagents.json"
+    },
+    {
+      "id": "20261217-subagent-tests",
+      "title": "子智能体 R1、R2、R3 原始验收",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-12-17",
+      "directory": "08-测试与验收/2026-12-17_子智能体三轮黑盒验收",
+      "source": "Codex/历史附件/2026-12-17",
+      "sourceHead": "",
+      "tags": [
+        "Subagent",
+        "子智能体",
+        "黑盒",
+        "权限",
+        "预算",
+        "审批"
+      ],
+      "summary": "逐轮保留 T1 到 T16 的任务、工具返回、预算与权限证据、未能验证的结论。",
+      "note": "按本机留存日期归档。含历史用例和当时的会话标识。T 编号代表用例，结果与配套复盘一起看。",
+      "baseline": "",
+      "expected": 0,
+      "files": 3,
+      "originals": 3,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "R1/已粘贴的文本.txt",
+          "title": "R1 · 基础操作与权限",
+          "format": "plain",
+          "page": "read/20261217-subagent-tests-01.html",
+          "original": "08-测试与验收/2026-12-17_子智能体三轮黑盒验收/R1/已粘贴的文本.txt"
+        },
+        {
+          "path": "R2/已粘贴的文本.txt",
+          "title": "R2 · 工作区与并发",
+          "format": "plain",
+          "page": "read/20261217-subagent-tests-02.html",
+          "original": "08-测试与验收/2026-12-17_子智能体三轮黑盒验收/R2/已粘贴的文本.txt"
+        },
+        {
+          "path": "R3/已粘贴的文本.txt",
+          "title": "R3 · 预算、熔断与续聊",
+          "format": "plain",
+          "page": "read/20261217-subagent-tests-03.html",
+          "original": "08-测试与验收/2026-12-17_子智能体三轮黑盒验收/R3/已粘贴的文本.txt"
+        }
+      ],
+      "links": [
+        "20261217-subagents",
+        "20261217-subagent-system"
+      ],
+      "entry": "read/20261217-subagent-tests-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261217-subagent-tests.json"
+    },
+    {
+      "id": "20261217-subagent-system",
+      "title": "子智能体系统测试与 19 项观察",
+      "category": "06",
+      "kind": "验收记录",
+      "date": "2026-12-17",
+      "directory": "06-AI与Agent能力/2026-12-17_子智能体系统测试",
+      "source": "HONOR Share/2026-12-17",
+      "sourceHead": "",
+      "tags": [
+        "子智能体",
+        "权限",
+        "续聊",
+        "预算",
+        "子代理"
+      ],
+      "summary": "黑盒操作、覆盖矩阵、参数、权限、续聊与预算，保留 B1 至 B19 的原始分级。",
+      "note": "与分轮任务书独立。编号代表原作者的观察，按对应版本复核。",
+      "baseline": "",
+      "expected": 19,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "子智能体系统测试报告_20261217.md",
+          "title": "子智能体系统测试报告",
+          "page": "read/20261217-subagent-system-01.html",
+          "original": "06-AI与Agent能力/2026-12-17_子智能体系统测试/子智能体系统测试报告_20261217.md"
+        }
+      ],
+      "links": [
+        "20261217-subagent-tests",
+        "20261216-agent-observations"
+      ],
+      "entry": "read/20261217-subagent-system-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261217-subagent-system.json"
+    },
+    {
+      "id": "20261217-search-tools",
+      "title": "联网搜索工具横向评估与 OpenAI 单测",
+      "category": "09",
+      "kind": "技术调研",
+      "date": "2026-12-17",
+      "directory": "09-技术调研与竞品分析/2026-12-17_联网搜索工具质量评估",
+      "source": "HONOR Share/2026-12-17",
+      "sourceHead": "",
+      "tags": [
+        "搜索",
+        "OpenAI",
+        "联网",
+        "时效",
+        "引用"
+      ],
+      "summary": "同一组探针下比较五家工具的调用、来源、延迟和主观评分，再阅读 OpenAI 单测。",
+      "note": "原作者在同一时段完成，观察与评分仅对应当时样本。报告中的时事类答案未重新核验。",
+      "baseline": "",
+      "expected": 0,
+      "files": 2,
+      "originals": 2,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "搜索工具质量评估_2026-12-17.md",
+          "title": "五个联网搜索工具质量评估",
+          "page": "read/20261217-search-tools-01.html",
+          "original": "09-技术调研与竞品分析/2026-12-17_联网搜索工具质量评估/搜索工具质量评估_2026-12-17.md"
+        },
+        {
+          "path": "OpenAI搜索测试报告_2026-12-17.md",
+          "title": "OpenAI Web Search 单独测试",
+          "page": "read/20261217-search-tools-02.html",
+          "original": "09-技术调研与竞品分析/2026-12-17_联网搜索工具质量评估/OpenAI搜索测试报告_2026-12-17.md"
+        }
+      ],
+      "links": [
+        "20260813-web-search"
+      ],
+      "entry": "read/20261217-search-tools-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261217-search-tools.json"
+    },
+    {
+      "id": "20261217-agent-handoffs",
+      "title": "子智能体审计与对话压缩修复交接",
+      "category": "06",
+      "kind": "交接材料",
+      "date": "2026-12-17",
+      "directory": "06-AI与Agent能力/2026-12-17_子智能体与上下文交接",
+      "source": "Codex/历史附件/2026-12-17",
+      "sourceHead": "",
+      "tags": [
+        "对话",
+        "交接",
+        "子智能体",
+        "压缩",
+        "计划"
+      ],
+      "summary": "两份独立交接分别记录审计反馈、抽屉交互、工具协议与上下文压缩。",
+      "note": "执行结果均为原交接者当时所述。按留存日期编排，验收与交付需查原任务记录。",
+      "baseline": "",
+      "expected": 0,
+      "files": 2,
+      "originals": 2,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01-子智能体/已粘贴的文本.txt",
+          "title": "子智能体审计修复、抽屉交互与验收",
+          "format": "markdown",
+          "page": "read/20261217-agent-handoffs-01.html",
+          "original": "06-AI与Agent能力/2026-12-17_子智能体与上下文交接/01-子智能体/已粘贴的文本.txt"
+        },
+        {
+          "path": "02-对话压缩/已粘贴的文本.txt",
+          "title": "工具协议与总结生成失败的修复交接",
+          "format": "plain",
+          "page": "read/20261217-agent-handoffs-02.html",
+          "original": "06-AI与Agent能力/2026-12-17_子智能体与上下文交接/02-对话压缩/已粘贴的文本.txt"
+        }
+      ],
+      "links": [
+        "20261217-subagents",
+        "20261217-subagent-tests"
+      ],
+      "entry": "read/20261217-agent-handoffs-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261217-agent-handoffs.json"
+    },
+    {
+      "id": "20261216-deepseek",
+      "title": "DeepSeek 账号登录可行性",
+      "category": "09",
+      "kind": "技术调研",
+      "date": "2026-12-16",
+      "directory": "09-技术调研与竞品分析/2026-12-16_DeepSeek账号登录调研",
+      "source": "Kiyori/docs/TODO/deepseek_account_login",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "账号",
+        "DeepSeek",
+        "Android"
+      ],
+      "summary": "在现有 Android 架构下复用账号能力的可行性、责任归属和接入边界。",
+      "note": "按文中观察日期。调研没有启动真实登录验证。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "index.md",
+          "title": "DeepSeek 账号登录可行性结论",
+          "page": "read/20261216-deepseek-01.html",
+          "original": "09-技术调研与竞品分析/2026-12-16_DeepSeek账号登录调研/index.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261216-deepseek-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261216-deepseek.json"
+    },
+    {
+      "id": "20261216-agent-observations",
+      "title": "子智能体功能测试与消息阻塞调查",
+      "category": "06",
+      "kind": "验收记录",
+      "date": "2026-12-16",
+      "directory": "06-AI与Agent能力/2026-12-16_子智能体功能与消息阻塞",
+      "source": "HONOR Share/2026-12-16",
+      "sourceHead": "",
+      "tags": [
+        "子智能体",
+        "消息",
+        "验收",
+        "续聊"
+      ],
+      "summary": "两份独立报告涵盖功能测试、权限、预算可见性与 message_subagent 长时间运行提示。",
+      "note": "消息缺陷报告的日期只写至年份，此篇按本机文件日期归档。未验证的根因假设保持原状。",
+      "baseline": "",
+      "expected": 0,
+      "files": 2,
+      "originals": 2,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "子智能体功能测试报告.md",
+          "title": "子智能体功能测试",
+          "page": "read/20261216-agent-observations-01.html",
+          "original": "06-AI与Agent能力/2026-12-16_子智能体功能与消息阻塞/子智能体功能测试报告.md"
+        },
+        {
+          "path": "bug-report-message_subagent.md",
+          "title": "message_subagent 持续运行状态复现",
+          "page": "read/20261216-agent-observations-02.html",
+          "original": "06-AI与Agent能力/2026-12-16_子智能体功能与消息阻塞/bug-report-message_subagent.md"
+        }
+      ],
+      "links": [
+        "20261217-subagent-system"
+      ],
+      "entry": "read/20261216-agent-observations-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261216-agent-observations.json"
+    },
+    {
+      "id": "20261216-agent-handoff",
+      "title": "子智能体与会话工作区的四批修改交接",
+      "category": "06",
+      "kind": "交接材料",
+      "date": "2026-12-16",
+      "directory": "06-AI与Agent能力/2026-12-16_子智能体与会话四批交接",
+      "source": "Codex/历史附件/2026-12-16",
+      "sourceHead": "",
+      "tags": [
+        "子智能体",
+        "会话",
+        "统计",
+        "交接"
+      ],
+      "summary": "子对话创建、权限、编队视图、统计与回归验证四组交接说明。",
+      "note": "按原附件留存日期归档。历史交接主张的改动及验证范围需与当时实际交付分别核对。",
+      "baseline": "e0c1b2723",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "已粘贴的文本.txt",
+          "title": "子智能体四批修改与验证清单",
+          "format": "plain",
+          "page": "read/20261216-agent-handoff-01.html",
+          "original": "06-AI与Agent能力/2026-12-16_子智能体与会话四批交接/已粘贴的文本.txt"
+        }
+      ],
+      "links": [
+        "20261216-agent-observations"
+      ],
+      "entry": "read/20261216-agent-handoff-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261216-agent-handoff.json"
+    },
+    {
+      "id": "20261215-tools-third",
+      "title": "项目开发工具链第 3 轮黑盒测试",
+      "category": "07",
+      "kind": "验收记录",
+      "date": "2026-12-15",
+      "directory": "07-专项问题调查/2026-12-15_开发工具链第三轮黑盒测试",
+      "source": "HONOR Share/2026-12-15",
+      "sourceHead": "",
+      "tags": [
+        "工具链",
+        "Linux",
+        "Android",
+        "测试",
+        "代码执行",
+        "文件"
+      ],
+      "summary": "100 项工具测试，9 条编号建议，另列环境限制及复测试样。",
+      "note": "原报告属于黑盒输入。优先级、根因假设与后续处理分开阅读。文件 SHA-256 与源码核验记录吻合。",
+      "baseline": "",
+      "expected": 9,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "Kiyori工具链缺陷修复报告_第3轮_2026-12-15.md",
+          "title": "第 3 轮工具链缺陷与修复交接",
+          "page": "read/20261215-tools-third-01.html",
+          "original": "07-专项问题调查/2026-12-15_开发工具链第三轮黑盒测试/Kiyori工具链缺陷修复报告_第3轮_2026-12-15.md"
+        }
+      ],
+      "links": [
+        "20261215-tools-review",
+        "20261215-tools-early"
+      ],
+      "entry": "read/20261215-tools-third-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261215-tools-third.json"
+    },
+    {
+      "id": "20261215-tools-review",
+      "title": "第 3 轮工具链缺陷的源码核验",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-12-15",
+      "directory": "08-测试与验收/2026-12-15_工具链第三轮修复核验",
+      "source": "Kiyori/docs/TODO/toolchain_r3_fixes",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "工具链",
+        "回归",
+        "对照",
+        "验证"
+      ],
+      "summary": "与黑盒报告配套的实际处理结果、修复依据、回归覆盖与验收边界。",
+      "note": "按输入报告日期编排。已核对该记录中的输入文件大小和 SHA-256。",
+      "baseline": "387b8c6d45bed9103f9ba71481c139c766ed2aba",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "index.md",
+          "title": "第 3 轮工具链源码核验与处理结果",
+          "page": "read/20261215-tools-review-01.html",
+          "original": "08-测试与验收/2026-12-15_工具链第三轮修复核验/index.md"
+        }
+      ],
+      "links": [
+        "20261215-tools-third"
+      ],
+      "entry": "read/20261215-tools-review-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261215-tools-review.json"
+    },
+    {
+      "id": "20261215-tools-early",
+      "title": "项目开发工具链前两轮留存",
+      "category": "07",
+      "kind": "验收记录",
+      "date": "2026-12-15",
+      "directory": "07-专项问题调查/2026-12-15_开发工具链前两轮留存",
+      "source": "历史读取结果/2026-12-15",
+      "sourceHead": "",
+      "tags": [
+        "Linux",
+        "Android",
+        "工具链",
+        "缺陷",
+        "复测",
+        "节选",
+        "恢复件"
+      ],
+      "summary": "第一轮保留 F1 至 F12 的连续段落与部分目录，第二轮保留逐项复测、N1 至 N3 观察及回归结果。",
+      "note": "两份源文件未在原位置找到。首轮仅取得 114 行，其中第 211–301 行连续留存。节选保留原行号并显式标出空缺。第二轮从完整读取结果提取，字节数与旧记录一致，缺原件摘要。均单列为恢复材料。",
+      "baseline": "",
+      "expected": 15,
+      "files": 2,
+      "originals": 0,
+      "generated": 0,
+      "excerpts": 1,
+      "restored": 1,
+      "documents": [
+        {
+          "path": "01_第一轮_留存节选.md",
+          "title": "第一轮 · 已留存段落与 F1–F12",
+          "origin": "excerpt",
+          "source": "项目开发工具链测试报告_2026-12-15.md · 原记录 22,630 字节，343 行，SHA-256 前缀 b8036f29",
+          "page": "read/20261215-tools-early-01.html",
+          "original": "07-专项问题调查/2026-12-15_开发工具链前两轮留存/01_第一轮_留存节选.md"
+        },
+        {
+          "path": "02_第二轮_正文恢复件.md",
+          "title": "第二轮 · 逐项复测与回归记录",
+          "origin": "restored",
+          "source": "项目开发工具链复测报告_2026-12-15.md · 旧读取记录为 11,616 字节",
+          "page": "read/20261215-tools-early-02.html",
+          "original": "07-专项问题调查/2026-12-15_开发工具链前两轮留存/02_第二轮_正文恢复件.md"
+        }
+      ],
+      "links": [
+        "20261215-tools-third",
+        "20261215-tools-review"
+      ],
+      "entry": "read/20261215-tools-early-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261215-tools-early.json"
+    },
+    {
+      "id": "20261214-ai-reviews",
+      "title": "AI 核心、设置与多协议深度审计",
+      "category": "06",
+      "kind": "审查报告",
+      "date": "2026-12-14",
+      "directory": "06-AI与Agent能力/2026-12-14_AI核心设置与对话引擎审计",
+      "source": "Codex/历史附件/2026-12-14",
+      "sourceHead": "",
+      "tags": [
+        "Kotlin",
+        "Rust",
+        "AI",
+        "设置",
+        "提示词",
+        "模型",
+        "API",
+        "协议"
+      ],
+      "summary": "提示词与工具链、AI 助手设置全景、模型请求与协议状态机。保留三篇原作者分析和源码行号。",
+      "note": "按附件留存日期归档。原三份报告各出现三次，相同内容按 SHA-256 及字节比对去重。分级与源码定位由原作者给出，未附当时的提交号。",
+      "baseline": "",
+      "expected": 0,
+      "files": 3,
+      "originals": 3,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01-核心子系统/已粘贴的文本.txt",
+          "title": "AI 核心子系统深度审计",
+          "format": "plain",
+          "page": "read/20261214-ai-reviews-01.html",
+          "original": "06-AI与Agent能力/2026-12-14_AI核心设置与对话引擎审计/01-核心子系统/已粘贴的文本.txt"
+        },
+        {
+          "path": "02-助手设置/已粘贴的文本.txt",
+          "title": "AI 助手设置及相关子页面深度审计",
+          "format": "plain",
+          "page": "read/20261214-ai-reviews-02.html",
+          "original": "06-AI与Agent能力/2026-12-14_AI核心设置与对话引擎审计/02-助手设置/已粘贴的文本.txt"
+        },
+        {
+          "path": "03-多协议/已粘贴的文本.txt",
+          "title": "AI 对话引擎、状态机与多协议层深度审计",
+          "format": "plain",
+          "page": "read/20261214-ai-reviews-03.html",
+          "original": "06-AI与Agent能力/2026-12-14_AI核心设置与对话引擎审计/03-多协议/已粘贴的文本.txt"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261214-ai-reviews-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261214-ai-reviews.json"
+    },
+    {
+      "id": "20261213-comparison",
+      "title": "项目资料对照与可核验交付",
+      "category": "02",
+      "kind": "交接材料",
+      "date": "2026-12-13",
+      "directory": "02-产品与功能设计/2026-12-13_项目资料对照交接",
+      "source": "Codex/2026-12-12/项目资料对照",
+      "sourceHead": "",
+      "tags": [
+        "项目工作空间",
+        "引用",
+        "导出"
+      ],
+      "summary": "项目资料对照、原文定位和导出流程的历史需求与验收样例。",
+      "note": "文件无观察日期，采用本机文件修改日期。历史提示词不代表已实现功能或有效授权。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "Kiyori-下一轮开发提示词-项目资料对照与可核验交付.md",
+          "title": "项目资料对照与可核验交付",
+          "page": "read/20261213-comparison-01.html",
+          "original": "02-产品与功能设计/2026-12-13_项目资料对照交接/Kiyori-下一轮开发提示词-项目资料对照与可核验交付.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261213-comparison-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261213-comparison.json"
+    },
+    {
+      "id": "20261211-webtoapp",
+      "title": "网页打包工具重构分析与设计交接",
+      "category": "10",
+      "kind": "设计方案",
+      "date": "2026-12-11",
+      "directory": "10-重构与演进方案/2026-12-11_网页打包重构评估",
+      "source": "Kiyori/docs/TODO/webtoapp_integration",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "网页打包",
+        "WebToApp",
+        "交互",
+        "重构"
+      ],
+      "summary": "从项目入口、草稿恢复到构建与导出，保留迁移矩阵、页面设计和验收条件。",
+      "note": "P-01 至 P-14 是原始编号。F、R、D 表示报告内部的证据类别。",
+      "baseline": "5778c180d0d5a9aacc831f682e16b74b45646d3c",
+      "expected": 14,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01_kiyori_refactor_analysis.md",
+          "title": "网页打包工具完整重构分析与设计交接报告",
+          "page": "read/20261211-webtoapp-01.html",
+          "original": "10-重构与演进方案/2026-12-11_网页打包重构评估/01_kiyori_refactor_analysis.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261211-webtoapp-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261211-webtoapp.json"
+    },
+    {
+      "id": "20261211-perf",
+      "title": "性能、安装包瘦身与模块生命周期",
+      "category": "05",
+      "kind": "审查报告",
+      "date": "2026-12-11",
+      "directory": "05-性能与包体优化/2026-12-11_性能包体与生命周期",
+      "source": "Codex/2026-12-11/Kiyori-performance-size-audit",
+      "sourceHead": "",
+      "tags": [
+        "APK",
+        "DEX",
+        "日志",
+        "生命周期",
+        "内存"
+      ],
+      "summary": "按制品拆分体积成本，记录服务、界面、日志队列和工具生命周期的缺陷路径与优化实验。",
+      "note": "保留原始交付清单和两次制品观察。优先级区间沿用当时记录。",
+      "baseline": "628b4a51a3af500116151a70bf41e6ac02e68aff",
+      "expected": 16,
+      "files": 22,
+      "originals": 22,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "Kiyori-performance-size-audit-2026-12-11.txt",
+          "title": "性能、包体与模块生命周期深度审计",
+          "page": "read/20261211-perf-01.html",
+          "original": "05-性能与包体优化/2026-12-11_性能包体与生命周期/Kiyori-performance-size-audit-2026-12-11.txt"
+        }
+      ],
+      "links": [],
+      "entry": "05-性能与包体优化/2026-12-11_性能包体与生命周期/Kiyori-performance-size-audit-2026-12-11.html",
+      "bundle": "05-性能与包体优化/2026-12-11_性能包体与生命周期/Kiyori-performance-size-audit-2026-12-11-bundle.zip",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261211-perf.json"
+    },
+    {
+      "id": "20261211-enterprise",
+      "title": "企业级产品审计与两轮整改复核",
+      "category": "01",
+      "kind": "审查报告",
+      "date": "2026-12-11",
+      "directory": "01-综合审查/2026-12-11_企业级产品三轮审计",
+      "source": "Kiyori/docs/TODO/enterprise_product_audit",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "恢复",
+        "并发",
+        "审计",
+        "工程质量"
+      ],
+      "summary": "从第一轮发现追到第二、三轮复核。包含交付记录、恢复协议与资源生命周期分析。",
+      "note": "第一、二轮有后续复核。第三轮基于当时未提交的工作区，不能只按 HEAD 还原。",
+      "baseline": "",
+      "expected": 74,
+      "files": 4,
+      "originals": 4,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "index.md",
+          "title": "三轮交付记录与复核范围",
+          "page": "read/20261211-enterprise-01.html",
+          "original": "01-综合审查/2026-12-11_企业级产品三轮审计/index.md"
+        },
+        {
+          "path": "01_audit_report.md",
+          "title": "第一轮 · 产品全面审计",
+          "base": "298b3a20c34b390bcba98b07616c50de0a6d1018",
+          "page": "read/20261211-enterprise-02.html",
+          "original": "01-综合审查/2026-12-11_企业级产品三轮审计/01_audit_report.md"
+        },
+        {
+          "path": "02_post_remediation_audit.md",
+          "title": "第二轮 · 整改复核与回归分析",
+          "base": "97b6c0005543c8a43988a7fa2e1207ce8495489b",
+          "page": "read/20261211-enterprise-03.html",
+          "original": "01-综合审查/2026-12-11_企业级产品三轮审计/02_post_remediation_audit.md"
+        },
+        {
+          "path": "03_third_round_audit.md",
+          "title": "第三轮 · 恢复协议、交付语义与资源生命周期",
+          "base": "97b6c0005543c8a43988a7fa2e1207ce8495489b + 当时未提交的改动",
+          "page": "read/20261211-enterprise-04.html",
+          "original": "01-综合审查/2026-12-11_企业级产品三轮审计/03_third_round_audit.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261211-enterprise-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261211-enterprise.json"
+    },
+    {
+      "id": "20261122-ui-plan",
+      "title": "全应用 UI 与功能统一调研",
+      "category": "03",
+      "kind": "交接材料",
+      "date": "2026-11-22",
+      "directory": "03-UI与交互设计/2026-11-22_全应用UI统一调研与交接",
+      "source": "Kiyori/work/handoff",
+      "sourceHead": "",
+      "tags": [
+        "Material",
+        "Design",
+        "导航",
+        "交互"
+      ],
+      "summary": "含设计系统盘点、全仓不一致热点、统一实施顺序和历史验收建议。",
+      "note": "按文中调研日期归档。原文含交接指令，执行前需要重新确认当前任务。",
+      "baseline": "3b86387c9",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "ui_unification_prompt.md",
+          "title": "全应用 UI 与功能统一调研",
+          "page": "read/20261122-ui-plan-01.html",
+          "original": "03-UI与交互设计/2026-11-22_全应用UI统一调研与交接/ui_unification_prompt.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261122-ui-plan-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261122-ui-plan.json"
+    },
+    {
+      "id": "20261122-ui-matrix",
+      "title": "全应用 Material 设计与模块覆盖",
+      "category": "03",
+      "kind": "设计方案",
+      "date": "2026-11-22",
+      "directory": "03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵",
+      "source": "Kiyori/docs/TODO/ui_style_unification",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "Material",
+        "阅读",
+        "设计",
+        "页面",
+        "清单"
+      ],
+      "summary": "设计取舍、系统栏与阅读改版，附模块及入口覆盖、两份原始 CSV 清单。",
+      "note": "11 月 10 日至 22 日多次更新，按矩阵末次记载日期归档。静态声明数量不能证明设备验收通过。",
+      "baseline": "",
+      "expected": 0,
+      "files": 4,
+      "originals": 4,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01_material_design_plan.md",
+          "title": "Material 设计与验收",
+          "date": "2026-11-11",
+          "base": "ba93f4a33c804cb063c2886cbcb6711fe271c397（11 月 11 日增量）",
+          "page": "read/20261122-ui-matrix-01.html",
+          "original": "03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵/01_material_design_plan.md"
+        },
+        {
+          "path": "02_module_coverage.md",
+          "title": "全应用页面与模块覆盖矩阵",
+          "page": "read/20261122-ui-matrix-02.html",
+          "original": "03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵/02_module_coverage.md"
+        }
+      ],
+      "links": [
+        "20260830-ui-inventory",
+        "20261122-ui-plan"
+      ],
+      "entry": "read/20261122-ui-matrix-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261122-ui-matrix.json"
+    },
+    {
+      "id": "20261116-operit-decisions",
+      "title": "Operit 三个版本及后续 107 项提交对照",
+      "category": "09",
+      "kind": "技术调研",
+      "date": "2026-11-16",
+      "directory": "09-技术调研与竞品分析/2026-11-16_近三版与后续提交对照",
+      "source": "Kiyori/docs/TODO/operit_post_1_12_1_sync",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "上游",
+        "对照",
+        "更新",
+        "取舍"
+      ],
+      "summary": "版本差异、已整合事项、兼容性判断及选择依据。",
+      "note": "",
+      "baseline": "81bb35844ca260ad6c2a26214a6949c60e4c2299",
+      "expected": 0,
+      "files": 2,
+      "originals": 2,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "04_recent_versions_integration.md",
+          "title": "近期版本整合与验证",
+          "page": "read/20261116-operit-decisions-01.html",
+          "original": "09-技术调研与竞品分析/2026-11-16_近三版与后续提交对照/04_recent_versions_integration.md"
+        },
+        {
+          "path": "05_versions_and_commit_decisions.md",
+          "title": "正式版本与后续提交的采用决策",
+          "page": "read/20261116-operit-decisions-02.html",
+          "original": "09-技术调研与竞品分析/2026-11-16_近三版与后续提交对照/05_versions_and_commit_decisions.md"
+        }
+      ],
+      "links": [
+        "20260919-operit-compare"
+      ],
+      "entry": "read/20261116-operit-decisions-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261116-operit-decisions.json"
+    },
+    {
+      "id": "20261112-nightmare",
+      "title": "Nightmare Mobile 源码研究与兼容方案",
+      "category": "09",
+      "kind": "技术调研",
+      "date": "2026-11-12",
+      "directory": "09-技术调研与竞品分析/2026-11-12_Nightmare源码研究",
+      "source": "Kiyori/docs/TODO/nightmare_mobile_integration",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "Nightmare",
+        "图片生成",
+        "接入"
+      ],
+      "summary": "图片生成引擎的源码边界、宿主接线选择及兼容方案。",
+      "note": "原文未单列观察日期，采用对应专项在索引注明的启动日期。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01_source_and_architecture.md",
+          "title": "源码研究与兼容方案",
+          "page": "read/20261112-nightmare-01.html",
+          "original": "09-技术调研与竞品分析/2026-11-12_Nightmare源码研究/01_source_and_architecture.md"
+        }
+      ],
+      "links": [
+        "20261027-anima"
+      ],
+      "entry": "read/20261112-nightmare-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261112-nightmare.json"
+    },
+    {
+      "id": "20261103-quality",
+      "title": "全项目架构与质量审阅",
+      "category": "04",
+      "kind": "审查报告",
+      "date": "2026-11-03",
+      "directory": "04-架构与代码质量/2026-11-03_全项目架构与质量审阅",
+      "source": "Kiyori/docs/TODO/kiyori_architecture_refactor",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "架构",
+        "工具箱",
+        "质量门禁"
+      ],
+      "summary": "工程所有权、工具箱完整性、清理与构建检查。原记录跨至 11 月 4 日。",
+      "note": "",
+      "baseline": "c0ec15bb53d3e384ea853b84e324f532b6e11ab0",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "26_project_quality_20261103.md",
+          "title": "全项目架构与质量审阅",
+          "page": "read/20261103-quality-01.html",
+          "original": "04-架构与代码质量/2026-11-03_全项目架构与质量审阅/26_project_quality_20261103.md"
+        }
+      ],
+      "links": [
+        "20261009-layout"
+      ],
+      "entry": "read/20261103-quality-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261103-quality.json"
+    },
+    {
+      "id": "20261027-anima",
+      "title": "本地图片生成参考研究与实施取舍",
+      "category": "09",
+      "kind": "技术调研",
+      "date": "2026-10-27",
+      "directory": "09-技术调研与竞品分析/2026-10-27_本地图片生成参考研究",
+      "source": "Kiyori/docs/TODO/anima_local_generation",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "Anima",
+        "生成式图像",
+        "兼容"
+      ],
+      "summary": "界面功能映射、原生制品选择和历史数据保护。",
+      "note": "",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "reference_research.md",
+          "title": "本地图片生成参考研究与实施取舍",
+          "page": "read/20261027-anima-01.html",
+          "original": "09-技术调研与竞品分析/2026-10-27_本地图片生成参考研究/reference_research.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261027-anima-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261027-anima.json"
+    },
+    {
+      "id": "20261018-player",
+      "title": "视频播放器功能对照与小窗验收",
+      "category": "02",
+      "kind": "设计方案",
+      "date": "2026-10-18",
+      "directory": "02-产品与功能设计/2026-10-18_播放器对照与小窗验收",
+      "source": "Kiyori/docs/TODO/kiyori_browser_product_completion",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "播放器",
+        "PiP",
+        "设计",
+        "视频",
+        "大屏"
+      ],
+      "summary": "源码对照、原创交互设计、错误审查、悬浮窗和大屏窗口交接。",
+      "note": "跨轮记录，分篇按最近观察日期归档。仅保留 Kiyori 的分析和验收文稿。",
+      "baseline": "",
+      "expected": 0,
+      "files": 2,
+      "originals": 2,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "22_video_player_experience.md",
+          "title": "视频播放器功能对照与界面取舍",
+          "date": "2026-10-01",
+          "base": "4df86870cd41b0998128f9715a5c5d4ce163052e（初始）",
+          "page": "read/20261018-player-01.html",
+          "original": "02-产品与功能设计/2026-10-18_播放器对照与小窗验收/22_video_player_experience.md"
+        },
+        {
+          "path": "23_video_floating_window.md",
+          "title": "视频自由小窗设计与验收",
+          "page": "read/20261018-player-02.html",
+          "original": "02-产品与功能设计/2026-10-18_播放器对照与小窗验收/23_video_floating_window.md"
+        }
+      ],
+      "links": [
+        "20260828-browser-logs"
+      ],
+      "entry": "read/20261018-player-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261018-player.json"
+    },
+    {
+      "id": "20261010-onboarding",
+      "title": "首次引导与模块数据风险核查",
+      "category": "02",
+      "kind": "审查报告",
+      "date": "2026-10-10",
+      "directory": "02-产品与功能设计/2026-10-10_首次引导与协议风险核查",
+      "source": "Kiyori/docs/TODO/kiyori_onboarding_first_run",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "首次引导",
+        "协议",
+        "数据范围"
+      ],
+      "summary": "保存协议正文、使用场景、模块数据范围及当时尚未关闭的核查事项。",
+      "note": "原文为工程核查记录，相关适用性以最新复核为准。",
+      "baseline": "9e8734bc53a34bc2b3ba406b5f2b422d78510016",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "05_legal_documents_review.md",
+          "title": "协议正文与模块数据风险核查",
+          "page": "read/20261010-onboarding-01.html",
+          "original": "02-产品与功能设计/2026-10-10_首次引导与协议风险核查/05_legal_documents_review.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261010-onboarding-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261010-onboarding.json"
+    },
+    {
+      "id": "20261009-layout",
+      "title": "仓库布局、磁盘清理与命名审计",
+      "category": "04",
+      "kind": "审查报告",
+      "date": "2026-10-09",
+      "directory": "04-架构与代码质量/2026-10-09_仓库布局与目录治理",
+      "source": "Kiyori/docs/TODO/kiyori_architecture_refactor",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "仓库",
+        "目录",
+        "构建",
+        "存储"
+      ],
+      "summary": "两轮盘点中的目录职责、存储归属、清理边界及恢复条件。",
+      "note": "",
+      "baseline": "",
+      "expected": 0,
+      "files": 2,
+      "originals": 2,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "24_repository_layout_and_cleanup.md",
+          "title": "第一轮 · 目录架构与磁盘清理",
+          "base": "d8ce128a88ca92b657b1495e3bd0b1ff48e5f942 + 既有改动",
+          "page": "read/20261009-layout-01.html",
+          "original": "04-架构与代码质量/2026-10-09_仓库布局与目录治理/24_repository_layout_and_cleanup.md"
+        },
+        {
+          "path": "25_repository_naming_and_cleanup.md",
+          "title": "第二轮 · 目录与命名整理",
+          "base": "56137e9600a587db5b1176a85972e0c017e0b6e2，续轮 6984b294e7cf29a99995e7f45b5842fdc132df01",
+          "page": "read/20261009-layout-02.html",
+          "original": "04-架构与代码质量/2026-10-09_仓库布局与目录治理/25_repository_naming_and_cleanup.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20261009-layout-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261009-layout.json"
+    },
+    {
+      "id": "20260919-operit-compare",
+      "title": "Operit 适配矩阵与遗漏复核",
+      "category": "09",
+      "kind": "技术调研",
+      "date": "2026-09-19",
+      "directory": "09-技术调研与竞品分析/2026-09-19_上游版本适配对照",
+      "source": "Kiyori/docs/TODO/operit_post_1_12_1_sync",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "上游",
+        "版本",
+        "适配",
+        "决策"
+      ],
+      "summary": "保留 +6 适配清单、v1.12.2 源码对照与对既有版本遗漏项的复查。",
+      "note": "",
+      "baseline": "",
+      "expected": 0,
+      "files": 2,
+      "originals": 2,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "02_plus6_delivery.md",
+          "title": "+6 适配矩阵与额外修正",
+          "base": "934ee7978e05bce1094bae16843d20193edd944a + 当时已有工作",
+          "date": "2026-09-11",
+          "page": "read/20260919-operit-compare-01.html",
+          "original": "09-技术调研与竞品分析/2026-09-19_上游版本适配对照/02_plus6_delivery.md"
+        },
+        {
+          "path": "03_v1_12_2_integration.md",
+          "title": "v1.12.2 对照适配与遗漏复核",
+          "base": "02a65637d17c579be579ca5d1a693fc034b87bad",
+          "page": "read/20260919-operit-compare-02.html",
+          "original": "09-技术调研与竞品分析/2026-09-19_上游版本适配对照/03_v1_12_2_integration.md"
+        }
+      ],
+      "links": [
+        "20260911-operit-sep",
+        "20260914-market"
+      ],
+      "entry": "read/20260919-operit-compare-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260919-operit-compare.json"
+    },
+    {
+      "id": "20260914-market",
+      "title": "上游与插件市场兼容审计",
+      "category": "07",
+      "kind": "审查报告",
+      "date": "2026-09-14",
+      "directory": "07-专项问题调查/2026-09-14_上游与市场兼容审计",
+      "source": "Kiyori/docs/TODO/operit_1_12_0_plus_8_plus_9_ai_plugin_update",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "Operit",
+        "插件",
+        "市场"
+      ],
+      "summary": "对照上游版本与插件市场证据，记录 AI 与插件接口的复核边界。",
+      "note": "原文无观察日期，按本仓该文件的 Git 首次纳入日期归档。基线来自同专项索引。",
+      "baseline": "a7e6d0e5",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01_upstream_and_market_audit.md",
+          "title": "上游与市场兼容审计",
+          "page": "read/20260914-market-01.html",
+          "original": "07-专项问题调查/2026-09-14_上游与市场兼容审计/01_upstream_and_market_audit.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260914-market-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260914-market.json"
+    },
+    {
+      "id": "20260914-api-onboarding",
+      "title": "API 密钥首次引导静态审查",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-09-14",
+      "directory": "08-测试与验收/2026-09-14_API密钥引导静态审查",
+      "source": "Kiyori/docs/TODO/api_key_onboarding",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "首次引导",
+        "静态审查",
+        "路由"
+      ],
+      "summary": "路由、配置保存、首次引导和资源引用的历史检查边界。",
+      "note": "原文未单列观察日期，按本仓该文件的 Git 首次纳入日期归档。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "03_static_review_and_delivery.md",
+          "title": "首次引导静态审查与交付",
+          "page": "read/20260914-api-onboarding-01.html",
+          "original": "08-测试与验收/2026-09-14_API密钥引导静态审查/03_static_review_and_delivery.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260914-api-onboarding-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260914-api-onboarding.json"
+    },
+    {
+      "id": "20260911-operit-sep",
+      "title": "Operit 九月修复审计与 Kiyori 根因完善",
+      "category": "07",
+      "kind": "审查报告",
+      "date": "2026-09-11",
+      "directory": "07-专项问题调查/2026-09-11_Operit九月修复审计",
+      "source": "Kiyori/docs/TODO/operit_post_1_12_1_sync",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "上游",
+        "兼容",
+        "回归"
+      ],
+      "summary": "对照上游修复、采纳范围、设备验收与恢复边界。",
+      "note": "",
+      "baseline": "934ee7978e05bce1094bae16843d20193edd944a + 既有改动",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01_september_bugfix_audit.md",
+          "title": "九月修复审计",
+          "page": "read/20260911-operit-sep-01.html",
+          "original": "07-专项问题调查/2026-09-11_Operit九月修复审计/01_september_bugfix_audit.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260911-operit-sep-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260911-operit-sep.json"
+    },
+    {
+      "id": "20260911-office",
+      "title": "办公套件测评与修复回归",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-09-11",
+      "directory": "08-测试与验收/2026-09-11_办公套件测评与回归",
+      "source": "Codex/历史附件/2026-09-11",
+      "sourceHead": "",
+      "tags": [
+        "办公",
+        "文档",
+        "Word",
+        "Excel",
+        "PDF",
+        "PPTX",
+        "预览",
+        "ToolPkg"
+      ],
+      "summary": "办公主包、文档、表格、幻灯片与 PDF 的测试、能力边界、修复复测与遗留观察。",
+      "note": "三份不同文稿。复测中的 D 编号沿用其引用的首轮清单，没有假设同批其他两篇就是该基线。N4 记录未覆盖范围。",
+      "baseline": "",
+      "expected": 15,
+      "files": 3,
+      "originals": 3,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01-工具自测/pasted-text.txt",
+          "title": "9 月 10 日 · 办公工具逐包自测",
+          "date": "2026-09-10",
+          "format": "plain",
+          "page": "read/20260911-office-01.html",
+          "original": "08-测试与验收/2026-09-11_办公套件测评与回归/01-工具自测/pasted-text.txt"
+        },
+        {
+          "path": "02-整体验证/pasted-text.txt",
+          "title": "9 月 11 日 · Kiyori 办公套件全面测评",
+          "page": "read/20260911-office-02.html",
+          "original": "08-测试与验收/2026-09-11_办公套件测评与回归/02-整体验证/pasted-text.txt"
+        },
+        {
+          "path": "03-复测/pasted-text.txt",
+          "title": "9 月 11 日 · 办公套件修复回归",
+          "page": "read/20260911-office-03.html",
+          "original": "08-测试与验收/2026-09-11_办公套件测评与回归/03-复测/pasted-text.txt"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260911-office-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260911-office.json"
+    },
+    {
+      "id": "20260905-browser-gestures",
+      "title": "浏览器重复刷新、触摸回吸与 UA 生效边界",
+      "category": "07",
+      "kind": "审查报告",
+      "date": "2026-09-05",
+      "directory": "07-专项问题调查/2026-09-05_浏览器手势与重复刷新",
+      "source": "Kiyori/docs/TODO/kiyori_browser_product_completion",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "浏览器",
+        "手势",
+        "刷新",
+        "WebView"
+      ],
+      "summary": "诊断样本范围、触摸冲突、刷新条件、页面标识与验证矩阵。",
+      "note": "",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "21_browser_gesture_reload_ua_stability.md",
+          "title": "浏览器手势稳定性与 UA 生效",
+          "page": "read/20260905-browser-gestures-01.html",
+          "original": "07-专项问题调查/2026-09-05_浏览器手势与重复刷新/21_browser_gesture_reload_ua_stability.md"
+        }
+      ],
+      "links": [
+        "20260828-browser-logs"
+      ],
+      "entry": "read/20260905-browser-gestures-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260905-browser-gestures.json"
+    },
+    {
+      "id": "20260905-bili",
+      "title": "Bilibili 工具包深度测试",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-09-05",
+      "directory": "08-测试与验收/2026-09-05_B站工具包测试",
+      "source": "Codex/历史附件/2026-09-05",
+      "sourceHead": "",
+      "tags": [
+        "Bilibili",
+        "工具",
+        "视频",
+        "下载"
+      ],
+      "summary": "下载、解析、弹幕与产物目录的测试矩阵和回归条件。",
+      "note": "独立编号从原文提取。单列的 P0 是优先级，保留在正文第三节。",
+      "baseline": "",
+      "expected": 4,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "pasted-text.txt",
+          "title": "Bilibili 工具包深度测试报告",
+          "page": "read/20260905-bili-01.html",
+          "original": "08-测试与验收/2026-09-05_B站工具包测试/pasted-text.txt"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260905-bili-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260905-bili.json"
+    },
+    {
+      "id": "20260904-terminal-test",
+      "title": "代码运行器、终端和 Android Shell 测试",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-09-04",
+      "directory": "08-测试与验收/2026-09-04_终端与代码运行器测评节选",
+      "source": "Codex/历史附件节选/2026-09-04",
+      "sourceHead": "",
+      "tags": [
+        "终端",
+        "Ubuntu",
+        "Shell",
+        "code_runner"
+      ],
+      "summary": "保留原测试人写下的环境、实际表现与当时推断。未将相关对话或命令输出一并归档。",
+      "note": "旧附件中的报告节选，仅保留原材料第 50–87 行。日期取自当时附件。原作者推测与测试结论需结合对应版本核实。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 0,
+      "generated": 0,
+      "excerpts": 1,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "原测试段落.txt",
+          "title": "代码运行器、终端和 Android Shell 测试",
+          "origin": "excerpt",
+          "format": "plain",
+          "source": "粘贴材料第 50–87 行 · 源文件 SHA-256 db7afec448ffe38e582cc791201fbc8dad389e769fe8e230e64b97a00ce3fcfd",
+          "page": "read/20260904-terminal-test-01.html",
+          "original": "08-测试与验收/2026-09-04_终端与代码运行器测评节选/原测试段落.txt"
+        }
+      ],
+      "links": [
+        "20261215-tools-early"
+      ],
+      "entry": "read/20260904-terminal-test-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260904-terminal-test.json"
+    },
+    {
+      "id": "20260830-ui-inventory",
+      "title": "UI 全量盘点与验收矩阵",
+      "category": "03",
+      "kind": "审查报告",
+      "date": "2026-08-30",
+      "directory": "03-UI与交互设计/2026-08-30_全应用界面历史盘点",
+      "source": "Kiyori/docs/TODO/ui_style_unification",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "界面",
+        "覆盖",
+        "核查"
+      ],
+      "summary": "对照文件覆盖域、逐项检查协议与遗漏复查，保留旧版 UI 盘点。",
+      "note": "原文明确归档为旧版检查，设备验证在当时仍待完成。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01_full_inventory.md",
+          "title": "八月界面盘点与验收矩阵",
+          "page": "read/20260830-ui-inventory-01.html",
+          "original": "03-UI与交互设计/2026-08-30_全应用界面历史盘点/01_full_inventory.md"
+        }
+      ],
+      "links": [
+        "20260729-ui-audit"
+      ],
+      "entry": "read/20260830-ui-inventory-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260830-ui-inventory.json"
+    },
+    {
+      "id": "20260828-browser-logs",
+      "title": "浏览器、播放器与代理链路诊断",
+      "category": "07",
+      "kind": "审查报告",
+      "date": "2026-08-28",
+      "directory": "07-专项问题调查/2026-08-28_浏览器与播放器交接复核",
+      "source": "Kiyori/docs/TODO/kiyori_browser_product_completion",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "Android",
+        "16",
+        "浏览器",
+        "播放器",
+        "日志",
+        "代理"
+      ],
+      "summary": "结合现场时间线、交接标识、Android 16 关闭路径和运行时就绪状态，保存四份复核与验收记录。",
+      "note": "以 8 月现场记录日期编排。第三份日期来自所属专项索引。诊断策略的后续变动见原文说明，未复制日志。",
+      "baseline": "",
+      "expected": 0,
+      "files": 4,
+      "originals": 4,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "16_browser_runtime_diagnostics_and_menu_optimization.md",
+          "title": "运行时诊断与菜单优化",
+          "date": "2026-08-27",
+          "page": "read/20260828-browser-logs-01.html",
+          "original": "07-专项问题调查/2026-08-28_浏览器与播放器交接复核/16_browser_runtime_diagnostics_and_menu_optimization.md"
+        },
+        {
+          "path": "17_log_driven_browser_player_proxy_repair.md",
+          "title": "浏览器、播放器与代理交接分析",
+          "date": "2026-08-27",
+          "base": "d10c451f346eac30e63b24ee3f507897c1de1aa4",
+          "page": "read/20260828-browser-logs-02.html",
+          "original": "07-专项问题调查/2026-08-28_浏览器与播放器交接复核/17_log_driven_browser_player_proxy_repair.md"
+        },
+        {
+          "path": "18_android16_player_close_and_handoff_repair.md",
+          "title": "Android 16 下的关闭与重复交接",
+          "page": "read/20260828-browser-logs-03.html",
+          "original": "07-专项问题调查/2026-08-28_浏览器与播放器交接复核/18_android16_player_close_and_handoff_repair.md"
+        },
+        {
+          "path": "19_latest_log_runtime_readiness_and_diagnostic_noise.md",
+          "title": "诊断噪声与运行时就绪复核",
+          "page": "read/20260828-browser-logs-04.html",
+          "original": "07-专项问题调查/2026-08-28_浏览器与播放器交接复核/19_latest_log_runtime_readiness_and_diagnostic_noise.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260828-browser-logs-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260828-browser-logs.json"
+    },
+    {
+      "id": "20260817-ffmpeg-incident",
+      "title": "FFmpeg 调用闪退的现场小结",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-08-17",
+      "directory": "08-测试与验收/2026-08-17_FFmpeg闪退记录节选",
+      "source": "Codex/历史附件节选/2026-08-17",
+      "sourceHead": "",
+      "tags": [
+        "FFmpeg",
+        "原生",
+        "转码",
+        "闪退"
+      ],
+      "summary": "保留原测试人写下的环境、实际表现与当时推断。未将相关对话或命令输出一并归档。",
+      "note": "旧附件中的报告节选，仅保留原材料第 27–50 行。日期取自当时附件。原作者推测与测试结论需结合对应版本核实。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 0,
+      "generated": 0,
+      "excerpts": 1,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "原测试段落.txt",
+          "title": "FFmpeg 调用闪退的现场小结",
+          "origin": "excerpt",
+          "format": "plain",
+          "source": "粘贴材料第 27–50 行 · 源文件 SHA-256 c861bce073a25a329dd70027cb974167b6df7c930fc6dcfd8776beb48be1f5e7",
+          "page": "read/20260817-ffmpeg-incident-01.html",
+          "original": "08-测试与验收/2026-08-17_FFmpeg闪退记录节选/原测试段落.txt"
+        }
+      ],
+      "links": [
+        "20260817-ffmpeg"
+      ],
+      "entry": "read/20260817-ffmpeg-incident-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260817-ffmpeg-incident.json"
+    },
+    {
+      "id": "20260817-ffmpeg",
+      "title": "FFmpeg 容器与原生工具测试",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-08-17",
+      "directory": "08-测试与验收/2026-08-17_FFmpeg双环境功能测试",
+      "source": "Codex/历史附件/2026-08-17",
+      "sourceHead": "",
+      "tags": [
+        "FFmpeg",
+        "视频",
+        "工具",
+        "转码",
+        "Ubuntu"
+      ],
+      "summary": "Ubuntu、Android 两个环境的编解码能力、转码实验、返回码与实际故障。",
+      "note": "包含两份独立测试记录。宿主、编译版本和测试素材不同，不能合并为同一次测量。",
+      "baseline": "",
+      "expected": 5,
+      "files": 2,
+      "originals": 2,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01-双环境/pasted-text.txt",
+          "title": "FFmpeg 全面功能测试",
+          "page": "read/20260817-ffmpeg-01.html",
+          "original": "08-测试与验收/2026-08-17_FFmpeg双环境功能测试/01-双环境/pasted-text.txt"
+        },
+        {
+          "path": "02-工具复测/pasted-text.txt",
+          "title": "Android 与 Ubuntu 复测及五项问题",
+          "format": "plain",
+          "page": "read/20260817-ffmpeg-02.html",
+          "original": "08-测试与验收/2026-08-17_FFmpeg双环境功能测试/02-工具复测/pasted-text.txt"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260817-ffmpeg-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260817-ffmpeg.json"
+    },
+    {
+      "id": "20260816-native",
+      "title": "原生依赖 16 KB 对齐审计",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-08-16",
+      "directory": "08-测试与验收/2026-08-16_原生库16KB对齐审计",
+      "source": "Kiyori/docs/TODO/android_toolchain_16kb_native",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "Android",
+        "Native",
+        "16KB",
+        "验收"
+      ],
+      "summary": "原生库来源、页对齐、播放器与终端依赖处理的阶段验收。",
+      "note": "多期汇编，按文中最近一组标注日期归档。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "02_native_16kb_dependencies.md",
+          "title": "16 KB native 依赖审计与处理",
+          "page": "read/20260816-native-01.html",
+          "original": "08-测试与验收/2026-08-16_原生库16KB对齐审计/02_native_16kb_dependencies.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260816-native-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260816-native.json"
+    },
+    {
+      "id": "20260813-web-search",
+      "title": "托管搜索的可行性与日志分析",
+      "category": "07",
+      "kind": "审查报告",
+      "date": "2026-08-13",
+      "directory": "07-专项问题调查/2026-08-13_托管搜索日志分析与复核",
+      "source": "Kiyori/docs/TODO/openai_hosted_web_search",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "托管搜索",
+        "检索",
+        "复核"
+      ],
+      "summary": "从接口约束到运行日志、现场矩阵与第七轮实施取舍，保留四份阶段分析。",
+      "note": "8 月 11 日至 13 日四份分析。仅含成文材料，原始运行日志未入库。",
+      "baseline": "",
+      "expected": 0,
+      "files": 4,
+      "originals": 4,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "01_official_contract_and_feasibility.md",
+          "title": "官方合同与可行性",
+          "date": "2026-08-11",
+          "page": "read/20260813-web-search-01.html",
+          "original": "07-专项问题调查/2026-08-13_托管搜索日志分析与复核/01_official_contract_and_feasibility.md"
+        },
+        {
+          "path": "06_log_deep_analysis_20260812.md",
+          "title": "日志深度分析",
+          "date": "2026-08-12",
+          "page": "read/20260813-web-search-02.html",
+          "original": "07-专项问题调查/2026-08-13_托管搜索日志分析与复核/06_log_deep_analysis_20260812.md"
+        },
+        {
+          "path": "08_20260813_readonly_analysis_checkpoint.md",
+          "title": "优化调查与证据基线",
+          "base": "180db686aaeedfa301b3c8a31057ee4940d58649",
+          "page": "read/20260813-web-search-03.html",
+          "original": "07-专项问题调查/2026-08-13_托管搜索日志分析与复核/08_20260813_readonly_analysis_checkpoint.md"
+        },
+        {
+          "path": "10_20260813_field_matrix_deep_analysis_and_revision_7_plan.md",
+          "title": "现场矩阵深度分析与实施计划",
+          "page": "read/20260813-web-search-04.html",
+          "original": "07-专项问题调查/2026-08-13_托管搜索日志分析与复核/10_20260813_field_matrix_deep_analysis_and_revision_7_plan.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260813-web-search-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260813-web-search.json"
+    },
+    {
+      "id": "20260729-ui-audit",
+      "title": "全量 UI 与功能逻辑链路审计",
+      "category": "03",
+      "kind": "审查报告",
+      "date": "2026-07-29",
+      "directory": "03-UI与交互设计/2026-07-29_全量UI与功能链路审计",
+      "source": "Kiyori/docs/TODO/kiyori_full_ui_and_function_chain_audit",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "UI",
+        "交互",
+        "设计系统",
+        "功能链路"
+      ],
+      "summary": "视觉设计、页面覆盖、功能链路和分阶段验收记录。",
+      "note": "档案中的 verification_pending 为当时状态。",
+      "baseline": "c036a03e",
+      "expected": 0,
+      "files": 4,
+      "originals": 4,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "index.md",
+          "title": "审计目标与当时结论",
+          "page": "read/20260729-ui-audit-01.html",
+          "original": "03-UI与交互设计/2026-07-29_全量UI与功能链路审计/index.md"
+        },
+        {
+          "path": "01_ui_inventory_and_design.md",
+          "title": "UI 覆盖矩阵与设计规则",
+          "page": "read/20260729-ui-audit-02.html",
+          "original": "03-UI与交互设计/2026-07-29_全量UI与功能链路审计/01_ui_inventory_and_design.md"
+        },
+        {
+          "path": "02_function_chain_inventory.md",
+          "title": "功能逻辑链路矩阵",
+          "page": "read/20260729-ui-audit-03.html",
+          "original": "03-UI与交互设计/2026-07-29_全量UI与功能链路审计/02_function_chain_inventory.md"
+        },
+        {
+          "path": "03_implementation_and_validation.md",
+          "title": "实施阶段与验证门禁",
+          "page": "read/20260729-ui-audit-04.html",
+          "original": "03-UI与交互设计/2026-07-29_全量UI与功能链路审计/03_implementation_and_validation.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260729-ui-audit-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260729-ui-audit.json"
+    },
+    {
+      "id": "20260724-branding",
+      "title": "品牌与设备路径残留审计",
+      "category": "08",
+      "kind": "验收记录",
+      "date": "2026-07-24",
+      "directory": "08-测试与验收/2026-07-24_品牌与设备路径验收",
+      "source": "Kiyori/docs/TODO/kiyori_brand_assets_and_device_paths",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "品牌",
+        "路径",
+        "验收"
+      ],
+      "summary": "页面品牌、设备存储路径、兼容标识与构建产物核验记录。",
+      "note": "按原始构建验收日期，代码起点取自所属专项索引。",
+      "baseline": "c1947b1fea58b3ce47a4b0637bdf1c0cec66ba47",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "03_validation.md",
+          "title": "残留审计与构建验收",
+          "page": "read/20260724-branding-01.html",
+          "original": "08-测试与验收/2026-07-24_品牌与设备路径验收/03_validation.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260724-branding-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260724-branding.json"
+    },
+    {
+      "id": "20260707-player-logs",
+      "title": "AI 浏览器播放诊断与时间线",
+      "category": "07",
+      "kind": "审查报告",
+      "date": "2026-07-07",
+      "directory": "07-专项问题调查/2026-07-07_浏览器与播放时间线",
+      "source": "Codex/历史附件/2026-07-07",
+      "sourceHead": "",
+      "tags": [
+        "播放",
+        "浏览器",
+        "时间线",
+        "诊断"
+      ],
+      "summary": "从系统侧事件重建播放会话，区分网络、视频内核与日志缺口。",
+      "note": "无完整观察日期，按附件留存日期编排。保留当时假设，不附原始日志。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "pasted-text.txt",
+          "title": "AI Browser 日志深度分析与建议",
+          "page": "read/20260707-player-logs-01.html",
+          "original": "07-专项问题调查/2026-07-07_浏览器与播放时间线/pasted-text.txt"
+        }
+      ],
+      "links": [
+        "20260828-browser-logs"
+      ],
+      "entry": "read/20260707-player-logs-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260707-player-logs.json"
+    },
+    {
+      "id": "20260317-mnn",
+      "title": "MNN 工具调用研究",
+      "category": "09",
+      "kind": "技术调研",
+      "date": "2026-03-17",
+      "directory": "09-技术调研与竞品分析/2026-03-17_MNN工具调用研究",
+      "source": "Kiyori/docs/doc-src/research",
+      "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+      "tags": [
+        "MNN",
+        "本地模型",
+        "工具调用"
+      ],
+      "summary": "本地模型工具调用的能力边界、实现层次与候选方案。",
+      "note": "日期取文中更新时间。",
+      "baseline": "",
+      "expected": 0,
+      "files": 1,
+      "originals": 1,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "mnn_toolcall_research.md",
+          "title": "MNN Tool Call 调研记录",
+          "page": "read/20260317-mnn-01.html",
+          "original": "09-技术调研与竞品分析/2026-03-17_MNN工具调用研究/mnn_toolcall_research.md"
+        }
+      ],
+      "links": [],
+      "entry": "read/20260317-mnn-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20260317-mnn.json"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20261213-comparison",
+  "date": "2026-12-13",
+  "category": "02",
+  "folder": "项目资料对照交接",
+  "title": "项目资料对照与可核验交付",
+  "summary": "项目资料对照、原文定位和导出流程的历史需求与验收样例。",
+  "tags": [
+    "项目工作空间",
+    "引用",
+    "导出"
+  ],
+  "kind": "交接材料",
+  "source": "Codex/2026-12-12/项目资料对照",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "文件无观察日期，采用本机文件修改日期。历史提示词不代表已实现功能或有效授权。",
+  "links": [],
+  "documents": [
+    {
+      "path": "Kiyori-下一轮开发提示词-项目资料对照与可核验交付.md",
+      "title": "项目资料对照与可核验交付"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "Kiyori-下一轮开发提示词-项目资料对照与可核验交付.md": {
+      "bytes": 26096,
+      "sha256": "8a3e1794d1623eecefda66bcbc3adae1f41634c026676e8584fc62f3e40a0cd2"
+    }
+  }
+}

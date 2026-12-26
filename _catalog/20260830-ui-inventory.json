@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "20260830-ui-inventory",
+  "date": "2026-08-30",
+  "category": "03",
+  "folder": "全应用界面历史盘点",
+  "title": "UI 全量盘点与验收矩阵",
+  "summary": "对照文件覆盖域、逐项检查协议与遗漏复查，保留旧版 UI 盘点。",
+  "tags": [
+    "界面",
+    "覆盖",
+    "核查"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/ui_style_unification",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "原文明确归档为旧版检查，设备验证在当时仍待完成。",
+  "links": [
+    "20260729-ui-audit"
+  ],
+  "documents": [
+    {
+      "path": "01_full_inventory.md",
+      "title": "八月界面盘点与验收矩阵"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01_full_inventory.md": {
+      "bytes": 6638,
+      "sha256": "dc81d8f2a77e80577cd4aefc009238cbe8bc64d9b409fd2f41667b80f8b1d318"
+    }
+  }
+}

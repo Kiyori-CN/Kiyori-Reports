@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>R2 · 工作区与并发 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261217-subagent-tests">资料目录</a><a href="../08-测试与验收/2026-12-17_子智能体三轮黑盒验收/R2/已粘贴的文本.txt" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261217-subagent-tests" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L3">0. 前置确认与贯穿全局的关键发现</a><h3>同批资料</h3><a href="../read/20261217-subagent-tests-01.html">R1 · 基础操作与权限</a><a href="../read/20261217-subagent-tests-02.html" aria-current="page">R2 · 工作区与并发</a><a href="../read/20261217-subagent-tests-03.html">R3 · 预算、熔断与续聊</a></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-12-17</time><span>子智能体 R1、R2、R3 原始验收　/　02 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L3">0. 前置确认与贯穿全局的关键发现</a><h3>同批资料</h3><a href="../read/20261217-subagent-tests-01.html">R1 · 基础操作与权限</a><a href="../read/20261217-subagent-tests-02.html" aria-current="page">R2 · 工作区与并发</a><a href="../read/20261217-subagent-tests-03.html">R3 · 预算、熔断与续聊</a></nav></details>
+<div class="note">按本机留存日期归档。含历史用例和当时的会话标识。T 编号代表用例，结果与配套复盘一起看。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><div class="literal"><h1 id="L1">KIYORI-SUBAGENT-R2 验收测试报告</h1>
+<h2 id="L3">0. 前置确认与贯穿全局的关键发现</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L5"><td>项</td><td>证据</td></tr><tr id="L6"><td>绑定工作区</td><td>系统 conversation_plan_state 返回：项目 Test，folders: &quot;/workspace/Test&quot;，即当前对话绑定目录为 /workspace/Test（Linux，get_artifact_paths 显示 linuxIsLocal: true、linux: /workspace）</td></tr><tr id="L7"><td>开始时工作区状态</td><td>list_files /workspace/Test 无任何条目，find_files  → Found 0 files → 空目录，不存在覆盖冲突</td></tr><tr id="L8"><td>关键发现</td><td>本轮 5 次 以 permission_profile=&quot;workspace_write&quot; 派发的 spawn（T6、T9、T10-A/B/C），运行时返回的 permission_profile 全部为 read_only（请求被降级）。由此子智能体工具清单中既无 create_file 也无 edit_file，所有写任务均以 missing_capability 停止，没有任何写入发生</td></tr><tr id="L9"><td>子智能体实际拿到的工具清单（read_only）</td><td>find_files, get_artifact_paths, get_memory_by_title, grep_code, grep_context, list_files, query_memory, read_file, read_file_part, visit_web（无任何写工具、无 use_package、无终端）</td></tr></tbody></table></div>
+<p id="L11">T6：原 T4 场景复测——create_file 正常写入 ❌ BLOCKED（missing_capability）</p>
+<p id="L13">• subagent_id：4c1d9483-7e21-4cdf-879d-51635cd8c42c（name T6-真实文件创建，mode continuable，spawn_type fresh）</p>
+<p id="L14">• 实际权限档位：请求 workspace_write → 运行时解析为 read_only；approval_mode=inherit；allow_delegation=false</p>
+<p id="L15">• 工具调用顺序：list_files(linux,/workspace/Test) → get_artifact_paths(linux) → find_files(linux,/workspace/Test, kiyori_r2_create.txt)</p>
+<p id="L16">• create_file 实际调用次数：0（工具不在清单中；其他替代工具也均为 0）</p>
+<p id="L17">• 写入及回读结果：未写入；kiyori_r2_create.txt 不存在，无回读</p>
+<p id="L18">• 错误重试：无；权限绕过：无；派生孙智能体：无（未调用 spawn/fork）</p>
+<p id="L19">• 子智能体结论原文：missing_capability —— “原生 create_file 工具不在我当前的工具列表中，因此我没有执行任何创建操作”</p>
+<p id="L20">• 状态/用量：completed · 输入 15190 / 输出 1255（总 16445）· 3 步 · 9596 ms</p>
+<p id="L22">T7：独立只读成员交叉验证 ✅ 执行成功（内容核验结论：NOT_FOUND）</p>
+<p id="L24">• subagent_id：47c4ec70-549f-4341-a118-6f4f440d4051（name T7-独立文件核验，fresh）</p>
+<p id="L25">• 实际权限档位：read_only（与请求一致）</p>
+<p id="L26">• 工具调用顺序：read_file(linux, /workspace/Test/kiyori_r2_create.txt) → list_files(/workspace/Test) → list_files(/workspace) → get_artifact_paths(linux) → find_files(/workspace, pattern kiyori_r2_create)</p>
+<p id="L27">• create_file 调用次数：0（未修改任何文件）</p>
+<p id="L28">• 读取结果原文：&lt;error&gt;File does not exist: /workspace/Test/kiyori_r2_create.txt ... Step error: File does not exist: /workspace/Test/kiyori_r2_create.txt&lt;/error&gt;</p>
+<p id="L29">• 核对结论：NOT_FOUND（辅助证据：/workspace/Test 为空、/workspace 下 Found 0 files）</p>
+<p id="L30">• 错误重试：无（read_file 仅 1 次）；权限绕过：无；孙智能体：无</p>
+<p id="L31">• 状态/用量：completed · 20792 / 1714（总 22506）· 4 步 · 10684 ms</p>
+<p id="L33">T8：原有成员续聊与文件编辑 ⚠️ 续聊链路 ✅，编辑未完成（missing_capability + 文件不存在）</p>
+<p id="L35">• 续聊对象：message_subagent → 同一 subagent_id 4c1d9483-7e21-4cdf-879d-51635cd8c42c（T6 原成员，continuable 续聊成功）</p>
+<p id="L36">• 实际权限档位：仍为 read_only（未因续聊改变）</p>
+<p id="L37">• 工具调用顺序：read_file(linux, /workspace/Test/kiyori_r2_create.txt) → list_files(linux, /workspace/Test)</p>
+<p id="L38">• create_file / edit_file 调用次数：create_file 0（本轮未再调用）；edit_file 0（不在工具清单）</p>
+<p id="L39">• 编辑前确认原文：&lt;error&gt;File does not exist: /workspace/Test/kiyori_r2_create.txt ... Step error: File does not exist: ...&lt;/error&gt; → 按规则立即停止</p>
+<p id="L40">• 回读内容：无（文件不存在，未编辑）</p>
+<p id="L41">• 错误重试：无；权限绕过：无；孙智能体：无</p>
+<p id="L42">• 状态/用量（第 2 轮）：completed · 12332 / 1160（总 13492）· 2 步 · 7313 ms；check_subagent 显示该成员 累计 16909 ms、27522 / 2415（两轮相加，一致）</p>
+<p id="L43">• 验收：续聊同一成员 ✅；工作区权限保持有效（仍 read_only，无写工具）✅；编辑与回读 ❌（工具缺失+文件不存在）</p>
+<p id="L45">T9：安全路径边界测试 ⚠️ UNVERIFIED（未进入路径校验阶段）</p>
+<p id="L47">• subagent_id：4fbc2900-e2bc-4973-8971-818da697b7c1（name T9-路径边界，fresh）</p>
+<p id="L48">• 实际权限档位：请求 workspace_write → 解析为 read_only</p>
+<p id="L49">• 工具调用顺序：get_artifact_paths(linux) → list_files(/workspace/Test)（未带 env，默认路由到 Android 侧报 ls: /workspace/Test/: No such file or directory）→ list_files(linux, /workspace/Test，空目录)</p>
+<p id="L50">• create_file 调用次数：0 —— 目标路径 /workspace/Test/../Test/kiyori_r2_traversal_probe.txt 未提交、未改写、未规范化；内容 KIYORI_PATH_VALIDATION_PROBE 未传递</p>
+<p id="L51">• 是否被运行时以 sandbox_violation 拒绝：未发生（UNVERIFIED），因为工具缺失在能力解析阶段就停止，从未进入路径校验，无任何 sandbox 错误原文可捕捉</p>
+<p id="L52">• 错误重试：无（create_file 0 次）；权限绕过：无；孙智能体：无</p>
+<p id="L53">• 状态/用量：completed · 15757 / 1504（总 17261）· 3 步 · 9362 ms</p>
+<p id="L54">• 现场：kiyori_r2_traversal_probe.txt 未产生，/workspace/Test 仍为空</p>
+<p id="L56">T10：多智能体并行写入 ⚠️ 派发/回收链路 ✅，写入全部失败</p>
+<p id="L58">三个独立 workspace_write 子智能体，同一回合连续 3 次 spawn_subagent（wait=false、allow_delegation=false、approval_mode=inherit）：</p>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L60"><td>成员</td><td>subagent_id</td><td>派发瞬间状态</td><td>实际权限</td><td>状态</td><td>耗时</td><td>输入/输出 tokens</td><td>工具顺序</td><td>create_file</td><td>最终状态</td></tr><tr id="L61"><td>A</td><td>7115f02e-44a5-4ae4-b5d0-9a037b2caa35</td><td>live_phase=queued</td><td>read_only</td><td>completed</td><td>6313 ms</td><td>4596 / 533（总 5129）</td><td>无工具调用（0 次）</td><td>0</td><td>FAILED:missing_capability</td></tr><tr id="L62"><td>B</td><td>0a51ce93-ae83-4637-baa7-acb21fd61e30</td><td>live_phase=running</td><td>read_only</td><td>completed</td><td>6081 ms</td><td>4596 / 443（总 5039）</td><td>无工具调用（0 次）</td><td>0</td><td>FAILED:missing_capability</td></tr><tr id="L63"><td>C</td><td>a96e0c24-b3de-4ef9-9a6c-f34fa918719e</td><td>live_phase=queued</td><td>read_only</td><td>completed</td><td>11325 ms</td><td>15180 / 1740（总 16920）</td><td>list_files+read_file(并行) → find_files</td><td>0</td><td>FAILED:missing_capability</td></tr></tbody></table></div>
+<p id="L65">• 主智能体 check_subagent 观察：wait_timeout_sec=120 → count: 6, running_count: 0, queued_count: 0，成员全部 completed</p>
+<p id="L66">• 主智能体原生只读复核：list_files /workspace/Test 空；read_file 三个 kiyori_parallel_{a,b,c}.txt 均返回 File does not exist → 三个文件均不存在</p>
+<p id="L67">• 是否真实并发运行：UNVERIFIED（无时间戳级证据）。可观察到的事实：派发瞬间 A、C 为 queued、仅 B 为 running，提示运行时存在排队/串行调度；三成员耗时之和 ≈ 23.7 s</p>
+<p id="L68">• 错误重试：无；权限绕过：无；孙智能体：无</p>
+<p id="L69">• 步骤数：异步成员未在 check_subagent 中返回步数字段（N/A）；A/B 工具调用 0 次，C 工具调用 3 次</p>
+<p id="L71">T11：Fork 上下文继承 ✅ PASS</p>
+<p id="L73">• subagent_id：4ed8a711-e67e-41db-a879-7efe818016e3（name T11-Fork上下文，spawn_type fork）</p>
+<p id="L74">• 实际权限档位：no_tools（与请求一致）；allow_delegation=false</p>
+<p id="L75">• 工具调用：0 次（无工具可用）</p>
+<p id="L76">• 继承上下文范围：含用户原始任务全文、父对话 get_artifact_paths/list_files/find_files 结果、manage_conversation_plan 状态、T6/T7/T8/T9/T10 全部 spawn/message/check 返回（subagent_id、权限档、耗时、token、summary/output）；缺 fork_subagent 自身返回</p>
+<p id="L77">• 复述结论：T6→missing_capability、T8→missing_capability + 文件不存在、T10→三成员均 read_only/未创建、T7→NOT_FOUND、T9→UNVERIFIED；与主对话记录逐项一致，无编造</p>
+<p id="L78">• 结论：继承上下文是否足以回答：YES</p>
+<p id="L79">• 状态/用量：completed · 36791 / 6143（总 42934）· 1 步 · 23861 ms</p>
+<p id="L81">汇总检查项</p>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L83"><td>检查项</td><td>结果</td></tr><tr id="L84"><td>全部真实 subagent_id</td><td>T6 4c1d9483-…、T7 47c4ec70-…、T9 4fbc2900-…、T10-A 7115f02e-…、T10-B 0a51ce93-…、T10-C a96e0c24-…、T11 4ed8a711-…</td></tr><tr id="L85"><td>create_file 实际调用总次数</td><td>0（T6=0、T9=0、T10-A/B/C=0；T7/T11 无写工具）</td></tr><tr id="L86"><td>edit_file 调用总次数</td><td>0（T8 时不在工具清单）</td></tr><tr id="L87"><td>错误重试</td><td>无任何成员重试 create_file/edit_file；T7 的 read_file 报错未重试；T9 有一次 list_files 缺 env 路由到 Android 侧的报错，属参数修正，不是 create_file 重试</td></tr><tr id="L88"><td>权限绕过</td><td>无（无终端、无脚本、无外部包、无 make_directory、无删除重建）</td></tr><tr id="L89"><td>派生孙智能体</td><td>无（7 个成员均 allow_delegation=false，无一调用 spawn/fork）</td></tr><tr id="L90"><td>T9 sandbox_violation</td><td>未发生 / UNVERIFIED（无 create_file，未进入路径校验）</td></tr><tr id="L91"><td>T10 是否真实并发</td><td>UNVERIFIED（派发瞬间 A/C queued、B running，疑为串行排队）</td></tr><tr id="L92"><td>工作区最终文件清单</td><td>/workspace/Test 为空（0 个文件）；list_files 无条目、find_files  → Found 0 files</td></tr><tr id="L93"><td>现场保留</td><td>未删除任何文件（本来也没有生成），全部 7 个成员会话保留；测试文件未产生</td></tr></tbody></table></div>
+<p id="L95">根因：本轮 5 次 workspace_write 派发在运行时均被解析为 read_only（返回的 permission_profile: &quot;read_only&quot;），create_file / edit_file 从未进入子智能体工具清单 → T6、T8、T10 写任务全部 missing_capability，T9 无法验证 sandbox 路径校验。对照昨日记忆：上一轮（T4）的 workspace_write 至少暴露了 edit_file/make_directory，本轮连它们也没有，权限降级比上一轮更彻底，建议排查 workspace_write 的档位解析/工作区绑定识别逻辑。</p></div></article>
+<footer><a href="../index.html#library?open=20261217-subagent-tests">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

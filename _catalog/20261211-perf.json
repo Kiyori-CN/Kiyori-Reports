@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "20261211-perf",
+  "date": "2026-12-11",
+  "category": "05",
+  "folder": "性能包体与生命周期",
+  "title": "性能、安装包瘦身与模块生命周期",
+  "summary": "按制品拆分体积成本，记录服务、界面、日志队列和工具生命周期的缺陷路径与优化实验。",
+  "tags": [
+    "APK",
+    "DEX",
+    "日志",
+    "生命周期",
+    "内存"
+  ],
+  "kind": "审查报告",
+  "source": "Codex/2026-12-11/Kiyori-performance-size-audit",
+  "sourceHead": "",
+  "baseline": "628b4a51a3af500116151a70bf41e6ac02e68aff",
+  "note": "保留原始交付清单和两次制品观察。优先级区间沿用当时记录。",
+  "links": [],
+  "documents": [
+    {
+      "path": "Kiyori-performance-size-audit-2026-12-11.txt",
+      "title": "性能、包体与模块生命周期深度审计"
+    }
+  ],
+  "entry": "Kiyori-performance-size-audit-2026-12-11.html",
+  "bundle": "Kiyori-performance-size-audit-2026-12-11-bundle.zip",
+  "parser": "performance-20261211",
+  "expected": 16,
+  "files": {
+    "Kiyori-performance-size-audit-2026-12-11-bundle.zip": {
+      "bytes": 456126,
+      "sha256": "2297640dbc9887d70959c0a7f32d2322730db0360aa0e665699ea79d1ddf8032"
+    },
+    "Kiyori-performance-size-audit-2026-12-11.html": {
+      "bytes": 113415,
+      "sha256": "a66c287a232382b135e9307ac33427001916a2c25a721c1ae0095155b9be835a"
+    },
+    "Kiyori-performance-size-audit-2026-12-11.txt": {
+      "bytes": 92472,
+      "sha256": "d94e840e96374d5d88543b879e9ef172fe3fea89f61a2f4cfd0bf0ef0c497a45"
+    },
+    "apk-components.csv": {
+      "bytes": 5773,
+      "sha256": "68c43522eae835fcde71686a3b36ef4d4d7f62f23132a3078cbf3b8f5b70cf64"
+    },
+    "apk-drift-check.json": {
+      "bytes": 838,
+      "sha256": "8f6a20851b7cee4db1db622f22010de72c9be91b4f66723823402d0b9eb91a34"
+    },
+    "apk-evidence-initial.json": {
+      "bytes": 2578730,
+      "sha256": "c718530b4aaee29496ed30f9dc6c1a67e858c6e8d5775a9542b727ad4f724fe9"
+    },
+    "apk-evidence.json": {
+      "bytes": 2578764,
+      "sha256": "8b0001e512de7292f46fb49ad539c2eb5f5e47280e9d822efbaac97be9609253"
+    },
+    "audit_apk.py": {
+      "bytes": 4950,
+      "sha256": "da258ba801cd3b775df86643c15be01dd8aab5046a897719e5da7619e92f2e38"
+    },
+    "audit_inventory.py": {
+      "bytes": 1785,
+      "sha256": "df39adca8e0f1e5de447dec98fd7144bcfe7195c77853d4742e266048b880270"
+    },
+    "audit_native.py": {
+      "bytes": 1847,
+      "sha256": "002714f666856d552696f697a7dfbf0b4e6347c46970cb359fa6f030c8c9971a"
+    },
+    "audit_zip_layout.py": {
+      "bytes": 3086,
+      "sha256": "098a27254a272ebb844bc127f13b711fb6157a54c7361eb4ba812b95557e52db"
+    },
+    "delivery-manifest.json": {
+      "bytes": 3171,
+      "sha256": "097c9dd95104fdea255a8a13db0f451862fd976bdebff84c75e929bf7f8c45dd"
+    },
+    "findings.csv": {
+      "bytes": 1208,
+      "sha256": "1d37e4080ec8963787eb91d65b2d03b7f757e6ace62d69efe681e5e2bb96450b"
+    },
+    "native-evidence-initial.json": {
+      "bytes": 27040,
+      "sha256": "69bffb5435b14f88b29b609fd17bb17092889274840f031e3d421b17d814b2b4"
+    },
+    "native-evidence.json": {
+      "bytes": 27040,
+      "sha256": "69bffb5435b14f88b29b609fd17bb17092889274840f031e3d421b17d814b2b4"
+    },
+    "read_source.py": {
+      "bytes": 380,
+      "sha256": "7cd9d27eaa906f778318576787c31ed5c7a4c60e269b5510b65803bbc16eb059"
+    },
+    "render_report.py": {
+      "bytes": 11083,
+      "sha256": "7983525c31481b50183639491eeb49a91266f5a59c4a82758997fc24d48f2a5c"
+    },
+    "report-validation.json": {
+      "bytes": 1257,
+      "sha256": "1308efa208cc1a712dd8a4b596cab0fb8617ed93f30516caa3d029cd20b0953c"
+    },
+    "source-inventory.json": {
+      "bytes": 15149,
+      "sha256": "0cc23921059d1a4a3183a1f43b31ae14a572d7b18a17a55efc0ec28fd176dae5"
+    },
+    "tool-lifecycles.csv": {
+      "bytes": 6348,
+      "sha256": "03e8a6b7df680acb6095bcf1e736157c0e3f8c9dfafc7f3265e32c566de0502d"
+    },
+    "verify_delivery.py": {
+      "bytes": 3469,
+      "sha256": "fa8885cda69e8b0a0bfd763e72edae54a443ec8d44b8f259d41bbdd456f52c36"
+    },
+    "zip-layout-evidence.json": {
+      "bytes": 4918,
+      "sha256": "014779ca611eeae6ac8305b6ebd158b0f6abd75c86e739f028da933879b1916a"
+    }
+  }
+}

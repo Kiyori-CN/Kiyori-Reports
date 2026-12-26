@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Material 设计与验收 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261122-ui-matrix">资料目录</a><a href="../03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵/01_material_design_plan.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261122-ui-matrix" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L3">2026-11-11 阅读重设计与系统栏最终验证</a><a href="#L39">2026-11-11 主画布与历史胶囊续调</a><a href="#L60">2026-11-11 参考图风格与双布局增量</a><a href="#L105">2026-11-11 继续实施与完整工作树交付</a><a href="#L134">目标与边界</a><a href="#L142">Skill 选择与源码结论</a><a href="#L165">证据与设计决策</a><a href="#L175">设计规范</a><a href="#L195">覆盖清单与阶段</a><a href="#L215">实施与当前证据</a><a href="#L241">风险、回滚与验证</a><a href="#references">原文引用路径</a><h3>同批资料</h3><a href="../read/20261122-ui-matrix-01.html" aria-current="page">Material 设计与验收</a><a href="../read/20261122-ui-matrix-02.html">全应用页面与模块覆盖矩阵</a></nav></aside>
+<main>
+<div class="meta"><span>UI与交互设计</span><time>2026-11-11</time><span>全应用 Material 设计与模块覆盖　/　01 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L3">2026-11-11 阅读重设计与系统栏最终验证</a><a href="#L39">2026-11-11 主画布与历史胶囊续调</a><a href="#L60">2026-11-11 参考图风格与双布局增量</a><a href="#L105">2026-11-11 继续实施与完整工作树交付</a><a href="#L134">目标与边界</a><a href="#L142">Skill 选择与源码结论</a><a href="#L165">证据与设计决策</a><a href="#L175">设计规范</a><a href="#L195">覆盖清单与阶段</a><a href="#L215">实施与当前证据</a><a href="#L241">风险、回滚与验证</a><a href="#references">原文引用路径</a><h3>同批资料</h3><a href="../read/20261122-ui-matrix-01.html" aria-current="page">Material 设计与验收</a><a href="../read/20261122-ui-matrix-02.html">全应用页面与模块覆盖矩阵</a></nav></details>
+<div class="note">11 月 10 日至 22 日多次更新，按矩阵末次记载日期归档。静态声明数量不能证明设备验收通过。<br>代码基线　<code>ba93f4a33c804cb063c2886cbcb6711fe271c397（11 月 11 日增量）</code></div>
+<article id="article"><h1 id="L1">全应用 Material 设计方案与验收</h1>
+<h2 id="L3">2026-11-11 阅读重设计与系统栏最终验证</h2>
+<p id="L5">本增量基线为<code>ba93f4a33c804cb063c2886cbcb6711fe271c397</code>，包含此前21个待交付文件及
+本轮阅读重设计，总计97个相关文件。系统栏安全区与顶栏同色，宿主设计值同时供阅读Compose
+与原生View消费；“我的”、设置、界面选项、欢迎和关于页重新组织，许可与原数据owner保留。
+审阅与回滚边界见<a href="#ref-1" title="查看原仓引用路径，不会读取源码" class="reference">当前Goal</a>。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L10">
+<th>验证层次</th>
+<th>命令或本地证据</th>
+<th>2026-11-11结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L12">
+<td>应用稳定树回归</td>
+<td><code>:app:testDebugUnitTest</code>，<code>final-tests2.log</code>与JUnit XML</td>
+<td>808类、5,017项，0失败、0错误、14跳过</td>
+</tr>
+<tr id="L13">
+<td>阅读稳定树相关回归</td>
+<td><code>final-reader/summary.json</code>与JUnit XML</td>
+<td>26类、126项，0失败、0错误、0跳过；含新增12项呈现回归</td>
+</tr>
+<tr id="L14">
+<td>设计合同与清单</td>
+<td><code>-m unittest ci.test.test_design_inventory_paths ci.test.test_design_theme_contracts</code>；<code>tools/design/page_inventory.py</code></td>
+<td>25项通过，清单一致：248个入口、865个声明候选；不改变验收状态</td>
+</tr>
+<tr id="L15">
+<td>架构与开发准备</td>
+<td><code>check_architecture_boundaries.py --phase auto --require-main --json</code>；<code>check_formal_readiness.py --require-main</code></td>
+<td><code>phase=m03</code>、<code>errors=[]</code>；正式准备通过</td>
+</tr>
+<tr id="L16">
+<td>文档工作区</td>
+<td><code>check_documentation.py --repository . --base ba93f4a33c804cb063c2886cbcb6711fe271c397</code></td>
+<td>600文件、0问题；候选树检查另行执行</td>
+</tr>
+<tr id="L17">
+<td>标准完整Debug</td>
+<td><code>:app:assembleDebug --no-daemon --console=plain</code>；<code>assemble-debug-recovered.log</code></td>
+<td>成功，7分50秒；308项任务，26执行、282最新；单Launcher与运行时打包检查通过</td>
+</tr>
+<tr id="L18">
+<td>同包Android审计</td>
+<td><code>audit_android.py</code>；<code>android-apk-recovered.json</code></td>
+<td>身份、可信历史证书锚点、V2签名、ZIP/ELF 16KiB、80个native库及JNI/资产通过</td>
+</tr>
+<tr id="L19">
+<td>同包阅读审计</td>
+<td><code>audit_integration.py --upstream &lt;固定上游checkout&gt; --apk &lt;标准APK&gt;</code>；<code>reader-apk-recovered.json</code></td>
+<td>105份原始资产逐字节一致、19个必需类及29个阅读组件DEX定义通过</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L21">日志与XML保留在忽略的<code>work/ui-reader-20261111/</code>。恢复时核对生产源码最后修改时间早于
+本次测试结果，未用旧树结果覆盖新代码；初轮阅读2,824项的失败与修复历史保留在专项入口。
+应用14项跳过对应真实模型包、办公运行时、在线媒体/B站账号及Provider显式现场用例，
+本次不为运行这些用例扩大联网、账号或设备操作范围。</p>
+<p id="L26">标准APK为<code>build/android/app/outputs/apk/debug/app-debug.apk</code>，786,455,015字节；
+<code>com.kiyori / 0.1.0 / 1</code>、minSdk26、targetSdk36、arm64-v8a、native模式。
+SHA-256：<code>f909bc90f7c84e73d1a7cb103c26abbc2c0aa01450f6ce1b0e3a21b5da6be4e4</code>。
+两份审计和原位导出旁车绑定同一摘要；没有安装、部署、设备修改或产品版本变更。</p>
+<p id="L31">大字体浅深色组件渲染、系统栏0/24/40dp像素和独立48dp触摸回调已核对；阅读渲染中的
+色板是测试注入值，不冒充宿主真实运行截图。TalkBack、IME、OEM系统栏、旋转、真实书源、
+模型、媒体及全部逐页用户验收仍为<code>verification_pending</code>。静态清单不能证明逐页完成。
+源码提交<code>30c53500edb9e4490176b6f8fd506a766d408eb6</code>的候选卫生、Markdown链接均为0错误/0警告，
+新鲜克隆及固定终端子模块初始化通过；已推送<code>origin/main</code>并核对本地、tracking与远端ref一致。
+97文件允许清单未包含凭据、私密配置、过程日志、构建输出、链接或gitlink变更；阅读改动blob
+与工作区原始字节核对59文件无差异。当前状态与剩余关卡见<a href="#ref-2" title="查看原仓引用路径，不会读取源码" class="reference">专项当前入口</a>。</p>
+<h2 id="L39">2026-11-11 主画布与历史胶囊续调</h2>
+<p id="L41">本次以 <code>ba93f4a33c804cb063c2886cbcb6711fe271c397</code> 为基线，按用户反馈修正此前把灰色
+用于全局画布的设计。当前有效合同见<a href="#ref-3" title="查看原仓引用路径，不会读取源码" class="reference">设计系统</a>
+和<a href="#ref-4" title="查看原仓引用路径，不会读取源码" class="reference">产品壳</a>，后续历史记录的灰底方案不再作为当前规则。</p>
+<p id="L45">设计意图：让内容工作区安静、明亮，导航形成稳定白色边界；只在需要分组的页面保留浅灰和白卡。
+共享色板恢复白色 <code>background</code>，<code>surface</code> 承载普通顶栏、设置头部与主底栏；蓝色强调和黄色底栏
+选中身份保持。<code>groupedPage</code> 只派生现有色板，不创建状态或第二个主题；深色使用暗画布与略亮卡片。
+AI壁纸、透明输入、浏览器/媒体/终端/阅读内容配色和路由保活不变。</p>
+<p id="L50">历史组件原来把48dp最小目标直接着色，Text也没有居中容器。现在将目标与可视层分开：默认32dp
+胶囊、至少48dp真实目标、自然放大行高、独立编辑删除；文字和完成/清空动作都显式居中。
+浏览器、番剧、设置和音乐消费同一修复；收紧行间额外留白，不让真实目标重叠。</p>
+<p id="L54">实施/验证范围：共享色板、设置颜色投影与头部、AppContent顶栏、主导航、共享历史和两处历史布局，
+配套真实Compose布局/像素/边缘触摸、浅深主题和对比度回归。检查点与进度由
+<a href="#ref-5" title="查看原仓引用路径，不会读取源码" class="reference">UI专项</a>持有。
+风险为误改深色层次、白色chrome中的旧背景镂空、字号裁切与点击区丢失；回滚为本增量独立提交。
+本次不恢复全软件Goal、不升级依赖、不安装或修改设备、不部署；现场视觉与TalkBack保持待验证。</p>
+<h2 id="L60">2026-11-11 参考图风格与双布局增量</h2>
+<p id="L62">用户在上一轮交付后追加要求：全软件参考所提供界面的浅灰底、白色分组卡、蓝色标题与
+控件、细分隔和清楚的文字层次；工具箱支持原胶囊与紧凑列表切换，并压缩过高搜索框。
+本轮基线为已推送的 <code>main@4616af7b40c22c67229e41aa2362efbd2b075ba3</code>，工作树干净。
+参考图片仅用于提取视觉规则，不提交图片中的个人资料，也不复用第三方账号内容。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L67">
+<th>阶段</th>
+<th>设计与影响范围</th>
+<th>验收证据</th>
+<th>当前状态</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L69">
+<td>主题根因</td>
+<td>Shell不再把设置/文件强制套入浏览器中性色；浏览器保留自身主题，用户字体/强调色继续只有根owner</td>
+<td>真实Shell主题边界与普通设置控件的颜色回归</td>
+<td>本地回归通过，现场待验</td>
+</tr>
+<tr id="L70">
+<td>全局表面</td>
+<td>浅色页面灰底、内容白卡；深色页面与卡片使用对应语义层次；共享设置头部白色返回/动作容器，蓝色分组标题与选中值</td>
+<td>主题对比度、浅深渲染、标题与动作不重叠</td>
+<td>本地回归与组件渲染通过，现场待验</td>
+</tr>
+<tr id="L71">
+<td>工具双布局</td>
+<td>原DataStore新增稳定名称布局键；当前列表为缺省，首页快捷切换且设置页可选择；列表默认约56dp，字体变大自然增高</td>
+<td>持久化重载、旧数据缺省、两种布局点击/长按、分组/颜色保持</td>
+<td>本地回归通过，现场待验</td>
+</tr>
+<tr id="L72">
+<td>紧凑搜索</td>
+<td>去除48dp图标槽外重复垂直内边距；保留48dp真实目标、输入选择与IME composing；共用字段继承所属页面主题</td>
+<td>320/600/840dp、1/1.5/2倍字体、焦点和清除/解析动作测量</td>
+<td>本地回归与组件渲染通过，IME现场待验</td>
+</tr>
+<tr id="L73">
+<td>主动复核</td>
+<td>继续沿主题、表面、搜索与工具的实际调用链排查错误状态、触控、布局与功能一致性，不改业务协议、模型或数据owner</td>
+<td>69项定向与5,013项应用回归、架构/文档及标准Debug APK审计通过</td>
+<td>本地验收通过，现场待验</td>
+</tr>
+<tr id="L74">
+<td>交付</td>
+<td>审计本轮精确差异与实际APK；按允许清单提交main，候选树检查后推送并核对远端</td>
+<td>本地审计与实包证据如下；对应候选及远端状态以Git提交记录为准</td>
+<td>本地可交付候选，现场verification_pending</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L76">适用 <code>material-design-3-ui</code> 与 <code>md3e</code> 的颜色、布局、表单、选择控件和无障碍规格。
+用户明确要求的胶囊作为可选工具入口布局保留，使用真实按钮/长按语义，不误用筛选状态。
+不为紧凑而裁切文字或缩小触控；不新增第二份主题、偏好、工具清单或运行时。
+以本轮提交revert为回滚边界；不安装设备或发布，逐页现场仍须独立记录。</p>
+<p id="L81">本地定向证据：<code>reference-ui-r2.log</code> 中69项通过，0失败、0错误、0跳过，包含主题边界、
+颜色对比度、双布局操作与偏好重载、搜索选择区与composing、窄宽屏/浅深/大字体测量。
+检查了生产设置分组、胶囊和搜索字段的Robolectric渲染；这些不是设备截图或逐页现场验收。
+首轮发现灰底上的天气太阳对比度不足，修正为浅色语义 <code>#B87300</code> 后通过；
+字段边界和未选中开关轨道也由对比度回归约束。旧源码断言要求忽略设置行图标，
+已按本轮方案改为核对可选语义徽标，真实触控与行为断言不降低。</p>
+<p id="L88">完整回归 <code>:app:testDebugUnitTest</code> 的 <code>reference-unit-full-r4.log</code> 与XML统计一致：
+808个套件、5,013项，0失败、0错误、14跳过，耗时5分10秒。
+跳过项依赖显式真实模型/办公资产、账号或外部服务，不计为通过，未禁用或改写其条件。
+架构检查 <code>--phase m03 --base 4616af7b40c22c67229e41aa2362efbd2b075ba3 --require-main</code>
+通过；对应检查器回归141项通过。主题源哈希、Shell导入与精确消费者清单随实际源码同步，
+未放宽唯一owner或feature调用边界。正式准备与488个声明/313份文件的清单检查通过，
+<code>review_pending</code>保持；文档结构检查600份、0问题。</p>
+<p id="L96">标准 <code>:app:assembleDebug --no-daemon --console=plain</code> 成功，1分51秒，
+308项任务（23执行、285最新）。当前APK为786,454,191字节，
+<code>com.kiyori / 0.1.0 / 1 / arm64-v8a</code>，minSdk26、targetSdk36、native模式；
+SHA-256为 <code>420353812addd4e67783c365494243cf869ae129a01622d709edb8f1e260116a</code>。
+<code>reference-android-apk-r3.json</code> 与 <code>reference-reader-apk-r3.json</code> 核对同一摘要：
+既定证书、V2签名、单Launcher、16KiB对齐、105份原版阅读资产、19个必要类和29个阅读组件
+实包定义通过；设备能力仍明确未验证。完整日志和报告位于忽略的
+<code>work/ui-design-20261110/</code>，不与源码提交。</p>
+<h2 id="L105">2026-11-11 继续实施与完整工作树交付</h2>
+<p id="L107">当前用户明确要求继续全软件深度优化，并将此前未提交的改动全部审查、提交和推送。
+本段取代下文历史阶段的“排除阅读器候选”交付边界；历史证据仍只证明当时隔离候选。
+本轮基线仍为 <code>main@f971c31792915101e314dbaa0980c0534c440d90</code>，起点无暂存，
+包含128个已跟踪修改文件及未跟踪阅读器、设计组件、工具和文档。终端gitlink不变。</p>
+<p id="L112">执行计划：</p>
+<ol>
+<li id="L114">对照声明、路由、设置、Activity和扩展清单，审查公共设计层及全部页面族；
+检查控件真实触控范围、大字体、短屏/键盘、宽屏、状态与恢复动作。</li>
+<li id="L116">修复确认的布局与交互根因，复用现有组件和owner。优先检查工具正文、
+媒体列表操作、模型/扩展配置和浮窗；内容画布、终端和阅读正文保留专用排版。</li>
+<li id="L118">审查起点未提交的阅读器与构建/文档改动，纳入同一最终树。
+阅读器原版UI、进程与数据隔离继续沿用原专项，不将宿主主题强加到阅读器。</li>
+<li id="L120">完成整树定向/必要全量回归、架构和文档检查，再串行构建标准Debug APK；
+核对身份、签名、ABI、阅读资源与摘要。按精确清单审计并提交推送 <code>origin/main</code>。</li>
+</ol>
+<p id="L123">依赖与风险：保留已有Compose ABI锁定，不升级依赖。扩大操作目标必须连同父容器审查，
+避免挤压标题、误触或短屏不可达；表单限宽不限制日志、媒体与画布。
+回滚以各独立提交的revert进行，不改用户数据或终端子模块。
+设备安装、真实网络/模型/录音、OEM overlay、TalkBack和现场视觉没有本轮授权或证据，
+保持 <code>verification_pending</code>。提交推送不等于关闭这些验收项。</p>
+<p id="L129">2026-11-10，基线 <code>main@f971c31792915101e314dbaa0980c0534c440d90</code>，状态 <code>in_progress</code>。
+本文件是本轮方案与验收入口；用户授权安装 skill、设计、实现、构建、提交与推送。
+不操作设备、账号或发布。原有 30 个修改文件及未跟踪的 Legado 集成保留，
+差异保存在忽略的 <code>work/ui-design-20261110/baseline/</code>，不混入本轮提交。</p>
+<h2 id="L134">目标与边界</h2>
+<p id="L136">统一全部现有 Android 页面、工具箱及共用组件的 Material 3 视觉与交互，改善用途发现、
+信息层次、字体缩放、触控与错误恢复。保留数据、导航来源、用户配色与分组、插件协议、
+任务生命周期和状态 owner。以逐项证据代替“极致”这一主观完成标准。
+独立阅读器的原版 UI 与未提交实现列为兼容边界，不恢复该开发任务或改写其待验收状态。
+终端子模块独立，不修改 gitlink 或运行时。</p>
+<h2 id="L142">Skill 选择与源码结论</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L144">
+<th>来源</th>
+<th>固定提交</th>
+<th>用途与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L146">
+<td><a href="https://github.com/skydashnet/material-design-3-ui-skill/tree/82783f76de4a5b08a60421cae935cf8de7ca1ee8" rel="noreferrer noopener" target="_blank">skydashnet/material-design-3-ui-skill</a> / MIT</td>
+<td><code>82783f76de4a5b08a60421cae935cf8de7ca1ee8</code></td>
+<td>决策流程与 13 份主题参考；验证器只验证结构与规则存在，不能证明产品 UI 正确</td>
+</tr>
+<tr id="L147">
+<td><a href="https://github.com/mfskys/md3e-skill/tree/68033a55fa480943736d325539b009ef223b0e30" rel="noreferrer noopener" target="_blank">mfskys/md3e-skill</a> / Apache-2.0</td>
+<td><code>68033a55fa480943736d325539b009ef223b0e30</code></td>
+<td>Compose recipes、token、API 与官方 samples 索引；稳定版 API 快照和 1.5 签名必须按当前依赖区分</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L149">使用 <code>skill-installer</code> 按固定提交安装至个人 skills 目录，不执行第三方安装器、不上传项目源码。
+已读取两个完整入口及相关参考、验证器和主题生成器。<code>generate_theme.py</code> 有 MCU 0.2、
+旧 MCU 与 HSL 三条路径，旧路径可能替换 variant 或近似生成；本轮不运行它覆盖品牌色。
+自动发现从下一轮生效，本轮已通过读取应用规则。</p>
+<p id="L154">官方依据，核对日期 2026-11-10：</p>
+<ul>
+<li id="L156"><a href="https://developer.android.com/develop/ui/compose/designsystems/material3" rel="noreferrer noopener" target="_blank">Material 3 设计系统</a></li>
+<li id="L157"><a href="https://developer.android.com/jetpack/androidx/releases/compose-material3" rel="noreferrer noopener" target="_blank">Material 3 发布记录</a></li>
+<li id="L158"><a href="https://developer.android.com/develop/ui/compose/accessibility/api-defaults" rel="noreferrer noopener" target="_blank">无障碍默认行为</a></li>
+<li id="L159"><a href="https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes" rel="noreferrer noopener" target="_blank">窗口尺寸分类</a></li>
+</ul>
+<p id="L161">仓库 Material 3 <code>1.5.0-beta01</code> / Compose train <code>1.13.0-beta01</code> / Kotlin <code>2.4.21</code>，
+min SDK 26 / target 36 / compile 37.1；近期 Slider ABI 修复要求保留组合。
+官方最新稳定 Material 3 为 1.4.0、最新 RC 为 1.5.0-rc01；不为设计改造无关升级依赖。</p>
+<h2 id="L165">证据与设计决策</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L167">
+<th>当前证据</th>
+<th>影响</th>
+<th>方案</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L169">
+<td>Settings/Toolbox 域主题重复指定颜色与绝对字号</td>
+<td>跨页漂移，覆盖用户字号</td>
+<td>一个根 Typography；域主题投影语义角色</td>
+</tr>
+<tr id="L170">
+<td><code>KiyoriTopBarGeometry.action = 40</code></td>
+<td>连续顶栏动作难点中</td>
+<td>48dp 点击槽、22dp 图案，核对窄屏标题与动作预算</td>
+</tr>
+<tr id="L171">
+<td><code>ToolboxChips</code> 将导航做成胶囊，更多操作只在长按</td>
+<td>用途与管理发现困难</td>
+<td>统一名称、用途、图标与显式更多按钮，宽屏自适应列</td>
+</tr>
+<tr id="L172">
+<td><code>AppContent</code> 以 <code>navItem == Toolbox</code> 启用工具主题，但图片三工具没有该归属</td>
+<td>同目录表单上下文不一致</td>
+<td>按实际目录识别呈现；保留稳定路由和专用正文排版</td>
+</tr>
+<tr id="L173">
+<td>字段、设置行、弹层有局部尺寸</td>
+<td>新页面继续漂移</td>
+<td>扩展既有 token 与组件，逐模块修复，不机械替换全部尺寸</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L175">设计规范</h2>
+<ol>
+<li id="L177">沿用 Kiyori 蓝色主操作、中性浅深表面与功能图标色。应用画布 <code>background</code>、分组
+<code>surfaceContainerLow</code>、弹层 <code>surfaceContainerHigh</code>；前景与背景角色成对。
+浏览器中性 chrome、终端/代码正文保持内容语义差异。</li>
+<li id="L180">根字体和用户设置是唯一来源；标题、正文、标签各用对应角色。用最小高度和换行承接
+大字体，不能压缩字体解决布局。系统字体缩放继续生效。</li>
+<li id="L182">4dp 间距节奏、16dp 页面边距、24dp 分组间距、普通内容内距 16dp，密集工具可用 12dp。
+单列表单限制可读宽度，宽屏目录增加列数，列表详情保留上下文与原状态。</li>
+<li id="L184">形状：控件/字段 12dp、内容容器 16dp、模态 28dp；官方组件形状优先。用间距与表面
+建立层次，不把每一行卡片化，不用装饰渐变或阴影替代信息架构。</li>
+<li id="L186">图标 20–24dp、触控至少 48dp；主要 Filled Button，次要 Outlined/Text，删除有明确
+名称与确认。开关整行唯一动作，避免重复读屏。每个纯图标操作具备名称。</li>
+<li id="L188">加载说明任务、空态说明下一步、错误保留输入与结果；取消/重试来自原任务 owner。
+UI 不自动换模型、端点或后端。状态不能仅依赖颜色或动画。</li>
+<li id="L190">Insets 只消费一次；IME 不遮挡提交；Back 先退弹层再退原来源；后台页面不抢占。
+调整窗口只改布局，保留输入、选择、滚动与任务。</li>
+<li id="L192">Expressive 用于主要操作与反馈，密集列表、设置和阅读保持克制。按实际库核对 API，
+动画遵守系统设置，不引入第二主题或业务 owner。</li>
+</ol>
+<h2 id="L195">覆盖清单与阶段</h2>
+<p id="L197"><a href="../03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵/page_inventory.csv">页面候选清单</a> 由 <code>tools/design/page_inventory.py</code> 生成，覆盖主源码的
+Screen/Page/Dialog/Drawer/Sheet/Panel/Popup/Overlay 函数。它不是可达性或验收证明；
+路由注册、动态插件、外部 Activity、WebView 与深层控件需要人工追踪。</p>
+<p id="L201">完整的模块、工具分组、状态 owner、实现与现场验收边界见 <a href="../read/20261122-ui-matrix-02.html">模块覆盖矩阵</a>。
+完整工作树的入口清单包含82个原生路由、29个设置路由、9个Shell表面、15个宿主Activity与21份扩展UI。
+另由阅读模块清单与集成审计覆盖29个阅读组件；二者不混为宿主Activity数量。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L205">
+<th>阶段</th>
+<th>范围</th>
+<th>验收重点</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L207">
+<td>A</td>
+<td>skill、依赖、清单与设计方案</td>
+<td>固定来源、原差异保留、入口映射</td>
+<td>source_verified</td>
+</tr>
+<tr id="L208">
+<td>B</td>
+<td>全局主题、栏、字段、弹层与状态</td>
+<td>字号、对比度、触控、窄屏</td>
+<td>host_verified / device_pending</td>
+</tr>
+<tr id="L209">
+<td>C</td>
+<td>工具目录、全部原生工具、DSL</td>
+<td>参数、结果、取消、错误、分组与快捷</td>
+<td>shared_ui_implemented / verification_pending</td>
+</tr>
+<tr id="L210">
+<td>D</td>
+<td>首页/负一屏、AI/浮窗/工作流/记忆、扩展/市场</td>
+<td>层次、主操作、会话恢复、子页</td>
+<td>shared_ui_implemented / verification_pending</td>
+</tr>
+<tr id="L211">
+<td>E</td>
+<td>浏览器/阅读、文件/文档、音乐/视频/番剧/哔哩哔哩</td>
+<td>内容密度、列表详情、窗口/IME/返回</td>
+<td>shared_ui_implemented / verification_pending</td>
+</tr>
+<tr id="L212">
+<td>F</td>
+<td>全部设置、首启/许可/关于/帮助/系统入口</td>
+<td>配置读写、全局主题与状态</td>
+<td>shared_ui_implemented / verification_pending</td>
+</tr>
+<tr id="L213">
+<td>G</td>
+<td>回归、Debug APK、精确提交推送</td>
+<td>测试、产物、候选树与远端 ref</td>
+<td>host_verified / git_delivered / device_pending</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L215">实施与当前证据</h2>
+<p id="L217">2026-11-10至11-11（Asia/Shanghai）：</p>
+<ul>
+<li id="L219">根主题采用当前制品真实提供的 <code>MaterialExpressiveTheme</code> 与 <code>MotionScheme.expressive</code>；
+根内容前景显式跟随 <code>onBackground</code>，修复无Scaffold的深色页面黑字问题。
+设置/工具主题继承根字体与颜色，浮窗保留传入字体快照，播放器保留内容色并继承字体。</li>
+<li id="L222">工具目录替换胶囊列表，显示用途与独立更多操作；主操作、分组、配色、稳定ID和持久化不变。
+图片三工具补齐工具域归属，表单/字段/分组/空态和图片生成底栏复用共享组件。</li>
+<li id="L224">插件名称与状态使用换行布局；设置/角色卡/浏览器/音乐/B站普通文字采用根角色。
+权限详情可滚动、按钮独立且至少48dp；权限结果、网络、任务执行和状态owner不变。</li>
+<li id="L226">设置首页保留54dp默认高度但允许大字体增高，替代原先固定行高；相应回归合同已更新。
+浏览器控制台沿用现有 <code>KiyoriLogger</code> owner，补齐基线遗漏的主题消费者快照。</li>
+<li id="L228">局部图片底栏对共用导航组件的两条精确依赖写入既有依赖清单，不放宽整个UI包的依赖边界。</li>
+<li id="L229">22项主题架构回归与4项架构边界回归通过。隔离候选的完整M03架构检查通过；
+主工作区额外阅读器结构仍由原专项负责，不能在本轮关闭其检查失败。</li>
+<li id="L231">设置/角色卡保存/扩展环境/主题与共享布局定向回归77项通过；权限语义5项与当时7项共享布局通过。
+另一次Material布局回归42项中41通过，唯一失败是空态动作40dp，修复到48dp后相关布局回归通过。
+测试间有重叠，不把各轮数量相加成独立总数。</li>
+<li id="L234">浏览器/媒体/共享布局回归62项通过，与前述轮次有重叠。隔离候选的主题/架构检查器完整回归141项通过，
+正式准备检查通过，候选文档检查598文件零问题。新增材质合同同步后需再刷新目录和检查。</li>
+<li id="L236">隔离完整构建先后发现缺少本项目<code>.venv</code>、未激活的Ninja版本、Qualcomm SDK下载HTTP403。
+按既有环境入口激活工具链，并复用本机缓存中294项经锁文件逐项核验大小和SHA-256的公开SDK/源码输入，
+不更换端点、SDK、模型或后端；这些环境准备不进入产品提交。最终APK与Git核验仍进行中。
+所有未测现场仍待验证。</li>
+</ul>
+<h2 id="L241">风险、回滚与验证</h2>
+<h3 id="L243">2026-11-11 完整工作树最终验证</h3>
+<p id="L245">本节是包含此前未提交阅读器集成的最终工作树证据，取代上文隔离候选的交付范围。
+它不把公共组件验证扩展成全部页面或业务流程已经通过现场验收。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L248">
+<th>验证层级</th>
+<th>命令或证据</th>
+<th>实际结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L250">
+<td>应用 JVM / Robolectric</td>
+<td><code>:app:testDebugUnitTest</code>，<code>full-app-final-r2.log</code></td>
+<td>5,005项、0失败、0错误、14跳过；跳过不计作通过</td>
+</tr>
+<tr id="L251">
+<td>构建逻辑</td>
+<td><code>:buildSrc:test</code>，同轮JUnit报告</td>
+<td>37项、0失败、0错误、0跳过</td>
+</tr>
+<tr id="L252">
+<td>生产组件测量</td>
+<td><code>layout-final-r8.log</code></td>
+<td>15项、0失败、0错误、0跳过；尺寸/主题/字体组合限于下节所列组件</td>
+</tr>
+<tr id="L253">
+<td>阅读集成边界</td>
+<td><code>:reader:testDebugUnitTest</code> 的11类定向选择，<code>reader-boundaries-final.log</code></td>
+<td>33项、0失败、0错误、0跳过；原版全量2,818项仍为2026-11-06历史证据</td>
+</tr>
+<tr id="L254">
+<td>Python检查器回归</td>
+<td>架构、主题与文档检查器，<code>final-checker-unit.log</code></td>
+<td>161项通过</td>
+</tr>
+<tr id="L255">
+<td>架构与源码合同</td>
+<td><code>check_architecture_boundaries.py --phase m03 --base f971c31792915101e314dbaa0980c0534c440d90 --require-main</code>；<code>check_formal_readiness.py --repository . --require-main</code></td>
+<td>完整工作树通过，未放宽feature互调或唯一owner边界</td>
+</tr>
+<tr id="L256">
+<td>文档</td>
+<td><code>check_documentation.py --repository . --base f971c31792915101e314dbaa0980c0534c440d90</code></td>
+<td>600份文档、0问题；收尾证据补齐后再次核验</td>
+</tr>
+<tr id="L257">
+<td>标准Debug构建</td>
+<td><code>./gradlew.bat :app:assembleDebug --no-daemon --console=plain</code>，<code>assemble-debug-final.log</code></td>
+<td>成功，6分1秒；308项任务，27执行、281最新</td>
+</tr>
+<tr id="L258">
+<td>实包与固定阅读输入</td>
+<td><code>audit_android.py</code>、<code>audit_integration.py</code>，<code>android-apk-final-r2.json</code>、<code>reader-apk-final.json</code></td>
+<td>同一APK摘要、单Launcher、签名V2、16KiB对齐和阅读资产/组件审计通过</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L260">日志和完整本地报告保留于忽略的 <code>work/ui-design-20261110/</code>；它们不进入提交。
+静态清单为313份文件中的488个声明候选、82个原生路由、29个设置路由、9个Shell表面、
+15个宿主Activity和21份扩展UI源码。<code>review_pending</code>继续表示需要逐入口/状态实测，
+不能由数量、主题继承、构建或测试总数自动改成已验收。</p>
+<p id="L265">标准产物：<code>build/android/app/outputs/apk/debug/app-debug.apk</code>，786,452,275字节；
+身份 <code>com.kiyori / 0.1.0 / 1</code>，minSdk26、targetSdk36、arm64-v8a、native模式。
+SHA-256：<code>7531ac6bede3d1c7620585ee08e3977bd585698f606c9366127c6172efcad4b1</code>。
+Android审计中的设备能力项仍明确为未验证，不把可打包解释为模型或推理现场成功。</p>
+<p id="L270">提交前审计覆盖3,569个变更文件：未发现凭据候选、私密运行目录、链接或嵌套Git元数据。
+唯一超过2MB的新增文件为来源锁中的漫画检测模型（11,120,765字节）；不是构建输出。
+<code>libraries/terminal</code>工作树及gitlink保持不变。源码提交
+<code>79bb92fcc59b9688b0b1d090ff397552f68e2681</code> 的候选链接检查为0错误/0警告，
+<code>check_fresh_clone.py --repository .</code>通过；已推送<code>origin/main</code>并核对远端ref。
+收尾文档记录随后单独补交；设备、真实服务与逐页现场不因Git交付自动通过。</p>
+<h3 id="L277">本轮补充源码与布局审查</h3>
+<p id="L279">对广告规则动作、网页字号调节、设置与文件搜索、模型参数操作、图片提示词、
+扩展搜索、历史提示关闭和消息定位器收藏补齐独立48dp区域。
+消息定位器序号列由固定宽度改为最小宽度，允许长序号和用户大字体自然占宽，
+保留原收藏/跳转回调；提示词折叠保留原内容和展开状态owner。</p>
+<p id="L284">生产组件布局套件共15项，通过窗口配置与真实测量同步，验证280/320/600/840dp、
+1/1.5/2倍字体、浅深主题的适用组合。番剧选集按纵向Lazy列表逐行滚动验证，
+横向线路列表不被误选为选集滚动容器；解析动作按按钮角色定位，避免把输入框焦点动作计入。
+断言保留真实尺寸、边界、相邻区域不重叠及原回调，未以减少项目或放宽尺寸解决失败。
+实际渲染已检查工具目录、大字体提示词、选集分列、消息定位器与扩展搜索。</p>
+<p id="L290">设计skill自审仅对应本合同与已测组件，不代表488个声明全部现场通过：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L292">
+<th>类别</th>
+<th>结果</th>
+<th>证据或未关闭边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L294">
+<td>任务与信息层次</td>
+<td>2</td>
+<td>工具名称/用途/更多动作分离，表单与结果保持原任务owner</td>
+</tr>
+<tr id="L295">
+<td>组件语义</td>
+<td>2</td>
+<td>按钮、独立管理动作、选择状态与原回调的宿主验证</td>
+</tr>
+<tr id="L296">
+<td>语义token</td>
+<td>2</td>
+<td>根主题/用户字体、主题消费者和架构检查</td>
+</tr>
+<tr id="L297">
+<td>自适应</td>
+<td>1</td>
+<td>已测公共组件通过；全页面旋转、折叠与OEM窗口待验证</td>
+</tr>
+<tr id="L298">
+<td>状态与恢复</td>
+<td>1</td>
+<td>本地回调与内容保留通过；真实网络/模型/媒体终态待验证</td>
+</tr>
+<tr id="L299">
+<td>无障碍</td>
+<td>1</td>
+<td>已测触控区域与文字缩放通过；TalkBack/键盘/OEM触控现场待验证</td>
+</tr>
+<tr id="L300">
+<td>Expressive克制</td>
+<td>2</td>
+<td>统一动效与操作层次，保留正文/终端/媒体和原版阅读器的内容排版</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L302">回滚与现场矩阵</h3>
+<p id="L304">完整导入的暂存检查发现77个上游文件保留原有尾空白等格式，以及Git默认规则会转换
+<code>libraries/reader/modules/web/index.html</code>的CRLF。沿用本仓已有固定第三方素材的字节保真政策，
+仅在<code>libraries/reader/**</code>关闭自动换行转换与原版空白诊断，宿主自写的<code>embedded</code>适配和测试
+显式恢复正常空白检查；本轮UI、构建逻辑与其他宿主代码继续执行完整检查。
+不批量重排第三方源码、Markdown或运行时素材。最终暂存blob还需与全部工作区阅读文件逐字节
+核对，确保同一源码在新鲜克隆后不会因Git过滤改变内容。</p>
+<p id="L311">风险包括动作挤压标题、固定高度裁字、嵌套主题覆盖设置、窗口切换重建任务、重复安全区，
+以及工作区 APK 含原有阅读器而候选提交不含该实现。分别通过生产组件测量、行为回归、
+源码与最终树核验；回滚使用独立 revert，不回退用户资料和起点未提交改动。</p>
+<p id="L315">矩阵：320/360/600/840dp 与断点邻近值，浅/深主题，字号 1/1.5/2，长标题、空/加载/错误/
+成功/禁用、多选、滚动与 IME。宿主截图只证明所测状态，真实触摸、TalkBack、OEM 系统栏、
+折叠姿态、真实网络/相机/模型/媒体现场保持 <code>verification_pending</code>。</p>
+<p id="L319">先定向验证，再串行 <code>./gradlew.bat :app:assembleDebug --no-daemon --console=plain</code>，
+核验标准 APK 身份、版本、ABI、SHA-256 与打包规则，运行文档检查和目录更新。
+只提交本轮允许清单并核对 <code>origin/main</code>；未满足项不得因全局主题改变自动标为完成。</p>
+<section id="references"><h2>原文引用路径</h2><p>这些引用属于当时的项目或外部资料。按原报告基线定位，归档中没有复制源码。</p><ol><li id="ref-1"><code>docs/TODO/ui_style_unification/index.md#2026-11-11-全应用与阅读重设计-goal</code></li><li id="ref-2"><code>docs/TODO/ui_style_unification/index.md</code></li><li id="ref-3"><code>docs/doc-src/architecture/material_design_system.md</code></li><li id="ref-4"><code>docs/doc-src/contracts/product_shell.md#主题与系统栏</code></li><li id="ref-5"><code>docs/TODO/ui_style_unification/index.md#2026-11-11-主画布导航材质与历史胶囊修复</code></li></ol></section></article>
+<footer><a href="../index.html#library?open=20261122-ui-matrix">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "20261116-operit-decisions",
+  "date": "2026-11-16",
+  "category": "09",
+  "folder": "近三版与后续提交对照",
+  "title": "Operit 三个版本及后续 107 项提交对照",
+  "summary": "版本差异、已整合事项、兼容性判断及选择依据。",
+  "tags": [
+    "上游",
+    "对照",
+    "更新",
+    "取舍"
+  ],
+  "kind": "技术调研",
+  "source": "Kiyori/docs/TODO/operit_post_1_12_1_sync",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "81bb35844ca260ad6c2a26214a6949c60e4c2299",
+  "note": "",
+  "links": [
+    "20260919-operit-compare"
+  ],
+  "documents": [
+    {
+      "path": "04_recent_versions_integration.md",
+      "title": "近期版本整合与验证"
+    },
+    {
+      "path": "05_versions_and_commit_decisions.md",
+      "title": "正式版本与后续提交的采用决策"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "04_recent_versions_integration.md": {
+      "bytes": 12419,
+      "sha256": "31b47d3dc15b0dc8618600eb28b4df9937ea8d0135b82d43b13c2f01315fa034"
+    },
+    "05_versions_and_commit_decisions.md": {
+      "bytes": 35446,
+      "sha256": "5f5f44949449ca38c5d4cd2514cf1ea3b3e18330c47a3ce3ddd63abb6525f05c"
+    }
+  }
+}

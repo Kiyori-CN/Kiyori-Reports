@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>第 3 轮工具链源码核验与处理结果 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261215-tools-review">资料目录</a><a href="../08-测试与验收/2026-12-15_工具链第三轮修复核验/index.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261215-tools-review" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L11">目标与范围</a><a href="#L19">处理结果</a><a href="#L47">验证证据</a><a href="#L60">验收边界</a></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-12-15</time><span>第 3 轮工具链缺陷的源码核验</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L11">目标与范围</a><a href="#L19">处理结果</a><a href="#L47">验证证据</a><a href="#L60">验收边界</a></nav></details>
+<div class="note">按输入报告日期编排。已核对该记录中的输入文件大小和 SHA-256。<br>代码基线　<code>387b8c6d45bed9103f9ba71481c139c766ed2aba</code></div>
+<article id="article"><h1 id="L7">第 3 轮工具链缺陷修复</h1>
+<p id="L9">本专项记录用户提交的《Kiyori 工具链缺陷修复报告（第 3 轮 · 2026-12-15）》在本仓库的源码修复与验证。输入报告只包含黑盒证据与根因假设；本专项以实际源码、回归测试和构建产物为准，不把报告中的定位猜测直接当作结论。</p>
+<h2 id="L11">目标与范围</h2>
+<ul>
+<li id="L13">基线为 <code>main@387b8c6d45bed9103f9ba71481c139c766ed2aba</code>，本轮开始时工作区干净；用户报告 SHA-256 与输入一致。</li>
+<li id="L14">修复 D-01 至 D-09：<code>code_runner</code> 的模拟 DOM、点击契约、内联 Python 工作目录和多语言返回信封；代码搜索与 ZIP 默认过滤；后台拼接截图的提示与 CSS 字段；<code>digest_only</code> 的环境错误文案；终端访问共享工作区仓库时的 Git 所有权门槛。</li>
+<li id="L15">同步受影响的正式契约、脚本开发文档、扩展类型、预置脚本资产与仓库文档目录。</li>
+<li id="L16">不改变产品版本、协议 ID、持久化结构、根 README、终端子模块 gitlink 或既有成功路径的 <code>data</code> 语义；不提交、不推送。</li>
+<li id="L17">报告中的 E-01（<code>pypi.org:443</code> 直连超时）与 E-02（GitHub 匿名 REST 限额）是环境限制，不修改产品源码。</li>
+</ul>
+<h2 id="L19">处理结果</h2>
+<h3 id="L21">code_runner（D-01、D-02、D-07、D-08）</h3>
+<ul>
+<li id="L23">D-01：源码中原本已有 <code>documentElement</code>，实际缺少的是模拟元素上的 <code>dataset</code>。<code>makeElement</code> 现提供普通可写 <code>dataset</code>、<code>classList</code>/<code>className</code>、属性读写、父子节点、常见事件属性等最小 DOM shim；回归执行 <code>document.documentElement.dataset.ready = '1'</code> 后跑完帧且 <code>crashes=[]</code>。</li>
+<li id="L24">D-02：<code>clicks</code> 支持 selector-only、x/y-only 和两者并用；selector-only 按节点直接派发，x/y-only 在 CSS 视口内按最小静态布局 hit-test。事件沿 <code>parentElement</code> 祖先链冒泡，逐级检查 <code>stopPropagation</code>。报告夹具（360×600、底部按钮、第 30 帧点击）三种写法都能观察到「完成 2 / 3」且 <code>firstFrame=30</code>；只点 Canvas 不会误触按钮。非法点击项在终端调用前失败，错误包含 x/y 指引。</li>
+<li id="L25">D-07：<code>run_python</code> 增加可选 <code>cwd</code>，仅接受非空 Linux 绝对路径，拒绝 NUL、换行及 <code>.</code>/<code>..</code> 路径段，并在写入源码或启动解释器前验证目录可进入；默认仍为本次产物根的 <code>code-runner</code>，<code>run_python_file</code> 的 cwd 语义未变。</li>
+<li id="L26">D-08：执行器统一返回 <code>stdout</code>、<code>stderr</code>、<code>exitCode</code> 与 <code>timedOut</code>，并保留原有 <code>data</code>、<code>exit_code</code>、<code>timed_out</code>、<code>phase</code>、<code>script_preview</code> 等字段；新增 <code>durationMs</code>、<code>language</code>。Go/Ruby/Node.js 改用与 Python 相同的双 <code>tee</code> 流捕获并保留失败源码；ES5 返回同形 QuickJS 投影，<code>stderr</code> 承载脚本错误，<code>stdout</code> 保留日志。</li>
+<li id="L27">D-02 仅支持明确的静态 CSS/布局子集（块流、flex row/column、relative/absolute/fixed、transform translate、z-index 等），不是完整浏览器；未知选择器明确失败，复杂页面命中仍需真实浏览器核验。</li>
+</ul>
+<h3 id="L29">搜索与打包（D-03、D-04）</h3>
+<ul>
+<li id="L31">D-03：根 <code>.gitignore</code> 在存在 <code>.git</code> 的仓库中原本已生效；泄漏原因是 <code>hidden(false)</code> 会进入 VCS 隐藏目录而排除表没有 <code>.git</code>。<code>EXCLUDED_DIRECTORIES</code> 现始终剪枝 <code>.git</code>、<code>.hg</code>、<code>.svn</code>；合法隐藏源码（<code>.hidden/</code>、<code>.github/</code>、<code>.env.example</code>）与显式隐藏单文件仍保留。回归覆盖根 <code>.gitignore</code> 排除 <code>artifacts/</code>、<code>*.generated.py</code>。</li>
+<li id="L32">D-04：<code>zip_files</code> 工具入口在初始快照、归档写入和提交前复核中共用默认排除：<code>__pycache__</code>、<code>*.pyc</code>、<code>.git</code>、<code>node_modules</code>、<code>.pytest_cache</code>、<code>.hg</code>、<code>.svn</code>；显式源根保留。排除在目录遍历阶段 <code>SKIP_SUBTREE</code>，被排除目录中的符号链接、数量与变化不进入受管快照。<code>file_info</code>、删除与文件管理器的受管压缩不启用此默认过滤；未新增公开排除参数，因此工具桥不需更改。</li>
+</ul>
+<h3 id="L34">截图与错误文案（D-05、D-06）</h3>
+<ul>
+<li id="L36">D-05 警告：<code>backgroundRenderWarning</code> 现仅在后台锚点、<code>frameCopies==1</code> 且该帧采样为单色时返回；多帧拼接不再对合成图采样，前台捕获也不产生后台警告。采样逻辑抽为纯函数并以 JVM 单测固定单帧/多帧边界。</li>
+<li id="L37">D-05 尺寸：<code>BrowserViewportMetrics.visualWidth/visualHeight</code> 改为 <code>Int?</code>，由 <code>BrowserViewportPolicy.viewportMetrics</code> 共同取整；resize 与 screenshot 共用该 metrics owner，<code>matches()</code> 的 client 容差不变。</li>
+<li id="L38">D-05 与报告验收的差异：报告要求 <code>visualHeightCss=844</code> 与 client 相等，但实测 <code>827.7333×3.75≈3104</code>，正是设备显示高度，而后台锚点 WebView 的高度被请求为 <code>844×3.75=3165</code> px。这是 <code>visualViewport</code> 被宿主可见窗口裁小，不是舍入误差，也不应把实际测量伪造成 <code>844</code>；修复后为真实取整值 <code>390/828</code>，<code>client/inner</code> 仍为 <code>390/844</code>。报告所述警告误报已消除，尺寸字段已整数化，但不采用“强制等于 client”的验收字面值。</li>
+<li id="L39">D-06：<code>read_file</code> 的 <code>digest_only</code> 在显式给出非 Android <code>environment</code> 时返回专用提示 <code>digest_only is only supported for Android (environment=android); remove digest_only or use an Android artifact path.</code>；缺少/重复参数、非法摘要和非规范路径仍走原通用错误，Android 摘要行为不变。</li>
+</ul>
+<h3 id="L41">终端 Git 所有权（D-09）</h3>
+<ul>
+<li id="L43">唯一初始化点放在父仓库 <code>Terminal.createSession</code> 的本地会话初始化命令之前，仅对 <code>TerminalType.LOCAL</code> 生效；SSH 不写本地配置，未改终端子模块。</li>
+<li id="L44">实测 Git 的精确 <code>safe.directory</code> 不覆盖子目录仓库，需子树通配；<code>/sdcard</code> 与 <code>/storage/emulated/0</code> 是两次独立绑定，Git 按访问路径比较。因此仅配置两条精确根及其子树共 4 条：两拼写各自的 <code>/Download/Kiyori/workspace</code> 与 <code>/Download/Kiyori/workspace/*</code>，无全局 <code>*</code>，不放宽到 Download 其它目录。</li>
+<li id="L45">初始化在子 shell 中逐条用 <code>git config --global --get-all safe.directory | grep -Fxq</code> 查重后追加；输出全部抑制、失败不改变原目录初始化或用户命令的退出码，配置未生效时 Git 仍按原错误报告。配置落在 rootfs 的 <code>/root/.gitconfig</code>。初始化文本会进入 PTY 历史/可见屏幕，这是与既有目录初始化相同的边界；修复前已存在的存量会话不会补写。</li>
+</ul>
+<h2 id="L47">验证证据</h2>
+<ul>
+<li id="L49">输入核对：报告文件 <code>33,786 B</code>，SHA-256 <code>3ee7c428729d1dd683733f182e60bfb97201c18b91eea5889b38d53dc9481193</code> 与用户输入一致；起点 <code>main@387b8c6d45bed9103f9ba71481c139c766ed2aba</code>。</li>
+<li id="L50">TypeScript：<code>node node_modules/typescript/bin/tsc -p extensions/tsconfig.json --noEmit --pretty false</code> 通过；生成脚本与 Android assets 逐字节一致（<code>code_runner.js</code> SHA-256 <code>c64e38cbf52f9d5cd5a11e67f80c3b26053551a9bda9c4be6adb64572f5664a7</code>，<code>extended_file_tools.js</code> SHA-256 <code>bb148efe61d6ef9a5ef52161335e9b22167f9ad320ffacebe43ed606d53c5d89</code>）。</li>
+<li id="L51">扩展 Node 回归：<code>ai_tool_feedback.test.mjs</code>、<code>code_runner_runners.test.mjs</code>、<code>terminal_input.test.mjs</code>、<code>builtin_reliability.test.mjs</code> 合计 <code>75</code> 项通过、<code>0</code> 失败（包含 D-01/D-02/D-08 的生产脚本、真实 Node VM ES5、D-09 既有终端测试与资产一致性）。</li>
+<li id="L52">Python PTY：在 <code>KIYORI_PTY_WSL_DISTRO=Ubuntu-26.04</code> 下 <code>code_runner_python.test.mjs</code> <code>18</code> 项通过、<code>0</code> 失败，覆盖真实 Bash PTY/Python、默认与显式 <code>cwd</code>、带空格/单引号目录、提前拒绝非法 cwd、既有流捕获与超时。</li>
+<li id="L53">Rust：<code>cargo test -p kiyori_search --manifest-path crates/kiyori_search/Cargo.toml</code> <code>22</code> 项通过；新增 VCS 剪枝、根 <code>.gitignore</code> 与显式隐藏文件语义；<code>cargo fmt --check</code> 通过。</li>
+<li id="L54">Android JVM：<code>work\r3-jvm-targeted-tests-final.log</code>，8 个测试类合计 <code>76</code> 项通过、<code>0</code> 失败/错误/跳过（<code>BrowserViewportPolicyTest</code> 9、<code>BrowserSurfaceCapturePolicyTest</code> 4、<code>BrowserScreenshotPolicyTest</code> 11、<code>LocalManagedFileActionsTest</code> 25、<code>LocalArchiveExtractionTest</code> 17、<code>ZipFilesToolExclusionsTest</code> 1、<code>ApplyFileOverwriteTest</code> 6、<code>TerminalSharedWorkspaceGitTrustTest</code> 3）。首次组合运行的失败来自并发 Gradle 增量状态、新测试调用未包含内置 <code>zip_files</code> 的分类 API、把 <code>.github</code> 误匹配为 <code>.git</code>、以及 Windows 目录 mtime 延迟；已分别通过串行运行与修正测试夹具排除，非产品行为豁免。</li>
+<li id="L55">D-09 Git 语义：协作者在 WSL Ubuntu 26.04（Git 2.53）用 <code>bubblewrap</code> 将同一目录双绑定为两种路径、以 <code>GIT_TEST_ASSUME_DIFFERENT_OWNER=1</code> 模拟 uid 不匹配：运行生产脚本后 <code>.gitconfig</code> 恰 4 条；两拼写下 workspace 根、<code>workspace/project</code>、<code>workspace/team/service/deep</code> 的 <code>git status</code>/<code>git add -A</code> 成功；<code>Download/Other/repo</code>、<code>workspace-other/repo</code> 仍以 exit 128 dubious ownership 拒绝；重复初始化 4 轮仍 4 条；HOME 不可写或 git 失败时无输出且不改变原命令退出码。</li>
+<li id="L56">Debug 构建：串行 <code>:app:assembleDebug --no-daemon --console=plain</code> 成功（<code>2m 9s</code>，<code>429</code> 个任务，<code>46</code> 执行）；实包 <code>build/android/app/outputs/apk/debug/app-debug.apk</code> 为 <code>572,631,451</code> bytes、SHA-256 <code>4bad42802f936d45ef7381313bc4de1432c1111ccfb15506aeab997bc9c85ec0</code>，<code>com.kiyori / 0.1.0 / 1 / arm64-v8a / native</code>。包内 <code>assets/packages/code_runner.js</code> 与 <code>extended_file_tools.js</code> 字节均与对应 <code>extensions/*.js</code> 一致。</li>
+<li id="L57">实包审计：<code>tools/android/audit_android.py</code>（JDK 27、既有签名锚点）通过，报告 <code>work\r3-apk-audit.json</code>；90 个 native 库、ELF/ZIP 16 KB 对齐、V2 签名与证书 <code>d6c7f39104454f2ce8842d45cc2d1b9247999a87fbbe0e0b69692571dc44fd1e</code>、JNI/运行时合同均通过，<code>deviceVerified=false</code>。首次审计因未指定 JDK 27 报工具链版本不一致，切换环境后通过，未修改工具链或签名配置。</li>
+<li id="L58">文档与门禁：<code>check_documentation.py --base 387b8c6d45bed9103f9ba71481c139c766ed2aba</code> 检查 <code>644</code> 个文件、<code>0</code> 问题；<code>check_formal_readiness.py --repository . --require-main</code> PASS；<code>git diff --check</code> 与 <code>cargo fmt --check</code> 通过。</li>
+</ul>
+<h2 id="L60">验收边界</h2>
+<ul>
+<li id="L62">Android 真机复测保持 <code>verification_pending</code>：共享存储 FUSE/PRoot 的 uid 0 + owner 10216:1023 现场、真实 WebView PixelCopy/后台锚点及 visualViewport 读值、ToolPkg 实际加载新 <code>code_runner</code>/扩展资产、设备上的 Go/Ruby/Node 二进制运行。</li>
+<li id="L63">D-08 的 Go/Ruby/Node 信封由生产 JS 的 PTY mock 覆盖正常、非零、超时、编译失败与 file 变体；本机 WSL 只有 Python，未用真实 Linux Go/Ruby/Node 二进制端到端运行。真实 Python 与 C/C++ 编译器失败路径已在 WSL 回归；Rust 和 Go/Ruby/Node 的真实二进制运行仍不能以 mock 代替 Android proot 现场。</li>
+<li id="L64">D-02 的静态布局无法覆盖真实页面全部 CSS（浮点、完整 grid、inline 换行、复杂 transform/层叠上下文）；真实页面仍需 <code>browser:screenshot</code> 与人工/浏览器交互。</li>
+<li id="L65">D-03 的 <code>require_git(true)</code> 语义保留：没有 <code>.git</code> 标记的普通目录不会因根 <code>.gitignore</code> 启用 Git 忽略；仓库内行为已验证。D-04 的 <code>DebuggerFileSystemTools.zipFiles</code> 独立 Android shell 压缩分支不在普通 <code>zip_files</code> 工具入口内；其委托分支继承修正。</li>
+<li id="L66">本轮不操作设备、远端 CI、生产服务、版本号或已发布附件；未提交、未推送。</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20261215-tools-review">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

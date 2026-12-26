@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>上游与市场兼容审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260914-market">资料目录</a><a href="../07-专项问题调查/2026-09-14_上游与市场兼容审计/01_upstream_and_market_audit.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260914-market" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L3">版本边界</a><a href="#L10">市场证据</a><a href="#L20">结论</a></nav></aside>
+<main>
+<div class="meta"><span>专项问题调查</span><time>2026-09-14</time><span>上游与插件市场兼容审计</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L3">版本边界</a><a href="#L10">市场证据</a><a href="#L20">结论</a></nav></details>
+<div class="note">原文无观察日期，按本仓该文件的 Git 首次纳入日期归档。基线来自同专项索引。<br>代码基线　<code>a7e6d0e5</code></div>
+<article id="article"><h1 id="L1">上游与市场兼容审计</h1>
+<h2 id="L3">版本边界</h2>
+<ul>
+<li id="L5"><code>1.12.0+8</code>：<code>3f14605799bedbb79eeb11a31ecca95eff03c7cc</code></li>
+<li id="L6"><code>1.12.0+9</code>：<code>4bf0138b8ce8fa7e635f5dd7273fbe78a6fe1355</code></li>
+<li id="L7"><code>+9</code> 后角色卡发送修复：<code>fe0c8767e06ee57ffe72367ee65a559e34c93d1b</code></li>
+<li id="L8">当前审计上游：<code>93a28251f573227b8fc4ae536b4020deb1cb18e5</code></li>
+</ul>
+<h2 id="L10">市场证据</h2>
+<p id="L12">对 <code>https://static.operit.app/market/v2/lists/all/updated/</code> 的 13 个分页进行只读解析，
+共读取 <code>1257</code> 项。19 个最新 ToolPkg 声明 <code>minAppVer=1.12.0+9</code>，覆盖聊天消息 Hook、
+聊天输入 Hook、Prompt Hook、Compose DSL 路由、桌面组件、资源读取、IPC，以及
+<code>Tools.Chat / Files / Memory / Net / SoftwareSettings / System</code>。</p>
+<p id="L17">所有 19 个最新发布资产均下载到内存并按市场 SHA-256 校验通过。审计不安装或执行第三方包，
+只读取清单、源码文本和注册入口。</p>
+<h2 id="L20">结论</h2>
+<p id="L22">Kiyori 不能只把兼容版本字符串改成 <code>+9</code>。必须先补齐缺失的公共接口、Hook 生命周期和
+与这些接口直接相关的 AI 对话状态链，再更新市场兼容基线。</p>
+<p id="L25">[DONE]</p>
+</article>
+<footer><a href="../index.html#library?open=20260914-market">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

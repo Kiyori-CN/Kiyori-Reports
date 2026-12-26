@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "id": "20261218-full",
+  "date": "2026-12-18",
+  "category": "01",
+  "folder": "全产品只读审查",
+  "title": "全产品只读审查",
+  "summary": "从对话、计划和子智能体，到文件移动、备份恢复与题库。含八组优先事项、分项验收方案和合成验证。",
+  "tags": [
+    "Android",
+    "对话",
+    "文件管理",
+    "数据恢复",
+    "题库",
+    "包体"
+  ],
+  "kind": "审查报告",
+  "source": "Codex/2026-12-18/Kiyori-review-20261218",
+  "sourceHead": "",
+  "baseline": "4ea5240df17ce0beffa384f9dd7a6cbbdc6aee17",
+  "note": "14 份专项另附一份汇总。APK 样本与源码基线独立，未进行设备验收。",
+  "links": [
+    "20261211-perf",
+    "20261211-enterprise",
+    "20261217-subagents"
+  ],
+  "documents": [
+    {
+      "path": "00-Overview.md",
+      "title": "本轮汇总与八组优先事项"
+    },
+    {
+      "path": "01-APK.md",
+      "title": "安装包从哪里长出来"
+    },
+    {
+      "path": "02-Plan.md",
+      "title": "计划、澄清与开始实施"
+    },
+    {
+      "path": "03-Chat.md",
+      "title": "对话草稿、发送队列和历史"
+    },
+    {
+      "path": "04-Group.md",
+      "title": "群聊编排、跨窗口并发与工具进度"
+    },
+    {
+      "path": "05-External.md",
+      "title": "聊天工具、外部调用和 Agent 收到的结果"
+    },
+    {
+      "path": "06-Web.md",
+      "title": "网页聊天的输入、排队和历史阅读"
+    },
+    {
+      "path": "07-WebBridge.md",
+      "title": "网页聊天与 Android 之间的状态、附件和终态"
+    },
+    {
+      "path": "08-Subagents.md",
+      "title": "子智能体的结果归属、历史与预算"
+    },
+    {
+      "path": "09-AgentUX.md",
+      "title": "子智能体的中止、授权与运行反馈"
+    },
+    {
+      "path": "10-Transfers.md",
+      "title": "文件移动、冲突处理与结果可恢复性"
+    },
+    {
+      "path": "11-Archives.md",
+      "title": "压缩包预览、编辑副本与解压事务"
+    },
+    {
+      "path": "12-Database.md",
+      "title": "数据库备份的可恢复性与维护状态"
+    },
+    {
+      "path": "13-Snapshots.md",
+      "title": "应用文件快照、数据范围和多库一致性"
+    },
+    {
+      "path": "14-Bank.md",
+      "title": "换题库后，原来的笔记、试卷与学习记录还在原处吗"
+    }
+  ],
+  "entry": "overview.html",
+  "bundle": "Kiyori-review-20261218.zip",
+  "parser": "product-v1",
+  "expected": 172,
+  "files": {
+    "00-Overview.md": {
+      "bytes": 11665,
+      "sha256": "f1c68d64f9100161d987818306994e6e21f189f09eb38284bcd75db9c7ccc9cc"
+    },
+    "01-APK.md": {
+      "bytes": 15599,
+      "sha256": "b1bfae9c82574098d9ae453276655ad27024d723ee205f9937e76a20dbca872d"
+    },
+    "02-Plan.md": {
+      "bytes": 19836,
+      "sha256": "33df2a0e41055e50b459943d8af24f8cb98209a592da48ef23edb1b9f4d81bdb"
+    },
+    "03-Chat.md": {
+      "bytes": 24407,
+      "sha256": "fc7e6ef6118144887fb5bf2703615d2e40bb736500fc0e4c6b679786b46c1447"
+    },
+    "04-Group.md": {
+      "bytes": 20167,
+      "sha256": "b4beb9b8e3fea56a6d4d77e0ee917323831b9c15219eb0507520d48169fdafa2"
+    },
+    "05-External.md": {
+      "bytes": 20617,
+      "sha256": "d3b6084ffb1722fe84e8245e7ba30ad4bf7e96a130d4ed275c1dd4f1109c75b3"
+    },
+    "06-Web.md": {
+      "bytes": 23382,
+      "sha256": "ccc77cafb17476c0e7b2004a053bfd9fef945f4f2f8bbe7ed612652a5f51a107"
+    },
+    "07-WebBridge.md": {
+      "bytes": 20045,
+      "sha256": "e3d9ab48fd6a95f544832eae991a745844646ea3ce16a4805066b528a0c6c1e4"
+    },
+    "08-Subagents.md": {
+      "bytes": 21747,
+      "sha256": "d995f8d881e8f22530cd52a375d2e1250cc8a9ace81dd28338cf8aed7f8dcfb0"
+    },
+    "09-AgentUX.md": {
+      "bytes": 23136,
+      "sha256": "664c8db61d6012afba6b15cad7520989ea2f31ccd8afe8edfccd2311e87db395"
+    },
+    "10-Transfers.md": {
+      "bytes": 25510,
+      "sha256": "104e4cb38b3f2881295650d24d32676f1fdee6005d4885542277dc1245c29b3c"
+    },
+    "11-Archives.md": {
+      "bytes": 23504,
+      "sha256": "8f4c89fce656d0aa622491b786f28f9a9967bd4e82d936479fc0d4012b3be144"
+    },
+    "12-Database.md": {
+      "bytes": 23426,
+      "sha256": "b90b00598dcf249f21ee5039f8aac0df8369d1d033ec37dd90015664338497d5"
+    },
+    "13-Snapshots.md": {
+      "bytes": 22596,
+      "sha256": "168e5fb0670993430a39697ec8af2858b3d460d0381524914be2f5d5f1d7a54b"
+    },
+    "14-Bank.md": {
+      "bytes": 32407,
+      "sha256": "5e954b32a3287535b6691c332890341752652408d56501c68f0c93929a0b2f51"
+    },
+    "Kiyori-review-20261218.zip": {
+      "bytes": 660798,
+      "sha256": "190dee6f1eac70a87f52d8bf326a52ccb8a8dbfdaffc39de1a35a0fe87a49198"
+    },
+    "evidence/apk.json": {
+      "bytes": 255579,
+      "sha256": "f03f20514c763117bfb74e88b61d5c03af05c710d1ff03917ec6c1efea746359"
+    },
+    "evidence/apk_compare.json": {
+      "bytes": 14123,
+      "sha256": "a6573bb582dc0d84a5f2ac738c9507f31322045f856925914f1e5571ea047d20"
+    },
+    "evidence/apk_compare.py": {
+      "bytes": 1632,
+      "sha256": "92e821ed342c0345d725aea0749812a1973fa028abd57224d1fb71139ebd9697"
+    },
+    "evidence/apk_facts.py": {
+      "bytes": 6162,
+      "sha256": "9d12713c3d00bbf57f2ce4c6615755811edd8f38309ee08aa103443f2b16d982"
+    },
+    "evidence/backup_policy_cases.json": {
+      "bytes": 2864,
+      "sha256": "8c9942f7e3fab564f00a41d7599a176fb7589d254d8a05dca7de6666b086b617"
+    },
+    "evidence/backup_policy_cases.py": {
+      "bytes": 1742,
+      "sha256": "3d2a17f16221c6943404834716a449f0f0e892f4c08916f4359d5858244d5f82"
+    },
+    "evidence/build_index.py": {
+      "bytes": 8564,
+      "sha256": "45746e59b41e49c08f778df16d73080e668f5c71ad644a01ed4dda8aac5a0c9d"
+    },
+    "evidence/check_index.cjs": {
+      "bytes": 3170,
+      "sha256": "f086f765a977aae86a51bc6b341ce1c4aea95f4cdffa416a0f8a32a6064b046f"
+    },
+    "evidence/dex_detail.json": {
+      "bytes": 379329,
+      "sha256": "7861acdb1bca611244023d4ce4ff3fadc4da6a29261338de9f638103b7fea576"
+    },
+    "evidence/groups.json": {
+      "bytes": 3451,
+      "sha256": "610c5a4f9f0d878836d26903362cbd2328130e46f157669fd1c807d54a1fff50"
+    },
+    "evidence/index-template.html": {
+      "bytes": 18030,
+      "sha256": "f004ebdef17ded7315e242bbaa93c1c58d8d90cc9ea00a9d7f3e10ad7aeeac21"
+    },
+    "evidence/questionbank_cases.json": {
+      "bytes": 794,
+      "sha256": "6837ca7f60d7cde630be7b673cf01680851fb76389badfffa5180907c1ea333f"
+    },
+    "evidence/questionbank_cases.py": {
+      "bytes": 2824,
+      "sha256": "34b062baf3a2c21dbc70f7a376379a66788bf710d56784c26542f690ce5b42a7"
+    },
+    "evidence/questionbank_merge.json": {
+      "bytes": 1643,
+      "sha256": "37492144b05eb21ba094931038ff1893a64d57237294d4925cd73b03c89e4590"
+    },
+    "evidence/questionbank_merge.py": {
+      "bytes": 4233,
+      "sha256": "6f8e634441a1706f83ba228e9d0045d8c2cd2f10fed4403b722b9a3503c39e32"
+    },
+    "evidence/source.py": {
+      "bytes": 2770,
+      "sha256": "91282e2df5fb94973c73334ad395766d563e67e5e05d6d76a089f39a8b063279"
+    },
+    "evidence/source_index.json": {
+      "bytes": 57263,
+      "sha256": "26df0c0d4ee4ce3c6f5ab7c3147ea9d167891fd4b4e4d128b5e2a18cf3ca6183"
+    },
+    "evidence/transfer_cases.json": {
+      "bytes": 4001,
+      "sha256": "38f751c033b19c7c35d92dc25c34b99a228a844db68f91a87e1b7265afe4aaec"
+    },
+    "evidence/transfer_cases.py": {
+      "bytes": 2992,
+      "sha256": "0b5cace78adfa5901ff0abdcbff1803e87ba6e8131a92cf0a06a2ff1c1721a86"
+    },
+    "evidence/web_cases.json": {
+      "bytes": 2005,
+      "sha256": "f3584a4f6360cc63e58e7925914f059499f242e06c60b07e631c8506851e07f4"
+    },
+    "evidence/web_cases.py": {
+      "bytes": 2126,
+      "sha256": "bfa1eeebba5f5e0f0fb148438af4bd170368109c2eeb4d89f002358eecc70e25"
+    },
+    "index.html": {
+      "bytes": 499489,
+      "sha256": "7b0f95062010b26c3a54fc3200cae1112e67ac96aec895f573dafd0b517e65d0"
+    },
+    "issues.csv": {
+      "bytes": 292145,
+      "sha256": "079c40554f87da554b26337d19a0ea8eb67b0fab43c5a534ad661f603c66c495"
+    },
+    "issues.json": {
+      "bytes": 400152,
+      "sha256": "2ca4aa64abfb05d3685963ca3c155e6be9ad55e3e1ab5da1f48b4ba8bfd68418"
+    },
+    "overview.html": {
+      "bytes": 25859,
+      "sha256": "615936ddd217e4d53493f4485e095c63ff38b8f73da9618a2d5bc8d2a7d84d5d"
+    }
+  }
+}

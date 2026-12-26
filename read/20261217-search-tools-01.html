@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>五个联网搜索工具质量评估 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261217-search-tools">资料目录</a><a href="../09-技术调研与竞品分析/2026-12-17_联网搜索工具质量评估/搜索工具质量评估_2026-12-17.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261217-search-tools" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L7">1. Key 与可用性</a><a href="#L17">2. 评分（10 分制，基于本轮 3 类查询）</a><a href="#L29">3. 三组探针查询的实测记录</a><a href="#L58">4. 各工具画像</a><a href="#L80">5. 使用建议</a><h3>同批资料</h3><a href="../read/20261217-search-tools-01.html" aria-current="page">五个联网搜索工具质量评估</a><a href="../read/20261217-search-tools-02.html">OpenAI Web Search 单独测试</a></nav></aside>
+<main>
+<div class="meta"><span>技术调研与竞品分析</span><time>2026-12-17</time><span>联网搜索工具横向评估与 OpenAI 单测　/　01 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L7">1. Key 与可用性</a><a href="#L17">2. 评分（10 分制，基于本轮 3 类查询）</a><a href="#L29">3. 三组探针查询的实测记录</a><a href="#L58">4. 各工具画像</a><a href="#L80">5. 使用建议</a><h3>同批资料</h3><a href="../read/20261217-search-tools-01.html" aria-current="page">五个联网搜索工具质量评估</a><a href="../read/20261217-search-tools-02.html">OpenAI Web Search 单独测试</a></nav></details>
+<div class="note">原作者在同一时段完成，观察与评分仅对应当时样本。报告中的时事类答案未重新核验。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">五个联网搜索工具质量评估</h1>
+<ul>
+<li id="L3">测试时间：2026-12-17 20:37–20:40（本地）</li>
+<li id="L4">测试方式：同一批查询分别打给 5 家服务，固定 count=3，记录延迟、来源、事实一致性</li>
+<li id="L5">环境：Android 端 Kiyori，5 个包均已激活；全部请求 HTTP 200，无鉴权/限流错误</li>
+</ul>
+<h2 id="L7">1. Key 与可用性</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L9">
+<th>服务</th>
+<th>Key 数</th>
+<th>健康检查</th>
+<th>实测延迟</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L11">
+<td>Brave</td>
+<td>4（search/answers/suggest/spellcheck 各 1）</td>
+<td>4/4 通过</td>
+<td>接口未回传耗时</td>
+<td><code>test_keys</code> 分组全绿</td>
+</tr>
+<tr id="L12">
+<td>DeepSeek</td>
+<td>1（未提供多 key 检查）</td>
+<td>—</td>
+<td>358–410 ms</td>
+<td>最快最稳</td>
+</tr>
+<tr id="L13">
+<td>SerpApi</td>
+<td>4</td>
+<td>4/4 通过</td>
+<td>约 0.21–0.85 s（Google 侧 time taken）</td>
+<td>引擎可换 google/bing/baidu/scholar</td>
+</tr>
+<tr id="L14">
+<td>Tavily</td>
+<td>15</td>
+<td>15/15 通过</td>
+<td>0.47 / 1.24 / 1.63 s</td>
+<td>Key 池最大，抖动也最大</td>
+</tr>
+<tr id="L15">
+<td>智谱</td>
+<td>1</td>
+<td>1/1 通过</td>
+<td>约 1.0–1.2 s</td>
+<td>单 Key，单点风险</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L17">2. 评分（10 分制，基于本轮 3 类查询）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L19">
+<th>工具</th>
+<th>相关性</th>
+<th>权威性</th>
+<th>时效性</th>
+<th>内容深度</th>
+<th>输出易用</th>
+<th>综合</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L21">
+<td>SerpApi (Google)</td>
+<td>9.0</td>
+<td>9.5</td>
+<td>8.5</td>
+<td>7.5</td>
+<td>6.0</td>
+<td><strong>9.0</strong></td>
+</tr>
+<tr id="L22">
+<td>Brave</td>
+<td>9.0</td>
+<td>8.5</td>
+<td>9.0</td>
+<td>8.0</td>
+<td>7.0</td>
+<td><strong>8.8</strong></td>
+</tr>
+<tr id="L23">
+<td>DeepSeek</td>
+<td>8.5</td>
+<td>8.5</td>
+<td>9.0</td>
+<td>8.5</td>
+<td>9.5</td>
+<td><strong>8.6</strong></td>
+</tr>
+<tr id="L24">
+<td>Tavily</td>
+<td>7.0</td>
+<td>6.0</td>
+<td>5.5</td>
+<td>8.5</td>
+<td>8.5</td>
+<td><strong>7.2</strong></td>
+</tr>
+<tr id="L25">
+<td>智谱 search_pro_quark</td>
+<td>8.0</td>
+<td>6.5</td>
+<td>8.0</td>
+<td>6.0</td>
+<td>8.0</td>
+<td>7.0</td>
+</tr>
+<tr id="L26">
+<td>智谱 search_std</td>
+<td>6.0</td>
+<td>5.0</td>
+<td>4.5</td>
+<td>6.0</td>
+<td>8.0</td>
+<td>5.5</td>
+</tr>
+<tr id="L27">
+<td>智谱 search_pro</td>
+<td>5.0</td>
+<td>4.0</td>
+<td>3.5</td>
+<td>6.0</td>
+<td>8.0</td>
+<td>4.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L29">3. 三组探针查询的实测记录</h2>
+<h3 id="L31">Q1 时效型：<code>2026年12月17日 A股 收盘 上证指数</code></h3>
+<p id="L32">事实基准（多家一致）：上证 3616.04（-0.17%）、深成指 10813.23（+0.07%）、创业板 2366.47（+0.31%）、成交 1.36 万亿。</p>
+<ul>
+<li id="L34"><strong>Brave</strong>：21财经（5 小时前，3626/3616.04 正确）+ 多家一致；附带 FAQ 卡片（来源 investing.com，区间数值与收盘快讯对不上，需以主结果为准）。✅</li>
+<li id="L35"><strong>DeepSeek</strong>：经济日报 / 上海证券报 / 中国经济网 三条全对，带 1000 字左右 summary 与 authority=4。✅</li>
+<li id="L36"><strong>SerpApi</strong>：organic 混入 investing.com、上交所、雪球（含 09-16 的旧页），时效筛选弱；AI Overview 为空。⚠️</li>
+<li id="L37"><strong>Tavily</strong>：#1 中国经济网正确；#2 金投网称「上证收报 3870.28（+1.19%）」与其他来源全面矛盾；#3 moomoo 为午盘 3831.43。无日期字段可用。❌</li>
+<li id="L38"><strong>智谱 search_std</strong>：#1 枣庄万达抽奖公告（无关）、#2 东方财富 2024-12-17 旧文（上证 3361）、#3 微信公号收评正确。❌</li>
+</ul>
+<h3 id="L40">Q2 长尾技术：<code>StreamDLM diffusion language model streaming video understanding</code></h3>
+<ul>
+<li id="L41"><strong>Brave</strong>：arXiv 2611.38688 排第 1，4 条 extra_snippets（摘要、v1/v4 版本、作者）；但顶部视频模块被「StreamDiffusion / TouchDesigner」污染 4 条完全无关结果。⚠️</li>
+<li id="L42"><strong>DeepSeek</strong>：三篇中文报道（科创中心、央广网、腾讯新闻）内容准确，但都不是一手论文。⚠️</li>
+<li id="L43"><strong>SerpApi</strong>：arXiv #1、百度百科、themoonlight 论文解读、AI Weekly，共 9 条，来源最全。✅</li>
+<li id="L44"><strong>Tavily</strong>：无 arXiv；只有 aiboss88、ai-all.info、Threads 帖，且 ai-all.info 把时间写成「end of 2025」。❌</li>
+<li id="L45"><strong>智谱 search_std</strong>：搜狐 ×2 + ai-bot.cn，相关但全是二手转述。⚠️</li>
+</ul>
+<h3 id="L47">Q3 事实型：<code>2026年世界杯冠军</code></h3>
+<p id="L48">事实基准：西班牙 1–0 阿根廷（加时），费兰·托雷斯第 106 分钟进球，西班牙队史第 2 冠。</p>
+<ul>
+<li id="L50"><strong>Brave</strong>：infobox 实体卡直接给出「西班牙 1–0 阿根廷」，加 Wikipedia 与 VOA 结果。✅ 最快拿到确定答案。</li>
+<li id="L51"><strong>DeepSeek</strong>：FIFA 官网三条（英/西/镜像），权威但重复、非中文。✅</li>
+<li id="L52"><strong>SerpApi</strong>：olympics.com、Wikipedia ×2、VOA 共 8 条 + AI Overview。✅</li>
+<li id="L53"><strong>Tavily</strong>：<code>include_answer=true</code> 返回正确的合成答案；结果源为台湾球迷站与懂球帝（正确但权威性一般）。✅/⚠️</li>
+<li id="L54"><strong>智谱 search_std</strong>：赛前预测（06-12）＋一篇编造「巴西 3–1 法国、内马尔进球」的聚合稿（07-05，早于决赛）＋一条正确微信文。❌</li>
+<li id="L55"><strong>智谱 search_pro</strong>：三条全是 5 月赛前预测，其中一条称「阿根廷决赛击败德国」——纯编造。❌</li>
+<li id="L56"><strong>智谱 search_pro_quark</strong>：三条全部正确（赛程数据中心、今日头条、中公教育）。✅</li>
+</ul>
+<h2 id="L58">4. 各工具画像</h2>
+<h3 id="L60">SerpApi — 最准最全，但最「重」</h3>
+<ul>
+<li id="L61">优点：结果最接近原生 Google；实体/权威站点命中率最高；自带 AI Overview、相关搜索、相关提问；引擎可切 bing/baidu/google_scholar 等。</li>
+<li id="L62">缺点：单次响应 50–57 KB（大量 ai_overview 与埋点链接），必须落盘再解析；organic 里的行情页/旧页仍混杂；两次调用分别消耗 keyIndex 2/3/4/1，多 key 轮询。</li>
+</ul>
+<h3 id="L64">Brave — 综合最好用的「搜索 + 富结果」</h3>
+<ul>
+<li id="L65">优点：infobox/FAQ/extra_snippets 让直接答案几乎零成本拿到；一手来源（arXiv、Wikipedia、FIFA）命中好；中文时效能到「5 小时前」。</li>
+<li id="L66">缺点：payload 大、噪声多（视频模块最容易跑偏）；不回报耗时；富卡片数据（investing.com）可能与快讯不一致。</li>
+</ul>
+<h3 id="L68">DeepSeek — 中文资讯的「干净管道」</h3>
+<ul>
+<li id="L69">优点：0.36–0.41 s，最快；结果条数少但条条能用；政府/官媒/交易所站点偏好明显；summary 长，几乎可直接引用；JSON 最省 token。</li>
+<li id="L70">缺点：英文查询仍回中文报道，抓不到 arXiv 这类一手源；三条结果可能同源（都是 FIFA）多样性差；没有 AI Overview / 直接答案。</li>
+</ul>
+<h3 id="L72">Tavily — RAG 友好，选源最不稳</h3>
+<ul>
+<li id="L73">优点：直接回正文片段；<code>include_answer</code> 的合成答案质量不错；extract/crawl/map/research 一套齐全；15 个 Key 兜底。</li>
+<li id="L74">缺点：不按权威性排序，常给聚合站/自媒体；无可靠发布日期；实测出现互相矛盾的行情数字（3870 vs 3616）；延迟抖动 0.5–1.6 s。</li>
+</ul>
+<h3 id="L76">智谱 — 引擎差异极大，需挑引擎 + 人工核验</h3>
+<ul>
+<li id="L77">优点：意图识别、媒体名与 publish_date 结构清晰、中文覆盖广、约 1 s。</li>
+<li id="L78">缺点：同一问题三个引擎三种答案；<code>search_std</code>/<code>search_pro</code> 会把赛前预测甚至 AI 编造稿排在正确结果前面，且排序偏旧（日期升序感明显）；只有 <code>search_pro_quark</code> 稳定可用。仅 1 个 Key。</li>
+</ul>
+<h2 id="L80">5. 使用建议</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L82">
+<th>场景</th>
+<th>首选</th>
+<th>备选</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L84">
+<td>事实/实体类，要一个确定答案</td>
+<td>Brave（infobox）或 SerpApi</td>
+<td>DeepSeek</td>
+</tr>
+<tr id="L85">
+<td>中文新闻、当日时效</td>
+<td>DeepSeek</td>
+<td>Brave</td>
+</tr>
+<tr id="L86">
+<td>学术/英文一手来源</td>
+<td>SerpApi(google / google_scholar)</td>
+<td>Brave</td>
+</tr>
+<tr id="L87">
+<td>需要网页正文喂给模型</td>
+<td>Tavily(extract)</td>
+<td>DeepSeek summary</td>
+</tr>
+<tr id="L88">
+<td>成本敏感、可容忍核验</td>
+<td>智谱 search_pro_quark</td>
+<td>Tavily</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L90"><strong>组合策略</strong>：SerpApi 或 Brave 做主检索 → DeepSeek 补中文时效 → Tavily 抓正文 → 交叉验证。智谱建议只用 quark 引擎，且不作为事实判定的唯一依据。</p>
+</article>
+<footer><a href="../index.html#library?open=20261217-search-tools">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

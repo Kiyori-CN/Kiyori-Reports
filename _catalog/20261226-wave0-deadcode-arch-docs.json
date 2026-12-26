@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "20261226-wave0-deadcode-arch-docs",
+  "date": "2026-12-26",
+  "category": "04",
+  "folder": "wave0-deadcode-arch-docs",
+  "title": "Route 4｜Kiyori 依赖边界、代码清理与 Markdown 治理审计",
+  "summary": "同一干净提交实测架构检查失败 728 条，任务对照数 642 少计 86 条，缺少旧明细，不能推断新增回归。618 条直接依赖中天气、设置组件、聊天组件、app.ai 目标合计 478 条。另有 44 条旧边计数和 66 条其他契约诊断。识别 3 个可单独移除的私有函数与 1 个空占位，保护动态入口。8,508 份 Kotlin/Java 中 389 份超过千行。文档门禁仅报完整目录缺一行，另有 Room、模块表与脚本指引漂移。优先隔离日志暴露风险，按 Wave 3/4 分批验证。",
+  "kind": "审查报告",
+  "source": "Agent/Codex",
+  "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+  "note": "架构评审 · Codex · 结论以观察时的基线和证据为准。",
+  "tags": [
+    "架构评审",
+    "Route 4",
+    "Wave 0",
+    "Wave 3",
+    "Wave 4",
+    "architecture",
+    "deadcode",
+    "documentation",
+    "Kotlin"
+  ],
+  "links": [],
+  "parser": "review-v1",
+  "expected": 17,
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "Route 4｜Kiyori 依赖边界、代码清理与 Markdown 治理审计",
+      "origin": "generated",
+      "source": "report.json"
+    }
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 189126,
+      "sha256": "04aaf00b56a6ea0d3e07c60c0a90408c74ef215ba2ae94c89e4399a6517b8f06"
+    },
+    "report.md": {
+      "bytes": 155982,
+      "sha256": "9dcc5b97db6c5eb12163f338ae4f8932f98fc69b3faaa5899079feae1c31f3b4"
+    }
+  }
+}

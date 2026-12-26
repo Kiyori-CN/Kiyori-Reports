@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "20261217-subagent-system",
+  "date": "2026-12-17",
+  "category": "06",
+  "folder": "子智能体系统测试",
+  "title": "子智能体系统测试与 19 项观察",
+  "summary": "黑盒操作、覆盖矩阵、参数、权限、续聊与预算，保留 B1 至 B19 的原始分级。",
+  "tags": [
+    "子智能体",
+    "权限",
+    "续聊",
+    "预算",
+    "子代理"
+  ],
+  "kind": "验收记录",
+  "source": "HONOR Share/2026-12-17",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "与分轮任务书独立。编号代表原作者的观察，按对应版本复核。",
+  "links": [
+    "20261217-subagent-tests",
+    "20261216-agent-observations"
+  ],
+  "documents": [
+    {
+      "path": "子智能体系统测试报告_20261217.md",
+      "title": "子智能体系统测试报告"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "numbered-tests",
+  "expected": 19,
+  "files": {
+    "子智能体系统测试报告_20261217.md": {
+      "bytes": 20709,
+      "sha256": "57965397b73c15d4ac3c347f4156c391ca64c88e21626404740a5ac6c306fe44"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "old_sha256": "598dd83f9629d6bfb519baffdd3b62d2bd2fcbe80e242f03b8a7275b9ffc7dd5",
+  "current_sha256": "999101af28ade9474a32a97c002857df303c64f440a7e5fee1a5d6badbf51548",
+  "old_size": 701870924,
+  "current_size": 701870924,
+  "added": [],
+  "removed": [],
+  "entry_size_method_changes": [
+    [
+      "classes24.dex",
+      {
+        "name": "classes24.dex",
+        "compressed": 2019817,
+        "raw": 5431172,
+        "method": 8
+      },
+      {
+        "raw": 6065044,
+        "compressed": 2281063,
+        "method": 8
+      }
+    ],
+    [
+      "classes22.dex",
+      {
+        "name": "classes22.dex",
+        "compressed": 3175118,
+        "raw": 8573868,
+        "method": 8
+      },
+      {
+        "raw": 8742952,
+        "compressed": 3244354,
+        "method": 8
+      }
+    ]
+  ]
+}

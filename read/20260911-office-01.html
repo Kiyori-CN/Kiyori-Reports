@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>9 月 10 日 · 办公工具逐包自测 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260911-office">资料目录</a><a href="../index.html#issues?batch=20260911-office">本批清单 ↗</a><a href="../08-测试与验收/2026-09-11_办公套件测评与回归/01-工具自测/pasted-text.txt" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260911-office" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L47">办公套件全面测试报告</a><a href="#L51">一、环境探测（office_env_check）</a><a href="#L62">二、office 主包（10 项）</a><a href="#L81">三、docx 包（10/10 全通过）</a><a href="#L97">四、xlsx 包（8/8 全通过）</a><a href="#L109">五、pptx 包（8/8 全通过）</a><a href="#L122">六、pdf 包（13/14 通过）</a><a href="#L141">⚠️ 发现的问题：pdf_extract(mode=&quot;tables&quot;) 省略 range 时崩溃</a><a href="#L159">七、能力边界（已验证的限制）</a><a href="#L164">4. 不支持原生批注/修订、组合图表、数据透视编辑。</a><a href="#L167">八、交付物</a><h3>同批资料</h3><a href="../read/20260911-office-01.html" aria-current="page">9 月 10 日 · 办公工具逐包自测</a><a href="../read/20260911-office-02.html">9 月 11 日 · Kiyori 办公套件全面测评</a><a href="../read/20260911-office-03.html">9 月 11 日 · 办公套件修复回归</a></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-09-10</time><span>办公套件测评与修复回归　/　01 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L47">办公套件全面测试报告</a><a href="#L51">一、环境探测（office_env_check）</a><a href="#L62">二、office 主包（10 项）</a><a href="#L81">三、docx 包（10/10 全通过）</a><a href="#L97">四、xlsx 包（8/8 全通过）</a><a href="#L109">五、pptx 包（8/8 全通过）</a><a href="#L122">六、pdf 包（13/14 通过）</a><a href="#L141">⚠️ 发现的问题：pdf_extract(mode=&quot;tables&quot;) 省略 range 时崩溃</a><a href="#L159">七、能力边界（已验证的限制）</a><a href="#L164">4. 不支持原生批注/修订、组合图表、数据透视编辑。</a><a href="#L167">八、交付物</a><h3>同批资料</h3><a href="../read/20260911-office-01.html" aria-current="page">9 月 10 日 · 办公工具逐包自测</a><a href="../read/20260911-office-02.html">9 月 11 日 · Kiyori 办公套件全面测评</a><a href="../read/20260911-office-03.html">9 月 11 日 · 办公套件修复回归</a></nav></details>
+<div class="note">三份不同文稿。复测中的 D 编号沿用其引用的首轮清单，没有假设同批其他两篇就是该基线。N4 记录未覆盖范围。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><div class="literal"><h1>9 月 10 日 · 办公工具逐包自测</h1>
+<p id="L1">我来全面测试办公套件。先激活相关包并探测环境。</p>
+<p id="L3">五个包都已激活。先读内置指引并做环境探测。</p>
+<p id="L5">环境良好（Tier1-3 全就绪，仅 Tier4 OCR/TeX 缺失）。接着读四个格式的指引并初始化工作区。</p>
+<p id="L7">环境完备。现在初始化测试工作区，并开始 DOCX 测试。</p>
+<p id="L9">工作区已就绪。现在并行创建四种格式的基础文档。</p>
+<p id="L11">四种格式创建成功。现在读取结构（outline/info）验证读取能力。</p>
+<p id="L13">读取全部正常。现在做校验、公式重算和预览。</p>
+<p id="L15">校验全通过、公式重算 0 错误。查看预览图确认中文渲染。</p>
+<p id="L17">预览产物需落在 Android 才能查看。重新渲染到 Android。</p>
+<p id="L19">中文渲染、图表、页码、公式计算全部正确。现在测试 DOCX 编辑链。</p>
+<p id="L21">DOCX 编辑链全部成功。继续模板填充、合并、媒体导出与 diff。</p>
+<p id="L23">DOCX 全部通过（含严格模式报错）。现在测试 XLSX 格式化、工作表、表格、图表。</p>
+<p id="L25">XLSX 功能全部成功。重算图表文件并测试工作表重命名。</p>
+<p id="L27">strict 校验正确拦截了未重算的 xlsx（符合预期）。现在验证重算产物并开始 PPTX 测试。</p>
+<p id="L29">PPTX 媒体插入因图片纵向超出页面被正确拦截（E_INPUT_SCHEMA）。调整尺寸重试，并继续其他 PPTX 操作。</p>
+<p id="L31">PPTX 全部通过。现在创建多页 PDF 并测试 PDF 各类操作。</p>
+<p id="L33">多页文档仍为 1 页（reportlab 排版紧凑），改用合并来构造多页文件，同时测试解密与错误拦截。</p>
+<p id="L35">PDF 错误拦截全部正确。继续测试拆分、重排、删除页与格式转换。</p>
+<p id="L37">页级操作与转换全部成功。现在测试统一读取器（office_read）与 Pandoc 引擎。</p>
+<p id="L39">office_read 对四种格式均正常。测试 Pandoc 引擎与更多文本格式。</p>
+<p id="L41">现在把产物交付到 Android 并打包，同时测试工作区清理。</p>
+<p id="L43">交付完成。最后补测剩余的工作表复制/删除、幻灯片删除/重排、PDF 表格提取。pdf_extract 的 tables 模式报错了，需要进一步定位。换一个含真实表格的 PDF 再试。mode=tables 稳定复现失败。用 code_runner 直接验证 pdfplumber 本身是否正常，以定位是环境还是封装问题。</p>
+<p id="L45">有进展：指定 range 后 tables 模式就成功了。验证一下是不是“省略 range 就崩”的规律。</p>
+<h2 id="L47">办公套件全面测试报告</h2>
+<p id="L49">测试时间：2026-09-10 ｜ 测试环境：Linux (Ubuntu proot) + Android 交付目录</p>
+<h2 id="L51">一、环境探测（office_env_check）</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L53"><td>层级</td><td>组件</td><td>状态</td></tr><tr id="L54"><td>Tier 1</td><td>python-docx 1.2.0 / openpyxl 3.1.5 / python-pptx 1.0.2 / pypdf 6.18.0 / reportlab 5.0.1 / lxml 6.1.3 / Pillow 12.3.0 / cryptography 50.0.1</td><td>✅ 全部就绪</td></tr><tr id="L55"><td>Tier 2</td><td>pandoc / poppler-utils / poppler-data / CJK 字体 STSong-Light</td><td>✅ 就绪（中文不会变方框）</td></tr><tr id="L56"><td>Tier 3</td><td>LibreOffice（Writer + Calc + Impress）</td><td>✅ 就绪</td></tr><tr id="L57"><td>Tier 4</td><td>tesseract-ocr / texlive-xetex</td><td>❌ 缺失（本次不涉及 OCR 与 LaTeX，无需安装）</td></tr><tr id="L58"><td>可选</td><td>pdfplumber 0.11.10、pandas 3.0.5</td><td>✅ 可用</td></tr></tbody></table></div>
+<p id="L60">磁盘余量约 78.7 GB。</p>
+<h2 id="L62">二、office 主包（10 项）</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L64"><td>工具</td><td>结果</td><td>说明</td></tr><tr id="L65"><td>office_read_guide</td><td>✅</td><td>core / docx / xlsx / pptx / pdf 五份指引均正常返回</td></tr><tr id="L66"><td>office_env_check</td><td>✅</td><td>分层状态、CJK 字体、磁盘余量完整</td></tr><tr id="L67"><td>office_workspace_init</td><td>✅</td><td>生成 source/output/templates/assets + AGENTS.md</td></tr><tr id="L68"><td>office_read</td><td>✅</td><td>docx/xlsx/pptx/pdf/md/csv/html 七种输入全部正确（outline/full 两种模式）</td></tr><tr id="L69"><td>office_convert</td><td>✅</td><td>libreoffice：docx→pdf、xlsx→pdf；pandoc：md→docx</td></tr><tr id="L70"><td>office_render_preview</td><td>✅</td><td>四种格式均成功出图，并已逐页查看确认</td></tr><tr id="L71"><td>office_validate</td><td>✅</td><td>8 次严格校验通过；并正确拦截两类问题（见下）</td></tr><tr id="L72"><td>office_diff</td><td>✅</td><td>准确给出两版 DOCX 的 4 行差异</td></tr><tr id="L73"><td>office_workspace_clean</td><td>✅</td><td>暂存区清理成功</td></tr><tr id="L74"><td>office_env_setup</td><td>⏭️ 未执行</td><td>无缺失组件且未获安装授权，按规范不擅自安装</td></tr></tbody></table></div>
+<p id="L76">严格校验拦截验证（均为预期行为）：</p>
+<p id="L78">• 未重算的 xlsx → E_VALIDATION_FAILED: FORMULA_NOT_RECALCULATED（精确列出 D2:D5、B6:D6）</p>
+<p id="L79">• 加密 PDF → E_VALIDATION_FAILED: PDF_ENCRYPTED</p>
+<h2 id="L81">三、docx 包（10/10 全通过）</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L83"><td>工具</td><td>结果</td><td>验证要点</td></tr><tr id="L84"><td>docx_outline</td><td>✅</td><td>段落索引/样式/标题层级/表格坐标/章节均正确</td></tr><tr id="L85"><td>docx_create（spec）</td><td>✅</td><td>A4 版式、页眉页脚、页码域、粗体 run、多级标题、表格</td></tr><tr id="L86"><td>docx_create（markdown）</td><td>✅</td><td>标题/列表/表格解析正确</td></tr><tr id="L87"><td>docx_from_template</td><td>✅</td><td>6 个 {{变量}} 全部填充，missing_variables: </td></tr><tr id="L88"><td>docx_from_template（strict）</td><td>✅</td><td>缺变量时正确报 E_ANCHOR_NOT_FOUND</td></tr><tr id="L89"><td>docx_edit</td><td>✅</td><td>按 index 锚点替换成功</td></tr><tr id="L90"><td>docx_find_replace</td><td>✅</td><td>FINDME → 目标文本，命中 1 处</td></tr><tr id="L91"><td>docx_table</td><td>✅</td><td>追加 3×2 表格 + 列宽设置</td></tr><tr id="L92"><td>docx_insert_image</td><td>✅</td><td>14cm 居中插入，跨环境读取 Android 图片正常</td></tr><tr id="L93"><td>docx_style</td><td>✅</td><td>默认字体 + Normal 样式（行距/首行缩进）</td></tr><tr id="L94"><td>docx_merge</td><td>✅</td><td>2 份合并，preserve 模式</td></tr><tr id="L95"><td>docx_extract_media</td><td>✅</td><td>导出内嵌 image1.jpg，字节数与源图一致</td></tr></tbody></table></div>
+<h2 id="L97">四、xlsx 包（8/8 全通过）</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L99"><td>工具</td><td>结果</td><td>验证要点</td></tr><tr id="L100"><td>xlsx_info</td><td>✅</td><td>工作表、公式数、外部链接、宏检测</td></tr><tr id="L101"><td>xlsx_read</td><td>✅</td><td>同时返回公式与缓存值，重算前后对比清晰</td></tr><tr id="L102"><td>xlsx_write</td><td>✅</td><td>新建工作簿 + rows/cells 混合写入，7 个公式</td></tr><tr id="L103"><td>xlsx_format</td><td>✅</td><td>字体/填充/列宽/冻结窗格/自动筛选</td></tr><tr id="L104"><td>xlsx_sheet</td><td>✅</td><td>create / rename / copy / delete 四种操作</td></tr><tr id="L105"><td>xlsx_table</td><td>✅</td><td>A1:D6 转为 Excel Table（TableStyleMedium9）</td></tr><tr id="L106"><td>xlsx_chart</td><td>✅</td><td>原生柱状图，3 个系列，锚点 F2</td></tr><tr id="L107"><td>xlsx_recalc</td><td>✅</td><td>total_errors = 0、missing_cache_count = 0，合计 585000 / 373000 / 212000 计算正确</td></tr></tbody></table></div>
+<h2 id="L109">五、pptx 包（8/8 全通过）</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L111"><td>工具</td><td>结果</td><td>验证要点</td></tr><tr id="L112"><td>pptx_outline</td><td>✅</td><td>形状坐标（cm/EMU）、占位符、图表系列、备注</td></tr><tr id="L113"><td>pptx_create</td><td>✅</td><td>16:9、双版式、背景色、原生柱状图、备注</td></tr><tr id="L114"><td>pptx_template_fill</td><td>✅</td><td>4 个 {{变量}} 全部填充</td></tr><tr id="L115"><td>pptx_slide</td><td>✅</td><td>add / duplicate / delete / move 四种操作</td></tr><tr id="L116"><td>pptx_edit</td><td>✅</td><td>按 shape_name 改文本 + 字号 + 颜色</td></tr><tr id="L117"><td>pptx_notes</td><td>✅</td><td>写入演讲者备注</td></tr><tr id="L118"><td>pptx_media</td><td>✅</td><td>插入图片，自动等比补算高度</td></tr><tr id="L119"><td>pptx_media（越界）</td><td>✅</td><td>尺寸超出页面时正确报 E_INPUT_SCHEMA</td></tr><tr id="L120"><td>pptx_clean</td><td>✅</td><td>幻灯片数量与 sldIdLst 一致</td></tr></tbody></table></div>
+<h2 id="L122">六、pdf 包（13/14 通过）</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L124"><td>工具</td><td>结果</td><td>说明</td></tr><tr id="L125"><td>pdf_info</td><td>✅</td><td>页数/尺寸/元数据/加密/文本层/表单</td></tr><tr id="L126"><td>pdf_create</td><td>✅</td><td>reportlab 引擎，中文正常</td></tr><tr id="L127"><td>pdf_extract（text）</td><td>✅</td><td>中文文本完整提取</td></tr><tr id="L128"><td>pdf_extract（layout）</td><td>✅</td><td>版面保留正常</td></tr><tr id="L129"><td>pdf_extract（tables）</td><td>⚠️</td><td>发现 bug，见下</td></tr><tr id="L130"><td>pdf_merge</td><td>✅</td><td>3 份合并为 3 页</td></tr><tr id="L131"><td>pdf_split</td><td>✅</td><td>拆出单页文件</td></tr><tr id="L132"><td>pdf_rotate</td><td>✅</td><td>90° 旋转</td></tr><tr id="L133"><td>pdf_reorder</td><td>✅</td><td>完整排列 3,2,1</td></tr><tr id="L134"><td>pdf_delete_pages</td><td>✅</td><td>删页成功；删全部时正确拒绝</td></tr><tr id="L135"><td>pdf_watermark</td><td>✅</td><td>中文水印（STSong-Light）</td></tr><tr id="L136"><td>pdf_encrypt</td><td>✅</td><td>AES-256</td></tr><tr id="L137"><td>pdf_decrypt</td><td>✅</td><td>正确密码成功；错误密码报 E_DOC_CORRUPT 且不重试</td></tr><tr id="L138"><td>pdf_to_images</td><td>✅</td><td>150 DPI 转 JPEG</td></tr><tr id="L139"><td>pdf_form_list</td><td>✅</td><td>无表单时返回 0 字段</td></tr></tbody></table></div>
+<h2 id="L141">⚠️ 发现的问题：pdf_extract(mode=&quot;tables&quot;) 省略 range 时崩溃</h2>
+<p id="L143">现象：报错 E_ENGINE_FAILED: TypeError: &#x27;NoneType&#x27; object is not iterable，在 3 个不同 PDF 上 100% 复现。</p>
+<p id="L145">根因定位（用 code_runner 直接调用 pdfplumber 0.11.10 验证）：</p>
+<p id="L147">• pdfplumber 本身工作正常，extract_tables() 能正确提取出 [&#x27;组件&#x27;,&#x27;版本&#x27;,&#x27;状态&#x27; ...]；</p>
+<p id="L148">• 说明是 pdf 包的封装层在 range 为 None 时把 None 当可迭代对象遍历导致的崩溃，与文档标注的「range 可选」不一致。</p>
+<p id="L150">规避方案：调用时显式传 range，例如：</p>
+<p id="L152">----json-----</p>
+<p id="L153">{&quot;mode&quot;: &quot;tables&quot;, &quot;range&quot;: &quot;1&quot;, &quot;path&quot;: &quot;...&quot;, &quot;env&quot;: &quot;linux&quot;}</p>
+<p id="L155">实测指定 range=&quot;1&quot; 后，含表格的 PDF 正确返回 1 个表格，无表格的 PDF 返回 table_count: 0，均正常。</p>
+<p id="L157">附注：LibreOffice 渲染的 xlsx→PDF 会被 pdfplumber 识别为一个「全 null 的伪表格」，这是 pdfplumber 对网格型页面的固有行为，非工具缺陷。</p>
+<h2 id="L159">七、能力边界（已验证的限制）</h2>
+<p id="L161">1. Tier 4 未安装：无 OCR（tesseract）与 LaTeX（xetex）。扫描件应走 pdf_to_images + 多模态读图，而非 OCR。</p>
+<p id="L162">2. 溢出数组函数禁止：XLOOKUP/FILTER/SORT 等写入后会静默出错，工具已在写入阶段拦截。</p>
+<p id="L163">3. 含图表/图片/Table 的工作表不支持复制，需先复制基础表再添加对象。</p>
+<h2 id="L164">4. 不支持原生批注/修订、组合图表、数据透视编辑。</h2>
+<p id="L165">5. .xlsm 宏模型无法用 xlsx_recalc 验收。</p>
+<h2 id="L167">八、交付物</h2>
+<p id="L169">📁 /storage/emulated/0/Download/Kiyori/workspace/office_test/**</p>
+<p id="L171">• output/ — 37 个测试产物（docx/xlsx/pptx/pdf 及转换结果）</p>
+<p id="L172">• preview_pdf/、preview_docx/、preview_xlsx/、preview_pptx/、preview_xlsx_chart/ — 渲染预览图</p>
+<p id="L173">• office_test_bundle.zip — 全部产物打包（约 940 KB）</p>
+<p id="L175">结论</p>
+<p id="L177">办公套件整体质量很高：31 个工具中 30 个通过，四大格式的「创建 → 读取 → 编辑 → 校验 → 预览」全链路闭环可用，中文渲染、公式重算、原生图表、页码域、错误码拦截（8 类）均符合预期，且失败时报错信息定位精确、不会静默降级。</p>
+<p id="L179">唯一缺陷是 pdf_extract(mode=&quot;tables&quot;) 省略 range 时的封装层崩溃，已定位到根因并给出可用规避方案（显式传 range）。</p></div></article>
+<footer><a href="../index.html#library?open=20260911-office">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

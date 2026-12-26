@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "20261214-ai-reviews",
+  "date": "2026-12-14",
+  "category": "06",
+  "folder": "AI核心设置与对话引擎审计",
+  "title": "AI 核心、设置与多协议深度审计",
+  "summary": "提示词与工具链、AI 助手设置全景、模型请求与协议状态机。保留三篇原作者分析和源码行号。",
+  "tags": [
+    "Kotlin",
+    "Rust",
+    "AI",
+    "设置",
+    "提示词",
+    "模型",
+    "API",
+    "协议"
+  ],
+  "kind": "审查报告",
+  "source": "Codex/历史附件/2026-12-14",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "按附件留存日期归档。原三份报告各出现三次，相同内容按 SHA-256 及字节比对去重。分级与源码定位由原作者给出，未附当时的提交号。",
+  "links": [],
+  "documents": [
+    {
+      "path": "01-核心子系统/已粘贴的文本.txt",
+      "title": "AI 核心子系统深度审计",
+      "format": "plain"
+    },
+    {
+      "path": "02-助手设置/已粘贴的文本.txt",
+      "title": "AI 助手设置及相关子页面深度审计",
+      "format": "plain"
+    },
+    {
+      "path": "03-多协议/已粘贴的文本.txt",
+      "title": "AI 对话引擎、状态机与多协议层深度审计",
+      "format": "plain"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01-核心子系统/已粘贴的文本.txt": {
+      "bytes": 26918,
+      "sha256": "26cf3e9347a3db77fea5bdb8448a0051ed5f7799af737338f03bf052fe825add"
+    },
+    "02-助手设置/已粘贴的文本.txt": {
+      "bytes": 32672,
+      "sha256": "525f6dd40bbf7eb2a7ec08a411cae29160cd4ae883d9524cceef602b92aa2230"
+    },
+    "03-多协议/已粘贴的文本.txt": {
+      "bytes": 30132,
+      "sha256": "0823757a1defadde594918efa9081aad217bf9246d539289269a73a4a55c6492"
+    }
+  }
+}

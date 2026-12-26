@@ -1,0 +1,227 @@
+{
+  "$defs": {
+    "Author": {
+      "additionalProperties": false,
+      "properties": {
+        "client": {
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\t]+$",
+          "title": "Client",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "access": {
+          "enum": [
+            "local",
+            "mcp",
+            "supplied"
+          ],
+          "title": "Access",
+          "type": "string"
+        }
+      },
+      "required": [
+        "client",
+        "access"
+      ],
+      "title": "Author",
+      "type": "object"
+    },
+    "Baseline": {
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Branch"
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Commit"
+        },
+        "worktree": {
+          "enum": [
+            "clean",
+            "dirty",
+            "unknown"
+          ],
+          "title": "Worktree",
+          "type": "string"
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation"
+        }
+      },
+      "required": [
+        "worktree"
+      ],
+      "title": "Baseline",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "source",
+            "unit",
+            "integration",
+            "build",
+            "device",
+            "benchmark",
+            "user",
+            "document",
+            "inference",
+            "design"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "observation": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Observation",
+          "type": "string"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Environment"
+        }
+      },
+      "required": [
+        "method",
+        "observation"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "uid": {
+      "pattern": "^[0-9]{8}-[a-z][a-z0-9-]{1,39}/[A-Za-z][A-Za-z0-9_-]{0,48}$",
+      "title": "Uid",
+      "type": "string"
+    },
+    "reviewer": {
+      "$ref": "#/$defs/Author"
+    },
+    "verdict": {
+      "enum": [
+        "supports",
+        "disputes",
+        "inconclusive",
+        "resolved",
+        "regressed"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "baseline": {
+      "$ref": "#/$defs/Baseline"
+    },
+    "evidence": {
+      "$ref": "#/$defs/Evidence"
+    },
+    "note": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Note",
+      "type": "string"
+    },
+    "pending": {
+      "items": {
+        "maxLength": 8000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 48,
+      "title": "Pending",
+      "type": "array"
+    }
+  },
+  "required": [
+    "uid",
+    "reviewer",
+    "verdict",
+    "baseline",
+    "evidence",
+    "note"
+  ],
+  "title": "Review",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kiyori:review:1"
+}

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>DeepSeek 账号登录可行性结论 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261216-deepseek">资料目录</a><a href="../09-技术调研与竞品分析/2026-12-16_DeepSeek账号登录调研/index.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261216-deepseek" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L7">1. 本轮决策</a><a href="#L15">2. 账号所有权与登录流程</a><a href="#L36">3. 版本事实与依赖边界</a><a href="#L55">4. 凭据、模型与搜索边界</a><a href="#L85">5. Kiyori 现状与复用 DSH Host 的前置条件</a><a href="#L108">6. 原生 OAuth 的边界</a><a href="#L114">7. 未来重启条件与验证清单</a><a href="#L137">8. 证据与未验证边界</a><a href="#references">原文引用路径</a></nav></aside>
+<main>
+<div class="meta"><span>技术调研与竞品分析</span><time>2026-12-16</time><span>DeepSeek 账号登录可行性</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L7">1. 本轮决策</a><a href="#L15">2. 账号所有权与登录流程</a><a href="#L36">3. 版本事实与依赖边界</a><a href="#L55">4. 凭据、模型与搜索边界</a><a href="#L85">5. Kiyori 现状与复用 DSH Host 的前置条件</a><a href="#L108">6. 原生 OAuth 的边界</a><a href="#L114">7. 未来重启条件与验证清单</a><a href="#L137">8. 证据与未验证边界</a><a href="#references">原文引用路径</a></nav></details>
+<div class="note">按文中观察日期。调研没有启动真实登录验证。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">DeepSeek 账号登录可行性结论</h1>
+<p id="L3">观察日期：2026-12-16。状态：只读调研与专项结论已记录，登录实现未开始，真实登录与运行时 PoC 均未执行。</p>
+<p id="L5">本文记录 Kiyori 在账号中心评估新增“DeepSeek 账号”登录时的可行性、所有权与实施边界。范围是 Kiyori 当前 Android 架构、dsh-Go 对 DSH Host 账号能力的复用方式，以及 DeepSeek Harness 0.3.0-rc.1 的官方包契约；非目标是交付登录 UI、OAuth 客户端、Node/DSH Host、模型路由或搜索行为变更。</p>
+<h2 id="L7">1. 本轮决策</h2>
+<ul>
+<li id="L9">本轮不实现 DeepSeek 账号登录，不新增登录入口、账号状态或凭据处理代码。</li>
+<li id="L10">本轮不引入 Node、DSH Host、Cordis、DeepSeek Harness 相关依赖或运行时。</li>
+<li id="L11">本轮不碰 OAuth：不注册 OAuth 客户端或回调，不接入或模拟 <code>auth_init</code>、PKCE 兑换、授权页面和令牌接口。</li>
+<li id="L12">Kiyori 现有 DeepSeek 模型接入继续使用 API Key；不能把本结论表述为账号登录已经可用。</li>
+<li id="L13">后续若重启此方向，必须先完成架构决策并满足第 7 节的准入门槛与验证清单。仅凭官方文档的静态结论不得直接进入实现。</li>
+</ul>
+<h2 id="L15">2. 账号所有权与登录流程</h2>
+<h3 id="L17">2.1 真正所有者</h3>
+<p id="L19">账号能力的真正所有者是 DSH Host 中的具体服务 <code>DeepSeekAccount</code>，对应 <code>@deepseek-ai/dsh-deepseek-account</code>。它拥有浏览器登录、凭据、<code>account</code> Remote 操作以及凭据的生命周期；DeepSeek Platform 是签发授权的服务方。UI 客户端只能发起、取消或加入登录尝试，观察状态流，并读取脱敏资料、余额等展示数据，不能把账号 token 当作普通 Remote 返回值。</p>
+<p id="L21">官方 README 明确 <code>resolveRequestCredential</code>、<code>getPlatformSession</code>、<code>getDeviceIdentity</code> 仅限 Host；凭据相关方法不会成为公开 Remote 操作。dsh-Go 的实现也注明：PKCE、Host WebServer 上的 <code>/oauth/callback</code>、授权兑换、凭据存储和 <code>deepseek-account</code> 模型路由都归 Host，token 不进入 App。</p>
+<p id="L23">Kiyori 已有的“Kiyori 账号与权益”是独立的设备绑定与模块权益体系，与 DeepSeek 账号登录不是同一个所有者，也不能互相替代或据此自动开通权益。</p>
+<h3 id="L25">2.2 dsh-Go 所复用的流程</h3>
+<ol>
+<li id="L27">客户端确认本机 DSH 引擎已安装并启动。dsh-Go 只为本地连接且能提供合法回环回调来源的 Host 构造账号 API，远程 Host 的 loopback 地址对手机浏览器不可达。</li>
+<li id="L28">App 调用 <code>account/startSignIn</code>，传入客户端版本、语言、时区偏移，<code>callbackOrigin=http://127.0.0.1:&lt;port&gt;</code>，以及 <code>loginSource=web</code>。手机使用系统 Custom Tab 时需要可见的完成页，因此不声明为 <code>desktop</code>。</li>
+<li id="L29">Host 在自身 WebServer 注册临时 <code>/oauth/callback</code>，完成初始化后通过 <code>account/watch</code> 发布 <code>waiting-browser</code> 与 <code>authorizeUrl</code>。App 使用系统浏览器或 Custom Tab 打开授权页，不嵌入 WebView。</li>
+<li id="L30">用户同意后，浏览器跳到本机回环地址的回调端点。Host 校验 <code>state</code>，以一次性 S256 PKCE 兑换授权，并在跳转完成页之前提交本地授权记录。</li>
+<li id="L31">App 从状态流观察到兑换、提交和 <code>credential-stored</code>，随后读取资料、余额等脱敏投影；仅在没有 API Key 配置时，才初始化可用的账号模型作为默认模型。</li>
+<li id="L32">主动退出先删除本地授权，再在后台请求 Platform 撤销；API Key 保持不变。<code>credential-stored</code> 只代表本地保存了授权，不代表 Platform 此刻仍接受它；凭据失效或 HTTP 401、业务码 <code>40003</code> 等会使 Host 清理被拒绝的授权。</li>
+</ol>
+<p id="L34">参考 DSH 0.3.0-rc.1 的<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/packages/account/deepseek-account/README.zh.md" rel="noreferrer noopener" target="_blank">账号包 README</a>，以及 dsh-Go 的 <code>account_api.dart</code>（第 1–20、259–291 行）和 <code>account_state.dart</code>（第 1–10、33–43、614–683 行）；本地路径见 8.3 节。</p>
+<h2 id="L36">3. 版本事实与依赖边界</h2>
+<p id="L38">本轮固定参照 dsh-Go 的 <code>runtime/locks/dsh-0.3.0-rc.1/package-lock.json</code> 与官方仓库标签 <code>dsh-v0.3.0-rc.1</code>。官方 master 可以继续演进，不能把其新增行为反推成 0.3.0-rc.1 已具备。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L40">
+<th>对象</th>
+<th>0.3.0-rc.1 参照事实</th>
+<th>对 Kiyori 的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L42">
+<td><code>@deepseek-ai/dsh</code></td>
+<td>根依赖锁定 <code>0.3.0-rc.1</code>；官方 CLI manifest 要求 Node <code>^24.22.3</code> 或 <code>&gt;=26.13.1</code></td>
+<td>不能由现有低版本 Node 线索推定可承载</td>
+</tr>
+<tr id="L43">
+<td><code>@deepseek-ai/dsh-deepseek-account</code></td>
+<td>已锁定 <code>0.3.0-rc.1</code>；peer 依赖包括 <code>dsh-authorization</code>、<code>dsh-credentials</code>、<code>dsh-host-webserver</code>、<code>dsh-typert-protocol</code></td>
+<td>账号能力依附完整 Host，不是可单独拷出的原生登录 SDK</td>
+</tr>
+<tr id="L44">
+<td><code>@deepseek-ai/dsh-deepseek-account-platform</code></td>
+<td>不在锁文件中；官方 v0.2.2-rc.1 迁移指南记录其已被移除</td>
+<td>旧 platform 包 README 已过时，只能作历史沿革参考</td>
+</tr>
+<tr id="L45">
+<td><code>@deepseek-ai/dsh-deepseek-auth</code>、<code>@deepseek-ai/dsh-llm-deepseek-account</code></td>
+<td>均锁定 <code>0.3.0-rc.1</code></td>
+<td>账号凭据由 Host 的认证服务释放给账号模型路由</td>
+</tr>
+<tr id="L46">
+<td><code>@deepseek-ai/dsh-web-search-deepseek</code></td>
+<td>锁定 <code>0.3.0-rc.1</code></td>
+<td>旧版 Messages 原生搜索提供方</td>
+</tr>
+<tr id="L47">
+<td><code>@deepseek-ai/dsh-web-deepseek-api</code></td>
+<td>锁定 <code>0.3.0-rc.1</code></td>
+<td>独立的 DeepSeek Search/Fetch API 提供方</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L49">版本依据：</p>
+<ul>
+<li id="L51">dsh-Go 锁定文件声明 <code>@deepseek-ai/dsh</code> 为 <code>0.3.0-rc.1</code>，并锁定上述账号、认证、模型与搜索包。</li>
+<li id="L52"><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/upgrade-guide/v0.2.2-rc.1/account-remote-provider/guide.zh.md" rel="noreferrer noopener" target="_blank">官方 v0.2.2-rc.1 迁移指南</a>说明 <code>DeepSeekAccount</code> 接管登录、已存凭据和 <code>account</code> Remote，旧的抽象账号类、<code>@deepseek-ai/dsh-deepseek-account-platform</code> 与 <code>@deepseek-ai/dsh-api-account-controller</code> 被移除。</li>
+<li id="L53"><a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/apps/cli/package.json" rel="noreferrer noopener" target="_blank">官方 0.3.0-rc.1 CLI manifest</a>给出 Node <code>engines</code>；dsh-Go 的 <code>runtime/locks/dsh-0.3.0-rc.1/package.json</code> 只声明 npm 依赖，不提供 Node 可执行文件。</li>
+</ul>
+<h2 id="L55">4. 凭据、模型与搜索边界</h2>
+<h3 id="L57">4.1 账号与 API Key</h3>
+<ul>
+<li id="L59"><strong>账号路线</strong>：<code>deepseek-account</code> 模型路由由 Host 保存的授权驱动，请求使用 <code>x-dsh-auth-token</code> 及 DSH 客户端身份头，由 <code>ctx.deepseekAuth</code> 释放凭据；没有有效账号时该路线不可用。</li>
+<li id="L60"><strong>API Key 路线</strong>：<code>deepseek-official</code> 模型路由使用用户配置的 <code>DEEPSEEK_API_KEY</code> 等密钥，不读取账号 token。账号登录可在没有 API Key 时使用账号模型，但不是把账号 token 填入 API Key 字段。</li>
+<li id="L61"><strong>独立生命周期</strong>：主动退出只删除本地账号授权，API Key 仍保留；退出后可继续用 Key。API Key 的失败或 HTTP 403 不影响账号登录态。</li>
+<li id="L62"><strong>不可借用登录态</strong>：dsh-Go FAQ 明确其 headless profile 默认不启用交互凭据存储和账号服务，不会自动复用 App 登录；需要另行配置 API Key，账号登录令牌不能填进 <code>DEEPSEEK_API_KEY</code>。</li>
+<li id="L63"><strong>有效期边界</strong>：0.3.0-rc.1 README 记载账号 token 没有过期或刷新流程；由显式退出、被拒绝的凭据或服务端失效结束授权。这使直接复制 token 到独立原生客户端具有更高的长期暴露风险。</li>
+</ul>
+<h3 id="L65">4.2 旧版 Messages 搜索</h3>
+<p id="L67"><code>@deepseek-ai/dsh-web-search-deepseek</code> 通过 Anthropic 兼容 Messages 接口运行 DeepSeek 原生服务端搜索，一次搜索需要一次完整辅助模型请求，耗时与生成 token 的成本都高于专用检索端点。</p>
+<p id="L69">只有同时满足以下条件才使用账号凭据：发起会话最近的请求上下文指向 <code>deepseek-account</code> 模型路由；搜索端点与该路由基础地址同源；<code>ctx.deepseekAuth</code> 能为搜索端点释放 Host 的账号凭据。满足时使用账号凭据且不发送 API Key；其他搜索使用配置的 API Key，并同时作为 <code>x-api-key</code> 与 <code>Authorization: Bearer</code> 发送。不能仅因“已经登录”就认为任意搜索请求都会携带账号 token。</p>
+<h3 id="L71">4.3 专用 Search/Fetch API</h3>
+<p id="L73"><code>@deepseek-ai/dsh-web-deepseek-api</code> 注册 <code>deepseek-search-api</code> 与 <code>deepseek-fetch-api</code>，每次操作直接请求 <code>/v1/tools/search</code> 或 <code>/v1/tools/fetch</code>，不消耗辅助模型轮次。其凭据由 <code>searchBilling</code>、<code>fetchBilling</code> 决定，可选 <code>auto</code>、<code>account</code>、<code>api-key</code>：</p>
+<ul>
+<li id="L75"><code>auto</code> 跟随发起会话的模型路由：<code>deepseek-account</code> 路由先账号、无账号凭据时用 API Key；<code>deepseek-official</code> 路由只用 API Key；其他路由、路由插件未挂载或会话之外，先 API Key、无 Key 时再用账号凭据。</li>
+<li id="L76"><code>account</code> 只用账号凭据；<code>api-key</code> 只用 API Key，二者都不自动切换为另一种凭据。凭据读取失败或所选模式没有凭据时直接失败，不会把错误当作缺失后悄悄换凭据。</li>
+<li id="L77">单独配置了非空 <code>*BaseURL</code> 或 <code>*ApiKeyEnv</code> 时，只把该引用（如 <code>DEEPSEEK_SEARCH_API_KEY</code>，未设置时为 <code>DEEPSEEK_API_KEY</code>）作为 API Key 发送，从不发送账号令牌。</li>
+<li id="L78">账号鉴权请求使用 Host 为端点释放的 <code>x-dsh-auth-token</code>；HTTP 401 只作废该请求实际发送的且仍匹配的凭据，API Key 的 401 不影响账号状态。退出时在途账号请求通过 <code>revoked</code> 信号终止。</li>
+<li id="L79">0.3.0-rc.1 README 记载公网 Search/Fetch 路由已于 2026-10-16 接受该账号凭据。这是官方文档记录，本轮未做网络复测。</li>
+</ul>
+<p id="L81">因此，Search API 不是第三种登录方式，账号登录也不能被 Kiyori 当成一把可直接复制的通用 Search API Key。上述账号计费与凭据解析是 DSH Host 内 <code>ctx.deepseekAccount</code>、<code>ctx.deepseekAuth</code>、认证和 Web 提供方协同的结果，不是任意第三方原生客户端调用 DeepSeek 接口的通用授权契约。Kiyori 若自研原生搜索插件并直接联网，不会自动继承另一套 DSH 登录的凭据。</p>
+<p id="L83">参考 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/packages/web/web-search-deepseek/README.zh.md" rel="noreferrer noopener" target="_blank">0.3.0-rc.1 web-search-deepseek README</a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/packages/web/web-deepseek-api/README.zh.md" rel="noreferrer noopener" target="_blank">0.3.0-rc.1 web-deepseek-api README</a>，以及 dsh-Go 的 <code>02-models.md</code> 第 75–80 行和 <code>11-faq.md</code> 第 48–54 行；本地路径见 8.3 节。</p>
+<h2 id="L85">5. Kiyori 现状与复用 DSH Host 的前置条件</h2>
+<h3 id="L87">5.1 当前边界与运行时缺口</h3>
+<ul>
+<li id="L89">Kiyori 当前采用原生 Kotlin/Jetpack Compose，保留 Android 已用的 Rust/JNI；网络、凭据、AI 执行仓库等继续由原唯一所有者持有，不存在 DSH Host 对应的既有状态所有者。</li>
+<li id="L90">Kiyori 当前 DeepSeek 路线是原生 API Key 直连：<code>AIServiceFactory</code> 从模型配置的单 Key 或 Key 池构造 <code>ApiKeyProvider</code>，把 Key 传给继承 <code>OpenAIProvider</code> 的 <code>DeepseekProvider</code>；父类将 Key 作为 <code>Authorization: Bearer</code> 发送。它对接到的是模型 API，不是 Host 的 <code>account/*</code> 服务。</li>
+<li id="L91">截至观察日，对 Kiyori 主应用源码与构建配置的定向检索未见 DSH Host、<code>x-dsh-auth-token</code>、<code>account/startSignIn</code> 或 DeepSeek 账号登录接入。Kiyori 的账号与权益由独立服务端和 Android 所有者管理，与 DSH 无关。</li>
+<li id="L92">仓库内可见的 Node 运行时线索属于 WebToApp：它按需使用 <code>nodejs-mobile 18.20.4</code> 的 <code>libnode</code> 支撑导出网页应用的后端预览与运行。该版本不在 DSH 官方支持范围内，且运行时用途和所有者都不同，不能直接当作 DSH Host。</li>
+<li id="L93">既往同步结论已明确：“DeepSeek Harness 专属运行时”不是现有 Kiyori 协议所有者，未被选入。重新引入它不能当作一次无关依赖升级。</li>
+</ul>
+<p id="L95">当前源码依据：<a href="#ref-1" title="查看原仓引用路径，不会读取源码" class="reference">CONTEXT.md</a>、<a href="#ref-2" title="查看原仓引用路径，不会读取源码" class="reference">AIServiceFactory.kt</a>、<a href="#ref-3" title="查看原仓引用路径，不会读取源码" class="reference">DeepseekProvider.kt</a>、<a href="#ref-4" title="查看原仓引用路径，不会读取源码" class="reference">OpenAIProvider.kt</a>、<a href="#ref-5" title="查看原仓引用路径，不会读取源码" class="reference">NodeDependencyManager.kt</a> 和<a href="../read/20261116-operit-decisions-02.html">版本与提交决策</a>。</p>
+<h3 id="L97">5.2 若复用 DSH Host，必须具备的前置组件</h3>
+<ol>
+<li id="L99"><strong>Android 可用的受支持 Node</strong>：必须运行 0.3.0-rc.1 官方声明支持的 Node 版本，并证明目标 ABI 上的进程启动、模块加载、内存、耗电与后台存活。升级或替换 WebToApp 的 Node 18 不在默认方案内，也没有证据证明它可运行 DSH。</li>
+<li id="L100"><strong>完整可信的 DSH Host 组合</strong>：包含 Cordis Host、WebServer、授权、凭据服务、协议层、账号服务、凭据释放服务及账号模型路由。只安装 <code>dsh-deepseek-account</code> 不够；Host 还需承载 RPC/多路复用状态流、profile、进程监管与故障恢复。其安装闭合、原生模块兼容与包体积需要另行验证。</li>
+<li id="L101"><strong>手机可达的回环回调</strong>：Host 必须在运行本机实例的同一手机上提供显式端口回环 HTTP <code>/oauth/callback</code>，授权页默认只允许配置的 Platform 来源及固定 <code>/dsh/authorize</code>、<code>/dsh/authorized</code> 路径。远程 DSH Host 的 loopback 不是手机 loopback；README 只支持本机访问或 SSH 本地转发，不支持非回环反向代理，也没有 <code>kiyori://</code> 或现成 Android 原生回调契约。</li>
+<li id="L102"><strong>在 Host 内消费凭据</strong>：<code>account/*</code> Remote 不返回 token。Kiyori 原生 OkHttp 提供方不能直接从账号 Remote 取 token 后沿用旧链路。合理边界是由 DSH Host 实际承担 <code>deepseek-account</code> 模型调用，或由运行在可信 DSH Host 内的插件通过 <code>resolveRequestCredential</code>、<code>ctx.deepseekAuth</code> 使用凭据；把这些 Host 专用能力暴露给普通 UI 会破坏官方隔离，不应作为捷径。</li>
+<li id="L103"><strong>Android 凭据与生命周期合同</strong>：需要明确 DSH 凭据存储的加密、备份排除、迁移与恢复；处理进程死亡、应用重启、授权失效、并发登录/取消、退出时取消在途模型任务及后台撤销。Kiyori 现有模型与 Key 由 <code>ModelConfigManager</code> 的 DataStore 持有；若同时保留原生提供方和 DSH Host，会出现两套模型、Key、默认模型与账号状态所有者，除非先划定唯一所有者或完成迁移。</li>
+<li id="L104"><strong>版本与依赖风险</strong>：锁定的是预发布版本，账号服务刚经历包合并与旧包移除，Remote 与认证协议仍可能演进。必须固定版本、核对锁与 ABI，并设计升级/回滚与兼容测试；不能跟随官方 master 的文档自动漂移。</li>
+</ol>
+<p id="L106">当前模型配置依据：<a href="#ref-6" title="查看原仓引用路径，不会读取源码" class="reference">ModelConfigManager.kt</a> 第 91–97 行；dsh-Go 的客户端边界依据为 <code>account_api.dart</code> 第 1–20 行与 <code>account_state.dart</code> 第 33–43 行。</p>
+<h2 id="L108">6. 原生 OAuth 的边界</h2>
+<p id="L110">在已核对的 0.3.0-rc.1 官方材料中，登录是 DSH Host 内建的浏览器授权流程，<code>loginSource</code> 只区分 <code>web</code> 与 <code>desktop</code>；已鉴权客户端向 Host 提供浏览器可达的回调来源。官方 README 没有给出面向第三方 Android 应用的公开 OAuth 客户端登记、scope、回调 scheme、令牌端点或独立 SDK 合同。</p>
+<p id="L112">因此，“原生 OAuth”不能从这些材料直接推出可行：自行实现 PKCE 或照搬 <code>auth_init</code>、授权兑换、客户端身份头和设备登记，属于依赖非公开客户端契约的内部协议复刻，版本变化时会破坏登录与凭据语义。账号 token 又没有过期/刷新流程，若脱离 Host 存入原生 App，泄露后的长期风险更高。除非官方另行提供明确的公开原生客户端或 OAuth 合同，本轮不把原生 OAuth 列入实现范围。</p>
+<h2 id="L114">7. 未来重启条件与验证清单</h2>
+<h3 id="L116">7.1 准入条件</h3>
+<p id="L118">实现开始前必须同时满足：</p>
+<ul>
+<li id="L120">由架构决策明确选择路线：为复用 DSH Host 而接受第二套运行时与清晰的所有权边界，或取得官方公开的原生 OAuth/客户端合同；不得同时悄悄推进两套账号体系。</li>
+<li id="L121">若选择复用 Host，先完成时间盒运行时 PoC 和 Android 打包可行性验证，确认不是“为了登录 UI 引入无法交付的整套运行时”。</li>
+<li id="L122">明确账号范围只影响哪些模型与搜索能力：Kiyori 账号权益不自动变化，API Key 不被删除，默认模型与在途任务由哪个所有者管理保持不变式。</li>
+<li id="L123">更新本专项状态、依赖清单、风险与回滚方案后，才允许拆解登录 UI、账号资料或搜索接入实现任务。</li>
+</ul>
+<h3 id="L125">7.2 验证清单（本轮全部未执行）</h3>
+<ul>
+<li id="L127">[ ] <strong>运行时</strong>：在受测 Android ABI 与系统上启动受支持的 Node 和 DSH 0.3.0-rc.1，记录冷启动、内存、后台/前台切换、进程被杀后的恢复；确认 WebToApp 的 Node 18 未被误用。</li>
+<li id="L128">[ ] <strong>Host 组合</strong>：验证所需 Cordis 插件、Host WebServer、凭据服务、账号 Remote 与状态流可共同加载；核验固定包版本、安装闭合与升级差异。</li>
+<li id="L129">[ ] <strong>真实本地登录</strong>：在同一手机上通过系统浏览器完成真实授权并回到本机 Host 的 <code>/oauth/callback</code>，记录状态从初始化到成功、资料读取与授权持久化；不把模拟或静态阅读写成真实验收。</li>
+<li id="L130">[ ] <strong>失败与取消</strong>：覆盖取消、超时、拒绝授权、兑换失败、重复/迟到回调、重连补齐快照、并发加入尝试及退出竞争；确认迟到结果不会重新登录或覆盖更新的授权。</li>
+<li id="L131">[ ] <strong>凭据安全</strong>：确认 token 只在预期 Host 边界内，不进入日志、崩溃报告、普通 UI 状态或备份；验证持久化与恢复、401/业务码失效清理、本地退出先删、API Key 保留与后台撤销。</li>
+<li id="L132">[ ] <strong>模型路由</strong>：在没有 API Key 时由 <code>deepseek-account</code> 完成真实模型请求；明确默认模型、Key 与账号并存时的优先级，退出时取消账号在途任务且不影响原生 API Key 链路。</li>
+<li id="L133">[ ] <strong>搜索路由</strong>：分别验证旧版 Messages 搜索与专用 Search/Fetch API 的路由、同源、<code>auto</code> 与固定计费；验证自配 <code>*BaseURL</code>/<code>*ApiKeyEnv</code> 只用 API Key；验证账号退出中止在途请求、401 只失效实际发送的凭据。</li>
+<li id="L134">[ ] <strong>运行保障</strong>：验证回环端口分配与释放、代理与网络切换下的本机可达性、离线行为、升级/回滚、诊断脱敏和卸载清理；远端 Host 不得被描述为支持本机回环登录。</li>
+<li id="L135">[ ] <strong>原生 OAuth 分支（仅当获官方合同时）</strong>：核对公开客户端登记、scope、回调校验、PKCE、令牌有效期/刷新/撤销和隐私条款；未取得合同则保持不实现并记录原因。</li>
+</ul>
+<h2 id="L137">8. 证据与未验证边界</h2>
+<h3 id="L139">8.1 已完成的静态核对</h3>
+<ul>
+<li id="L141">阅读 Kiyori 的文档维护规范、项目上下文、DeepSeek 原生提供方与模型配置源码，并定向检索主应用中的 DSH、账号 Remote 与 Node 线索。</li>
+<li id="L142">阅读 dsh-Go 的账号 API、账号状态、模型与 FAQ 文档，以及 <code>runtime/locks/dsh-0.3.0-rc.1</code> 的依赖声明。</li>
+<li id="L143">核对 DeepSeek Harness 官方仓库标签 <code>dsh-v0.3.0-rc.1</code> 的账号、认证消费、旧版搜索、专用 Search/Fetch API README 与 CLI manifest，并核对导致旧账号包移除的官方迁移指南。</li>
+</ul>
+<h3 id="L145">8.2 本轮未验证</h3>
+<ul>
+<li id="L147">未执行真实 DeepSeek 登录、真实模型请求或真实 Search/Fetch API 请求；未验证官方 README 所述公网路由接受账号凭据的线上现状。</li>
+<li id="L148">未在 Android 上安装或启动 DSH Host、Node 24+ 或任何新增依赖，未做 ABI、包体积、性能、内存、耗电或后台保活测试。</li>
+<li id="L149">未验证 Kiyori 的代理与本地回环组合、系统浏览器回调路径、Android 凭据存储方案，也未进行安全审计或法律/服务条款评估。</li>
+<li id="L150">未确认 DeepSeek 是否为第三方 Android 客户端提供公开 OAuth 或原生 SDK；没有该合同时不作“可实现”承诺。</li>
+</ul>
+<h3 id="L152">8.3 本地参照位置（外部仓库）</h3>
+<p id="L154">以下为调研时读取的本地 dsh-Go 参照，不属于 Kiyori 运行时依赖：</p>
+<ul>
+<li id="L156"><code>D:\10_Project\dsh-Go\app\lib\state\account_api.dart</code></li>
+<li id="L157"><code>D:\10_Project\dsh-Go\app\lib\state\account_state.dart</code></li>
+<li id="L158"><code>D:\10_Project\dsh-Go\docs\guide\zh\02-models.md</code></li>
+<li id="L159"><code>D:\10_Project\dsh-Go\docs\guide\zh\11-faq.md</code></li>
+<li id="L160"><code>D:\10_Project\dsh-Go\runtime\locks\dsh-0.3.0-rc.1\package.json</code></li>
+<li id="L161"><code>D:\10_Project\dsh-Go\runtime\locks\dsh-0.3.0-rc.1\package-lock.json</code></li>
+</ul>
+<h3 id="L163">8.4 官方资料</h3>
+<ul>
+<li id="L165"><a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/packages/account/deepseek-account/README.zh.md" rel="noreferrer noopener" target="_blank">DeepSeek Harness 0.3.0-rc.1：<code>@deepseek-ai/dsh-deepseek-account</code></a></li>
+<li id="L166"><a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/packages/web/web-search-deepseek/README.zh.md" rel="noreferrer noopener" target="_blank">DeepSeek Harness 0.3.0-rc.1：<code>@deepseek-ai/dsh-web-search-deepseek</code></a></li>
+<li id="L167"><a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/packages/web/web-deepseek-api/README.zh.md" rel="noreferrer noopener" target="_blank">DeepSeek Harness 0.3.0-rc.1：<code>@deepseek-ai/dsh-web-deepseek-api</code></a></li>
+<li id="L168"><a href="https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/apps/cli/package.json" rel="noreferrer noopener" target="_blank">DeepSeek Harness 0.3.0-rc.1：CLI package manifest</a></li>
+<li id="L169"><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/upgrade-guide/v0.2.2-rc.1/account-remote-provider/guide.zh.md" rel="noreferrer noopener" target="_blank">DeepSeek Harness：v0.2.2-rc.1 账号服务与 Remote 导入迁移指南</a></li>
+</ul>
+<section id="references"><h2>原文引用路径</h2><p>这些引用属于当时的项目或外部资料。按原报告基线定位，归档中没有复制源码。</p><ol><li id="ref-1"><code>CONTEXT.md</code></li><li id="ref-2"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/AIServiceFactory.kt</code></li><li id="ref-3"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepseekProvider.kt</code></li><li id="ref-4"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt</code></li><li id="ref-5"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeDependencyManager.kt</code></li><li id="ref-6"><code>apps/android/src/main/java/com/kiyori/data/preferences/ModelConfigManager.kt</code></li></ol></section></article>
+<footer><a href="../index.html#library?open=20261216-deepseek">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "kiyori.review/1",
+  "batch": "20260101-sample-ui-ux",
+  "title": "示例 · 窄屏交互评审",
+  "project": "Kiyori",
+  "profile": "ui-ux",
+  "category": "03",
+  "createdAt": "2026-01-01T12:00:00+08:00",
+  "agent": {
+    "client": "示例客户端",
+    "model": null,
+    "access": "supplied"
+  },
+  "baseline": {
+    "worktree": "unknown"
+  },
+  "summary": "列出设备、显示状态、字体、动效和读屏条件",
+  "scope": [
+    "本次真实覆盖的范围"
+  ],
+  "exclusions": [
+    "没有读取的范围"
+  ],
+  "scenarios": [
+    "用户入口与 Agent 触发条件"
+  ],
+  "tags": [
+    "文件选择器"
+  ],
+  "sections": [
+    {
+      "heading": "检查方法",
+      "text": "列出设备、显示状态、字体、动效和读屏条件"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SAMPLE-01",
+      "title": "长文件名遮住确认按钮",
+      "module": "文件选择器",
+      "kind": "ux",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "conditional",
+      "audience": [
+        "user",
+        "agent"
+      ],
+      "effort": "unknown",
+      "regressionRisk": "unknown",
+      "scenario": "说明入口、操作人及其任务",
+      "actual": "填写真实观察",
+      "expected": "填写可验证的期望结果",
+      "impact": "说明受影响数据、用户或流程",
+      "steps": [
+        "准备输入与环境",
+        "执行操作并记录结果"
+      ],
+      "evidence": [
+        {
+          "method": "design",
+          "observation": "替换为可复核的脱敏证据",
+          "reference": "样本一",
+          "environment": "标记版本与环境"
+        }
+      ],
+      "assumptions": [
+        "列明尚未排除的其他原因"
+      ],
+      "recommendation": "说明修改范围、状态所有者与兼容约束",
+      "acceptance": [
+        "写出验证步骤与成功条件",
+        "补充失败、并发或恢复路径"
+      ],
+      "pending": [
+        "注明尚缺的实验"
+      ],
+      "locationLimit": "只有该次观察材料，未获取源码位置",
+      "ui": {
+        "page": "选择页",
+        "navigation": "主页 → 文件 → 选择",
+        "before": "操作被裁切",
+        "desired": "长标题换行并保留可点击区域",
+        "viewport": "360 × 800 dp",
+        "fontScale": "1.3",
+        "theme": "dark",
+        "interaction": "触控及键盘导航",
+        "accessibility": "检查读屏焦点"
+      }
+    }
+  ],
+  "order": [
+    "SAMPLE-01"
+  ],
+  "limits": [
+    "示例中的数据和路径均为虚构，提交前替换全部示例并去掉 example 标记"
+  ],
+  "related": [],
+  "example": true
+}

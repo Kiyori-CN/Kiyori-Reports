@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20261216-deepseek",
+  "date": "2026-12-16",
+  "category": "09",
+  "folder": "DeepSeek账号登录调研",
+  "title": "DeepSeek 账号登录可行性",
+  "summary": "在现有 Android 架构下复用账号能力的可行性、责任归属和接入边界。",
+  "tags": [
+    "账号",
+    "DeepSeek",
+    "Android"
+  ],
+  "kind": "技术调研",
+  "source": "Kiyori/docs/TODO/deepseek_account_login",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "按文中观察日期。调研没有启动真实登录验证。",
+  "links": [],
+  "documents": [
+    {
+      "path": "index.md",
+      "title": "DeepSeek 账号登录可行性结论"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "index.md": {
+      "bytes": 21340,
+      "sha256": "c88d2f998d3728901fb2c87341eec15c3d7f169de20693603b3b35df46855328"
+    }
+  }
+}

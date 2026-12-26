@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "20260919-operit-compare",
+  "date": "2026-09-19",
+  "category": "09",
+  "folder": "上游版本适配对照",
+  "title": "Operit 适配矩阵与遗漏复核",
+  "summary": "保留 +6 适配清单、v1.12.2 源码对照与对既有版本遗漏项的复查。",
+  "tags": [
+    "上游",
+    "版本",
+    "适配",
+    "决策"
+  ],
+  "kind": "技术调研",
+  "source": "Kiyori/docs/TODO/operit_post_1_12_1_sync",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "",
+  "links": [
+    "20260911-operit-sep",
+    "20260914-market"
+  ],
+  "documents": [
+    {
+      "path": "02_plus6_delivery.md",
+      "title": "+6 适配矩阵与额外修正",
+      "base": "934ee7978e05bce1094bae16843d20193edd944a + 当时已有工作",
+      "date": "2026-09-11"
+    },
+    {
+      "path": "03_v1_12_2_integration.md",
+      "title": "v1.12.2 对照适配与遗漏复核",
+      "base": "02a65637d17c579be579ca5d1a693fc034b87bad"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "02_plus6_delivery.md": {
+      "bytes": 7008,
+      "sha256": "0e2a61c3416deeb283b592d78cfa89341672eef39ad11187ddba376f04f2071d"
+    },
+    "03_v1_12_2_integration.md": {
+      "bytes": 14658,
+      "sha256": "3bab0a6125e4b5a3838182696ff9f28350d0ba749f9978002dfdaf91dfe3a0aa"
+    }
+  }
+}

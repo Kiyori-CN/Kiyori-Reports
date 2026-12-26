@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>实施阶段与验证门禁 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260729-ui-audit">资料目录</a><a href="../03-UI与交互设计/2026-07-29_全量UI与功能链路审计/03_implementation_and_validation.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260729-ui-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L3">阶段 1：共享视觉与主产品页面</a><a href="#L11">阶段 2：AI、记忆、包、权限与工作流</a><a href="#L21">阶段 3：浏览器、下载与播放器</a><a href="#L30">阶段 4：工具、浮窗、恢复与特殊渲染域</a><a href="#L38">阶段 5：反向审查</a><a href="#L47">分阶段验证</a><a href="#L57">最终验证</a><a href="#L79">设备验收队列</a><a href="#L89">当前自动验证证据</a><h3>同批资料</h3><a href="../read/20260729-ui-audit-01.html">审计目标与当时结论</a><a href="../read/20260729-ui-audit-02.html">UI 覆盖矩阵与设计规则</a><a href="../read/20260729-ui-audit-03.html">功能逻辑链路矩阵</a><a href="../read/20260729-ui-audit-04.html" aria-current="page">实施阶段与验证门禁</a></nav></aside>
+<main>
+<div class="meta"><span>UI与交互设计</span><time>2026-07-29</time><span>全量 UI 与功能逻辑链路审计　/　04 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L3">阶段 1：共享视觉与主产品页面</a><a href="#L11">阶段 2：AI、记忆、包、权限与工作流</a><a href="#L21">阶段 3：浏览器、下载与播放器</a><a href="#L30">阶段 4：工具、浮窗、恢复与特殊渲染域</a><a href="#L38">阶段 5：反向审查</a><a href="#L47">分阶段验证</a><a href="#L57">最终验证</a><a href="#L79">设备验收队列</a><a href="#L89">当前自动验证证据</a><h3>同批资料</h3><a href="../read/20260729-ui-audit-01.html">审计目标与当时结论</a><a href="../read/20260729-ui-audit-02.html">UI 覆盖矩阵与设计规则</a><a href="../read/20260729-ui-audit-03.html">功能逻辑链路矩阵</a><a href="../read/20260729-ui-audit-04.html" aria-current="page">实施阶段与验证门禁</a></nav></details>
+<div class="note">档案中的 verification_pending 为当时状态。<br>代码基线　<code>c036a03e</code></div>
+<article id="article"><h1 id="L1">实施阶段与验证门禁</h1>
+<h2 id="L3">阶段 1：共享视觉与主产品页面</h2>
+<ul>
+<li id="L5">完善语义图标的稳定 ID 映射和紧凑尺寸</li>
+<li id="L6">收口 <code>CustomScaffold</code>、通用空态、加载态和错误态的使用边界</li>
+<li id="L7">优化 App Shell、软件首页、负一屏、设置体系、文件管理页、About、Help 和 Agreement</li>
+<li id="L8">保留规划中的空入口，不增加行为</li>
+<li id="L9">运行主题、Shell、设置和导航相关测试及 Kotlin 编译</li>
+</ul>
+<h2 id="L11">阶段 2：AI、记忆、包、权限与工作流</h2>
+<ul>
+<li id="L13">优化 AI 系统动作、历史、附件、导出和通用 Dialog</li>
+<li id="L14">保留 AI 气泡和输入区局部个性化</li>
+<li id="L15">统一记忆搜索、文件夹、图谱状态和浮动动作</li>
+<li id="L16">覆盖包管理深层详情、市场、MCP、Skill 和发布弹窗</li>
+<li id="L17">统一权限工具和工作流详情、节点、调度与日志</li>
+<li id="L18">修复已确认的主线程阻塞、取消、竞态和错误反馈问题</li>
+<li id="L19">运行对应 ViewModel、repository、route 和 UI policy 测试</li>
+</ul>
+<h2 id="L21">阶段 3：浏览器、下载与播放器</h2>
+<ul>
+<li id="L23">逐项复核 Browser Home、chrome、窗口概览、所有 Drawer、Sheet、Dialog 和 Overlay</li>
+<li id="L24">验证书签、历史、下载、脚本、媒体、网络、UA 和网页 Dialog 的显示与返回状态</li>
+<li id="L25">复核下载封板链路，避免本轮 UI 修改造成状态或操作回归</li>
+<li id="L26">审计播放器控制层、悬浮层、日志和 Surface 状态的 UI 投影</li>
+<li id="L27">不改变 Browser Runtime、Download Manager 或 Player Runtime</li>
+<li id="L28">运行浏览器、下载、播放器的现有高信号回归</li>
+</ul>
+<h2 id="L30">阶段 4：工具、浮窗、恢复与特殊渲染域</h2>
+<ul>
+<li id="L32">统一工具箱根和普通工具页的卡片、图标、空态、加载和错误</li>
+<li id="L33">检查终端、代码、日志、图像、屏幕识别和自动化覆盖层的特殊主题边界</li>
+<li id="L34">检查浮动 AI 的权限、关闭、模式切换和资源释放</li>
+<li id="L35">检查启动、崩溃报告和数据恢复的状态表达</li>
+<li id="L36">不把特殊内容域强制改成普通页面配色</li>
+</ul>
+<h2 id="L38">阶段 5：反向审查</h2>
+<ul>
+<li id="L40">检查普通页面固定浅色和旧全局颜色标识</li>
+<li id="L41">检查空 <code>onClick</code>，区分点击阻断、明确禁用、产品占位和真实失效入口</li>
+<li id="L42">检查 <code>runBlocking</code>、<code>GlobalScope</code>、无 owner 协程、未释放监听器和过期异步响应</li>
+<li id="L43">检查 Dialog、Drawer、Sheet、Overlay 的点击穿透、Back 和隐藏态交互</li>
+<li id="L44">检查新代码是否引入 fallback、第二状态源、重复 helper 或范围外功能</li>
+<li id="L45">检查文档、术语、状态 owner 和实际实现是否一致</li>
+</ul>
+<h2 id="L47">分阶段验证</h2>
+<p id="L49">每个实现阶段先执行最窄检查：</p>
+<pre><code id="L51" class="language-powershell">.\gradlew.bat :app:compileDebugKotlin --no-daemon --console=plain
+</code></pre>
+<p id="L55">再运行该阶段对应的 JVM 测试类。涉及纯策略或状态映射时增加不依赖设备的单元测试。</p>
+<h2 id="L57">最终验证</h2>
+<p id="L59">最终至少执行：</p>
+<pre><code id="L61" class="language-powershell">.\.venv\Scripts\python.exe -B ci\script\check_formal_readiness.py --repository . --require-main
+git diff --check
+.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain
+.\gradlew.bat :app:compileDebugAndroidTestKotlin --no-daemon --console=plain
+.\gradlew.bat :app:assembleDebug --no-daemon --console=plain
+</code></pre>
+<p id="L69">若全量测试存在与本轮无关的历史失败，必须记录测试名、现有基线和与差异的关系，不能隐藏或改低断言。</p>
+<p id="L71">最终 APK 需要核验：</p>
+<ul>
+<li id="L73">文件存在、大小、时间和 SHA-256</li>
+<li id="L74"><code>applicationId</code>、versionCode、versionName、minSdk、targetSdk 和 ABI</li>
+<li id="L75">Android Debug 签名</li>
+<li id="L76"><code>zipalign -c -P 16 -v 4</code></li>
+<li id="L77"><code>verifyDebugPlayerRuntimePackaging</code></li>
+</ul>
+<h2 id="L79">设备验收队列</h2>
+<p id="L81">本轮不安装 APK、不操作设备。以下项目保持 <code>verification_pending</code>：</p>
+<ul>
+<li id="L83">浅色、深色和跟随系统切换</li>
+<li id="L84">状态栏、导航栏、输入法、横竖屏、折叠屏和大屏</li>
+<li id="L85">所有抽屉、Sheet、Dialog、Overlay 的真实高度、遮罩和触控热区</li>
+<li id="L86">浏览器 WebView、播放器 Surface、浮窗和系统权限交互</li>
+<li id="L87">TTS、STT、Shizuku、Root、文件选择、下载和真实网络</li>
+</ul>
+<h2 id="L89">当前自动验证证据</h2>
+<p id="L91">已完成：</p>
+<pre><code id="L93" class="language-text">.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain
+BUILD SUCCESSFUL
+100 个测试报告文件，660 tests，0 failures，0 errors，0 skipped
+
+.\gradlew.bat :app:compileDebugAndroidTestKotlin --no-daemon --console=plain
+BUILD SUCCESSFUL
+
+.\gradlew.bat :app:lintDebug --no-daemon --console=plain
+BUILD SUCCESSFUL
+0 errors，234 warnings，5 hints；未更新 lint-baseline.xml，未关闭规则
+
+.\.venv\Scripts\python.exe -B ci\script\check_formal_readiness.py --repository . --require-main
+PASS
+
+git diff --check
+PASS，仅输出 CRLF 转换提示
+</code></pre>
+<p id="L112">最终产物门禁：</p>
+<pre><code id="L114" class="language-text">.\gradlew.bat :app:assembleDebug --no-daemon --console=plain
+BUILD SUCCESSFUL
+
+.\gradlew.bat :app:verifyDebugPlayerRuntimePackaging --no-daemon --console=plain
+由 assembleDebug 执行并通过
+</code></pre>
+<p id="L122">APK 核验：</p>
+<pre><code id="L124" class="language-text">路径：apps/android/build/outputs/apk/debug/app-debug.apk
+大小：482,615,791 bytes
+SHA-256：69CB31B66209DB45DD4C7273E96653208AF9F6C227F0A41F7C6960BCBB670EFC
+applicationId：com.kiyori
+version：0.1.0 (45)
+compileSdk：36
+minSdk：26
+targetSdk：34
+ABI：arm64-v8a
+签名：Android Debug，APK Signature Scheme v2
+zipalign -c -P 16 4：退出码 0
+</code></pre>
+<p id="L138">本地代码、自动测试、构建和产物门禁均已完成。由于本轮没有设备授权，设备验收队列继续保持
+<code>verification_pending</code>，不能把本地构建证据表述为真机视觉或系统交互验收。</p>
+</article>
+<footer><a href="../index.html#library?open=20260729-ui-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

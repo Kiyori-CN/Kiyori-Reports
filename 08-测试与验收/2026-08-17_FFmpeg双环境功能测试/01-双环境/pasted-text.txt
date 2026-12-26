@@ -1,0 +1,159 @@
+# FFmpeg 全面功能测试报告
+**日期**: 2026-08-17
+**设备**: vivo V2507A (Android 16, arm64/aarch64)
+**测试目的**: 摸清本机两套 FFmpeg 的能力、完成全面功能测试、定位 Android 侧 FFmpegKit 崩溃根因
+
+---
+
+## 1. 环境架构
+
+设备为 Android 16，系统内存在**两个独立的 FFmpeg**，分属不同层级：
+
+```
+┌─────────────────────────────────────────────────────┐
+│ Android 16 (vivo V2507A, aarch64)                    │
+│                                                     │
+│  ┌───────────────────────────────────────────────┐  │
+│  │ Kiyori 应用 (com.kiyori)                       │  │
+│  │  内嵌 FFmpegKit 库 → FFmpeg ②  n9.0.1         │  │
+│  │  (ffmpeg 包: ffmpeg_execute / ffmpeg_convert)  │  │
+│  └───────────────────────────────────────────────┘  │
+│                                                     │
+│  ┌───────────────────────────────────────────────┐  │
+│  │ Termux proot → Ubuntu 24 完整容器              │  │
+│  │  /usr/bin/ffmpeg → FFmpeg ①  6.1.1            │  │
+│  │  (super_admin:terminal 通道)                   │  │
+│  └───────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. FFmpeg ①：Ubuntu 容器版（✅ 稳定可用）
+
+| 项 | 值 |
+|---|---|
+| 路径 | /usr/bin/ffmpeg, /usr/bin/ffprobe |
+| 版本 | 7:6.1.1-3ubuntu5（Ubuntu 官方 apt 包） |
+| 编译器 | gcc 13.2.0-23ubuntu3 |
+| 规模 | 423 格式 / 525 编解码器 / 223 编码器 / 532 解码器 / 552 滤镜 / 71 协议 / 232 像素格式 |
+| 关键编码器 | libx264, libx265, libsvtav1 (v1.7.0), libvpx(-vp9), libaom, librav1e, mpeg4 |
+| 硬件加速声明 | vdpau/cuda/vaapi/drm/opencl/vulkan（**容器内无实际 GPU 设备，不可用**） |
+| 体积 | 本体 323K + ffprobe 200K；libavcodec.so.60 约 14M、libavformat 约 2.9M |
+
+---
+
+## 3. FFmpeg ②：Android FFmpegKit（❌ 存在致命构建缺陷）
+
+| 项 | 值 |
+|---|---|
+| 版本 | n9.0.1（**2026-08-17 当日构建**） |
+| Wrapper | FFmpegKit 8.1.7-kiyori-n9.0.1-r3 |
+| 编译器 | Android clang 21.0.0（+pgo +bolt +lto +mlgo，r563880c） |
+| 库版本 | libavutil 61.1.101 / libavcodec 63.1.101 / libavformat 63.1.101 / libavfilter 12.1.101 / libswscale 10.1.101 / libswresample 7.1.101 |
+| 配置要点 | --target-os=android --enable-mediacodec --enable-neon --enable-asm --enable-libdav1d --enable-libkvazaar --enable-libopenh264 --enable-lto --enable-small --disable-programs --disable-debug --enable-optimizations |
+| 特点 | 应用内嵌（JNI），支持 MediaCodec 硬件加速；但构建启用 PGO+BOLT+LTO+MLGO 激进优化 |
+
+---
+
+## 4. 功能测试（FFmpeg ①，素材 source.mp4）
+
+**素材**: `ffmpeg -f lavfi -i testsrc2=size=1280x720:rate=30:duration=10 -f lavfi -i sine=frequency=440:duration=10 -c:v libx264 -preset ultrafast -c:a aac -shortest`
+→ source.mp4 (9,459,468 B ≈ 9.1MB, H.264+AAC, 1280x720@30fps, 7.5Mbps, 10s)
+
+### 4.1 视频转码（全部 ✅）
+| 测试 | 命令要点 | 输出 | 验证 |
+|---|---|---|---|
+| H264→HEVC | -c:v libx265 -preset ultrafast -c:a copy | 2.0MB | ffprobe: hevc 1280x720, 10s |
+| →VP9 | -c:v libvpx-vp9 -b:v 800k -c:a libopus | 979KB | vp9 + opus, 10s |
+| →AV1 | -c:v libsvtav1 -preset 10 | 3.1MB | av1, 10s（SVT 大量 "Failed to set thread priority" 警告，**无害**） |
+| →MPEG4 | -c:v mpeg4 -q:v 5 | 7.4MB | mpeg4, 10s |
+| 流复制 | -c copy -movflags +faststart | 9.1MB | 正常 |
+
+### 4.2 音频处理（全部 ✅）
+AAC 提取 (88K)、→MP3/libmp3lame (51K)、→Opus/libopus 96k (141K)、→FLAC (498K)、volumedetect 音量分析 (mean -21.1dB / max -12.1dB)
+
+### 4.3 滤镜与几何（全部 ✅）
+scale 720p→360p、crop 640x360:320:180、transpose=1 旋转（输出验证为 720x1280）、drawtext 字幕烧录（DejaVu 字体正常）、fade 淡入淡出、overlay 水印叠加、缩略图 thumb.jpg (48K)
+
+### 4.4 拼接（✅ 修正后通过）
+- concat 滤镜：**首次失败** `Input link in0:v0 parameters (size 640x360) do not match (1280x720)` → 属 ffmpeg 严格参数校验（正确行为），统一 scale+aformat 后成功，输出 20.015s
+- concat demuxer (-f concat -c copy)：成功，20.023s
+
+### 4.5 其他（✅）
+- HLS 切片 (-f hls -hls_time 4)：**首次失败** `Failed to open file 'hls/out0.ts'` → ffmpeg 不自动创建目录（使用问题），mkdir 后成功（m3u8 + 2 个 ts）
+- GIF (-vf fps=10,scale=320:-1 -t 3)：127K
+
+### 4.6 ffprobe 完整性验证
+16 个输出文件逐一验证：时长、编码、分辨率全部正确，无一损坏。
+
+---
+
+## 5. 错误场景测试（FFmpeg ①，均按预期失败，错误处理正确）
+
+| 场景 | 错误信息 | 判定 |
+|---|---|---|
+| h264_v4l2m2m 硬件编码 | `Error while opening encoder... Permission denied` | 容器无 /dev/video 设备，符合预期 |
+| 不存在的输入文件 | `Error opening input: No such file or directory` | 正确 |
+| 无效编码器 fake_codec_xyz | `Unknown encoder 'fake_codec_xyz'` | 正确 |
+| 损坏文件（/dev/urandom 数据） | `moov atom not found` / `Invalid data found when processing input` | 正确 |
+| concat 分辨率不一致 | `Input link parameters do not match` | 正确（严格校验） |
+| HLS 输出目录不存在 | `Failed to open file 'hls/out0.ts'` | 使用问题（ffmpeg 不自动建目录） |
+
+---
+
+## 6. 🔴 核心故障：Android FFmpegKit n9.0.1 全面崩溃
+
+### 6.1 症状清单
+
+| # | 命令 | 结果 |
+|---|---|---|
+| 1 | ffmpeg_convert: source.mp4 → out.mp4 (h264+aac, 854x480) | ❌ 失败，错误码 **-1414549496**，输出文件 **0 字节** |
+| 2 | `-i source.mp4 -t 1 -f null -`（仅解码） | ❌ 崩溃，同一错误码 |
+| 3 | `-i source.mp4 -vn -t 1 -f null -`（仅音频解码） | ❌ 崩溃 |
+| 4 | `-f lavfi -i testsrc=duration=1:size=320x240:rate=10 -f null -`（**纯滤镜生成，不读任何文件**） | ❌ **也崩溃** |
+| 5 | `-version` / `-encoders` / `-hwaccels`（信息查询） | ⚠️ 返回 success 但 **data 为空**（stdout 丢失） |
+| 6 | `-encoders 2>&1 \| grep ...` | ❌ `Unrecognized option 'iE'`（不支持 shell 管道，`\|` 被当作参数） |
+
+### 6.2 崩溃模式（关键定位线索）
+
+所有崩溃命令的输出**都在同一位置终止**：输入流信息（Input #0 块）打印完毕后、**开始处理第一帧时进程被终止**。错误码恒为 -1414549496。
+
+**决定性证据**：命令 #4（lavfi testsrc）不涉及任何文件解码/编码器，仅仅是软件生成 RGB 帧再丢弃——连这个都崩，说明问题**不在编解码器而在运行时/框架层**（AVFrame 处理、线程、内存管理等），或构建本身的代码生成错误。
+
+### 6.3 可能根因（按可能性排序）
+
+1. **构建优化组合缺陷**：`--enable-lto` + clang21 + PGO + BOLT + MLGO + `--enable-small` 叠加产生代码生成错误。当日构建、零回归测试即部署，高度可疑。
+2. **FFmpegKit 8.1.7 wrapper 与 FFmpeg n9.0.1 API 不兼容**：wrapper 版本落后于核心版本，调用约定/结构体偏移错位可导致进程级崩溃。
+3. **NEON 汇编问题**：`--enable-neon --enable-asm` 在 armv8-a 上的优化路径错误。
+
+### 6.4 修复建议
+
+1. **立即**：给构建流程加 smoke test（至少 3 条：lavfi 生成、真实文件解码、真实转码），防止"部署即崩溃"再次发生
+2. **定位**：先禁用 BOLT/MLGO/LTO 重新构建验证（二分法确认优化组合是否为元凶）
+3. **兼容性**：升级 FFmpegKit wrapper 至与 n9.0.1 匹配的版本，或回退到已验证的 6.x LTS 核心
+4. **封装层**：修复 ffmpeg_execute 的 stdout 回传 bug（-version 返回空）与参数解析（不支持管道）
+
+---
+
+## 7. 结论与建议
+
+1. **FFmpeg ①（Ubuntu 6.1.1）功能完备、稳定可靠**：19 项功能测试通过、6 项错误场景按预期正确报错、16 个输出文件经 ffprobe 验证无损。
+2. **FFmpeg ②（Android n9.0.1）当前完全不可用于实际媒体处理**：所有实际任务崩溃（包括纯 lavfi 生成），仅信息查询可用（且输出还有丢失问题）。已确认与调用方式无关。
+3. **已固化的默认行为**：今后所有媒体处理任务默认走 FFmpeg ①（super_admin:terminal），FFmpeg ② 修复前仅用于诊断。
+4. **架构评价**：双 FFmpeg 分层（应用内嵌硬解库 + 环境完整版工具）是合理且业界标准的；问题集中在 ② 的构建/发布质量与 wrapper 兼容性。
+
+---
+
+## 8. 测试产物
+
+- Ubuntu 容器: /tmp/fftest/（source.mp4 + 16 个验证通过的输出 + hls/ 切片）
+- Android 存储: /sdcard/Download/fftest/（source.mp4 + 0 字节的失败输出 out_h264_android.mp4）
+
+## 附：可复现崩溃的最小命令
+
+```bash
+# 在 Android FFmpegKit (ffmpeg_execute) 上执行，必现崩溃：
+-f lavfi -i testsrc=duration=1:size=320x240:rate=10 -f null -
+# 错误码: -1414549496，输出终止于 Input #0 流信息之后
+```

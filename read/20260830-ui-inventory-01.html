@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>八月界面盘点与验收矩阵 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260830-ui-inventory">资料目录</a><a href="../03-UI与交互设计/2026-08-30_全应用界面历史盘点/01_full_inventory.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260830-ui-inventory" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L8">基线扫描</a><a href="#L27">覆盖域</a><a href="#L48">逐文件检查协议</a><a href="#L62">遗漏复查</a><a href="#references">原文引用路径</a></nav></aside>
+<main>
+<div class="meta"><span>UI与交互设计</span><time>2026-08-30</time><span>UI 全量盘点与验收矩阵</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L8">基线扫描</a><a href="#L27">覆盖域</a><a href="#L48">逐文件检查协议</a><a href="#L62">遗漏复查</a><a href="#references">原文引用路径</a></nav></details>
+<div class="note">原文明确归档为旧版检查，设备验证在当时仍待完成。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">UI 全量盘点与验收矩阵</h1>
+<p id="L3">本文件归档2026-08-30的历史盘点，历史状态：<code>AUDITED LOCALLY / DEVICE VERIFICATION PENDING</code>。
+旧路径、数量与审查记录不代表当前候选已验收。2026-11-10起的入口、设计和逐模块边界见
+<a href="../read/20261122-ui-matrix-01.html">Material设计方案</a>、<a href="../read/20261122-ui-matrix-02.html">模块覆盖矩阵</a>与自动生成的
+<a href="#ref-1" title="查看原仓引用路径，不会读取源码" class="reference">声明清单</a>，不能沿用本表状态关闭新一轮验收。</p>
+<h2 id="L8">基线扫描</h2>
+<p id="L10">扫描范围：<code>apps/android/src/main/java</code> 下全部 Kotlin Compose 入口与其直接子组件，另检查
+<code>apps/android/src/main/res/layout</code>、独立 Activity/Window overlay 和 <code>web-chat</code> 不属于 Android Compose
+的用户界面。</p>
+<p id="L14">2026-08-30 基线统计：</p>
+<ul>
+<li id="L16"><code>421</code> 个 Kotlin 文件包含 <code>@Composable</code>；其中 <code>87</code> 个位于 AI/chat，<code>51</code> 个位于 settings，
+<code>42</code> 个位于 packages/market，<code>33</code> 个位于 toolbox，<code>31</code> 个位于 websession/browser，
+<code>21</code> 个位于 floating，<code>19</code> 个位于 main shell。</li>
+<li id="L19">全仓 Compose 调用约 <code>271</code> 个 <code>AlertDialog</code>、<code>390</code> 个 <code>DropdownMenu</code>、<code>162</code> 个
+<code>ExposedDropdownMenu</code>、<code>512</code> 个 <code>OutlinedTextField</code>、<code>47</code> 个 <code>BasicTextField</code>、<code>495</code> 个
+<code>IconButton</code>、<code>1,377</code> 个按钮调用和 <code>199</code> 个 <code>clickable</code>；这些数字用于遗漏复查，不作为
+视觉完成证明。</li>
+<li id="L23">主题根入口为 <code>MainActivity -&gt; KiyoriTheme -&gt; KiyoriAppShell</code>；独立路径包括
+<code>OperitUtilityTheme</code>、<code>FloatingWindowTheme</code>、<code>PlayerActivity -&gt; KiyoriBrowserTheme</code>、
+<code>DataRecoveryActivity</code>、Crash/Permission/UIDebugger overlay 和 WebView 内嵌 Compose。</li>
+</ul>
+<h2 id="L27">覆盖域</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L29">
+<th>域</th>
+<th>主要入口与组件</th>
+<th>统一重点</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L31">
+<td>App shell/Home</td>
+<td><code>com.kiyori.app.shell/*</code>、<code>ui/main/MainActivity.kt</code>、<code>ui/main/shell/*</code></td>
+<td>根背景、顶栏、Pager、抽屉、Back、安全区、首页快捷操作</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L32">
+<td>AI 对话</td>
+<td><code>ui/features/chat/screens/AIChatScreen.kt</code>、<code>components/*</code>、<code>style/*</code>、<code>details/*</code></td>
+<td>顶栏按钮、消息层级、输入框、附件/工具/模型菜单、处理中、详情诊断、所有弹窗</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L33">
+<td>AI 助手设置</td>
+<td><code>ui/main/shell/KiyoriAssistantExperienceSettingsPages.kt</code>、<code>ui/features/assistant/*</code>、<code>ui/features/settings/*</code></td>
+<td>分组卡、行、开关、表单、模型/语音/记忆/权限子页和确认对话框</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L34">
+<td>设置首页与系统设置</td>
+<td><code>KiyoriSettingsHomePage.kt</code>、<code>KiyoriApplicationSettingsPages.kt</code>、<code>KiyoriMoreFeaturesSettingsPage.kt</code>、<code>KiyoriSettingsUi.kt</code></td>
+<td>统一基准、导航行、选择面板、搜索、折叠标题、禁用态</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L35">
+<td>浏览器宿主</td>
+<td><code>ui/features/browser/appshell/*</code>、<code>ui/features/websession/browser/*</code></td>
+<td>地址栏、标签页、菜单、网站设置、下载抽屉、历史/书签/脚本/网络日志面板</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L36">
+<td>浏览器设置</td>
+<td><code>KiyoriBrowserSettingsPage.kt</code>、<code>KiyoriBrowserPasswordManagerPage.kt</code>、<code>KiyoriAdBlockSettingsPage.kt</code></td>
+<td>设置行、规则编辑、密码/清理确认、错误/空状态</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L37">
+<td>播放器</td>
+<td><code>ui/features/player/*</code>、<code>KiyoriPlayerSettingsPage.kt</code></td>
+<td>全屏控制、进度/滑杆、弹出菜单、错误和目录选择；保持播放器手势与内容可读</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L38">
+<td>下载器</td>
+<td><code>KiyoriDownloadSettingsPage.kt</code>、<code>ui/features/websession/browser/WebSessionDownloadDrawer.kt</code>、下载 manager UI</td>
+<td>任务行、进度、并发/线程选择、目录和通知设置</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L39">
+<td>文件/工作区</td>
+<td><code>ui/features/toolbox/screens/filemanager/*</code>、<code>ui/features/chat/webview/workspace/*</code>、<code>KiyoriFileManagementPage.kt</code></td>
+<td>工具栏、文件行、编辑器、选择器、删除/新建/导入弹窗</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L40">
+<td>工具箱</td>
+<td><code>ui/features/toolbox/screens/*</code>、<code>ui/features/toolbox/components/*</code></td>
+<td>工具入口、状态卡、日志、权限、Shell、SQL、语音、调试覆盖层</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L41">
+<td>扩展/插件/市场</td>
+<td><code>ui/features/packages/*</code>、market、MCP、ToolPkg/脚本/Skill 页面</td>
+<td>Tab、搜索、筛选、卡片、安装/发布/环境变量/权限对话框</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L42">
+<td>记忆/工作流</td>
+<td><code>ui/features/memory/*</code>、<code>ui/features/workflow/*</code></td>
+<td>图表/列表、编辑器、筛选、计划与连接菜单</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L43">
+<td>协议/权限/首启</td>
+<td><code>ui/features/agreement/*</code>、<code>ui/features/startup/*</code>、<code>KiyoriOnboardingScreen.kt</code>、<code>KiyoriPermissionsSettingsPage.kt</code></td>
+<td>首帧、分组状态、权限动作、长文、错误和返回链</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L44">
+<td>关于/帮助/恢复</td>
+<td><code>ui/features/about/*</code>、<code>ui/features/help/*</code>、<code>ui/recovery/*</code>、Crash report</td>
+<td>品牌、链接、长文、恢复操作和异常提示</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L45">
+<td>悬浮/系统 overlay</td>
+<td><code>ui/floating/*</code>、<code>services/floating/*</code>、<code>ui/common/displays/*</code>、permission overlay</td>
+<td>小窗口、球、OCR、系统安全区、触摸目标和透明层</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+<tr id="L46">
+<td>共用渲染组件</td>
+<td><code>ui/common/markdown/*</code>、<code>ui/components/*</code>、主题/动画/图标</td>
+<td>Markdown/代码/公式、图片/媒体、共享弹窗、抽屉、错误和颜色对比度</td>
+<td><code>AUDITED LOCALLY</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L48">逐文件检查协议</h2>
+<p id="L50">每个域在标记 <code>DONE LOCALLY</code> 前都要对该域所有 Compose 文件执行以下检查，并在对应里程碑记录
+实际文件与命令：</p>
+<ol>
+<li id="L53">入口与状态：确认页面是否由唯一 Shell/Host/Repository/ViewModel 持有；不新增并行 owner。</li>
+<li id="L54">视觉：检查 <code>MaterialTheme</code>/<code>KiyoriUiTokens</code>、背景层级、圆角、间距、Typography、深浅主题和
+透明/图片背景；清理仅为旧布局存在的重复颜色。</li>
+<li id="L56">控件：检查所有按钮、图标语义、最小触摸目标、选中/禁用/加载状态、文本省略和横向空间。</li>
+<li id="L57">输入/弹窗：检查键盘、焦点、滚动、安全区、确认/取消顺序、Back 和错误可见性。</li>
+<li id="L58">内容：检查用户可见文案、单位、空/失败/部分数据状态和可复制/可选择内容。</li>
+<li id="L59">验证：先定向编译/测试，再 <code>git diff --check</code>、正式门禁和串行 Debug 构建；设备视觉/手势
+仍单独标记 <code>verification_pending</code>。</li>
+</ol>
+<h2 id="L62">遗漏复查</h2>
+<ul>
+<li id="L64">每个里程碑完成后重新运行 <code>rg -l -g '*.kt' '@Composable' apps/android/src/main/java</code>，将新增/未触及
+文件与本表逐一对账。</li>
+<li id="L66">重新扫描 <code>AlertDialog|DropdownMenu|ExposedDropdownMenu|TextField|OutlinedTextField|BasicTextField|Button|IconButton|clickable</code>，
+对新增调用确认是否继承根主题和统一 token。</li>
+<li id="L68">提交前检查 <code>git diff --name-only</code> 是否只包含本专项实现、文档和必要测试；构建目录、APK、
+<code>work/</code> checkpoint、凭据和子模块内部改动不得进入提交。</li>
+</ul>
+<section id="references"><h2>原文引用路径</h2><p>这些引用属于当时的项目或外部资料。按原报告基线定位，归档中没有复制源码。</p><ol><li id="ref-1"><code>docs/TODO/ui_style_unification/page_inventory.csv</code></li></ol></section></article>
+<footer><a href="../index.html#library?open=20260830-ui-inventory">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

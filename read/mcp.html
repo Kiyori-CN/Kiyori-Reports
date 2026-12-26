@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>本地 MCP · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../_agents/mcp-usage.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html" class="back">← 返回资料目录</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#section-1">哪些客户端能用</a><a href="#section-2">生成配置片段</a><a href="#section-3">能力表</a><a href="#section-4">一次可复核的调用</a><a href="#section-5">协议与故障定位</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html" aria-current="page">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></aside>
+<main>
+<div class="meta"><span>使用说明</span><time>离线版</time><span>Kiyori Reports</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#section-1">哪些客户端能用</a><a href="#section-2">生成配置片段</a><a href="#section-3">能力表</a><a href="#section-4">一次可复核的调用</a><a href="#section-5">协议与故障定位</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html" aria-current="page">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></details>
+<div class="note">阅读不需要服务器。维护命令请在资料库根目录运行。</div>
+<article id="article"><h1>本地 MCP 接入与权限</h1>
+<p>服务入口是 <a href="../tools/mcp_server.py">tools/mcp_server.py</a>。客户端通过标准输入输出启动子进程。进程随输入结束退出，无常驻服务、端口、远程网关或自动注册。分析源文件和读取报告属于不同权限，默认不绑定源码目录。</p>
+<h2 id="section-1">哪些客户端能用</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>客户端具备的能力</th>
+<th>建议做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>能启动本地 stdio 工具</td>
+<td>从以下命令生成配置片段。核对解释器、参数和权限后按实际客户端设置接入</td>
+</tr>
+<tr>
+<td>仅有本地文件访问或终端</td>
+<td>读 <a href="../read/start.html">快速开始</a>，使用 <a href="../read/maintenance.html">命令行</a>。结果与本地 MCP 由相同逻辑生成</td>
+</tr>
+<tr>
+<td>网页端已有获准连接电脑的桥接能力</td>
+<td>先确认桥接端支持的协议、可见数据和用户授权，检查工具列表，再调用公开的只读入口</td>
+</tr>
+<tr>
+<td>无法连接本机</td>
+<td>使用获准提供的模板和脱敏材料，输出 JSON 交给维护者。不要把凭据、私人日志或源码副本粘贴到网页</td>
+</tr>
+</tbody>
+</table></div>
+<p>Codex、Antigravity 和网页端 Gemini 都可按上述能力选路径。浏览器页面无法凭一段本地命令自行获得进程权限。这里未对任一第三方客户端做注册、联网联调或账号认证。</p>
+<h2 id="section-2">生成配置片段</h2>
+<p>在报告库根目录执行。默认指向运行此命令的解释器与本库实际位置，命令只打印 JSON。将片段中对应条目合并到支持该结构的客户端，核对客户端的实际配置格式，无须覆盖其他服务。</p>
+<pre><code class="language-powershell">python -B -X utf8 tools/review.py config
+python -B -X utf8 tools/review.py config --mode submit --names portable
+python -B -X utf8 tools/review.py config --repo &quot;D:\10_Project\Kiyori&quot;
+</code></pre>
+<p><code>--names portable</code> 仅改变对外名称，例如 <code>reports_get_spec</code> 对应 <code>reports.get_spec</code>。对仅允许字母、数字和下划线的调用环境可选这一方式。<code>--repo</code> 是<strong>额外选择</strong>，须由本机操作者指定可信的绝对路径。启用后允许获取已跟踪源码区间的哈希与即时定位，工具参数不能切换仓库。迁移后重新生成配置。</p>
+<p>以下示意展示了一种仅允许读取的本机入口。实际以本库当前路径与可用解释器为准。</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;kiyori-reports-read&quot;: {
+      &quot;command&quot;: &quot;D:\\01_Environment\\Toolchains\\Python\\current\\python.exe&quot;,
+      &quot;args&quot;: [&quot;-I&quot;, &quot;-B&quot;, &quot;-X&quot;, &quot;utf8&quot;, &quot;D:\\10_Project\\Kiyori-Reports\\tools\\mcp_server.py&quot;, &quot;--mode&quot;, &quot;read&quot;]
+    }
+  }
+}
+</code></pre>
+<p>不要把该入口粘贴成远程 URL。通过其他服务转发本地数据前，核对是否有外发授权，报告内容可能涉及未公开功能。没有合适的受限连接时使用只读文件工作流。</p>
+<h2 id="section-3">能力表</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>启动模式</th>
+<th>可用操作</th>
+<th>写入范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read</code>，默认</td>
+<td>读取规范、模板、批次、问题、复核和交接摘要，模拟预检。已绑定源码时支持定位摘要</td>
+<td>无资料库写入</td>
+</tr>
+<tr>
+<td><code>submit</code></td>
+<td>上述操作及 <code>reports.submit</code></td>
+<td>待审报告与写入期间的短时锁。不能查看整个队列、审批或登记状态</td>
+</tr>
+<tr>
+<td><code>maintain</code></td>
+<td>额外开放队列、审批、退回、复核、文字证据、关联、撤回和状态登记</td>
+<td>需显式 <code>--mode maintain --allow-maintenance</code>。仅限受信本地会话，不生成此模式的客户端配置</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些是单个 MCP 子进程的能力限制。操作系统权限、外部桥接身份与对方已拥有的通用终端权限需另外控制。不要同时向受限会话开放任意本地命令或任意文件写入。MCP 没有“执行脚本”“下载网页”“读取任意路径”“删除原件”“上传二进制”“写入客户端设置”等工具。</p>
+<h2 id="section-4">一次可复核的调用</h2>
+<ol>
+<li>取 <code>tools/list</code> 并确认模式。先调用 <code>reports.get_spec</code>，参数 <code>{}</code>，查看允许的操作和模板。规范可传 <code>{&quot;document&quot;:&quot;report&quot;}</code>。使用 <code>reports.get_guide</code> 加 <code>{&quot;page&quot;:&quot;start&quot;}</code> 阅读与文件版相同的快速入口。<code>guides</code> 列出可选的固定页面名。</li>
+<li>用 <code>reports.get_template</code>，参数 <code>{&quot;profile&quot;:&quot;ui-ux&quot;}</code>。替换示例字段。用 <code>issues.search</code> 查询 <code>{&quot;file&quot;:&quot;FunctionalPrompts.kt&quot;,&quot;limit&quot;:5}</code>，按返回的 <code>nextOffset</code> 翻页。要查同一文件的某一行，可传 <code>{&quot;file&quot;:&quot;FunctionalPrompts.kt&quot;,&quot;line&quot;:1015,&quot;basis&quot;:&quot;reported&quot;}</code>。改成 <code>snapshot</code> 可只查最新保存的定位。</li>
+<li>用 <code>issues.get</code>、<code>issues.history</code>、<code>issues.related</code>，参数 <code>{&quot;uid&quot;:&quot;20261218-full/GROUP-07&quot;}</code>。<code>issues.resolve_location</code> 可加 <code>&quot;live&quot;:true</code>，前提为已绑定源码。<code>issues.handoff</code> 返回交接与验收文本。</li>
+<li>将报告对象放在 <code>report</code> 字段内调用 <code>reports.validate</code>。处理错误和警告后，在已获授权的投稿会话调用 <code>reports.submit</code>。资料维护另走 <a href="../read/submission.html">审批步骤</a>。</li>
+<li>读响应 <code>content[0].text</code> 中的 JSON，检查 <code>isError</code>。批次号与摘要要同时保留。协议错误、业务拒绝和待审未通过需分开处理。所有参数约束见 <a href="../_specs/tools-v1.json">完整工具表</a>。</li>
+</ol>
+<h2 id="section-5">协议与故障定位</h2>
+<p>本地实现按 <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports">MCP stdio</a>、<a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle">初始化流程</a> 与 <a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">工具调用</a> 的 2025-11-25 版本核对。消息为一行一条的 UTF-8 JSON-RPC。客户端先 <code>initialize</code>，随后 <code>notifications/initialized</code>，再列出和调用工具。仅提供同步 tools。单条请求包括封装最多 2,000,000 字节。</p>
+<ul>
+<li>启动后没有文字提示是预期行为。标准输出只传协议消息。若进程退出，先检查同一解释器下的 <a href="../requirements.txt">依赖版本</a> 和绝对路径。</li>
+<li>无投稿或维护工具时，先确认本轮是否确有授权，再检查启动模式。预检成功不赋予写权限。</li>
+<li>遇到摘要冲突，请读最新队列内容再决定。遇到版本冲突，先重新读取记录。遇到锁和索引异常，按 <a href="../read/maintenance.html">恢复说明</a> 核对。</li>
+<li>传给客户端的文字会尝试遮蔽常见凭据及机器路径。检测有遗漏与误判风险，仍须在入库与外发前人工核查。</li>
+</ul>
+</article>
+<footer><a href="../index.html">返回资料目录</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

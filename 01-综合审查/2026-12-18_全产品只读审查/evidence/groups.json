@@ -1,0 +1,82 @@
+[
+  [
+    "发送受理与结果归属",
+    "先让调用方拿到自己的受理回执，再按回执订阅和取消。",
+    "GROUP-04 GROUP-05 GROUP-09 EXT-01 EXT-03 EXT-04 BRIDGE-08 BRIDGE-09"
+  ],
+  [
+    "草稿、附件与目标会话",
+    "点击时固定输入和目标，消费只影响被提交的那一稿。",
+    "CHAT-01 CHAT-02 CHAT-03 CHAT-04 CHAT-10 CHAT-11 GROUP-01 GROUP-02 GROUP-03 EXT-02 WEB-02 WEB-04 WEB-05 BRIDGE-01 BRIDGE-02 BRIDGE-03"
+  ],
+  [
+    "队列与未确认发送",
+    "受理前保留原文。结果未知时先核对，不自动补发。",
+    "CHAT-05 CHAT-06 CHAT-07 CHAT-08 CHAT-09 WEB-01 WEB-03 WEB-06"
+  ],
+  [
+    "计划与用户限制",
+    "把澄清、确认、步骤校验、落库和开始执行分开表达。",
+    "PLAN-01 PLAN-02 PLAN-03 PLAN-04 PLAN-05 PLAN-06 PLAN-07 PLAN-08 PLAN-09 PLAN-10"
+  ],
+  [
+    "历史与可见结果",
+    "严格区分读取失败和空历史，保持分页连续及正文原貌。",
+    "CHAT-12 CHAT-13 EXT-09 EXT-10 EXT-11 WEB-07 WEB-08 WEB-09 BRIDGE-10"
+  ],
+  [
+    "文件归属与删除",
+    "区分上传暂存、持久归属、删除前检查及整个会话的资源收尾。",
+    "BRIDGE-04 BRIDGE-05 BRIDGE-06 BRIDGE-07"
+  ],
+  [
+    "服务与模型预算",
+    "显式控制浮窗绑定、成本上限、等待时长和结束原因。",
+    "GROUP-06 GROUP-07 GROUP-08 EXT-05 EXT-06 EXT-07 EXT-08"
+  ],
+  [
+    "输入与任务反馈",
+    "明确标注停止、发送和排队，进度由拥有它的任务报告。",
+    "GROUP-10 GROUP-11 WEB-11 WEB-12 WEB-13 WEB-14"
+  ],
+  [
+    "分发体积与运行效率",
+    "先核对包身份与占用构成，再用相同输入验证收益。",
+    "APK-01 APK-02 APK-03 APK-04 APK-05 APK-06 WEB-10 BRIDGE-11"
+  ],
+  [
+    "子智能体结果与预算",
+    "让报告和回执对应，核实继承预算和实际使用的模型。",
+    "SUB-01 SUB-02 SUB-03 SUB-04 SUB-05 SUB-06 SUB-07 SUB-08 SUB-09 SUB-10 SUB-11 SUB-12"
+  ],
+  [
+    "中止、审批与运行反馈",
+    "让用户操作、实际状态、计时与审计记录保持一致。",
+    "ACT-01 ACT-02 ACT-03 ACT-04 ACT-05 ACT-06 ACT-07 ACT-08 ACT-09 ACT-10 ACT-11 ACT-12 ACT-13 ACT-14"
+  ],
+  [
+    "批量移动与文件恢复",
+    "先核对整批去向，发布后区分来源、目标、隔离位置与历史记录。",
+    "FILE-01 FILE-02 FILE-03 FILE-04 FILE-05 FILE-06 FILE-07 FILE-08 FILE-09 FILE-10 FILE-11 FILE-12 FILE-13"
+  ],
+  [
+    "临时副本与压缩包",
+    "明确临时预览与持久目标，验证回滚、密码输入和解压后的实际去向。",
+    "ARC-01 ARC-02 ARC-03 ARC-04 ARC-05 ARC-06 ARC-07 ARC-08 ARC-09 ARC-10 ARC-11 ARC-12"
+  ],
+  [
+    "数据库恢复与保留策略",
+    "按文件身份核对生成、保留、恢复和重启所代表的实际代次。",
+    "DB-01 DB-02 DB-03 DB-04 DB-05 DB-06 DB-07 DB-08 DB-09 DB-10 DB-11 DB-12 DB-13"
+  ],
+  [
+    "应用快照与迁移范围",
+    "明确迁移的数据类型和排除项，避免混合新旧内容，核实多库一致性。",
+    "SNAP-01 SNAP-02 SNAP-03 SNAP-04 SNAP-05 SNAP-06 SNAP-07 SNAP-08 SNAP-09 SNAP-10 SNAP-11 SNAP-12"
+  ],
+  [
+    "题库与学习记录",
+    "保留资料与历史归属，确认导入、试卷和工具返回的一致性。",
+    "BANK-01 BANK-02 BANK-03 BANK-04 BANK-05 BANK-06 BANK-07 BANK-08 BANK-09 BANK-10 BANK-11 BANK-12 BANK-13 BANK-14 BANK-15 BANK-16 BANK-17 BANK-18 BANK-19 BANK-20"
+  ]
+]

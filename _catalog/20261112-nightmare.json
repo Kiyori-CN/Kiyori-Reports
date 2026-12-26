@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "20261112-nightmare",
+  "date": "2026-11-12",
+  "category": "09",
+  "folder": "Nightmare源码研究",
+  "title": "Nightmare Mobile 源码研究与兼容方案",
+  "summary": "图片生成引擎的源码边界、宿主接线选择及兼容方案。",
+  "tags": [
+    "Nightmare",
+    "图片生成",
+    "接入"
+  ],
+  "kind": "技术调研",
+  "source": "Kiyori/docs/TODO/nightmare_mobile_integration",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "原文未单列观察日期，采用对应专项在索引注明的启动日期。",
+  "links": [
+    "20261027-anima"
+  ],
+  "documents": [
+    {
+      "path": "01_source_and_architecture.md",
+      "title": "源码研究与兼容方案"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01_source_and_architecture.md": {
+      "bytes": 5385,
+      "sha256": "92362049217f74ce7921cf56e1226379621f240dc75b9f4aa1074e88d7350f84"
+    }
+  }
+}

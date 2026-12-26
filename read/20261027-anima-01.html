@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>本地图片生成参考研究与实施取舍 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261027-anima">资料目录</a><a href="../09-技术调研与竞品分析/2026-10-27_本地图片生成参考研究/reference_research.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261027-anima" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L7">固定来源</a><a href="#L22">界面与功能映射</a><a href="#L47">原生制品选择</a><a href="#L59">2026-10-28 SM8850 Anima 下载制品</a><a href="#L86">保护原有 Harem</a><a href="#L94">验收记录入口</a><a href="#references">原文引用路径</a></nav></aside>
+<main>
+<div class="meta"><span>技术调研与竞品分析</span><time>2026-10-27</time><span>本地图片生成参考研究与实施取舍</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L7">固定来源</a><a href="#L22">界面与功能映射</a><a href="#L47">原生制品选择</a><a href="#L59">2026-10-28 SM8850 Anima 下载制品</a><a href="#L86">保护原有 Harem</a><a href="#L94">验收记录入口</a><a href="#references">原文引用路径</a></nav></details>
+<div class="note">本页按入库时的文稿生成，结论与范围以当时的记录为准。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">本地图片生成参考研究与实施取舍</h1>
+<p id="L3">观察日期：2026-10-27。此文件记录本轮固定提交的研究，不把上游后续变化写成当前实现。
+正式行为见<a href="#ref-1" title="查看原仓引用路径，不会读取源码" class="reference">运行合同</a>，操作见
+<a href="#ref-2" title="查看原仓引用路径，不会读取源码" class="reference">用户指南</a>。</p>
+<h2 id="L7">固定来源</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L9">
+<th>项目</th>
+<th>已检查的本地仓库与提交</th>
+<th>关键证据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L11">
+<td>Solium Frontend</td>
+<td><code>D:/10_Project/Solium-s-Local-dream-Frontend</code>，<code>f26557cad54d5ab09950323851755f0b27f0d9a0</code></td>
+<td><code>README.md</code>、<code>data/PromptTokens.kt</code>、<code>PromptLibraryRepository.kt</code>、<code>ui/screens</code>、<code>webui</code>、<code>LICENSE</code></td>
+</tr>
+<tr id="L12">
+<td>Local Dream</td>
+<td><code>D:/10_Project/local-dream</code>，<code>db162df4d9bb6efc6595250423d8df26241f4c27</code></td>
+<td><code>data/Model.kt</code>、<code>DitEngine.kt</code>、<code>service/BackendService.kt</code>、<code>cpp/src/main.cpp</code>、<code>RequestParser.hpp</code>、各 <code>Pipeline*.hpp</code>、CMake、<code>LICENSE</code></td>
+</tr>
+</tbody>
+</table></div>
+<p id="L14">上表 Kotlin 路径分别以 <code>app/src/main/java/io/github/localdream/frontend/</code> 与
+<code>app/src/main/java/io/github/xororz/localdream/</code> 为根，C++ 位于 <code>app/src/main/cpp/</code>。
+两个参考仓库仅作读取，不创建修改或提交。</p>
+<p id="L18">Solium 是连接与控制前端，本身不执行扩散：控制面端口 8808，原生生成面端口 8081；
+生成使用 SSE，超分接口接收 RGB、返回 JPEG。Local Dream 才持有模型、native 和 QNN/Hexagon 运行时。
+直接复制前端界面不能让 MT6991 编译图在骁龙运行，也不能把单个 checkpoint 当作完整模型包。</p>
+<h2 id="L22">界面与功能映射</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L24">
+<th>参考能力</th>
+<th>Kiyori 本轮实现或取舍</th>
+<th>依据与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L26">
+<td>文生图、正负词、权重标签</td>
+<td>创作页、双语标签与分类搜索、完整描述、提示词收藏</td>
+<td>适配 Solium PromptTokens，分隔逗号保留括号组；Harem 固定 CFG=1，无负面词</td>
+</tr>
+<tr id="L27">
+<td>3981 条双语词库、文本导入</td>
+<td>随包词库、合并导入、单标签删除、提示词收藏管理</td>
+<td>保留 Solium / Physton GPL-3.0 归属；分类批量删除/排序没有移植</td>
+</tr>
+<tr id="L28">
+<td>参数预设</td>
+<td>每导入模型独立保存/恢复完整请求</td>
+<td>保留模型、后端、种子、画布与重绘参数；不静默换执行档</td>
+</tr>
+<tr id="L29">
+<td>模型选择、目录与下载</td>
+<td>固定 Harem 原下载/续传 owner；其他格式完整 ZIP 导入、SHA 校验与显式删除</td>
+<td>不复制上游易漂移下载目录，不支持把 Harem 当 QNN 包；模型版权由来源决定</td>
+</tr>
+<tr id="L30">
+<td>SD1.5、SDXL MNN</td>
+<td>CPU / OpenCL 显式选择</td>
+<td>不因 GPU 失败自动回 CPU；驱动需现场验收</td>
+</tr>
+<tr id="L31">
+<td>SD1.5/SDXL/Anima QNN</td>
+<td>芯片白名单与导入目标匹配</td>
+<td>SD1.5 patch 尺寸按包内文件列出；SDXL/Anima 固定 1024</td>
+</tr>
+<tr id="L32">
+<td>新 DiT 模型</td>
+<td>Z-Image、FLUX.2 Klein、Qwen Image 2.1、Krea 2 Turbo</td>
+<td>固定 Hexagon v79/81/85 组件，不将未知未来芯片自动放行</td>
+</tr>
+<tr id="L33">
+<td>图生图、局部重绘</td>
+<td>底图导入、强度滑块、涂抹蒙版、参考图编辑</td>
+<td>能力根据 encoder/模型格式判断；Klein/Qwen 单参考图，Krea 仅文生图</td>
+</tr>
+<tr id="L34">
+<td>采样器、步数、CFG、低内存</td>
+<td>显式请求与参数范围校验</td>
+<td>Harem 仍保留自己的固定配方，不向其传 Local Dream 任意参数</td>
+</tr>
+<tr id="L35">
+<td>过程预览、阶段、取消</td>
+<td>同一 Coordinator 的状态、按修订更新预览、前台通知、HTTP/子进程退出</td>
+<td>stdout 含 prompt，排空不记录；EOF 不等于成功</td>
+</tr>
+<tr id="L36">
+<td>自动 4× 超分</td>
+<td>有匹配 <code>upscaler.bin</code> 的 QNN/DiT 模型另存派生作品</td>
+<td>原图先发布；JPEG 超分响应不冒充无损扩散原图，失败保留原图</td>
+</tr>
+<tr id="L37">
+<td>历史、批量保存/删除、缩放预览</td>
+<td>统一原 ResultStore、最近 100 张虚拟网格、多选、双指缩放、复用参数、送往图生图</td>
+<td>不另造作品数据库，不重写旧 schema 或 ID</td>
+</tr>
+<tr id="L38">
+<td>温度/后台与资源</td>
+<td>既有严重热状态停止、唤醒锁、任务通知与资源信息</td>
+<td>系统热状态不是所有设备可获取的温度传感器读数，不能伪造摄氏温度</td>
+</tr>
+<tr id="L39">
+<td>手动启动/停止外部宿主</td>
+<td>改为 Kiyori 任务内加载/卸载独立 native 进程</td>
+<td>不依赖另一个 APK、Shizuku 或 Root；子进程与 worker 线程绑定生命周期</td>
+</tr>
+<tr id="L40">
+<td>远程连接、WebUI/A1111、Shizuku、开发者转换</td>
+<td>本轮不嵌入</td>
+<td>本地图片生成在本应用完成；这些是外部控制/开发服务，具有额外身份、网络及设备边界</td>
+</tr>
+<tr id="L41">
+<td>多参考图、固定画布比例填充、ultrafix、在线 LoRA</td>
+<td>尚未接入产品 UI</td>
+<td>不展示不可兑现的开关，不能视为已移植或已验收</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L43">四页布局保留参考项目创作工作流，使用 Kiyori 既有 Material token、输入组件、路由、
+作品与保存位置 owner。模型页处理导入和管理，作品页承担历史操作，设置集中设备与保存位置。
+页面退出和切换不取消任务；后台状态与取消入口保持可见。</p>
+<h2 id="L47">原生制品选择</h2>
+<p id="L49">研究提交与官方 <code>v3.0.0-alpha.6</code> tag 为同一提交。官方 Arm64 制品约 100 MB，
+来源 URL、字节数与 SHA-256 见<a href="#ref-3" title="查看原仓引用路径，不会读取源码" class="reference">来源锁</a>。
+只提取白名单 native、QNN/DiT DSP assets 和许可，不打包上游 Activity、DEX、账号或网络服务。
+完整源码构建需要当前缺失的 QNN/Hexagon SDK 与子模块，因此采用固定、可校验的官方运行时，
+不静默降级为另一套 MNN 引擎，也不与已有 MNNWrapper 混合链接。</p>
+<p id="L55">骁龙 8 Elite Gen 5 / SM8850 与 Hexagon v81 的对应关系已通过 Qualcomm 产品和 QNN 官方资料核实；
+参考源码实际提供 v81 组件。型号、文件存在及构建通过是不同证据层，只有真机模型加载、出图、
+取消、后台切换和热稳定性才能完成设备验收。</p>
+<h2 id="L59">2026-10-28 SM8850 Anima 下载制品</h2>
+<p id="L61">作者 <a href="https://github.com/xororz/local-dream/releases/tag/v2.8.0" rel="noreferrer noopener" target="_blank">Local Dream 2.8.0 发布说明</a>
+明确 Anima 支持骁龙 8 Gen 3 及更新设备，并说明 12 GB 的顺序加载选项。
+模型来自 <a href="https://huggingface.co/xororz/anima-qnn/tree/69016e97f681a6de9aa34e55222c2ba697b7ec8e" rel="noreferrer noopener" target="_blank">xororz/anima-qnn</a>，
+通过公开模型 API 的 LFS 元数据固定完整归档长度和 SHA-256；读取 ZIP 中央目录与 config，
+仅进行有界 Range 调查，未在研究阶段下载或运行 4.29 GB 模型。证据保存在本地专项 work 目录。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L67">
+<th>制品事实</th>
+<th>观察结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L69">
+<td>归档</td>
+<td><code>anima_base_v1_turbo_qnn2.28_8gen3.zip</code>，4290828128 字节</td>
+</tr>
+<tr id="L70">
+<td>解压</td>
+<td>10 文件、5733890440 字节，外目录 <code>output/qnn_models_anima_8gen3/</code></td>
+</tr>
+<tr id="L71">
+<td>组成</td>
+<td>VAE encoder/decoder、tokenizer/T5、token embedding、Qwen text encoder、两份 UNet、config、ANIMA 标记</td>
+</tr>
+<tr id="L72">
+<td>标记</td>
+<td><code>ANIMA</code> 确为零字节；不能把所有空文件都当损坏，也不能据此允许空权重</td>
+</tr>
+<tr id="L73">
+<td>配置</td>
+<td>10 步、CFG 1、Euler；固定 1024×1024</td>
+</tr>
+<tr id="L74">
+<td>执行</td>
+<td><code>PipelineAnima.hpp</code> 的低内存按阶段加载；两份 UNet 默认同时驻留，顺序加载另由 <code>--anima_seq_dit</code> 控制</td>
+</tr>
+<tr id="L75">
+<td>采样</td>
+<td>原生只区分 <code>euler</code> 与其他值对应的 ancestral，不把 DPM 等名称展示为实际存在的 Anima 算法</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L77">一键入口首先限定 SM8850，使用此前固定的 v81 运行时；采用作者这套 8 Gen 3+ 模型，
+不把另一发布者仅适用于 v79 的 8 Elite 模型更改芯片标签后套用。
+两个明确下载源对应同一 revision、长度与摘要，不能因镜像可达就放松身份检查。
+Android 的 <a href="https://android.googlesource.com/platform/frameworks/base/+/31b731c2de27/core/jni/com_android_internal_os_Zygote.cpp" rel="noreferrer noopener" target="_blank">AOSP Zygote 数据目录准备</a>
+可创建 <code>/data/user/0</code> 到 <code>/data/data</code> 的系统链接；私有缓存校验因此应核对规范化后的父子关系，
+拒绝本应用缓存层级的链接，不能要求整个私有路径 absolute 等于 canonical。
+该 HF 仓库和 ZIP 未提供独立模型 LICENSE；不据此推导商业许可，保留原 Anima、作者模型和
+引擎各自条款。制品元数据与静态目录核验不能证明 SM8850 驱动执行成功。</p>
+<h2 id="L86">保护原有 Harem</h2>
+<p id="L88">Harem 的模型目录、清单摘要、Neuron 8 校验、MT6991 设备判断、五画布、步数配方、
+JNI、精度、温控、内部发布与默认目录副本顺序保持原合同。新引擎只是同一 worker 的另一显式请求，
+不能放宽旧校验或在失败后自动顶替 Harem。
+保留旧模型历史 schema 1/2；Local Dream 新参数使用 schema 3，作品继续位于同一结果目录。
+新增模型目录独立命名；删除新模型不删除作品，导入取消不删除其他模型。</p>
+<h2 id="L94">验收记录入口</h2>
+<p id="L96">构建、测试数量、APK 摘要、远端提交和未验证项统一回填<a href="#ref-4" title="查看原仓引用路径，不会读取源码" class="reference">专项索引</a>。
+2026-10-26 用户日志曾证明 Harem 完成；该历史事实不等于本轮候选 APK 已在目标设备验收。
+本轮未安装或操作手机，天玑 9400 与骁龙实际生图均保留 <code>verification_pending</code>。</p>
+<section id="references"><h2>原文引用路径</h2><p>这些引用属于当时的项目或外部资料。按原报告基线定位，归档中没有复制源码。</p><ol><li id="ref-1"><code>docs/doc-src/architecture/anima_local_generation.md</code></li><li id="ref-2"><code>docs/user-guide/anima_local_generation.md</code></li><li id="ref-3"><code>tools/local_image_generation/source.properties</code></li><li id="ref-4"><code>docs/TODO/anima_local_generation/index.md</code></li></ol></section></article>
+<footer><a href="../index.html#library?open=20261027-anima">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

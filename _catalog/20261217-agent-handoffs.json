@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "20261217-agent-handoffs",
+  "date": "2026-12-17",
+  "category": "06",
+  "folder": "子智能体与上下文交接",
+  "title": "子智能体审计与对话压缩修复交接",
+  "summary": "两份独立交接分别记录审计反馈、抽屉交互、工具协议与上下文压缩。",
+  "tags": [
+    "对话",
+    "交接",
+    "子智能体",
+    "压缩",
+    "计划"
+  ],
+  "kind": "交接材料",
+  "source": "Codex/历史附件/2026-12-17",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "执行结果均为原交接者当时所述。按留存日期编排，验收与交付需查原任务记录。",
+  "links": [
+    "20261217-subagents",
+    "20261217-subagent-tests"
+  ],
+  "documents": [
+    {
+      "path": "01-子智能体/已粘贴的文本.txt",
+      "title": "子智能体审计修复、抽屉交互与验收",
+      "format": "markdown"
+    },
+    {
+      "path": "02-对话压缩/已粘贴的文本.txt",
+      "title": "工具协议与总结生成失败的修复交接",
+      "format": "plain"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01-子智能体/已粘贴的文本.txt": {
+      "bytes": 11405,
+      "sha256": "7642a49e3a980ba0b4d17de724d80d38caa97d26dc076b93c6c9b73da70d465f"
+    },
+    "02-对话压缩/已粘贴的文本.txt": {
+      "bytes": 7751,
+      "sha256": "f6992fb9373c32f66ce74c427cc447e69a3442f9e8b71a72534f90fab1f58e3f"
+    }
+  }
+}

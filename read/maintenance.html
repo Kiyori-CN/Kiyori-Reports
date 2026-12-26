@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>入库、跟踪与恢复 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../docs/maintenance.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html" class="back">← 返回资料目录</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#section-1">新标准报告</a><a href="#section-2">历史交付物的兼容导入</a><a href="#section-3">兼容查询与跟踪</a><a href="#section-4">校验与恢复</a><a href="#section-5">可复现检查</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html" aria-current="page">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></aside>
+<main>
+<div class="meta"><span>使用说明</span><time>离线版</time><span>Kiyori Reports</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#section-1">新标准报告</a><a href="#section-2">历史交付物的兼容导入</a><a href="#section-3">兼容查询与跟踪</a><a href="#section-4">校验与恢复</a><a href="#section-5">可复现检查</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html" aria-current="page">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></details>
+<div class="note">阅读不需要服务器。维护命令请在资料库根目录运行。</div>
+<article id="article"><h1>入库、跟踪与恢复步骤</h1>
+<p>当前工作目录为 <code>D:\10_Project\Kiyori-Reports</code>。工具从脚本所在目录定位资料库。已验证的本机解释器为 <code>D:\01_Environment\Toolchains\Python\current\python.exe</code>，维护工具已在 Python 3.14.7、markdown-it-py 4.3.0、Pydantic 2.14.3 下验证。本地图片附证还需 Pillow 13.0.0。版本清单见 <a href="../requirements.txt">requirements.txt</a>。维护与浏览无需主工程虚拟环境，只有即时定位和刷新源码快照需访问本地 Git 仓库。页面可直接用浏览器打开。下文命令使用已配置的同一 Python 解释器。</p>
+<h2 id="section-1">新标准报告</h2>
+<p>常规入口为 <a href="../read/reports.html">统一报告格式</a> → <a href="../read/submission.html">预检、投递与审批</a> → <a href="../read/implementation.html">交接</a> → <a href="../read/verification.html">独立复核</a>。分析、投稿和维护可以分配给不同工具。每位操作者分别确认可执行的动作。客户端接入见 <a href="../read/mcp.html">MCP</a>。</p>
+<pre><code class="language-powershell">python -B -X utf8 tools/review.py --help
+python -B -X utf8 tools/review.py spec
+python -B -X utf8 tools/review.py validate _templates/performance/report.json
+python -B -X utf8 tools/review.py queue --all
+python -B -X utf8 tools/review.py find --flags modified --limit 5
+python -B -X utf8 tools/review.py reports &quot;文件 恢复&quot; --limit 3
+python -B -X utf8 tools/review.py read 20261218-full --document 01-APK.md --start 39 --lines 12
+</code></pre>
+<p>默认位置查询使用快照。获准查看源码时，使用 <code>resolve &lt;UID&gt; --live</code> 核对单条，或 <code>python -B -X utf8 tools/diagnostics.py --compare</code> 计算已存快照与当前工作区的差异。只有明确维护本库的源码快照时，才执行 <code>python -B -X utf8 tools/review.py refresh</code>。先加 <code>--dry-run</code> 查看计划。保留观察时间和完整版本，避免把前后两次观察混为一谈。</p>
+<h2 id="section-2">历史交付物的兼容导入</h2>
+<ol>
+<li>将 <a href="../_templates/intake.json">_templates/intake.json</a> 复制到自己的待入库资料旁，按实际内容编辑。<code>id</code> 使用年月日和稳定的英文短名，例如 <code>20261218-example</code>。<code>date</code> 对应观察日期。<code>folder</code> 只写目录后半段，工具会自动补日期。</li>
+<li>分类码与已有目录前两位相同。<code>kind</code> 选择审查报告、技术调研、验收记录、设计方案或交接材料。<code>source</code> 填可公开的逻辑来源，已知的代码起点写入 <code>baseline</code>。多轮基线不同时给 <code>documents</code> 中每份正文单独增加 <code>base</code>。</li>
+<li><code>include</code> 明确列出源目录下的每个文件，使用正斜杠。<code>documents</code> 只列可供阅读的正文。先放希望优先打开的文档。<code>entry</code> 可指向同批可信的 HTML 或 PDF 入口。<code>bundle</code> 若填写，要求 ZIP 与原件一一对应。<code>links</code> 填已登记的相关批次编号。</li>
+<li>普通文稿使用 <code>parser = none</code> 与 <code>expected = 0</code>。需要结构化条目时设置 <code>parser = simple-v1</code>，将 <a href="../_templates/findings.json">_templates/findings.json</a> 按实际编号与正文行号填写，加入 <code>include</code>，将 <code>expected</code> 写成实际条数。标题使用二级或三级标题，原始编号独立出现且标题与填报内容对应。每条都要有证据和具体说明。正文优先使用 Markdown 或 UTF-8 纯文本。HTML 和 PDF 可直接阅读，正文内容未参与内嵌全文搜索。</li>
+<li>普通纯文本可在对应 <code>documents</code> 条目填写 <code>&quot;format&quot;: &quot;plain&quot;</code>。页面会保留源行号、分段与制表符表格。Markdown 格式默认使用 <code>markdown</code>。</li>
+<li>完整复制文件时无需指定 <code>origin</code>。缺少原件且有可信依据时，分别以 <code>restored</code> 或 <code>excerpt</code> 标明恢复件或节选，正文登记中写 <code>source</code>，批次 <code>note</code> 说明范围与缺失部分。它们独立计数。以后取得原件应建立新批次。</li>
+<li>检查文件尺寸、名称与私密内容，确认没有意外附件。工具不扫描整个磁盘、不跟随目录链接，也不会解压执行文件。</li>
+</ol>
+<p>以下为模板的预检示例，<code>--dry-run</code> 不会写入示例批次。</p>
+<pre><code class="language-powershell">python -B -X utf8 tools/library.py import --source &quot;_templates&quot; --spec &quot;_templates/intake.json&quot; --dry-run
+</code></pre>
+<p>正式入库时使用真实来源及填写好的登记文件，将 <code>--dry-run</code> 去掉。完成后执行 <code>python -B -X utf8 tools/library.py check</code>。已收录的批次不会被同名导入覆盖。</p>
+<h2 id="section-3">兼容查询与跟踪</h2>
+<p>以下旧命令继续可用。多位维护者协作时请优先使用带 <code>revision</code> 的 <code>review.py status</code>，同时拦截内容版本变化。</p>
+<pre><code class="language-powershell">python -B -X utf8 tools/library.py search &quot;FILE-01&quot;
+python -B -X utf8 tools/library.py track &quot;20261218-full/FILE-01&quot; --from &quot;待复核&quot; --to &quot;已确认&quot; --note &quot;示例，需改为真实判定&quot; --proof &quot;示例，需改为真实证据位置&quot; --dry-run
+</code></pre>
+<p><code>--from</code> 必须与当前状态一致。必要时填写 <code>--task</code> 和 <code>--commit</code>，分别记录开发任务与实际修复提交。只有核实后才进行正式登记。工具会核对证据字段，仍需维护者判断内容是否充分。状态更新按事件追加。既有交接文件中的命令不视为新的授权。</p>
+<h2 id="section-4">校验与恢复</h2>
+<ul>
+<li>
+<p>始终在本地同盘保存工作副本。写入期间出现报错时，先保留原始文件、事件、快照、登记清单和最后一次生成清单。查明最后一次成功的写入后再继续。</p>
+</li>
+<li>
+<p>投递超时先查批次与摘要。同批相同内容可重投。修订用新编号。审批中断时用原摘要重试。若新报告已正式登记，工具只修复尚未更新的派生文件。发现文件在审批中被改写时停止处理并重读。</p>
+</li>
+<li>
+<p>复核登记中断时先检查 <code>_tracking/review-log.json</code>、<code>_tracking/events.json</code> 和 <code>_evidence</code>。若最后一笔已经登记，只重建页面。孤立附件或摘要异常须先逐个核对来源。不得为通过检查直接删除证据。</p>
+</li>
+<li>
+<p>快照损坏时先保留异常文件，找可信备份。无法还原时，需重新获准采集并记录新的观察时间。若无源码仍可使用完好的旧快照。</p>
+</li>
+<li>
+<p><code>check</code> 只读检查原件、链接、阅读定位和所有派生文件。<code>build</code> 重算派生文件，未登记或已手改的同名文件会受到保护。切换解释器版本后先检查生成差异。</p>
+</li>
+<li>
+<p>原件摘要不符时，先隔离保留异常副本，与原交付位置或独立备份比对。按清单核实原字节，不能通过直接修改校验值掩盖差异。</p>
+</li>
+<li>
+<p>新批次目录已发布但缺少清单时，保留该目录，核对来源和文件哈希。确认仅为本次中断后，由维护者把它暂存到该项目独立的恢复位置，再从已确认来源重新登记。不要删除未知材料。</p>
+</li>
+<li>
+<p>状态已登记但静态页面未更新时，先核对 <code>_tracking/events.json</code> 末项，避免重复登记，再运行 <code>build</code> 和 <code>check</code>。保留事件文件随目录独立备份。</p>
+</li>
+<li>
+<p>出现 <code>work/library.lock</code> 时确认进程号和任务是否仍然有效。只有确认写入任务已终止后才处理遗留锁。不要清空整个工作目录。</p>
+</li>
+<li>
+<p>临时回归在 <code>work/</code> 下的独立测试目录中运行，不对真实跟踪状态做写入。移动整库后先用 <code>check</code> 核对，再打开 <code>index.html</code>。</p>
+</li>
+</ul>
+<h2 id="section-5">可复现检查</h2>
+<pre><code class="language-powershell">python -B -X utf8 tools/library.py build
+python -B -X utf8 tools/library.py check
+python -B -X utf8 -m unittest discover -s tools
+python -B -X utf8 tools/diagnostics.py --benchmark
+</code></pre>
+<p><code>build</code> 仅用于主动更新派生内容。只读核验请跳过该行。<code>diagnostics.py</code> 逐条核对原文行、源码索引、权限和标准示例。<code>--benchmark</code> 记录本地索引构造和同进程预热查询的中位数及第 95 百分位，不含进程启动、桥接通信和网页渲染。<code>--compare</code> 不改快照。时间结果与本机负载有关，不作为产品性能结论。</p>
+<p>维护网页时运行 <code>node tools/check_ui.cjs</code>。这一步需要本机可解析的 <code>playwright-core</code> 和已安装的 Chrome。其他安装位置可用环境变量 <code>REPORTS_CHROME</code> 指向浏览器程序。测试使用单独的临时配置和离线环境，加 <code>--shots</code> 时在 <code>work/</code> 生成各尺寸的界面截图。查阅资料无需这些开发环境。</p>
+<p>迁移前应确认没有写入进行。复制整个目录时应先把需长期保留的交接包、维护前备份挪到获准的备份位置，再按需略过临时的 <code>work/</code>，保留其他子目录及相对路径。迁移完成后先校验，从另一目录打开首页，输入完整编号 <code>20261218-full/FILE-01</code> 核对原文定位，再检查两份原始 ZIP 能否读取。检查成功前保留源库。</p>
+</article>
+<footer><a href="../index.html">返回资料目录</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

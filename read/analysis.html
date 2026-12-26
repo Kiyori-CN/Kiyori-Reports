@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>只读分析 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../_agents/readonly-review.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html" class="back">← 返回资料目录</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#section-1">简洁的调查顺序</a><a href="#section-2">不同层次的证据</a><a href="#section-3">交给下一位 Agent</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html" aria-current="page">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></aside>
+<main>
+<div class="meta"><span>使用说明</span><time>离线版</time><span>Kiyori Reports</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#section-1">简洁的调查顺序</a><a href="#section-2">不同层次的证据</a><a href="#section-3">交给下一位 Agent</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html" aria-current="page">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></details>
+<div class="note">阅读不需要服务器。维护命令请在资料库根目录运行。</div>
+<article id="article"><h1>只读分析任务书</h1>
+<p>可以直接给分析者以下任务。替换目标、时间范围和排除项后使用。</p>
+<blockquote>
+<p>在授权范围内只读分析 Kiyori。先检查项目规则、当前提交、工作区改动和相关历史报告。分别从日常用户、辅助技术用户、调用工具的 Agent 和维护者角度选取真实场景。先追踪状态所有者与调用链，再记录可复核的问题。报告使用 kiyori.review/1。每条说明触发条件、观察与期望、影响、反证、位置、最小改法、避免的改法、验收和未覆盖项。无需为了凑数给推断定性。禁止修改主工程、启动设备、向外发送或直接改动历史状态。只在明确允许时提交到待审区。</p>
+</blockquote>
+<h2 id="section-1">简洁的调查顺序</h2>
+<ol>
+<li>记录读取日期、工具与实际使用的模型。未知型号可省略。确认观察的是完整提交还是包含未提交内容的文件，并注明排除范围。</li>
+<li>以用户目标组织场景，例如进入、执行、等待、失败、取消、返回、恢复。把用户看到的反馈与 Agent 取得的返回值逐项对照。</li>
+<li>沿入口、权限、状态持有者、I/O、副作用和错误反馈查证。找反例与已有防线。记录已排除的假设、测试和未覆盖范围。</li>
+<li>UI 观察写明入口、主题、字体尺寸、键盘、读屏、布局、触控反馈和文案层级。设备未运行时注明只依据源码或设计材料。性能与包体比较需保留分母、构建配置、测量方法及样本身份。</li>
+<li>每个独立修复单元对应一个 ID。相同根因可关联多个场景。同名或同文件不直接判为重复问题。再次核对 Git 状态，避免混合并行任务产生的不同版本。</li>
+</ol>
+<h2 id="section-2">不同层次的证据</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>已取得的依据</th>
+<th>可以陈述</th>
+<th>需要继续验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源码和约束</td>
+<td>分支条件、持有者、调用关系</td>
+<td>实机手感、可达性、时序与频率</td>
+</tr>
+<tr>
+<td>已有运行记录</td>
+<td>该版本该输入下的观察</td>
+<td>其他设备与其他输入、可复现原因</td>
+</tr>
+<tr>
+<td>独立测试</td>
+<td>该测试覆盖的行为</td>
+<td>外部环境和集成边界</td>
+</tr>
+<tr>
+<td>UI 设计资料</td>
+<td>视觉层级、状态与文案建议</td>
+<td>动效、字体倍率、触控与读屏表现</td>
+</tr>
+<tr>
+<td>APK 或性能数据</td>
+<td>特定制品的实测值</td>
+<td>优化后的实际节省和其他变体差异</td>
+</tr>
+</tbody>
+</table></div>
+<p>遇到无法安全采集的证据就说明缺口。不能为了补全模板主动写源工程、读取私人数据、打开设备、执行报告脚本或安装工具。</p>
+<h2 id="section-3">交给下一位 Agent</h2>
+<p>保留完整批次、日期、现有状态、发现数量、检查过的范围和残余风险。按 <a href="../read/locations.html">文件定位规则</a> 提供能再验证的锚点。使用 <a href="../read/reports.html">报告规范</a> 与 <a href="../read/evidence.html">验收依据</a> 区分事实、推断和建议。</p>
+</article>
+<footer><a href="../index.html">返回资料目录</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

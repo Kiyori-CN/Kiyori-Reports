@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>运行时诊断与菜单优化 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260828-browser-logs">资料目录</a><a href="../07-专项问题调查/2026-08-28_浏览器与播放器交接复核/16_browser_runtime_diagnostics_and_menu_optimization.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260828-browser-logs" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L15">1. 范围与非目标</a><a href="#L46">2. 已验证事实</a><a href="#L58">3. 设计决策</a><a href="#L107">4. 实施里程碑</a><a href="#L152">5. 风险与完成信号</a><a href="#L166">6. 2026-08-27 本地验收证据</a><a href="#references">原文引用路径</a><h3>同批资料</h3><a href="../read/20260828-browser-logs-01.html" aria-current="page">运行时诊断与菜单优化</a><a href="../read/20260828-browser-logs-02.html">浏览器、播放器与代理交接分析</a><a href="../read/20260828-browser-logs-03.html">Android 16 下的关闭与重复交接</a><a href="../read/20260828-browser-logs-04.html">诊断噪声与运行时就绪复核</a></nav></aside>
+<main>
+<div class="meta"><span>专项问题调查</span><time>2026-08-27</time><span>浏览器、播放器与代理链路诊断　/　01 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L15">1. 范围与非目标</a><a href="#L46">2. 已验证事实</a><a href="#L58">3. 设计决策</a><a href="#L107">4. 实施里程碑</a><a href="#L152">5. 风险与完成信号</a><a href="#L166">6. 2026-08-27 本地验收证据</a><a href="#references">原文引用路径</a><h3>同批资料</h3><a href="../read/20260828-browser-logs-01.html" aria-current="page">运行时诊断与菜单优化</a><a href="../read/20260828-browser-logs-02.html">浏览器、播放器与代理交接分析</a><a href="../read/20260828-browser-logs-03.html">Android 16 下的关闭与重复交接</a><a href="../read/20260828-browser-logs-04.html">诊断噪声与运行时就绪复核</a></nav></details>
+<div class="note">以 8 月现场记录日期编排。第三份日期来自所属专项索引。诊断策略的后续变动见原文说明，未复制日志。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">浏览器运行时诊断与菜单优化</h1>
+<p id="L3">2026-10-11 用户要求完整报错后，当前日志正文、复制导出与采集范围以
+<a href="#ref-1" title="查看原仓引用路径，不会读取源码" class="reference">浏览器诊断契约</a>及<a href="#ref-2" title="查看原仓引用路径，不会读取源码" class="reference">本轮专项</a>
+为准。以下 2026-08-27 设计和验证数字保留为历史证据；其短消息截断、禁止 console
+原文与按筛选复制的策略已经被本轮完整脱敏错误时间线替代。</p>
+<blockquote>
+<p id="L8">状态：<code>LOCAL IMPLEMENTATION AND AUTOMATED VERIFICATION COMPLETE / TARGET DEVICE VERIFICATION PENDING</code></p>
+<p id="L10">本专项承接 2026-08-27 的浏览器深度审查，目标是让 Android System WebView 运行时在不更换
+Chromium provider 的前提下具备可复核的诊断证据，并收拢浏览器菜单的信息架构。当前 Kiyori
+尚未公开发行，因此移除未实现的“阅读模式”入口不需要旧版本兼容开关；兼容的 WebSession、
+Profile、Cookie、导航、用户脚本、广告拦截和播放器合同继续保持不变。</p>
+</blockquote>
+<h2 id="L15">1. 范围与非目标</h2>
+<h3 id="L17">范围</h3>
+<ol>
+<li id="L19">将浏览器菜单固定为用户确认的三行 5/5/5 顺序：
+<ul>
+<li id="L20">第一行：加书签、书签、历史、下载、插件</li>
+<li id="L21">第二行：UA 标识、资源嗅探、网络日志、诊断日志、工具箱</li>
+<li id="L22">第三行：无痕模式、查看源码、标记广告、网站配置、AI 对话</li>
+</ul>
+</li>
+<li id="L23">删除浏览器主菜单中的未实现“阅读模式”入口、占位路由、占位图标和无消费者的多语言资源；
+负一屏的“手册”快捷工具改用诊断入口的独立语义色，不再依赖阅读模式身份。</li>
+<li id="L25">新增浏览器专用结构化诊断日志：由唯一 <code>StandardBrowserSessionTools</code> 持有有界环形缓冲区，
+每条记录保留 session、document token 和 Profile 上下文，按当前/全部会话、级别、类别与查询词
+筛选，支持范围清空，以及当前筛选结果的脱敏复制与 SAF 文本导出。</li>
+<li id="L28">在 WebView 创建、Profile 绑定、provider/feature 快照、导航生命周期、网页弹窗、权限、文件
+选择、SSL/主文档错误、渲染进程退出、userscript attach 和播放器交接等边界记录真实事件；
+<code>AppLogger</code> 仍可记录同一事件，但 UI 不解析通用 logcat。</li>
+<li id="L31">将 <code>androidx.webkit</code> 从 <code>1.16.0</code> 升级到官方稳定 <code>1.17.0</code>。只采用已编译且有测试覆盖的
+API；本轮不把 <code>WebView.loadUrl</code> 全量替换为 <code>WebViewCompat.navigate</code>，不改变请求头、历史、
+搜索恢复或播放器无刷新交接语义。</li>
+</ol>
+<h3 id="L35">非目标</h3>
+<ul>
+<li id="L37">不把 Android System WebView 替换成 X5/TBS、GeckoView、APK 内嵌 Chromium 或第二个 WebView
+runtime。</li>
+<li id="L39">不在本轮改变 Cookie 策略、UA 计算、缓存模式、provider 选择、页面缩放、广告规则、网络代理、
+下载器或播放器的业务行为。</li>
+<li id="L41">不把网页 console 全量复制成诊断日志，不记录 Cookie、Authorization、Bearer、API key、POST
+body、密码、网页正文、完整私有路径或未脱敏查询凭据。</li>
+<li id="L43">不把用户可见诊断记录持久化到恢复快照、历史数据库或无痕 Profile；进程结束后诊断环形缓冲区
+自然消失。</li>
+</ul>
+<h2 id="L46">2. 已验证事实</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L48">
+<th>事实</th>
+<th>证据与影响</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L50">
+<td>实际内核边界</td>
+<td><code>BrowserWebViewSupport.kt</code> 直接创建 <code>android.webkit.WebView</code>；实际 Chromium 版本由设备 WebView provider 决定，仓库不打包独立 Chromium。</td>
+</tr>
+<tr id="L51">
+<td>AndroidX WebKit 版本</td>
+<td>本专项基线为 <code>1.16.0</code>，当前候选 <code>gradle/libs.versions.toml</code> 已改为 <code>1.17.0</code>；Google Maven <code>androidx/webkit/webkit/maven-metadata.xml</code> 于 2026-08-27 返回稳定 <code>1.17.0</code>，<code>lastUpdated=20260812171216</code>。</td>
+</tr>
+<tr id="L52">
+<td>菜单现状</td>
+<td><code>WebSessionBrowserMenuDrawer.kt</code> 当前为 5/5/5 加底部 3 个动作，第二行仍把资源嗅探、UA、网络日志、AI、工具箱混排，第三行含阅读模式占位。</td>
+</tr>
+<tr id="L53">
+<td>状态所有者</td>
+<td><code>WebSessionBrowserHostState</code> 负责 route/back；<code>StandardBrowserSessionTools.WebSession</code> 负责单 session WebView、console 和网络资源目录；没有浏览器进程级诊断缓冲区。</td>
+</tr>
+<tr id="L54">
+<td>日志边界</td>
+<td><code>clearEventLogs</code> 在新文档开始时清空 console 与网络条目；网络日志是当前文档资源目录。渲染进程退出会关闭 session，因此诊断若放入 session 会随崩溃信息一起丢失。</td>
+</tr>
+<tr id="L55">
+<td>provider 诊断现状</td>
+<td><code>WebSessionUserscriptManager</code> 只在 userscript attach 流程调用 <code>WebViewCompat.getCurrentWebViewPackage</code>，不能代表所有浏览器启动，也不能由菜单直接查看。</td>
+</tr>
+<tr id="L56">
+<td>现有能力</td>
+<td>运行时已使用 <code>MULTI_PROFILE</code>、<code>DOCUMENT_START_SCRIPT</code>、<code>WEB_MESSAGE_LISTENER</code>、<code>JS_INJECTION_IN_FRAME_AND_WORLD</code>、<code>MUTE_AUDIO</code> 和 <code>PROXY_OVERRIDE</code> 能力判断；这些结果应在诊断快照中集中展示。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L58">3. 设计决策</h2>
+<h3 id="L60">3.1 菜单与返回链</h3>
+<ul>
+<li id="L62"><code>WebSessionBrowserMenuTone</code> 继续是一组固定 18 个入口身份，保持 5/5/5/3 的稳定几何；新增
+<code>DIAGNOSTICS</code> 占据第二行第四列，<code>AI_DIALOGUE</code> 移至第三行第五列，原阅读模式身份被删除。</li>
+<li id="L64"><code>WebSessionBrowserSheetRoute.DIAGNOSTICS</code> 是普通浏览器 child drawer，打开/关闭只修改 Host 状态，
+不触碰 WebView、不刷新页面、不重建 session。Back 顺序沿用现有 <code>CLOSE_SHEET</code>，诊断抽屉关闭后回到
+菜单，再回到网页历史/主页根。</li>
+<li id="L67">“工具箱”仍是当前浏览器的明确占位入口；以后实现阅读模式时从工具箱的浏览器页面工具进入，
+需要显式携带活动 <code>sessionId</code> 与 <code>documentToken</code>，不能猜测网页或创建第二 WebView。</li>
+</ul>
+<h3 id="L70">3.2 诊断数据模型</h3>
+<p id="L72">每条 <code>BrowserDiagnosticEntry</code> 至少包含：<code>timestamp</code>、进程内单调 <code>sequence</code>、<code>level</code>（INFO/WARNING/ERROR）、<code>category</code>、
+<code>event</code>、<code>sessionId</code>、<code>profile</code>、<code>documentToken</code>、规范化 <code>host</code>、短消息和有界结构化详情。</p>
+<ul>
+<li id="L75">进程级缓冲区最多保留 1,000 条，按时间追加、超限从最旧端移除；只保留内存，不写入 Room、恢复
+快照或无痕数据目录。</li>
+<li id="L77">详情值先经过统一脱敏：URL 移除 user info 和 fragment，仅保留 scheme/host/非敏感 path，敏感 path
+段与查询值替换为 <code>&lt;redacted&gt;</code>；header、Cookie、Authorization、token、密码、签名和私有路径值
+不进入投影；长消息按 UTF-16 长度截断，换行归一化。网页 console、JS 对话和页面标题正文不进入
+诊断消息。</li>
+<li id="L81">事件类别固定为 <code>PROVIDER</code>、<code>CAPABILITY</code>、<code>SESSION</code>、<code>NAVIGATION</code>、<code>WEBVIEW</code>、<code>PERMISSION</code>、
+<code>POPUP</code>、<code>USERSCRIPT</code>、<code>MEDIA</code>、<code>DOWNLOAD</code>，未知类别不能由网页输入创建。</li>
+<li id="L83">诊断日志与网络日志职责分离：网络日志记录当前文档真实资源请求；诊断日志记录浏览器运行时状态
+转移与错误证据，不复制资源列表或网页内容。</li>
+</ul>
+<h3 id="L86">3.3 抽屉交互</h3>
+<p id="L88">诊断抽屉顶部提供当前范围真实条目数、复制、SAF 导出与范围清空；下方依次为
+<code>当前标签 / 全部会话</code>、<code>全部 / 警告 / 错误</code>、类别、搜索。列表按时间与 sequence 倒序显示等级、
+类别、事件、host、session/profile/document 摘要和全部有界脱敏详情。</p>
+<ul>
+<li id="L92">默认筛选当前活动 session；切换“全部会话”才能观察后台标签或已经关闭 session 的渲染崩溃记录。</li>
+<li id="L93">清空当前标签只删除匹配的 <code>sessionId</code>，清空全部才删除整个进程缓冲区；两者都不影响网络日志、历史、
+Cookie、网页和 AppLogger。</li>
+<li id="L95">复制/导出使用同一脱敏投影；UI 不显示或恢复原始详情。</li>
+<li id="L96">空态、无筛选结果和诊断错误均是明确终态，不以空字符串伪装成功。</li>
+</ul>
+<h3 id="L98">3.4 WebView 1.17.0 使用边界</h3>
+<ul>
+<li id="L100">先升级并编译现有 <code>WebViewCompat</code> 调用，确认 <code>MULTI_PROFILE</code>、隔离世界、WebMessage、音频静音和
+proxy override 行为没有 API 断裂。</li>
+<li id="L102">使用 1.17.0 可用的能力查询为诊断快照提供事实；只有实际支持时才记录为 <code>supported=true</code>，不把
+版本号推断成能力。</li>
+<li id="L104">favicon、prerender、preconnect、profile cache quota 和 <code>WebViewCompat.navigate</code> 只在本轮文档中
+作为评估项，不直接改变运行时策略。后续若要启用，必须建立独立性能/导航合同和设备矩阵。</li>
+</ul>
+<h2 id="L107">4. 实施里程碑</h2>
+<h3 id="L109">M0 方案与语义同步</h3>
+<ul>
+<li id="L111">在本文件、<code>docs/TODO/README.md</code>、<code>docs/TODO/kiyori_browser_product_completion/index.md</code>、
+<code>CONTEXT.md</code>、浏览器架构文档中记录上述边界、菜单顺序、日志 owner 和 1.17.0 依赖事实。</li>
+<li id="L113">复核当前 <code>main</code>、无 dirty diff、正式门禁和回滚点；第一处代码写入前重新检查状态。</li>
+</ul>
+<h3 id="L115">M1 菜单与路由</h3>
+<ul>
+<li id="L117">修改 <code>WebSessionBrowserMenuDrawer</code>、<code>WebSessionBrowserScreen</code>、<code>WebSessionBrowserHostState</code>、
+<code>WebSessionBrowserMenuColors</code> 和 Host callback wiring。</li>
+<li id="L119">删除 <code>READER_MODE</code> route/placeholder branch、菜单参数、reader drawable 与多语言 reader 文案；
+保留通用 Toolbox 占位。</li>
+<li id="L121">新增诊断 route、入口图标、中文与现有语言资源，更新负一屏手册 tone 以及菜单/色彩/设置页测试。</li>
+</ul>
+<h3 id="L123">M2 诊断 owner 与 WebView 接线</h3>
+<ul>
+<li id="L125">新建纯 Kotlin 的模型、脱敏和过滤策略；在 <code>StandardBrowserSessionTools</code> 增加唯一环形缓冲区与
+snapshot/clear API。</li>
+<li id="L127">在 WebView 生命周期和现有 userscript/provider 入口调用同一记录函数；记录失败时同时写入
+<code>AppLogger</code>，但不吞异常、不改变原错误路径。</li>
+<li id="L129">将 provider 包名、版本名/version code 和能力矩阵在 WebView 创建后立即记录；渲染进程退出先记录
+再执行既有 close session。</li>
+</ul>
+<h3 id="L132">M3 抽屉与自动验证</h3>
+<ul>
+<li id="L134">新建 <code>WebSessionBrowserDiagnosticSheet</code>，接入共享 drawer/back/Insets/主题合同。</li>
+<li id="L135">增加模型、脱敏、过滤、环形缓冲、菜单排列和 Back 路由的定向 JVM 测试；验证并发追加、超限淘汰、
+当前 session 清空和 URL/header 脱敏。</li>
+</ul>
+<h3 id="L138">M4 WebKit 升级与验证</h3>
+<ul>
+<li id="L140">把 version catalog 改为 <code>1.17.0</code>，运行浏览器/userscript/网络代理相关 Kotlin 编译与定向测试。</li>
+<li id="L141">运行正式开发门禁、<code>git diff --check</code>、Markdown 链接检查；串行执行规定的
+<code>./gradlew :app:assembleDebug --no-daemon --console=plain</code>，核验 APK 身份、签名、16 KB 对齐、
+native/runtime packaging 和产物路径。</li>
+<li id="L144">设备真实 WebView provider、网页导航、普通/无痕 Profile、网页权限、渲染崩溃提示、菜单视觉与 Back
+仍标记 <code>verification_pending</code>，不以本地构建代替现场证据。</li>
+</ul>
+<h3 id="L147">M5 提交与推送</h3>
+<ul>
+<li id="L149">审阅最终 diff、敏感内容、生成产物、子模块和只允许本专项的文件清单；不混入 build/work/cache。</li>
+<li id="L150">提交到唯一 <code>main</code>，推送 <code>origin/main</code>，随后核对 <code>HEAD</code>、tracking ref 与远端 <code>main</code> 一致。</li>
+</ul>
+<h2 id="L152">5. 风险与完成信号</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L154">
+<th>风险</th>
+<th>控制</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L156">
+<td>诊断追加过于频繁造成主线程刷新风暴</td>
+<td>只记录有意义的状态边界；唯一 <code>AtomicBoolean</code> 合并待处理主线程投影刷新，诊断缓冲区有硬上限。</td>
+</tr>
+<tr id="L157">
+<td>URL/header 泄露凭据</td>
+<td>所有 UI 与导出只消费脱敏快照；原始详情不离开记录函数。</td>
+</tr>
+<tr id="L158">
+<td>session 关闭后诊断无法筛选</td>
+<td>记录保留 <code>sessionId</code>、Profile 和 document token；“全部会话”按进程缓冲区读取。</td>
+</tr>
+<tr id="L159">
+<td>1.17.0 API 行为改变导航</td>
+<td>本轮不迁移导航 API，不启用新缓存策略；只编译现有调用并做能力快照。</td>
+</tr>
+<tr id="L160">
+<td>删除阅读模式误伤未来入口</td>
+<td>仅删除未实现的浏览器占位 route；Toolbox 占位保留，未来阅读模式从工具箱重新设计。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L162">本专项的本地完成信号是：菜单/route/diagnostic 定向测试零失败，<code>1.17.0</code> 编译通过，正式门禁与
+Debug APK 审计通过，提交和 <code>origin/main</code> ref 对账完成。真实 provider、真实网页性能和设备视觉/手势
+仍需用户现场验收后才能从 <code>verification_pending</code> 变为完成。</p>
+<h2 id="L166">6. 2026-08-27 本地验收证据</h2>
+<ul>
+<li id="L168"><code>:app:testDebugUnitTest</code>：<code>301</code> 个 XML suite、<code>1766</code> 项测试，<code>failures=0</code>、<code>errors=0</code>、
+<code>skipped=0</code>；诊断模型的脱敏、并发、环形上限、筛选和报告测试在最终修订后再次通过。</li>
+<li id="L170"><code>check_architecture_boundaries.py --phase m03</code>、<code>check_formal_readiness.py --require-main</code>、
+<code>check_fresh_clone.py</code> 与 <code>git diff --check</code> 均通过；新鲜克隆结果基于提交前 HEAD
+<code>e4bb10b1ab3087771c468fb9801fc4a7c8d7170b</code>，候选提交形成后仍需重新执行。</li>
+<li id="L173">规定的 <code>:app:assembleDebug --no-daemon --console=plain</code> 最终通过：<code>235</code> 个任务中 <code>27</code> 个执行、
+<code>208</code> 个为最新状态；唯一 launcher、脚本代理 runtime 与播放器 runtime packaging 门禁通过。</li>
+<li id="L175">最终本地 Debug APK 为 <code>apps/android/build/outputs/apk/debug/app-debug.apk</code>，<code>503669293</code> 字节，
+SHA-256 <code>45DA19C00E7AE46099D0A59EEC0F195400097D29CB2B1C7FDF4713279CE309EF</code>；包名/版本/SDK 为
+<code>com.kiyori / 45 / 0.1.0 / min 26 / target 34 / compile 37</code>，Android Debug V2 单 signer 与
+<code>zipalign -c -P 16 -v 4</code> 通过。</li>
+<li id="L179">APK 仅含 <code>arm64-v8a</code> 的 <code>53</code> 个 <code>.so</code>，basename 无重复，不含 <code>libsudo.so</code>，包含生成式
+<code>assets/operit_shell_exec</code>；本轮 ELF 静态审计覆盖这 <code>54</code> 个 AArch64 文件，<code>PT_LOAD</code> 最小对齐
+为 <code>0x4000</code>。生产 ToolPkg 同步测试 <code>7/7</code> 通过，APK 内 WebKit 版本标记为 <code>1.17.0</code>。</li>
+<li id="L182">上述均为本地源码、构建和静态产物证据。真实 Android System WebView provider、网页导航/重定向、
+普通/无痕 Profile 隔离、权限、renderer crash、菜单视觉/手势、播放器交接和远端 CI 仍保持
+<code>verification_pending</code>。</li>
+</ul>
+<section id="references"><h2>原文引用路径</h2><p>这些引用属于当时的项目或外部资料。按原报告基线定位，归档中没有复制源码。</p><ol><li id="ref-1"><code>docs/doc-src/contracts/browser.md#浏览器诊断</code></li><li id="ref-2"><code>docs/TODO/kiyori_browser_product_completion/index.md#2026-10-11-age-兼容性调查与完整诊断</code></li></ol></section></article>
+<footer><a href="../index.html#library?open=20260828-browser-logs">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

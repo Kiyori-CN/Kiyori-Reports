@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@ · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="@@INDEX@@">资料目录</a>@@ISSUES@@<a href="@@ORIGINAL@@" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="@@INDEX@@" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录">@@NAV@@</nav></aside>
+<main>
+<div class="meta"><span>@@TAG@@</span><time>@@DATE@@</time><span>@@LABEL@@</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录">@@NAV@@</nav></details>
+<div class="note">@@NOTE@@<br>代码基线　<code>@@BASE@@</code></div>
+<article id="article">@@ARTICLE@@</article>
+<footer><a href="@@INDEX@@">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

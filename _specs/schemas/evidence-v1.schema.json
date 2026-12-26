@@ -1,0 +1,151 @@
+{
+  "$defs": {
+    "Author": {
+      "additionalProperties": false,
+      "properties": {
+        "client": {
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\t]+$",
+          "title": "Client",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "access": {
+          "enum": [
+            "local",
+            "mcp",
+            "supplied"
+          ],
+          "title": "Access",
+          "type": "string"
+        }
+      },
+      "required": [
+        "client",
+        "access"
+      ],
+      "title": "Author",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "source",
+            "unit",
+            "integration",
+            "build",
+            "device",
+            "benchmark",
+            "user",
+            "document",
+            "inference",
+            "design"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "observation": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Observation",
+          "type": "string"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Environment"
+        }
+      },
+      "required": [
+        "method",
+        "observation"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "uid": {
+      "pattern": "^[0-9]{8}-[a-z][a-z0-9-]{1,39}/[A-Za-z][A-Za-z0-9_-]{0,48}$",
+      "title": "Uid",
+      "type": "string"
+    },
+    "reviewer": {
+      "$ref": "#/$defs/Author"
+    },
+    "evidence": {
+      "$ref": "#/$defs/Evidence"
+    },
+    "caption": {
+      "maxLength": 180,
+      "minLength": 1,
+      "pattern": "^[^\\r\\n\\t]+$",
+      "title": "Caption",
+      "type": "string"
+    },
+    "role": {
+      "default": "observation",
+      "enum": [
+        "before",
+        "after",
+        "observation",
+        "validation"
+      ],
+      "title": "Role",
+      "type": "string"
+    }
+  },
+  "required": [
+    "uid",
+    "reviewer",
+    "evidence",
+    "caption"
+  ],
+  "title": "EvidenceInput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kiyori:evidence:1"
+}

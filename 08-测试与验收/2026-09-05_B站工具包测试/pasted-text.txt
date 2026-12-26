@@ -1,0 +1,129 @@
+# Bilibili 工具包深度测试报告（供 Codex 源码优化）
+
+- 测试日期：2026-09-05
+- 插件：com.kiyori.bilibili_toolkit（bilibili 脚本）
+- 账号：倾璃Kiyori（UID 206122078，Lv6 大会员，Cookie 有效）
+- 覆盖：16/16 个公开工具，含两种网络环境（开启/关闭代理）对比复测
+
+---
+
+## 一、测试矩阵总览
+
+| # | 工具 | 结果 | 关键证据 |
+|---|------|------|---------|
+| 1 | bilibili_doctor | ⚠️ 偶发失败 | 代理下 4 次调用 3 次 SSLHandshakeException，1 次成功；关代理后正常 |
+| 2 | bilibili_resolve | ✅ | BV/EP/SS/MD 四类标识本地解析正确 |
+| 3 | bilibili_search | ✅ | 分页/排序元数据完整（total=1000, total_pages=334） |
+| 4 | bilibili_info | ✅ | 29P 分P结构、统计字段齐全 |
+| 5 | bilibili_season | ✅ | ss105212 返回 45 分集（限免/会员/预告徽标正确） |
+| 6 | bilibili_subtitles | ✅ | AI 中文字幕轨 1032 条；json/srt/vtt/txt/ass 5 格式导出 |
+| 7 | bilibili_danmaku | ✅ | protobuf segments 协议；xml/json/txt/ass 4 格式导出；截断有明确标记 |
+| 8 | bilibili_comments | ✅ | hot/time 排序；include_replies + reply_pages 楼中楼正常 |
+| 9 | bilibili_user | ⚠️ 疑义 | full=true 与默认返回一致，未见扩展字段 |
+| 10 | bilibili_account | ✅ | history/favorites/favorite_items/submissions/followed_bangumi 5 类实测通过（游标分页正常） |
+| 11 | bilibili_interactive | ✅ | 互动视频图 15/25 节点、条件变量分支完整解析，truncated 标记正确 |
+| 12 | bilibili_summary | ✅ | 站内 AI 摘要含大纲（时间戳）+ 全量字幕 |
+| 13 | bilibili_formats | ✅ | 6 档清晰度 × 3 编码 + 3 路音频；progressive/drm 字段正确 |
+| 14 | bilibili_download | ❌ 主要缺陷 | 见第三节专项分析 |
+| 15 | bilibili_frames | ✅ | 本地抽帧 4/4 成功，间隔均匀，内置 FFmpeg |
+| 16 | bilibili_capture | ✅ | 5/5 步骤全成功，manifest.json 汇总正确 |
+
+---
+
+## 二、设计亮点（优化时勿破坏）
+
+1. **导出目录规范**：`<root>/library/<BV>/p<NN>/{metadata,subtitles,danmaku,comments,summary,media}/`
+2. **覆盖保护**：overwrite=false 默认不覆盖已有产物
+3. **截断显式化**：danmaku 达 50 段/条数上限时返回 `truncated:true` 并附 completeness_note，历史完整性与当前可播放段边界交代清晰
+4. **capture 分步事务**：返回 step_count/succeeded_steps/failed_steps 及每步独立结果，失败不中断其余步骤
+5. **内联/导出双通道**：inline_limit 控制内联条数防止响应过大
+6. **clip 透明化**：keyframe_aligned_stream_copy 模式会注明实际区间可能与请求不同
+
+---
+
+## 三、P0 缺陷：bilibili_download 对新视频/番剧稳定 403
+
+### 复现矩阵（两种网络环境）
+
+**环境 A：开启代理** → 所有下载均失败（连老视频也失败）：
+- BV1dS421Q7mS 360p 完整 → `connection closed`
+- BV1dS421Q7mS 360p clip0-5 → `HTTP 403`
+- BV1dS421Q7mS audio_only(mp3) → `Multi-part download failed`
+- BV1GJ411x7h7（2019老视频）360p 完整 → `Multi-part download failed`
+
+**环境 B：关闭代理** → 老视频全部成功，新视频/番剧全部失败：
+
+✅ 成功组（BV1GJ411x7h7，2019 年官方 MV，aid=80433022）：
+- 360p 完整：9,540,397 B / 212.31s，hevc360 + aac，✅
+- 720p 完整：14,994,787 B / 212.31s，hevc720 + aac，✅ FFprobe 验证容器/流完整
+- 360p clip 0-8s：342,296 B / 8.16s，`keyframe_aligned_stream_copy`，✅
+- 360p clip 10-18s：偶发一次 `Multi-part download failed`（随后 clip0-8 成功，判定为瞬时波动）
+
+❌ 失败组：
+- BV1dS421Q7mS（2024）360p clip0-5 → `HTTP 403`
+- BV1dS421Q7mS（2024）audio_only(mp3) → `Multi-part download failed`
+- BV1dS421Q7mS（2024）480p + video_codec=avc → `Multi-part download failed`
+- BV1mfuV6kE4U（2026）360p 完整 → `HTTP 403`
+- ep5137672（2026 番剧限免集）480p 完整 → `HTTP 403`
+
+### 关键分析（供 Codex 定位）
+
+1. **与流类型无关**：成败视频的 formats 均返回 `progressive: []`（全部 DASH），排除仅支持 progressive 的猜测；avc/hevc 编码均失败，排除编码偏好问题。
+2. **与清晰度/大小无关**：360p/480p 短片段同样失败。
+3. **分界线 = 上传时间/CDN 节点**：2019 年老视频稳定成功，2024/2026 年新视频与 2026 年番剧稳定 403。
+4. **错误语义**：`HTTP 403` 应来自分段 CDN 请求（playurl 获取成功——formats/info 正常，说明 API 侧无问题）；`Multi-part download failed` 是分段下载聚合层失败。
+5. **最可能根因**：新视频 DASH 分段指向的 upos CDN 节点（含风控 C2 域名）执行防盗链校验，下载请求缺少 `Referer: https://www.bilibili.com`、浏览器 UA 或 buvid cookie 等头部 → CDN 直接 403；老视频节点校验宽松故可下载。
+6. **代理影响独立存在**：代理开启时连宽松的老视频节点也不可达（connection closed / multipart failed），关代理后老视频恢复 → 需区分"网络不可达"与"CDN 拒绝"两类失败并给出不同错误信息。
+
+### 建议修复方向
+
+- [ ] 为 DASH 分段请求补充 Referer/UA（可先手工验证：直接对 playurl 返回的分段 URL 发起带/不带 Referer 的请求对比状态码）
+- [ ] 分段请求携带登录态 buvid3/SESSDATA（若当前未带）
+- [ ] 实现 CDN 域名回退（如 upos-sz-mirror08c → upos-sz-mirror08 → 其他可用节点）
+- [ ] 对 403/连接类错误区分报错并输出诊断信息（哪个域名、哪个分段、请求头是否携带）
+- [ ] 分段下载增加指数退避重试（clip10-18s 单次失败即证明偶发波动会中断整个任务）
+
+---
+
+## 四、P1/P2 问题清单
+
+### P1-1：bilibili_doctor SSLHandshakeException 偶发
+- 现象：代理环境下 3/4 次失败，错误仅为 `Bilibili 网络请求失败：SSLHandshakeException`，无端点信息；第 4 次同环境成功，关代理后稳定成功。
+- 建议：健康检查应内建 1-2 次自动重试；失败时输出具体失败端点与 TLS 阶段，便于区分"代理拦截""证书过期""临时抖动"。
+
+### P2-1：bilibili_user full 参数疑义
+- 现象：full=true 与默认返回结构完全相同（官方认证/大会员/粉丝数等），未见扩展资料（如注册时间、等级信息等）。
+- 建议：核对 full 分支是否真的调用了不同接口（如 card 接口）；若为上游限制，请更新参数文档说明差异，避免误导调用方。
+
+### P2-2：bilibili_danmaku 数据边界（疑似设计如此，建议文档化）
+- 现象：4039 条平台累计弹幕，接口 snapshot_count=259，仅获取到"当前可播放段"（9 段中的 1 段），工具已通过 truncated + completeness_note 明确说明，行为合理。
+- 建议：确认 source=xml 是否可获取全量历史 XML；若可，在文档中给出两种来源的差异指引。
+
+### P2-3：capture 的空 media 目录
+- 现象：capture media=false 时仍创建了空的 `media/` 目录。
+- 建议：按需创建，或生成 .gitkeep 式说明文件。
+
+---
+
+## 五、测试产物清单（用户侧留存，可清理）
+
+```
+/sdcard/Download/Kiyori/Bilibili/
+├── bilibili_toolkit_test_report.md          ← 本报告
+├── test_src.mp4                             ← 抽帧测试用合成视频（6s，可删）
+├── frames_test/frame-00{1..4}.jpg           ← 抽帧产物（可删）
+└── library/
+    ├── BV1dS421Q7mS/p01/                    ← capture 全量产物（字幕5格式+弹幕4格式+评论+摘要+manifest）
+    ├── BV1AE4m1d7XT/p01/subtitles/          ← 字幕导出（首轮测试）
+    └── BV1GJ411x7h7/p01/media/              ← 下载成功样本 ×3（360p/720p/clip）
+```
+
+---
+
+## 六、回归验证建议（Codex 修复后）
+
+1. 分别用 2019 老视频与 2024+ 新视频跑 download（360p 完整 + clip 0-8s + audio_only）
+2. 番剧限免集 ep5137672 跑一次 480p
+3. 同一视频连续下载两次验证 overwrite=false 防覆盖
+4. 代理开关两种环境下跑 doctor，验证错误信息可读性
+5. 新视频下载成功后跑 frames 验证 download→frames 联动链路

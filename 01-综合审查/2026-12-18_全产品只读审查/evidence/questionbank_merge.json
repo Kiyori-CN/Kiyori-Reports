@@ -1,0 +1,105 @@
+{
+  "base": "4ea5240df17ce0beffa384f9dd7a6cbbdc6aee17",
+  "sqlite": "3.53.4",
+  "scope": "synthetic in-memory SQLite tables, original core SQL, not an Android run",
+  "cases": {
+    "identical": {
+      "previous_max_assigned": 1,
+      "offset": 1,
+      "questions": [
+        "A"
+      ],
+      "occurrences": [
+        [
+          1,
+          "A"
+        ]
+      ],
+      "in_collections": [
+        "A"
+      ]
+    },
+    "new_file": {
+      "previous_max_assigned": 1,
+      "offset": 1,
+      "questions": [
+        "A",
+        "B"
+      ],
+      "occurrences": [
+        [
+          1,
+          "A"
+        ],
+        [
+          2,
+          "B"
+        ]
+      ],
+      "in_collections": [
+        "A",
+        "B"
+      ]
+    },
+    "added_row": {
+      "previous_max_assigned": 1,
+      "offset": 1,
+      "questions": [
+        "A",
+        "B"
+      ],
+      "occurrences": [
+        [
+          1,
+          "A"
+        ],
+        [
+          3,
+          "B"
+        ]
+      ],
+      "in_collections": [
+        "A"
+      ]
+    },
+    "changed_row": {
+      "previous_max_assigned": 1,
+      "offset": 1,
+      "questions": [
+        "A",
+        "B"
+      ],
+      "occurrences": [
+        [
+          1,
+          "A"
+        ]
+      ],
+      "in_collections": [
+        "A"
+      ]
+    },
+    "reuse_deleted_id": {
+      "previous_max_assigned": 2,
+      "offset": 1,
+      "questions": [
+        "A",
+        "B"
+      ],
+      "occurrences": [
+        [
+          1,
+          "A"
+        ],
+        [
+          2,
+          "B"
+        ]
+      ],
+      "in_collections": [
+        "A",
+        "B"
+      ]
+    }
+  }
+}

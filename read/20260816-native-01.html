@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>16 KB native 依赖审计与处理 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260816-native">资料目录</a><a href="../08-测试与验收/2026-08-16_原生库16KB对齐审计/02_native_16kb_dependencies.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260816-native" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L3">审计顺序</a><a href="#L10">2026-08-03 生成式 shell launcher 与 libraries/terminal shim（当前方案）</a><a href="#L33">2026-08-16 双 M9 source closure（当前播放器方案）</a><a href="#L86">2026-08-16 播放器 M8 source closure（历史安全刷新基线）</a><a href="#L104">2026-07-28 统一播放器 native 栈（历史证据）</a><a href="#L123">2026-07-24 旧 APK 证据（已被替代）</a><a href="#L136">处理规则</a><a href="#L143">最终清单</a></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-08-16</time><span>原生依赖 16 KB 对齐审计</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L3">审计顺序</a><a href="#L10">2026-08-03 生成式 shell launcher 与 libraries/terminal shim（当前方案）</a><a href="#L33">2026-08-16 双 M9 source closure（当前播放器方案）</a><a href="#L86">2026-08-16 播放器 M8 source closure（历史安全刷新基线）</a><a href="#L104">2026-07-28 统一播放器 native 栈（历史证据）</a><a href="#L123">2026-07-24 旧 APK 证据（已被替代）</a><a href="#L136">处理规则</a><a href="#L143">最终清单</a></nav></details>
+<div class="note">多期汇编，按文中最近一组标注日期归档。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">2. 16 KB native 依赖审计与处理</h1>
+<h2 id="L3">审计顺序</h2>
+<ol>
+<li id="L5">从最新 Debug APK 列出全部 ABI <code>.so</code></li>
+<li id="L6">对 APK 内文件执行 <code>zipalign -c -P 16 -v 4</code></li>
+<li id="L7">使用 NDK r28 的 <code>llvm-readelf -lW</code> 检查每个 ELF 的 <code>LOAD</code> segment 对齐</li>
+<li id="L8">将源码构建产物、仓库内预置二进制、Maven/AAR 预编译库分别记录</li>
+</ol>
+<h2 id="L10">2026-08-03 生成式 shell launcher 与 libraries/terminal shim（当前方案）</h2>
+<p id="L12"><code>apps/android/src/main/assets/operit_shell_exec</code> 的旧预编译 AArch64 文件已删除。唯一生产 owner
+现在是 <code>BuildShellIdentityLauncherTask</code>：它从
+<code>tools/shell_identity_launcher/native-lib.cpp</code> 使用固定 NDK
+<code>28.2.13676358</code>、Android API 26、<code>-nostdlib++</code> 和
+<code>-Wl,-z,max-page-size=16384</code> 生成 variant asset，并在打包前验证 ELF64/AArch64、
+<code>/system/bin/linker64</code>、全部 <code>PT_LOAD &gt;= 0x4000</code>、无源码调试路径且无
+<code>libc++_shared.so</code> 动态依赖。</p>
+<p id="L20">libraries/terminal 原 2 字节 <code>libsudo.so</code> 不是 ELF，也不应进入 <code>jniLibs</code>。该文件已删除；唯一
+<code>TerminalManager</code> 在应用私有 bin 目录写入 <code>#!/system/bin/sh</code> 的 <code>sudo</code> 命令 shim，并
+验证可执行位。这样保留原命令入口，同时消除 native strip 假警报和伪 native 资产。</p>
+<p id="L24">当前 Debug APK 为 <code>463718677</code> 字节，SHA-256
+<code>768CAE74E27352DEE038AF0C4C9F8EE5E3C2C97B017B0F3C2BCD3E92080AEF6D</code>。APK 仅含
+<code>arm64-v8a</code>，51 个 <code>.so</code> basename 无重复；加上 <code>assets/operit_shell_exec</code> 共 52 个
+AArch64 ELF64，全部 <code>PT_LOAD</code> 最小对齐至少为 <code>0x4000</code>。launcher 为 <code>8016</code> 字节，
+四个 <code>PT_LOAD</code> 均为 <code>0x4000</code>，动态依赖只有 <code>libandroid.so</code>、<code>liblog.so</code>、<code>libm.so</code>、
+<code>libdl.so</code> 和 <code>libc.so</code>。APK 内 <code>libsudo.so</code>、旧预编译 launcher 源路径和
+<code>libc++_shared.so</code> launcher 依赖均为 0；Debug v2、单 signer 与
+<code>zipalign -c -P 16 -v 4</code> 通过。</p>
+<h2 id="L33">2026-08-16 双 M9 source closure（当前播放器方案）</h2>
+<p id="L35">播放器已删除旧 <code>ffmpeg-kit-local.aar</code> owner。当前 mpv AAR 由固定源码 closure 完整构建，
+持有 <code>libmpv.so</code>、<code>libplayer.so</code>、同 Clang 21 工具链的 <code>libc++_shared.so</code>，以及启用
+Mbed TLS <code>3.6.7</code> 的七个 FFmpeg <code>n9.0.1</code> ELF；准备脚本通过等长字符串替换把它们隔离为
+<code>libmp*.so</code>，并同步改写全部 SONAME / <code>DT_NEEDED</code>。FFmpegKit AAR 由固定 maintained framework
+<code>62b07bf097baf26b416c815aea514e05c9ad6d63</code> 和 FFmpeg <code>n9.0.1</code> 完整重建，wrapper 为
+<code>8.1.7-kiyori-n9.0.1-r6</code>，OpenH264 固定为
+<code>v2.6.0@652bdb7719f30b52b08e506645a7322ff1b2cc6f</code>，持有 Java/资源/许可证与九个正常名称 native 库，只由非导出
+<code>:ffmpeg</code> 进程加载；主进程通过 Binder 调用。<code>:ffmpeg</code> 与 <code>:player</code> 不共享 FFmpeg 状态或
+播放器 owner。r6 保留 r4 的 FFmpeg Android Binder threadpool 修复和 r5 的 FFprobe 私有 JSON；
+服务层由一个 FIFO worker 持有顶层 native execution，终态前排空当前 session 与 session <code>0</code>
+的 callback。当前 closure 还包含 capability stdout bridge、GPL/HarfBuzz、
+<code>drawtext/eq/boxblur</code> 与 byte-exact GPLv3 resource 合同。</p>
+<p id="L48">当前 mpv AAR 为 <code>50926119</code> 字节，SHA-256
+<code>F52ACA6F35C651BE7AAB55F2EFE6B5F40180D1EBAEB1404CC446470BF8DEB6A4</code>；七个上游 FFmpeg ELF、
+<code>libmpv.so</code>、<code>libplayer.so</code> 与 <code>libc++_shared.so</code> 的所有 <code>PT_LOAD</code> 最小对齐均至少为 <code>0x4000</code>，
+且 <code>RPATH</code> / <code>RUNPATH</code> 均不存在。<code>libmpformat.so</code> 的固定编译配置包含 <code>--enable-mbedtls</code>，
+二进制版本为 FFmpeg <code>n9.0.1</code> 与 Mbed TLS <code>3.6.7</code>，RSA-PSS enabled，curl disabled。</p>
+<p id="L54">当前 FFmpegKit r6 AAR 为 <code>30486441</code> 字节，SHA-256
+<code>7E6B4C20A93DFB3B90BC7F3C5D724CF657B70E2469EA4F2B1110396A8D345394</code>。九个 normal-name native
+ELF 与十个播放器 native ELF 均为 AArch64，FFmpeg majors 为 <code>.63/.63/.12/.63/.61/.7/.10</code>，
+<code>PT_LOAD</code> 均不低于 <code>0x4000</code>，不含 <code>RPATH/RUNPATH</code>。两个 AAR 的全部 native payload ZIP offset
+均为 <code>0 mod 0x4000</code>，且 normal/namespaced basename 零交集。</p>
+<p id="L60">播放器产品保持原 exact hash；FFmpegKit r6 已通过 patch-level exact-hash promotion，并与最终
+aligned thin candidate 逐字节一致。FFmpeg/native 定向 Python <code>52/52</code>、Gradle
+<code>verifyPlayerNativeInputs</code> 与定向 JVM 已通过；完整 AndroidTest/Lint/APK 门禁仍按本轮专项收尾。
+当前 r4 双 M9 Debug APK 为 <code>486200460</code> bytes，SHA-256
+<code>14CBE55B2BF1FC11B769D9E14267F474E41C3EF40FC115210E7A7A0CB6CC28C6</code>；规定构建重新验证为
+<code>BUILD SUCCESSFUL in 59s</code>，<code>232</code> 个任务中 <code>19</code> 个 executed、<code>213</code> 个 up-to-date。
+Android Debug V2 单 signer
+和 <code>zipalign -c -P 16 -v 4</code> 通过。APK 仅含 arm64-v8a：51 个 <code>.so</code> basename 零重复，加 shell
+launcher 共 52 个 ELF64/AArch64，153 个 <code>PT_LOAD</code> 为 <code>0x4000 × 151</code> 与 <code>0x10000 × 2</code>。
+播放器 10 个与
+FFmpegKit 9 个 native payload 均与产品 AAR 逐字节一致；两套 FFmpeg 均为 <code>n9.0.1</code>，
+FFmpeg 8 markers/majors、normal/namespaced 交叉依赖和相关 19 个 ELF 的 <code>RPATH/RUNPATH</code> 均为 0；
+<code>libffmpegkit.so</code> 包含 r6 wrapper、capability output bridge 与
+<code>ABinderProcess_isThreadPoolStarted</code> patch marker；<code>libavutil.so</code> 包含
+<code>--enable-gpl</code>/<code>--enable-libharfbuzz</code>，<code>libavfilter.so</code> 包含 exact
+<code>drawtext/eq/boxblur</code>，AAR 含 byte-exact GPLv3 resource。</p>
+<p id="L77">r6 继续使用的 OpenH264 <code>v2.6.0</code> 发布点早于上游 <code>BsFlush</code> empty-word 修复
+<code>40555ec684ec0fede3948c8f272c04d88d05189d</code>，因此继续保留锁定的 OpenH264 patch、FFmpeg
+constrained-baseline 映射 patch 与 framework 重应用 patch。host ASan/UBSan 编码/回读矩阵为
+<code>20/20 PASS</code>。当前最终 r6 APK 尚待本轮构建；最近 r4 APK 的独立历史审计确认 <code>19/19</code> AAR
+payload 字节一致、r4 wrapper/Binder patch marker、arm64-only、相关 19 个 closure ELF 的
+<code>RPATH/RUNPATH=0</code> 与上述 PT_LOAD 分布。
+全 APK 扫描另观察到两个其它 native owner <code>libonnxruntime.so</code>、<code>libsherpa-mnn-jni.so</code> 带
+<code>RPATH/RUNPATH</code>，不属于本阶段播放器/FFmpegKit closure。</p>
+<h2 id="L86">2026-08-16 播放器 M8 source closure（历史安全刷新基线）</h2>
+<p id="L88">历史 M8 Debug APK 为 <code>471063551</code> 字节，SHA-256
+<code>6656ABC96C32A0E74FD00098478C2ACBA866EC272447F20A8CE3AAA395F6FA43</code>。APK 仅含
+<code>arm64-v8a</code>，51 个 <code>.so</code> basename 零重复；加 shell launcher 共 52 个 ELF64/AArch64，160 个
+<code>PT_LOAD</code> 的最小对齐为 <code>0x4000</code>。播放器 AAR 的十个 native 成员和 FFmpegKit AAR 的九个 native
+成员与 APK 全部字节一致，Debug V2 与 <code>zipalign -c -P 16 -v 4</code> 通过。</p>
+<p id="L94">以下 <code>2026-07-29</code> APK 记录属于 M8 选择前的历史证据。
+当时最终 Debug APK 为 <code>474822245</code> 字节，SHA-256
+<code>969C20C2FC6E1A401CFF51812EC1936AB674ECF5B2F51D0A7AB1589FBB35A6A7</code>。APK 仅含
+<code>arm64-v8a</code>，53 个 native basename 无重复，52 个 ELF 的所有 <code>PT_LOAD</code> 最小对齐至少为
+<code>0x4000</code>，唯一非 ELF 为既有 2 字节 <code>libsudo.so</code>。<code>libmpv.so</code> / <code>libplayer.so</code> 的 256 个版本化
+FFmpeg 符号去重后由 <code>libmp*.so</code> 全部提供，缺失 0；99 个唯一 C++ 引用在隔离 FFmpeg 与唯一
+<code>libc++_shared.so</code> 中缺失 0。Debug v2、<code>zipalign -c -P 16 -v 4</code> 与构建后 native 门禁通过。</p>
+<p id="L102">以下 <code>2026-07-28</code> APK 记录是命名空间修正前的历史证据，不再描述当前交付物。</p>
+<h2 id="L104">2026-07-28 统一播放器 native 栈（历史证据）</h2>
+<p id="L106">最终 Debug APK 为 <code>apps/android/build/outputs/apk/debug/app-debug.apk</code>，时间 <code>2026-07-28 10:59:29 +08:00</code>，大小
+<code>468740360</code> 字节，SHA-256
+<code>44642BF9A4EE713D2566B6FEF2E77865067E7CB2D030F705D139075003B1ED03</code>。</p>
+<ul>
+<li id="L110"><code>zipalign -c -P 16 -v 4</code>：<code>Verification successful</code></li>
+<li id="L111">仅 <code>arm64-v8a</code>；46 个 native 文件名无重复</li>
+<li id="L112">45 个 AArch64 ELF64 的所有 <code>PT_LOAD</code> 最小对齐均至少 <code>0x4000</code></li>
+<li id="L113">唯一非 ELF 仍是 libraries/terminal 的 2 字节 <code>libsudo.so</code> 占位脚本</li>
+<li id="L114"><code>libmpv.so</code>/<code>libplayer.so</code> 的版本化 FFmpeg 动态符号去重并集为 256 个，由 APK 内唯一 FFmpeg
+<code>n8.1.2</code> 集合全部提供，缺失 0</li>
+<li id="L116">依赖 <code>libc++_shared.so</code> 的九个 ELF 共需 121 个唯一 C++ 符号，缺失 0；<code>libmpv.so</code> 现场缺失的
+float/double <code>__from_chars_floating_point</code> 均由同 Clang 21 runtime 提供</li>
+<li id="L118">固定输入、薄 AAR、各播放器 native entry 哈希与许可证义务详见
+<code>docs/doc-src/dev-core/PLAYER_NATIVE_STACK.md</code></li>
+</ul>
+<p id="L121">以下 <code>2026-07-24</code> 内容保留为历史问题证据，不再描述当前 APK。</p>
+<h2 id="L123">2026-07-24 旧 APK 证据（已被替代）</h2>
+<p id="L125">最终 Debug APK：<code>apps/android/build/outputs/apk/debug/app-debug.apk</code>，时间 <code>2026-07-24 03:29:29 +08:00</code>，大小 <code>440002648</code> 字节，SHA-256 <code>8208D0284364CDD70AF8CB1B0D6A2CA75056217339AB47645ED41D4A67BD51B0</code>。</p>
+<ul>
+<li id="L127"><code>zipalign -c -P 16 -v 4</code>：通过</li>
+<li id="L128">arm64 <code>.so</code>：43 个文件，其中 42 个可识别 AArch64 ELF、33 个 <code>PT_LOAD &gt;= 0x4000</code>、9 个最小 <code>PT_LOAD=0x1000</code> 的未对齐 ELF、1 个非 ELF</li>
+<li id="L129">未对齐 ELF：ffmpeg-kit 的 <code>libavcodec.so</code>、<code>libavdevice.so</code>、<code>libavfilter.so</code>、<code>libavformat.so</code>、<code>libavutil.so</code>、<code>libffmpegkit_abidetect.so</code>、<code>libffmpegkit.so</code>、<code>libswresample.so</code>、<code>libswscale.so</code></li>
+<li id="L130">非 ELF：libraries/terminal 的 <code>libsudo.so</code>，文件内容为 2 字节 <code>$@</code> 占位脚本；strip 失败是预置文件类型问题，不是 CMake 产物</li>
+</ul>
+<p id="L132">当前 <code>ffmpeg-kit-local.aar</code> 的 SHA-256 为 <code>562944A2EE83BA86A09CC40C9E1EE4B0D83FF6944522F1C1AFCB7D437E47834D</code>。native 字符串确认它包含 FFmpeg <code>n6.0</code>，原构建路径为 <code>/home/aaswordsman/build/ffmpeg-kit</code>，使用 NDK <code>22.1.7171670</code>。官方 <code>v6.0</code> 与 <code>v6.0.LTS</code> tag 均指向 <code>d6be56d7aec286eb3c292d6b23ff07a6b70d8693</code>；重建脚本现已强制校验该 commit 与干净 tracked source。</p>
+<p id="L134">Lint 最终报告为 0 errors、29 warnings 和 1 个 baseline 已应用提示，其中 <code>Aligned16KB=3</code>，均来自 ffmpeg AAR。未被源码使用的 TensorFlow Lite 2.10 已移除，其 x86_64 告警与 duplicate namespace 构建错误同时消失。</p>
+<h2 id="L136">处理规则</h2>
+<ul>
+<li id="L138">本仓库可控的 CMake/Fetched native 源码在 NDK r28 下重建</li>
+<li id="L139">有明确上游 16 KB 支持版本的 Maven/AAR 依赖才定向升级，并逐项验证 API/ABI</li>
+<li id="L140">无源码或无兼容版本的预编译 <code>.so</code> 暂缓，记录坐标、文件、上游入口和影响</li>
+<li id="L141">不通过压缩、baseline、lint suppress 或新增空规则文件伪造修复</li>
+</ul>
+<h2 id="L143">最终清单</h2>
+<h3 id="L145">已修复</h3>
+<ul>
+<li id="L147">MediaPipe <code>0.10.11 → 0.10.35</code>、ML Kit Text <code>16.0.0 → 16.0.1</code>（bundled common <code>17.0.0</code>）、ONNX Runtime <code>1.17.1 → 1.27.0</code>、android-gif-drawable <code>1.2.28 → 1.2.32</code>；候选 AAR 的 arm64 ELF 与最终 APK 均已复核</li>
+<li id="L148">移除未被源码使用的 TensorFlow Lite 2.10，消除 AGP 9 duplicate namespace 构建错误及其 x86_64 16 KB 告警；未改变实际使用的 MediaPipe 文本嵌入链路</li>
+<li id="L149">源码 native 模块统一 NDK <code>28.2.13676358</code>，最终 APK 中 <code>libpty.so</code>、MediaPipe、ML Kit、ONNX Runtime 及其他源码产物均已达到 16KB</li>
+<li id="L150">依赖准备脚本删除 jniLibs.zip 中旧 GIF native 副本、旧本地 FFmpeg AAR 与手工 C++ runtime；播放器
+使用固定 mpv 输入中与 <code>libmpv.so</code> 同工具链的唯一 <code>libc++_shared.so</code>，构建门禁检查现场暴露的两个
+<code>__from_chars_floating_point</code> 符号</li>
+<li id="L153">ffmpeg-kit 重建入口已固定官方 <code>v6.0</code> commit，并拒绝错误 commit 或已有 tracked 修改的源码；导入脚本不再写死旧 <code>/mnt/d/Code/prog/assistance</code> 路径，而是把当前仓库目标路径转换为 WSL 路径</li>
+<li id="L154">AAR 导入现在先写入临时文件，并检查 ZIP CRC、Java API、唯一 arm64 ABI、固定 native 库集、AArch64 ELF 和每个 <code>PT_LOAD</code> 的 16 KB 对齐；当前旧 AAR 会在 <code>libavcodec.so (0x1000)</code> 处被明确拒绝，不会覆盖已知输入</li>
+</ul>
+<h3 id="L156">已解除的旧暂缓项与剩余例外</h3>
+<ul>
+<li id="L158">旧 ffmpeg-kit local AAR 的 9 个 <code>LOAD=0x1000</code> ELF 已随统一播放器 native 栈被移除；当前 FFmpegKit
+<code>8.1.7</code> 的九个对应 ELF 均达到至少 <code>0x4000</code></li>
+<li id="L160">libraries/terminal 旧 2 字节 <code>libsudo.so</code> 已删除；运行时命令入口由私有目录中的 shell shim 唯一持有</li>
+</ul>
+<h3 id="L162">工具链待升级项</h3>
+<ul>
+<li id="L164">AGP 9.3.1、Gradle 9.5.0、Kotlin 2.4.10、compile SDK 37 与 Build Tools 36.0.0 已完成迁移；<code>apksig</code> 同步为 9.3.1；CI 实际执行仍取决于重新启用仓库级 GitHub Actions</li>
+<li id="L165">Build Tools 37 与更高 CMake 版本仍需要独立兼容性和产品策略验证，不因版本提示机械升级</li>
+<li id="L166">Flutter 模板已在 Ubuntu 26.04 工具链补充中按 Flutter <code>3.47.2</code> stable 对齐 Gradle <code>9.3.1</code>、
+AGP <code>9.1.0</code> 与 Kotlin <code>2.4.0</code>，并带固定 Gradle SHA-256；其实际 Flutter/Android 编译仍需设备或
+工作区现场验收，不能用根工程的 Gradle <code>9.5.0</code> 基线替代。</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20260816-native">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

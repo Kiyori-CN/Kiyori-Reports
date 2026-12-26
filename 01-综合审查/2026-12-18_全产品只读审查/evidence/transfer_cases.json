@@ -1,0 +1,188 @@
+{
+  "batch_collision": {
+    "input": [
+      "A/x.jpg",
+      "B/x.jpg"
+    ],
+    "initially_at_target": [
+      "D/x.jpg"
+    ],
+    "choice": "replace",
+    "apply": true,
+    "events": [
+      {
+        "source": "A/x.jpg",
+        "dest": "D/x.jpg",
+        "status": "completed",
+        "written": "source 1",
+        "overwrote": "old destination",
+        "choice": "replace",
+        "via": "dialog"
+      },
+      {
+        "source": "B/x.jpg",
+        "dest": "D/x.jpg",
+        "status": "completed",
+        "written": "source 2",
+        "overwrote": "source 1",
+        "choice": "replace",
+        "via": "prior instruction"
+      }
+    ],
+    "final": {
+      "D/x.jpg": "source 2"
+    },
+    "absent_source_contents": [
+      1
+    ]
+  },
+  "selected_source_is_another_destination": {
+    "input": [
+      "A/x.jpg",
+      "D/x.jpg"
+    ],
+    "initially_at_target": [],
+    "choice": "replace",
+    "apply": true,
+    "events": [
+      {
+        "source": "A/x.jpg",
+        "dest": "D/x.jpg",
+        "status": "completed",
+        "written": "source 1",
+        "overwrote": "source 2",
+        "choice": "replace",
+        "via": "dialog"
+      },
+      {
+        "source": "D/x.jpg",
+        "dest": "D/x.jpg",
+        "status": "same path, move rejected",
+        "actual": "source 1"
+      }
+    ],
+    "final": {
+      "D/x.jpg": "source 1"
+    },
+    "absent_source_contents": [
+      2
+    ]
+  },
+  "three_into_empty_directory": {
+    "input": [
+      "A/x.jpg",
+      "B/x.jpg",
+      "C/x.jpg"
+    ],
+    "initially_at_target": [],
+    "choice": "replace",
+    "apply": true,
+    "events": [
+      {
+        "source": "A/x.jpg",
+        "dest": "D/x.jpg",
+        "status": "completed",
+        "written": "source 1",
+        "overwrote": null,
+        "choice": null,
+        "via": null
+      },
+      {
+        "source": "B/x.jpg",
+        "dest": "D/x.jpg",
+        "status": "completed",
+        "written": "source 2",
+        "overwrote": "source 1",
+        "choice": "replace",
+        "via": "dialog"
+      },
+      {
+        "source": "C/x.jpg",
+        "dest": "D/x.jpg",
+        "status": "completed",
+        "written": "source 3",
+        "overwrote": "source 2",
+        "choice": "replace",
+        "via": "prior instruction"
+      }
+    ],
+    "final": {
+      "D/x.jpg": "source 3"
+    },
+    "absent_source_contents": [
+      1,
+      2
+    ]
+  },
+  "keep_both": {
+    "input": [
+      "A/x.jpg",
+      "B/x.jpg"
+    ],
+    "initially_at_target": [
+      "D/x.jpg"
+    ],
+    "choice": "both",
+    "apply": true,
+    "events": [
+      {
+        "source": "A/x.jpg",
+        "dest": "D/x (副本).jpg",
+        "status": "completed",
+        "written": "source 1",
+        "overwrote": null,
+        "choice": "both",
+        "via": "dialog"
+      },
+      {
+        "source": "B/x.jpg",
+        "dest": "D/x (副本 2).jpg",
+        "status": "completed",
+        "written": "source 2",
+        "overwrote": null,
+        "choice": "both",
+        "via": "prior instruction"
+      }
+    ],
+    "final": {
+      "D/x.jpg": "old destination",
+      "D/x (副本).jpg": "source 1",
+      "D/x (副本 2).jpg": "source 2"
+    },
+    "absent_source_contents": []
+  },
+  "keep_both_hits_future_selected_source": {
+    "input": [
+      "A/x.jpg",
+      "D/x (副本).jpg"
+    ],
+    "initially_at_target": [
+      "D/x.jpg"
+    ],
+    "choice": "both",
+    "apply": true,
+    "events": [
+      {
+        "source": "A/x.jpg",
+        "dest": "D/x (副本 2).jpg",
+        "status": "completed",
+        "written": "source 1",
+        "overwrote": null,
+        "choice": "both",
+        "via": "dialog"
+      },
+      {
+        "source": "D/x (副本).jpg",
+        "dest": "D/x (副本).jpg",
+        "status": "same path, move rejected",
+        "actual": "source 2"
+      }
+    ],
+    "final": {
+      "D/x (副本).jpg": "source 2",
+      "D/x.jpg": "old destination",
+      "D/x (副本 2).jpg": "source 1"
+    },
+    "absent_source_contents": []
+  }
+}

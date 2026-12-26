@@ -1,0 +1,794 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "source",
+            "unit",
+            "integration",
+            "build",
+            "device",
+            "benchmark",
+            "user",
+            "document",
+            "inference",
+            "design"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "observation": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Observation",
+          "type": "string"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Environment"
+        }
+      },
+      "required": [
+        "method",
+        "observation"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Interface": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\t]+$",
+          "title": "Page",
+          "type": "string"
+        },
+        "navigation": {
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\t]+$",
+          "title": "Navigation",
+          "type": "string"
+        },
+        "before": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Before",
+          "type": "string"
+        },
+        "desired": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Desired",
+          "type": "string"
+        },
+        "viewport": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Viewport"
+        },
+        "fontScale": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fontscale"
+        },
+        "theme": {
+          "default": "unknown",
+          "enum": [
+            "light",
+            "dark",
+            "both",
+            "unknown"
+          ],
+          "title": "Theme",
+          "type": "string"
+        },
+        "interaction": {
+          "anyOf": [
+            {
+              "maxLength": 8000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interaction"
+        },
+        "accessibility": {
+          "anyOf": [
+            {
+              "maxLength": 8000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accessibility"
+        },
+        "screenshot": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Screenshot"
+        },
+        "copyBefore": {
+          "anyOf": [
+            {
+              "maxLength": 8000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Copybefore"
+        },
+        "copyAfter": {
+          "anyOf": [
+            {
+              "maxLength": 8000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Copyafter"
+        }
+      },
+      "required": [
+        "page",
+        "navigation",
+        "before",
+        "desired"
+      ],
+      "title": "Interface",
+      "type": "object"
+    },
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 214,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "repository": {
+          "default": "Kiyori",
+          "enum": [
+            "Kiyori",
+            "libraries/terminal"
+          ],
+          "title": "Repository",
+          "type": "string"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        },
+        "startLine": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Startline",
+          "type": "integer"
+        },
+        "endLine": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Endline",
+          "type": "integer"
+        },
+        "role": {
+          "default": "related_logic",
+          "enum": [
+            "cause",
+            "entry",
+            "related_logic",
+            "test",
+            "contract",
+            "resource"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "source": {
+          "default": "reported",
+          "enum": [
+            "commit",
+            "workspace",
+            "reported"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Commit"
+        },
+        "fileSha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filesha256"
+        },
+        "snippetSha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Snippetsha256"
+        },
+        "contextSha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contextsha256"
+        },
+        "leadSha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Leadsha256"
+        }
+      },
+      "required": [
+        "path",
+        "startLine",
+        "endLine"
+      ],
+      "title": "Location",
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\t]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\t]+$",
+          "title": "Unit",
+          "type": "string"
+        },
+        "method": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "environment": {
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\t]+$",
+          "title": "Environment",
+          "type": "string"
+        },
+        "samples": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 500,
+          "title": "Samples",
+          "type": "array"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant"
+        },
+        "abi": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Abi"
+        },
+        "artifactSha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifactsha256"
+        },
+        "optimization": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "pattern": "^[^\\r\\n\\t]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Optimization"
+        }
+      },
+      "required": [
+        "name",
+        "unit",
+        "method",
+        "environment"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "Relation": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "pattern": "^[0-9]{8}-[a-z][a-z0-9-]{1,39}/[A-Za-z][A-Za-z0-9_-]{0,48}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "duplicate",
+            "root_cause",
+            "depends_on",
+            "causes",
+            "reviews",
+            "supersedes",
+            "regression",
+            "conflicts",
+            "related"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "type",
+        "reason"
+      ],
+      "title": "Relation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,48}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 180,
+      "minLength": 1,
+      "pattern": "^[^\\r\\n\\t]+$",
+      "title": "Title",
+      "type": "string"
+    },
+    "module": {
+      "maxLength": 180,
+      "minLength": 1,
+      "pattern": "^[^\\r\\n\\t]+$",
+      "title": "Module",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "bug",
+        "risk",
+        "ux",
+        "improvement",
+        "research",
+        "test"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "priority": {
+      "enum": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "未分级"
+      ],
+      "title": "Priority",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "major",
+        "moderate",
+        "minor",
+        "informational",
+        "unknown"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "confidence": {
+      "enum": [
+        "confirmed",
+        "conditional",
+        "hypothesis",
+        "proposal"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "audience": {
+      "items": {
+        "enum": [
+          "user",
+          "agent",
+          "developer",
+          "operator"
+        ],
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Audience",
+      "type": "array"
+    },
+    "effort": {
+      "default": "unknown",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ],
+      "title": "Effort",
+      "type": "string"
+    },
+    "regressionRisk": {
+      "default": "unknown",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ],
+      "title": "Regressionrisk",
+      "type": "string"
+    },
+    "scenario": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Scenario",
+      "type": "string"
+    },
+    "actual": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Actual",
+      "type": "string"
+    },
+    "expected": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Expected",
+      "type": "string"
+    },
+    "impact": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Impact",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "maxLength": 8000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 48,
+      "title": "Steps",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "cause": {
+      "anyOf": [
+        {
+          "maxLength": 8000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cause"
+    },
+    "assumptions": {
+      "items": {
+        "maxLength": 8000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 48,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "recommendation": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Recommendation",
+      "type": "string"
+    },
+    "avoid": {
+      "items": {
+        "maxLength": 8000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 48,
+      "title": "Avoid",
+      "type": "array"
+    },
+    "acceptance": {
+      "items": {
+        "maxLength": 8000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 48,
+      "minItems": 1,
+      "title": "Acceptance",
+      "type": "array"
+    },
+    "pending": {
+      "items": {
+        "maxLength": 8000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 48,
+      "title": "Pending",
+      "type": "array"
+    },
+    "locations": {
+      "items": {
+        "$ref": "#/$defs/Location"
+      },
+      "maxItems": 64,
+      "title": "Locations",
+      "type": "array"
+    },
+    "locationLimit": {
+      "anyOf": [
+        {
+          "maxLength": 8000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Locationlimit"
+    },
+    "relations": {
+      "items": {
+        "$ref": "#/$defs/Relation"
+      },
+      "maxItems": 64,
+      "title": "Relations",
+      "type": "array"
+    },
+    "ui": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Interface"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/Metric"
+      },
+      "maxItems": 32,
+      "title": "Metrics",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "module",
+    "kind",
+    "priority",
+    "severity",
+    "confidence",
+    "audience",
+    "scenario",
+    "actual",
+    "expected",
+    "impact",
+    "evidence",
+    "recommendation",
+    "acceptance"
+  ],
+  "title": "Finding",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kiyori:finding:1"
+}

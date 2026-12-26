@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "20260904-terminal-test",
+  "date": "2026-09-04",
+  "category": "08",
+  "folder": "终端与代码运行器测评节选",
+  "title": "代码运行器、终端和 Android Shell 测试",
+  "summary": "保留原测试人写下的环境、实际表现与当时推断。未将相关对话或命令输出一并归档。",
+  "tags": [
+    "终端",
+    "Ubuntu",
+    "Shell",
+    "code_runner"
+  ],
+  "kind": "验收记录",
+  "source": "Codex/历史附件节选/2026-09-04",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "旧附件中的报告节选，仅保留原材料第 50–87 行。日期取自当时附件。原作者推测与测试结论需结合对应版本核实。",
+  "links": [
+    "20261215-tools-early"
+  ],
+  "documents": [
+    {
+      "path": "原测试段落.txt",
+      "title": "代码运行器、终端和 Android Shell 测试",
+      "origin": "excerpt",
+      "format": "plain",
+      "source": "粘贴材料第 50–87 行 · 源文件 SHA-256 db7afec448ffe38e582cc791201fbc8dad389e769fe8e230e64b97a00ce3fcfd"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "原测试段落.txt": {
+      "bytes": 3220,
+      "sha256": "a34f99806643bdc0d61af57915ee769c3c3d8547bdce6cf44eeb2dd45fe760c7"
+    }
+  }
+}

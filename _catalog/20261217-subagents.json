@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "20261217-subagents",
+  "date": "2026-12-17",
+  "category": "06",
+  "folder": "子智能体R1至R3复盘",
+  "title": "子智能体 R1–R3 专项复盘",
+  "summary": "重访 T1 至 T16 的观察与判定，核对工具可用性、预算、权限、审批和回合归属。",
+  "tags": [
+    "Agent",
+    "子智能体",
+    "审批",
+    "预算"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/work",
+  "sourceHead": "",
+  "baseline": "130d198b4e72370a53bdea23fcab0dc59906ec8e",
+  "note": "16 个验收用例的判定保留在原表中。复盘包含历史交接指令，仅供阅读。",
+  "links": [],
+  "documents": [
+    {
+      "path": "Kiyori-Subagent-R1-R3-Gemini-20261217.md",
+      "title": "子智能体 R1–R3 专项复盘"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "Kiyori-Subagent-R1-R3-Gemini-20261217.md": {
+      "bytes": 50124,
+      "sha256": "9f948b9f05b864ccf04d1aaa1f623ae7cefe2cb94e3e6b9e2fa1844c5b0a1730"
+    }
+  }
+}

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>虚拟屏自动化测试报告 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261217-virtual-screen">资料目录</a><a href="../06-AI与Agent能力/2026-12-17_虚拟屏自动化现场测试/虚拟屏自动化测试报告_2026-12-17.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261217-virtual-screen" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L11">一、测试结果</a><a href="#L31">二、问题总结</a><a href="#L90">三、结论</a></nav></aside>
+<main>
+<div class="meta"><span>AI与Agent能力</span><time>2026-12-17</time><span>虚拟屏自动化测试</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L11">一、测试结果</a><a href="#L31">二、问题总结</a><a href="#L90">三、结论</a></nav></details>
+<div class="note">收录 12 月 17 日已有的成文测试。没有读取或改写并行开发的测试输出，也没有在当前设备重放任务。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">虚拟屏自动化测试报告</h1>
+<ul>
+<li id="L3"><strong>测试日期</strong>：2026-12-17 23:34 – 23:39</li>
+<li id="L4"><strong>设备</strong>：荣耀 BRT-AN00 · MagicOS 11（11.0.0.130 SP2C00E126R101P4）· 512 GB</li>
+<li id="L5"><strong>测试方式</strong>：<code>automatic_ui_base:run_task</code>，<code>virtual_screen=true</code>，Shizuku 权限（uid 0）</li>
+<li id="L6"><strong>虚拟屏规格</strong>：独立 VirtualDisplay 720×1552 / 300 dpi，owner=com.android.shell，主屏无感</li>
+<li id="L7"><strong>结论</strong>：5 个用例，<strong>3 通过 / 2 失败</strong>；&quot;读&quot;类任务全部通过，&quot;写&quot;类任务（备忘录）失败并留下数据残留。</li>
+</ul>
+<hr />
+<h2 id="L11">一、测试结果</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L13">
+<th>#</th>
+<th>应用</th>
+<th>agent_id</th>
+<th>虚拟屏</th>
+<th>步数</th>
+<th>耗时</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L15">
+<td>1</td>
+<td>计算器 <code>com.hihonor.calculator</code></td>
+<td>calc_demo</td>
+<td>display 10</td>
+<td>9/25</td>
+<td>12.1 s</td>
+<td>✅ 通过：输入 123×321，屏幕显示 <strong>39,483</strong>（语义验证 verified）</td>
+</tr>
+<tr id="L16">
+<td>2</td>
+<td>时钟 <code>com.hihonor.deskclock</code></td>
+<td>vs_test_clock</td>
+<td>display 11</td>
+<td>1/20</td>
+<td>3.3 s</td>
+<td>✅ 通过：停在&quot;闹钟&quot;页，列出 8 条闹钟（06:50、06:55、07:00、07:30、09:00、10:07、14:00、14:30），全部关闭</td>
+</tr>
+<tr id="L17">
+<td>3</td>
+<td>设置 <code>com.android.settings</code></td>
+<td>vs_test_settings</td>
+<td>display 12</td>
+<td>4/20</td>
+<td>7.8 s</td>
+<td>✅ 通过：停在&quot;关于手机&quot;，读到型号 BRT-AN00、MagicOS 11 (11.0.0.130)、存储 512 GB（可用 181.48 GB）</td>
+</tr>
+<tr id="L18">
+<td>4</td>
+<td>备忘录 <code>com.hihonor.notepad</code></td>
+<td>vs_test_notepad</td>
+<td>display 13</td>
+<td>30/30</td>
+<td>53.8 s</td>
+<td>❌ 失败：步数耗尽仍无法确认完成（budget_exhausted）</td>
+</tr>
+<tr id="L19">
+<td>5</td>
+<td>备忘录回收站清理</td>
+<td>vs_test_notepad_clean</td>
+<td>display 15</td>
+<td>20/20</td>
+<td>36.6 s</td>
+<td>❌ 失败：步数耗尽仍无法确认完成</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L21">另有 3 次前置失败尝试（均为 display 7/8/9，agent_id=virtual_default，耗时 &lt;1 s）：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L23">
+<th>尝试</th>
+<th>失败原因码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L25">
+<td>target_app=&quot;计算器&quot;</td>
+<td>APP_NOT_LAUNCHABLE</td>
+<td>按应用名找不到系统应用</td>
+</tr>
+<tr id="L26">
+<td>传包名 + resume</td>
+<td>NO_CURRENT_WINDOW</td>
+<td>新虚拟屏里没有窗口</td>
+</tr>
+<tr id="L27">
+<td>传包名 + resume</td>
+<td>NO_CURRENT_WINDOW</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="L31">二、问题总结</h2>
+<h3 id="L33">1. 虚拟屏小窗只在任务执行期间显示，任务结束立刻消失（&quot;看不到虚拟屏&quot;的直接原因）</h3>
+<p id="L35">虚拟屏由两部分组成：底层 VirtualDisplay（720×1552，主屏不显示）+ Kiyori 的 Shower 悬浮预览窗（<code>ShowerTextureView</code> + MediaCodec 解码画面）。预览窗<strong>只在 run_task 执行的那几秒到几十秒存在</strong>，任务结束（成功或失败）立即销毁。</p>
+<p id="L37">日志实测可见时长：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L39">
+<th>测试</th>
+<th>预览窗显示时段</th>
+<th>时长</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L41">
+<td>计算器</td>
+<td>23:34:43 → 23:35:08</td>
+<td>≈26 s</td>
+</tr>
+<tr id="L42">
+<td>时钟</td>
+<td>23:36:42 → 约 23:36:46</td>
+<td>≈3 s</td>
+</tr>
+<tr id="L43">
+<td>设置</td>
+<td>23:36:47 → 23:36:55</td>
+<td>≈8 s</td>
+</tr>
+<tr id="L44">
+<td>备忘录</td>
+<td>23:36:58 → 23:37:52</td>
+<td>≈54 s</td>
+</tr>
+<tr id="L45">
+<td>备忘录清理</td>
+<td>23:38:31 → 23:39:08</td>
+<td>≈37 s</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L47">任务结束后 <code>dumpsys window</code> 已找不到任何 Shower 窗口，所以回看屏幕时是空的。<strong>没有&quot;保持窗口/延迟关闭&quot;选项</strong>，简单任务（时钟 1 步、3.3 秒）几乎看不到窗口。</p>
+<h3 id="L49">2. 每次 run_task 都新建虚拟屏，旧屏不销毁 —— 虚拟屏资源泄漏</h3>
+<p id="L51">display ID 一路递增：<strong>7 → 15</strong>（本次共新建 9 个）。任务结束后这些屏没有被释放，当前系统里仍有 <strong>12 个 VIRTUAL 显示存活</strong>（display 3、5、6、7、8、9、10、11、12、13、14、15），其中 <strong>4 个屏里应用还停在前台</strong>：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L53">
+<th>display</th>
+<th>残留内容</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L55">
+<td>10</td>
+<td>计算器（结果页）</td>
+</tr>
+<tr id="L56">
+<td>11</td>
+<td>时钟（闹钟页，AlarmsMainActivity）</td>
+</tr>
+<tr id="L57">
+<td>12</td>
+<td>设置（关于手机，DeviceInfoSettingsActivity）</td>
+</tr>
+<tr id="L58">
+<td>15</td>
+<td>备忘录（设置页，SettingsActivity）</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L60">日志里&quot;清理虚拟屏幕资源 / 已关闭 VirtualDisplayOverlay&quot;只在 <strong>Kiyori 主 Activity 销毁</strong>时触发（<code>ActivityLifecycleManager</code>），并不会随单个虚拟屏任务结束执行。长期使用会持续累积。</p>
+<h3 id="L62">3. 复用 agent_id 不能接续同一虚拟屏（NO_CURRENT_WINDOW）</h3>
+<p id="L64">用同一个 <code>agent_id</code>（vs_test_notepad）再次以 resume 模式续跑时，系统又新建了一个空屏（display 14），报&quot;当前虚拟屏未运行目标应用 com.hihonor.notepad&quot;。原屏 display 13 里应用还在，但新会话看不到。
+→ <strong>agent_id 只复用会话名，不复用虚拟屏</strong>；续跑、清理类任务无法从上一次的界面接着做。</p>
+<h3 id="L67">4. 系统应用无法按名称解析</h3>
+<p id="L69"><code>target_app=&quot;计算器&quot;</code> 直接报 <code>APP_NOT_LAUNCHABLE: 应用未安装或无启动入口</code>。<code>list_installed_apps</code> 不含系统应用（计算器 <code>com.hihonor.calculator</code> 不在列表里）。必须先 <code>pm list packages</code> 查包名，再传包名才能启动。</p>
+<h3 id="L71">5. 备忘录多步任务耗尽步数仍完不成，且留下测试数据</h3>
+<p id="L73">&quot;新建笔记（标题&quot;虚拟屏测试&quot;、正文&quot;123×321=39483&quot;）→ 保存 → 确认 → 删除 → 确认&quot;在 30 步内没走完；改用 20 步专门清理回收站也没走完。
+日志中的卡点：<code>TASK_STEP step=16 action=ClickNode title=点击「虚拟屏测试」 ok=false</code>。</p>
+<p id="L76">实际副作用已写入 <code>note.db</code>：<code>_id=272</code>，标题&quot;虚拟屏测试&quot;，html_content <code>123×321=39483</code>，<strong>delete_flag=1（在回收站，未永久删除）</strong>。回收站共 2 条，测试数据占 1 条。</p>
+<h3 id="L78">6. 任务失败后残留没有清理机制</h3>
+<p id="L80"><code>cleanupState: not_needed</code>，但实际残留：备忘录回收站 1 条 + 4 个虚拟屏里应用仍在前台 + 12 个虚拟屏本身占资源。缺少按 agent_id / display 的&quot;销毁虚拟屏 / 清理残留&quot;接口。</p>
+<h3 id="L82">7. 截图与 UI dump 能力不可用</h3>
+<ul>
+<li id="L84">任务结束后 <code>screencap -d 13</code> 报 <code>Display Id '13' is not valid</code>（但 dumpsys 里仍能列出 display 13）</li>
+<li id="L85"><code>uiautomator dump --display 13</code> 被系统 Killed，退出码 1，无输出文件
+→ 本次<strong>没有逐项截图证据</strong>，结果以 run_task 的屏幕语义验证（verified）+ dumpsys 状态为准。</li>
+</ul>
+<hr />
+<h2 id="L90">三、结论</h2>
+<ul>
+<li id="L92">虚拟屏自动化对<strong>简单、只读、单页</strong>的任务是可靠的（计算器、时钟、设置 3/3 通过，1–9 步，3–12 秒）。</li>
+<li id="L93">主要短板在&quot;<strong>可见性</strong>&quot;（小窗一闪而过）和&quot;<strong>生命周期</strong>&quot;（屏不销毁、会话不复用）；&quot;写&quot;类多步任务（备忘录）步数预算不足，并产生了 1 条回收站残留。</li>
+<li id="L94">建议：① 增加&quot;任务结束后保留预览窗 N 秒&quot;选项；② 任务结束/取消时按 display 释放虚拟屏；③ agent_id 与 display 绑定，支持续跑；④ target_app 支持系统应用名解析；⑤ 提供残留清理入口（销毁虚拟屏、清空测试笔记）。</li>
+</ul>
+<hr />
+<p id="L98"><em>附：本次用到的原始证据均来自 <code>/data/data/com.kiyori/files/logs/kiyori.log</code>（23:34–23:39 段）、<code>phone_automation/task_logs.json</code>、<code>dumpsys display/window</code>。</em></p>
+</article>
+<footer><a href="../index.html#library?open=20261217-virtual-screen">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

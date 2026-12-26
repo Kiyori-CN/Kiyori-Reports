@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "20260817-ffmpeg",
+  "date": "2026-08-17",
+  "category": "08",
+  "folder": "FFmpeg双环境功能测试",
+  "title": "FFmpeg 容器与原生工具测试",
+  "summary": "Ubuntu、Android 两个环境的编解码能力、转码实验、返回码与实际故障。",
+  "tags": [
+    "FFmpeg",
+    "视频",
+    "工具",
+    "转码",
+    "Ubuntu"
+  ],
+  "kind": "验收记录",
+  "source": "Codex/历史附件/2026-08-17",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "包含两份独立测试记录。宿主、编译版本和测试素材不同，不能合并为同一次测量。",
+  "links": [],
+  "documents": [
+    {
+      "path": "01-双环境/pasted-text.txt",
+      "title": "FFmpeg 全面功能测试"
+    },
+    {
+      "path": "02-工具复测/pasted-text.txt",
+      "title": "Android 与 Ubuntu 复测及五项问题",
+      "format": "plain"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "ffmpeg-tests",
+  "expected": 5,
+  "files": {
+    "01-双环境/pasted-text.txt": {
+      "bytes": 9663,
+      "sha256": "3bcbe80aa06b7c4150479a1cefd33715e828a3c63eca71be71103608cd1ee7f5"
+    },
+    "02-工具复测/pasted-text.txt": {
+      "bytes": 19506,
+      "sha256": "5751164e6074aa8a43bb6e8ae5f7edca2e47da9b61f8a3fcdcb98896be4517f6"
+    }
+  }
+}

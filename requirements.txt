@@ -1,0 +1,5 @@
+# Verified environment for library maintenance. Browsing has no Python dependency.
+markdown-it-py==4.3.0
+pydantic==2.14.3
+# Needed only for validation of explicitly selected local image evidence.
+Pillow==13.0.0

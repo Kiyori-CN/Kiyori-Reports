@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "20261216-agent-handoff",
+  "date": "2026-12-16",
+  "category": "06",
+  "folder": "子智能体与会话四批交接",
+  "title": "子智能体与会话工作区的四批修改交接",
+  "summary": "子对话创建、权限、编队视图、统计与回归验证四组交接说明。",
+  "tags": [
+    "子智能体",
+    "会话",
+    "统计",
+    "交接"
+  ],
+  "kind": "交接材料",
+  "source": "Codex/历史附件/2026-12-16",
+  "sourceHead": "",
+  "baseline": "e0c1b2723",
+  "note": "按原附件留存日期归档。历史交接主张的改动及验证范围需与当时实际交付分别核对。",
+  "links": [
+    "20261216-agent-observations"
+  ],
+  "documents": [
+    {
+      "path": "已粘贴的文本.txt",
+      "title": "子智能体四批修改与验证清单",
+      "format": "plain"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "已粘贴的文本.txt": {
+      "bytes": 8985,
+      "sha256": "b3bd9c6911660db4818410df428aa44bae9dc16e066f63431a14d0d39b35ed13"
+    }
+  }
+}

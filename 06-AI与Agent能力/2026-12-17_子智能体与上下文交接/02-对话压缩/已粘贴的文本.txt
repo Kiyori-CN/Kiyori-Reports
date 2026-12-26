@@ -1,0 +1,48 @@
+全部源码修复、架构加固与单元测试编写均已完成并写入本地项目 D:\10_Project\Kiyori（main 分支，零数据库迁移，未改动 README）。以下为可直接转发给收尾 AI 的完整变更与收尾验收报告。
+
+
+一、问题根因与修复总览
+本次对话彻底瘫痪并持续报错 总结生成失败: Provider tool history protocol violation [MISSING_TOOL_RESULT]: Missing 44 tool results at user_boundary[cite: 1]，由以下四重缺陷叠加触发，现已全部根治：
+
+摘要历史携带未拆分工具协议 XML（P0 崩溃根因）：AIMessageManager 非群聊总结将含 44 组 <tool_*> 与 <tool_result_*> 的整条 AI 消息直接拼进单条 PromptTurn(ASSISTANT)，ConversationService 跳过工具拆分直接发给 summaryService。当 SUMMARY 模型开启 enableToolCall=true 时，各 Provider 的 ASSISTANT 分支只解析出 44 个 <tool_*> 入队、忽略同消息内的 <tool_result_*>，随即在末尾 summaryPrompt 的 user_boundary 触发 MISSING_TOOL_RESULT；若用 Gemini 且关闭 enableToolCall，同样会触发 TOOL_PROTOCOL_DISABLED。
+多工具结果缺乏全局总预算（P1 爆窗风险）：ConversationToolResultPruner 原先仅限制单条 16,384 字符，44 组大结果叠加仍可轻松突破摘要模型上下文窗口。
+发送前自动压缩失败导致会话永久死锁（P1 体验缺陷）：压缩失败中止发送后，窗口大小未变，用户每次重试都会无限循环触发同一压缩失败。
+deepseek_web_search 对含未转义字符的合法 HTTP(S) URL 过度严格（P2 插件缺陷）：审计事件 487 报 [RESPONSE_SCHEMA_INVALID] DeepSeek Search result field url must be a valid HTTP(S) URL[cite: 1]，源于 java.net.URI 拒绝含中文、空格或管道符等未百分号编码字符的真实网页 URL。
+
+二、代码变更清单（共 9 个文件）
+生产代码（1 新增 + 5 修改）
+文件路径	变更类型	核心职责与改动说明
+apps/android/src/main/java/com/kiyori/runtime/chat/ConversationSummaryTranscriptFormatter.kt	新增	核心根治模块。将 <tool_*>（自动展开 package_proxy 真实 tool_name 与参数、单参数上限 512 字符截断）、<tool_result_*> 转为结构化纯文本 [Tool Call: ...] / [Tool Result: ... | status=...]；剥离 <think>/<meta>/<status>/<search>；通过 escapeResidualToolLikeTags 数学级保证输出满足 !ChatMarkupRegex.containsAnyToolLikeTag(output)；提供 sanitizeSummaryPromptTurns 将误入的 TOOL_CALL/TOOL_RESULT 降级为纯文本 USER 轮次。
+apps/android/src/main/java/com/kiyori/runtime/chat/ConversationToolResultPruner.kt	修改	保持原 pruneContent(content: String) 100% 兼容；新增 DEFAULT_TOTAL_SUMMARY_TOOL_RESULT_CHARS = 120_000、MIN_PAYLOAD_CHARS_PER_RESULT = 1_024、pruneContent(content, maxPayloadChars) 与 pruneMessagesWithBudget(contents, maxTotalToolResultChars)。在多工具并发场景下动态收紧单条上限，同时严格满足 projectedPayloadChars <= originalPayloadChars 不变量。
+apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt	修改	在 summarizeMemoryWithUsageOnWorker 中统一接入 ConversationToolResultPruner.pruneMessagesWithBudget 进行全局预算裁剪并汇总 pruningReport；先在裁剪后的 XML 上执行 condenseAssistantForReview / condenseUserForReview 保留原有「对话回顾」格式，再经 ConversationSummaryTranscriptFormatter.formatMessageForSummary 生成无协议标签纯文本转录发给摘要模型（群聊与非群聊统一）。
+apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt	修改	在 generateSummaryResultFromPromptTurns 的入口处以及 before_send_to_model Hook 之后加装双重 ConversationSummaryTranscriptFormatter.sanitizeSummaryPromptTurns(...) 协议防线，封死任何外部调用方或自定义 Hook 将工具 XML 注入摘要请求的路径。
+apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt	修改	新增 lastFailedCompactionDigestByChatId 单次软熔断脱困机制：自动压缩失败时记录 snapshot.rangeDigest，成功时清除；若用户看到错误后主动再次发送且快照未变、当前估算 Token 低于硬上限 92%，自动消费该标记跳过本次失败的自动压缩并继续发送，彻底消除永久死锁。
+apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchResponseParser.kt	修改	将 requireHttpUrl 由 java.net.URI 升级为 okhttp3.HttpUrl.Companion.toHttpUrlOrNull()（与同目录 OpenAIHostedWebSearchUrlIdentity.kt 保持一致），既严格拒绝 javascript:、ftp:、相对路径，又正常接纳含未转义中文/空格/特殊字符的真实 HTTP(S) URL。
+单元测试（1 新增 + 2 扩展）
+文件路径	变更类型	覆盖场景
+apps/android/src/test/java/com/kiyori/runtime/chat/ConversationSummaryTranscriptFormatterTest.kt	新增	① 44 组交替 package_proxy / 普通工具调用与结果、<think>/<meta>/<status> 的完整去协议化转录；② 正文及结果内含字面量/截断 <tool_*> 标签的安全转义；③ 复现本次事故场景，经 sanitizeSummaryPromptTurns 后通过 StructuredToolCallBridge.buildMessagesJson 严格状态机校验，断言零异常且输出不含 tool_calls / role="tool"。
+apps/android/src/test/java/com/kiyori/runtime/chat/ConversationToolResultPrunerTest.kt	扩展	新增 pruneMessagesWithBudgetTightensPerResultLimitForManyLargeResults，验证 50 条各 20,000 字符工具结果在 100,000 全局预算下的动态收紧与汇总统计正确性。
+apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchResponseParserTest.kt	扩展	新增 accepts valid http urls containing unescaped unicode or special query characters，验证含中文/空格/| 的合法 URL 通过解析，同时既有非法 URL 用例全部保持拒绝。
+
+三、给收尾 AI 的任务清单（测试 → 构建 → 提交推送）
+请按以下顺序完成最终收尾验证与提交流程：
+运行目标 JVM 单元测试（重点回归）：
+./gradlew :apps:android:testDebugUnitTest \
+  --tests "com.kiyori.runtime.chat.ConversationSummaryTranscriptFormatterTest" \
+  --tests "com.kiyori.runtime.chat.ConversationToolResultPrunerTest" \
+  --tests "com.kiyori.runtime.chat.ConversationCompactionContractTest" \
+  --tests "com.kiyori.runtime.api.chat.llmprovider.DeepSeekWebSearchResponseParserTest" \
+  --tests "com.kiyori.runtime.api.chat.llmprovider.DeepseekCanonicalRequestTest" \
+  --tests "com.kiyori.runtime.api.chat.llmprovider.ProviderToolHistoryProtocolTest" \
+  --tests "com.kiyori.runtime.api.chat.llmprovider.GeminiCanonicalRequestTest" \
+  --tests "com.kiyori.runtime.api.chat.llmprovider.ClaudeCanonicalRequestTest" \
+  --tests "com.kiyori.runtime.api.chat.llmprovider.KimiCanonicalRequestTest" \
+  --tests "com.kiyori.runtime.api.chat.llmprovider.StructuredToolCallBridgeTest"
+如遇到任何编译或测试细节问题，请基于上述设计原则直接就地修正并重跑至 100% 通过。
+执行 Debug 构建校验：
+./gradlew :apps:android:assembleDebug
+确认 Kotlin 编译、资源合并与 APK 打包全部通过，无新增编译警告或架构检查失败。
+检查 Git 状态并按需提交推送：
+注意工作区中原本存在一个无关未跟踪文件 .agents/project-memory/2026-12-17-music-overlay-sheet-flicker-fix.md，切勿将其误纳入本次提交。
+仅暂存本次涉及的 9 个代码与测试文件，检查 git diff --cached 确认 UTF-8（无 BOM）与 LF 行尾、无调试残留。
+使用清晰的 commit message（如 fix(summary): project tool history to protocol-free transcript and break compaction deadlock）提交并推送至远端分支。

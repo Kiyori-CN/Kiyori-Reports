@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>三轮交付记录与复核范围 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261211-enterprise">资料目录</a><a href="../index.html#issues?batch=20261211-enterprise">本批清单 ↗</a><a href="../01-综合审查/2026-12-11_企业级产品三轮审计/index.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261211-enterprise" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L8">三轮整改统一交付（2026-12-11）</a><a href="#L41">第三轮整改实施与本地验证（2026-12-11）</a><a href="#L59">第三轮深度审计（2026-12-11）</a><a href="#L100">第二轮深度复审（2026-12-11）</a><a href="#L131">任务契约</a><a href="#L140">阶段与风险</a><a href="#L156">交付入口</a><a href="#L161">本轮验收</a><h3>同批资料</h3><a href="../read/20261211-enterprise-01.html" aria-current="page">三轮交付记录与复核范围</a><a href="../read/20261211-enterprise-02.html">第一轮 · 产品全面审计</a><a href="../read/20261211-enterprise-03.html">第二轮 · 整改复核与回归分析</a><a href="../read/20261211-enterprise-04.html">第三轮 · 恢复协议、交付语义与资源生命周期</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-11</time><span>企业级产品审计与两轮整改复核　/　01 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L8">三轮整改统一交付（2026-12-11）</a><a href="#L41">第三轮整改实施与本地验证（2026-12-11）</a><a href="#L59">第三轮深度审计（2026-12-11）</a><a href="#L100">第二轮深度复审（2026-12-11）</a><a href="#L131">任务契约</a><a href="#L140">阶段与风险</a><a href="#L156">交付入口</a><a href="#L161">本轮验收</a><h3>同批资料</h3><a href="../read/20261211-enterprise-01.html" aria-current="page">三轮交付记录与复核范围</a><a href="../read/20261211-enterprise-02.html">第一轮 · 产品全面审计</a><a href="../read/20261211-enterprise-03.html">第二轮 · 整改复核与回归分析</a><a href="../read/20261211-enterprise-04.html">第三轮 · 恢复协议、交付语义与资源生命周期</a></nav></details>
+<div class="note">第一、二轮有后续复核。第三轮基于当时未提交的工作区，不能只按 HEAD 还原。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L6">企业级产品全面审计</h1>
+<h2 id="L8">三轮整改统一交付（2026-12-11）</h2>
+<p id="L10">用户授权将三轮审计相关改动全部提交并推送至 <code>origin/main</code>。本轮基线为
+<code>97b6c0005543c8a43988a7fa2e1207ce8495489b</code>，第一轮整改已在该提交；当前交付覆盖第二、三轮
+相关源码、正式测试、审计报告和必要合同同步。无关功能、依赖升级、安装部署和设备操作不在范围。</p>
+<ul>
+<li id="L14">提交前补强：维护准入与状态切换原子化，拒绝并发维护和重启锁定后的再次恢复；避免后到操作覆盖
+当前维护状态。新增两项正式回归，第三轮套件从 15 项增至 17 项。</li>
+<li id="L16">正式 JVM：8 组共 <strong>75/75 PASS</strong>，0 失败、0 错误、0 跳过，逐 XML 核对；本轮未运行原负面探针冒充通过。</li>
+<li id="L17">WebChat：<code>typecheck</code>、<code>build</code>、<code>sync:android-assets</code> 通过；真实函数的 SSE 合/拆分块、终态取消、
+缺终态/非法 UTF-8 拒绝，以及定位 A→B、A→B→A、旧 401 不清新令牌验证通过。</li>
+<li id="L19">文档职责同步：工作区、媒体下载、平台存储和 AI 执行四份正式合同更新；不修改根 README，
+历史审计报告保留观察当时的结论，当前整改状态以本节及下面的第三轮整改记录为准。</li>
+<li id="L21">最终 Debug：BUILD SUCCESSFUL，1m 27s，429 任务（47 执行、382 复用）。完整 APK 审计通过，
+签名与当前配置 keystore 的独立公共证书一致，V2 单 signer、ZIP/ELF 16 KB、88 个 native 库及
+JNI/运行输入合同通过；这些不是设备验收。</li>
+<li id="L24">实际 APK：<code>build/android/app/outputs/apk/debug/app-debug.apk</code>，569,038,929 bytes，
+<code>com.kiyori / 0.1.0 / 1</code>；SHA-256：<code>47baa14d4935c263bc0c8cab1359523099b0c900759d82a3ee2be8c0983273e8</code>。</li>
+<li id="L26">formal readiness、640 文件文档结构/链接及 <code>git diff --check</code> 通过。交付清单共 55 个相关文件，
+不含凭据文件、构建产物、私有配置和 ignored 审计材料；终端子模块未变且干净。</li>
+<li id="L28">代码交付提交：<code>9b05cb36613f5a1ec13a1eb89bf6cfd7023b53df</code>，已推送 <code>origin/main</code>。
+对实际提交运行候选链接检查，0 新增错误/警告（基线已有 6 条断链被单独识别）；新鲜克隆及固定
+终端子模块初始化通过。一次 Git 远端查询遇到 TLS 握手失败，随后 GitHub Git Ref API 确认远端
+<code>main</code> 与该代码提交一致；工作区和终端子模块干净。后续仅文档记录提交不改变上述产品验证基线。</li>
+<li id="L32">远端依赖告警（2026-12-11 GitHub API 实际读取）：270 条未关闭，其中 critical 18、high 60、
+medium 162、low 30；生态分布 composer 78、Go 63、npm 27、pip 102。全部 18 条 critical 的
+manifest 位于 <code>libraries/webtoapp/upstream/app/src/main/assets/sample_projects/</code>，涉及 Django、
+Fiber 和 Echo 多语言模板。该结果不证明 Android APK 存在相同数量的可利用漏洞，也不能作为
+忽略模板风险的理由；模板生成项目和其余告警的实际使用/暴露需独立分拣、升级与验证。
+本轮未更改这些依赖、上游来源锁或远端告警状态，不能把三轮业务整改当作完整供应链安全验收。</li>
+<li id="L38">回滚边界：以新的修复/revert 提交回退，不重写历史、不覆盖已有用户工作；代码回退不能代替
+用户数据恢复。真机、断电/多进程、实网代理、系统云备份、Release/R8 仍为 <code>verification_pending</code>。</li>
+</ul>
+<h2 id="L41">第三轮整改实施与本地验证（2026-12-11）</h2>
+<p id="L43">已针对 <a href="../read/20261211-enterprise-04.html">第三轮企业级深度审计</a> 的全部 <strong>18 项发现（R3-01–R3-18）</strong> 完成分批根因整改、正式回归验证、WebChat 资产重建同步与串行 Debug APK 构建；真机、真实多进程/断电、真实代理网络、跨 App 授权接收、系统云备份与 Release/R8 仍诚实保留 <code>verification_pending</code>。下方原始第三轮审计观察记录保持原样，不回写历史结论。</p>
+<ul>
+<li id="L45">批次 1（恢复协议、维护状态机与候选校验，R3-01–R3-04）：<code>DataMaintenanceCoordinator</code> 升级为显式状态机（<code>NORMAL</code> / <code>ENTERING_MAINTENANCE</code> / <code>QUIESCENT</code> / <code>REPLACING</code> / <code>RESTART_REQUIRED</code> / <code>RECOVERY_REQUIRED</code>），不完整回滚或异常中止强制锁定 <code>RECOVERY_REQUIRED</code> 不再重放行，并接入 <code>AppDatabase.getDatabase</code>、<code>ObjectBoxManager</code>、<code>QuestionBankDatabase</code>、<code>ModelConfigManager</code> 与 <code>ExternalChatAsyncJobStore</code>；<code>RoomDatabaseFileSwapTransaction</code> 与 <code>RawSnapshotBackupManager</code> 改为真正 write-ahead 日志（移动/覆盖任何正式文件前先落盘 <code>PHASE_PREPARING</code> / <code>PHASE_SWAPPING</code> 与 <code>originalSha256</code>、<code>fsync</code> 回滚副本，提交后先记 <code>PHASE_COMMITTED</code> 再清理）；<code>RestoreTransactionRecovery.recoverPendingJournalStrict</code> 返回强类型 <code>StartupRecoveryResult</code>，损坏日志或无摘要可证的缺备份目标直接锁定 <code>RECOVERY_REQUIRED</code> 阻止开库；<code>SqliteCandidateValidator</code> 校验完整 SQLite 3 页头/页对齐/B-tree 页 1/WAL 帧对齐及 Android 只读 <code>PRAGMA integrity_check</code>，并覆盖 <code>payload/databases/</code> 全部候选与题库 SQLite。</li>
+<li id="L46">批次 2（结果耐久提交、outbox 预算与回合终态身份，R3-05 / R3-06 / R3-08）：<code>ExternalChatAsyncJobStore</code> 保留持久化失败的已完成结果与回调状态（<code>STATUS_RESULT_PENDING_COMMIT</code>），阻断故障期间的新受理，由 <code>ExternalChatHttpServer</code> 单飞恢复循环在存储恢复后原样落盘并续投 outbox（绝不重做回合）；<code>tryAccept</code> 在受理前原子执行 outbox 条目与字节硬上限（<code>AsyncJobOutboxCapacityExceededException</code>）；<code>MessageProcessingDelegate</code> 直接以 <code>ChatTurnAdmissionCoordinator</code> 作为唯一生产受理 owner，并在释放槽位前将不可变 <code>ChatMessage</code> 终态快照发布到 <code>ChatTurnSubmissionReceipt.finalAssistantMessageDeferred</code>，<code>WebChatHttpBridge.handleStream</code> 彻底移除 <code>latestAssistantMessage</code> 与 <code>awaitFinalState</code> 全局回退。</li>
+<li id="L47">批次 3（出站代理、下载 Cookie、前端守卫、分享、上传租约与虚拟 GET，R3-07 / R3-09 / R3-12–R3-15）：<code>WorkspaceServerSecurity.buildPinnedHopClient</code> 校验有效代理路由，对会绕过目标 IP pinning 的 HTTP/SOCKS 代理显式 <code>403</code> 拒放；<code>BrowserDownloadTransport</code> 逐跳更新 <code>currentOrigin</code> 消除 <code>A→B→A</code> 返跳 Cookie 错配，<code>BrowserDownloadSupport</code> 为 <code>NORMAL</code> profile 接入作用域限定 <code>targetCookieProvider</code>（<code>INCOGNITO</code>/无归属返回 <code>null</code>）；<code>ChatViewModel.ts</code> 为 <code>revealMessageForCurrentChat</code> 接入统一消息窗口代际守卫并为全部 <code>handleApiFailure</code> 传入 <code>activeToken</code>；<code>AttachmentViewerDialog.openFile</code> 接入 <code>FileProviderShareGuard</code>；<code>WebChatUploadQuotaStore</code> 新增 <code>UploadConsumerLease</code> 与持久交接 <code>promoteLeaseToDurableDir</code>，保护已提交附件不受缓存 TTL 误删；<code>read_file_binary</code> 在 Standard/Linux/SAF 后端支持底层 <code>max_bytes</code> 流式上限并由 <code>LocalWebServer</code> 强制透传。</li>
+<li id="L48">批次 4（配置安全恢复、崩溃写前脱敏与图片 GC 保护，R3-10 / R3-11 / R3-16–R3-18）：<code>ModelConfigManager.backupAndResetCorruptedConfig</code> 写入 <code>noBackupFilesDir/kiyori_corrupted_configs</code> 并做 <code>fsync</code> 与回读校验，备份失败中止重置并保留原文，DataStore 重置执行记录级 CAS；<code>KiyoriDiagnosticRedactor</code> 直接委托 <code>KiyoriLogRedactor</code> 统一转义感知密钥脱敏，<code>CrashReportStore</code> 在写盘边界对全部诊断字段脱敏，<code>backup_rules.xml</code>、<code>data_extraction_rules.xml</code> 与 <code>FileProviderShareGuard</code> 同步排除 <code>crash-reports/</code>、<code>Kiyori/errors/</code> 与 <code>kiyori_corrupted_configs/</code>；<code>ImageDraftStore</code> 区分 <code>Complete / Incomplete / UnsupportedSchema</code> 引用扫描结果，草稿/水印预设/批量队列任一清单损坏时停止破坏性素材 GC 并报告阻塞项。</li>
+</ul>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L50">
+<th>本地验证项（2026-12-11 第三轮整改后）</th>
+<th>实际结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L52">
+<td>WebChat <code>typecheck</code> + <code>build</code> + <code>sync:android-assets</code></td>
+<td>PASS（Vite 192ms，资产已同步）</td>
+</tr>
+<tr id="L53">
+<td>前端 <code>ChatViewModel.ts</code> 实际函数守卫验证（A→B、A→B→A、旧 401）</td>
+<td>PASS（<code>WEBCHAT_R3_ALL_3_GUARDS=PASS</code>）</td>
+</tr>
+<tr id="L54">
+<td>8 组正式 JVM 回归测试（含新增 <code>Round3AuditVerificationTest</code> 15 项）</td>
+<td><strong>73/73 PASS</strong>（0 失败、0 错误、0 跳过；逐 XML 核对）</td>
+</tr>
+<tr id="L55">
+<td>串行 Debug APK 构建（<code>:app:assembleDebug</code>）</td>
+<td>BUILD SUCCESSFUL（2m 8s，429 任务：42 执行、387 复用）</td>
+</tr>
+<tr id="L56">
+<td>实际 Debug APK 身份与校验</td>
+<td><code>com.kiyori / 0.1.0 / 1</code>，<code>569,038,976 bytes</code>，SHA-256 <code>078f91953b664440761b3bd6b0ed98d911a557b0ae4188d4dc9440a11ac44d9d</code></td>
+</tr>
+<tr id="L57">
+<td>真机、断电/多进程恢复、实网代理、系统云备份、Release/R8</td>
+<td><code>verification_pending</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L59">第三轮深度审计（2026-12-11）</h2>
+<p id="L61">以下为整改前的审计观察记录；后续实现与当前交付状态见上方章节。</p>
+<p id="L63"><strong>审计结束时，报告与本地交付验证已完成，产品整改待实施。</strong> 报告入口为
+<a href="../read/20261211-enterprise-04.html">第三轮企业级深度审计</a>：18 项发现（P1 9、P2 9）、
+R2-01–R2-24 关闭复核、10 个工程建设工作包、最低验收矩阵、覆盖/排除清单及 Gemini 交接模板。
+不得把第二轮整改的本地通过记录继续解释为所有问题已经关闭；以第三轮逐项判断为准。</p>
+<p id="L68">第二轮整改已写入工作区，尚未提交；当前 <code>main</code> HEAD 仍为
+<code>97b6c0005543c8a43988a7fa2e1207ce8495489b</code>。第三轮起点有 39 个修改/未跟踪输入文件，
+其中包含第二轮报告、整改源码与测试。本轮以实际工作区为准，不用 HEAD 单独代表整改代码。
+本机 ignored <code>work/audits/enterprise_round3/baseline.json</code> 保存起点路径及 SHA-256，
+清单本身 SHA-256 为 <code>0e727d4a68ee1400ae136df35c72dd7bc11cf198ea3d98fe35294ef7800e2aaa</code>。</p>
+<ul>
+<li id="L74">目标：独立确认 R2-01–R2-24 关闭程度，追查新整改的失败、并发、崩溃和资源边界，再扩展到前轮浅覆盖链路。</li>
+<li id="L75">范围：维护/恢复日志、任务仓储/outbox、工作区/下载出站策略、聊天 receipt、前端/上传，以及按证据选择的相邻 owner。</li>
+<li id="L76">非目标：不修产品源码，不覆盖现有改动，不升级依赖，不提交推送，不安装或操作设备、账号、远端服务。</li>
+<li id="L77">路线：冻结工作区身份 → 阅读整改及消费者 → 复跑正式回归 → 合成故障/并发实验 → 独立第三轮报告与关闭矩阵 → 文档及串行 Debug 验证。</li>
+<li id="L78">交付：独立第三轮中文报告，逐项给出证据等级、触发/前提、根因、建议、兼容与恢复约束、Gemini 验收要求。</li>
+<li id="L79">验收：结论与当前源码对应；负面探针和产品通过测试分别解释；报告结构/链接通过；核验实际 APK 与最终产品文件摘要。</li>
+<li id="L80">风险与回滚：未提交代码可能变化，收尾比对摘要；本轮项目写入仅审计文档和派生目录，本地实验仅合成数据并放入 ignored work。</li>
+</ul>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L82">
+<th>第三轮阶段</th>
+<th>当前状态</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L84">
+<td>基线与进度确认</td>
+<td>DONE：核对第二轮记录及 54 项历史测试 XML；源码尚未提交</td>
+</tr>
+<tr id="L85">
+<td>整改关闭复核与根因深审</td>
+<td>DONE：24 项关闭矩阵；18 项当前发现及触发/证据/修复/验收</td>
+</tr>
+<tr id="L86">
+<td>定向失败/并发验证与扩展覆盖</td>
+<td>DONE：72 项 JVM（58 正式回归、14 负面探针），前端 6 正向条件及 2 负面场景</td>
+</tr>
+<tr id="L87">
+<td>独立报告、文档检查与 Debug APK</td>
+<td>DONE：640 文件零问题；串行 Debug 与完整 APK 审计通过；产品输入摘要无变化</td>
+</tr>
+<tr id="L88">
+<td>第三轮产品整改与现场</td>
+<td>待实施；真机、多进程/断电、真实代理/网络、Release 仍保留 verification_pending</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L90">第三轮新增 R3-16–18 在中断恢复后独立核实：崩溃原文先落盘、诊断导出转义秘密漏尾、
+损坏图片清单未阻止素材 GC。探针只使用临时合成数据；生产 Cookie provider 未接线的
+R3-12 明确列为潜在路径，不能表述为当前已泄漏。</p>
+<ul>
+<li id="L94">串行 Debug：BUILD SUCCESSFUL，1m 8s，429 任务（38 执行、391 复用）。</li>
+<li id="L95">APK：569,038,976 bytes；<code>com.kiyori / 0.1.0 / 1</code>；arm64-v8a。</li>
+<li id="L96">APK SHA-256：<code>a84f6b0c21dfb4afd41c81a20495e75b3990624fbb015e53f3ed8741766bcf89</code>。</li>
+<li id="L97">完整实包审计：独立当前配置 keystore 公共证书锚点、V2 单 signer、ZIP/ELF 16 KB、88 库及 JNI/运行输入等合同通过；不表示设备或正式发行通过。</li>
+<li id="L98">本轮仅报告/专项入口/派生目录及 ignored 合成材料；未改产品实现、未提交推送、未安装部署。</li>
+</ul>
+<h2 id="L100">第二轮深度复审（2026-12-11）</h2>
+<p id="L102">以下保留该次审计结束时的观察；第二、三轮整改和最终提交状态见本页上方章节。</p>
+<p id="L104">当前复审基线为 <code>main</code> / <code>97b6c0005543c8a43988a7fa2e1207ce8495489b</code>，起点工作区干净。
+本轮独立报告为 <a href="../read/20261211-enterprise-03.html">第二轮深度审计</a>，不改写第一轮的历史发现与整改声明。
+中断前已形成 22 项初稿；恢复后补查下载、扩展生命周期、启动、记忆、JNI 与交付链，
+现登记 <strong>24 项发现（P1 13、P2 11）</strong>，并给出 F01–F32 关闭复核、12 个企业级建设方向、
+实施取舍、故障验收矩阵和 Gemini 交接要求。</p>
+<ul>
+<li id="L110">目标：重新核对 F01–F32 的关闭程度，检查整改回归，继续挖掘数据、安全、并发与性能问题。</li>
+<li id="L111">非目标：不修改产品实现，不升级依赖，不提交推送，不改变设备或生产状态。</li>
+<li id="L112">路线：审查 59 文件整改差异 → 追踪关键 owner 与失败路径 → 用合成数据进行定向实验 → 编写新报告与验收矩阵。</li>
+<li id="L113">验收：每项结论有当前代码证据；区分局部修复与完整关闭；校验文档并串行构建 Debug APK。</li>
+<li id="L114">风险与回滚：本轮仅变更审计文档及派生目录；本地探针放在忽略的 <code>work/audits/</code>，不默认提交。</li>
+<li id="L115">状态：第二轮审计报告与本地交付验证已完成；24 项产品问题尚未实施修复。前轮“整改实施 DONE”是先前阶段声明，第二轮已证实多项未闭环及新回归，不能继续作为当前全部关闭结论。</li>
+</ul>
+<p id="L117">本轮已核对 54 项 JVM 检查的实际 XML：39 项既有测试通过，15 项负面探针复现成功；
+3 项前端函数实验及 SQLite 机制实验复跑结果一致。负面探针通过表示缺陷存在，
+不是产品正确性通过。文档、最终 APK 和完整交付状态见第二轮报告第 13 节。</p>
+<ul>
+<li id="L121">文档检查：639 文件、0 问题；派生目录与本轮基线检查通过。</li>
+<li id="L122">串行 Debug：BUILD SUCCESSFUL，1m 32s；429 项任务，40 执行、389 复用。</li>
+<li id="L123">APK：569,038,976 bytes；<code>com.kiyori / 0.1.0 / 1</code>；arm64-v8a；apksigner v2 验证通过。</li>
+<li id="L124">APK SHA-256：<code>255949f75edf1c1d143cf901d81a52de62973d6ec64718e77a663855a3cc1abb</code>。</li>
+<li id="L125">包体实测：native、assets、DEX 占 APK 92.27%；具体条目及保留消费者见报告第 14.4 节。</li>
+<li id="L126">本轮仅写报告、专项索引与文档目录，未修改产品实现、提交、推送、安装或部署。</li>
+</ul>
+<p id="L128">本专项交付基于源码与本地检查的审计报告，供维护者及 Gemini 复核、排序和实施。
+审计起点为 <code>main</code> / <code>298b3a20c34b390bcba98b07616c50de0a6d1018</code>，开始时工作区干净。</p>
+<h2 id="L131">任务契约</h2>
+<ul>
+<li id="L133">目标：主动发现缺陷、可靠性风险与有证据的优化机会，并给出可执行修复与验收标准。</li>
+<li id="L134">范围：原生 Android、现有 Rust/JNI、WebChat、扩展与外部入口、数据与备份、浏览器、下载、资源管理及工程交付。</li>
+<li id="L135">非目标：本轮不修产品代码、不升级依赖、不提交推送、不部署、不操作设备或远端服务。</li>
+<li id="L136">交付物：详细中文报告，含证据等级、优先级、触发条件、影响、根因、建议、验证矩阵与 Gemini 交接要求。</li>
+<li id="L137">验收：逐项核对源码调用链；对适合安全本地复核的问题执行定向实验；检查报告链接与结构；按仓库规则构建并核验 Debug APK。</li>
+<li id="L138">授权：仅项目读取、本地验证、审计文档和控制面日记写入；任何后续实现独立授权。</li>
+</ul>
+<h2 id="L140">阶段与风险</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L142">
+<th>阶段</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L144">
+<td>发现</td>
+<td>读取项目合同，确认 Git 基线与模块边界</td>
+<td>DONE</td>
+</tr>
+<tr id="L145">
+<td>审计</td>
+<td>检查高影响入口、数据链、并发、性能与交付体系</td>
+<td>DONE</td>
+</tr>
+<tr id="L146">
+<td>复核</td>
+<td>排除已有防护、错误推断与重复发现，执行定向检查</td>
+<td>DONE</td>
+</tr>
+<tr id="L147">
+<td>交付</td>
+<td>生成报告、目录、文档检查及 Debug 构建</td>
+<td>DONE</td>
+</tr>
+<tr id="L148">
+<td>上一轮整改提交</td>
+<td>先前声明完成 F01–F32 与 O04/O09；第二轮发现多项残留及回归</td>
+<td>已提交历史，不能视为全部关闭</td>
+</tr>
+<tr id="L149">
+<td>第二轮复核与扩展</td>
+<td>24 项发现、旧项关闭矩阵、企业级路线及交接</td>
+<td>DONE：报告及本地交付验证</td>
+</tr>
+<tr id="L150">
+<td>后续整改</td>
+<td>按第二轮根因组独立修复并执行失败/并发/恢复验收</td>
+<td>DONE（本地源码、54 项 JVM 回归、WebChat 5 项行为与 Debug APK 均通过；设备/真实网络项保留 verification_pending）</td>
+</tr>
+<tr id="L151">
+<td>现场验收</td>
+<td>真机多 App 广播、真实网络抓包、大题库/长流性能实测</td>
+<td>verification_pending</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L153">源码证据不能代替设备复现或线上验收。涉及系统广播、OEM 生命周期、实际吞吐、内存峰值和
+外部服务的项目必须保留 <code>verification_pending</code>，不能将构建与本地测试通过写成设备/线上已验收。</p>
+<h2 id="L156">交付入口</h2>
+<p id="L158">详见 <a href="../read/20261211-enterprise-02.html">完整审计报告</a>。报告含 32 项发现（P0 2 项、P1 15 项、P2 14 项、
+P3 1 项）、12 项改进建议、42 个源码导航入口、分批实施方案、验收矩阵与 Gemini 交接要求。</p>
+<h2 id="L161">本轮验收</h2>
+<h3 id="L163">审计阶段（2026-12-11）</h3>
+<ul>
+<li id="L165">formal readiness：PASS；WebChat typecheck：PASS。</li>
+<li id="L166">审计查询/删除 Python 测试：7 项通过；Rust SSE：8 项通过。</li>
+<li id="L167">离线探针：确认 NanoHTTPD 正文约定；复现 WebChat 无终态 EOF/未闭合尾帧行为。</li>
+<li id="L168">文档检查：637 文件、0 问题，派生目录仅增加本专项导航。</li>
+<li id="L169">Debug：BUILD SUCCESSFUL，4m 39s；429 项任务，49 执行、380 复用。</li>
+<li id="L170">最终 APK：569,038,971 bytes；<code>com.kiyori / 0.1.0 / 1</code>，arm64-v8a；SHA-256：<code>30cb5088fd09368b99c62e00befecd5b760029b7987f5c6b3d7624f3a2726ead</code>。</li>
+</ul>
+<h3 id="L172">全面企业级整改阶段（2026-12-11）</h3>
+<ul>
+<li id="L174"><strong>F01–F03 / F12(工作区) / O04(Eruda)</strong>：<code>LocalWebServer</code> 收敛至 <code>127.0.0.1</code> loopback、引入切换工作区自动轮换的随机预览租约（Header + <code>HttpOnly; SameSite=Strict</code> Cookie）与可信 Origin 校验；移除 <code>/api/proxy</code> 无条件附加全局 <code>CookieManager</code>、改为有界原始字节流转发（杜绝 <code>postData</code> 当本机文件路径读取）并增加逐跳重定向 SSRF 防护；静默文件改为有界流式 + Range + 零正文 <code>HEAD</code>；移除外部未固定 CDN Eruda 自动注入；同步修复 <code>WebViewHandler</code> 静默授予 WebView 权限与 <code>WorkspaceManager</code> 租约加载。</li>
+<li id="L175"><strong>F04–F12 / F29</strong>：<code>ExternalHttpApiPreferences</code> 新增默认关闭的 <code>allowLanAccess</code>（默认 <code>127.0.0.1</code> 回环）与 <code>intentIntegrationEnabled</code> 开关、<code>tokenGeneration</code> 轮换计数，并将 Bearer Token 迁入 <code>noBackupFilesDir</code> 的 AndroidKeyStore AES-GCM 密文文件；<code>ExternalChatReceiver</code> 与 <code>WorkflowTaskerReceiver</code> / <code>WorkflowRepository</code> 强制外部调用开关 + 常量时间令牌认证 + 限流/去重/凭据剥离，取消无目标隐式结果广播；<code>WebChatHttpBridge</code> 绑定令牌代际撤销附件 URL、对 HTML/SVG 等活动附件施加 <code>sandbox</code> CSP + <code>nosniff</code> + <code>Content-Disposition: attachment</code>、上传前检查总长度与全局配额并流式输出附件；<code>ExternalChatHttpServer</code> 落地 <code>ExternalChatAsyncJobStore</code> 幂等受理、重启中断恢复、退避回调重试与状态查询接口 <code>GET /api/external-chat/jobs/&lt;requestId&gt;</code>。</li>
+<li id="L176"><strong>F13–F16 / F32</strong>：更新 <code>backup_rules.xml</code> / <code>data_extraction_rules.xml</code> 排除模型与外部 HTTP 凭据 DataStore；题库向量 API Key 迁入 <code>noBackupFilesDir</code> 的 Keystore 密文库；新增全局 <code>KiyoriLogRedactor</code> 接入 <code>KiyoriLogger</code> 与 <code>MCPStarter</code>；<code>SkillManager</code> 与 <code>McpPluginFiles</code> 统一接入 <code>ArchiveExtractionBudget</code> 防 ZIP 炸弹；新增 <code>FileProviderShareGuard</code> 拦截内部敏感目录共享；清理零引用的 <code>ArchiveUtil.kt</code>。</li>
+<li id="L177"><strong>F17–F23</strong>：<code>RoomDatabaseBackupManager</code> 改为 <code>VACUUM INTO</code> / 校验 <code>wal_checkpoint(TRUNCATE)</code> 一致性快照 + 只读 <code>PRAGMA integrity_check</code> 后原子发布；<code>RoomDatabaseRestoreManager</code> 与 <code>RawSnapshotBackupManager</code> 增加恢复前完整性与版本校验、旧 <code>-wal/-shm</code> 清理、失败完整回滚及 <code>ChatBackupSettingsScreen</code> 强制重启；<code>ModelConfigManager</code> 损坏配置拒绝静默覆盖并保留原记录；<code>QuestionBankVectorIndex</code> 引入完整嵌入空间指纹（归一化 endpoint + model + schema）与不可变代际文件 + 单指针原子提交；<code>tools/webtoapp/integration.py</code> 移除 App Studio 破坏性数据库迁移。</li>
+<li id="L178"><strong>F24–F28 / F30–F31 / O09</strong>：<code>ChatHistoryDelegate</code> / <code>ChatServiceCore</code> 新增原子 <code>createNewChatAndReturnId</code>、<code>attachmentsOverride</code> 冻结请求与 <code>cancelMessage(chatId, expectedTurnId)</code> 冻结回合取消；<code>ExternalChatRequestExecutor</code>、<code>StandardChatManagerTool</code>、<code>WebChatHttpBridge</code> 全链路消除串会话、共享草稿污染与旧流误杀新回合，并将 WebChat 流式推送优化为 O(1) 增量 delta + 节流结构化投影；WebChat <code>chatApi.ts</code> 实现严格 SSE 终态状态机，<code>ChatViewModel.ts</code> 增加代际/令牌/会话守卫与 <code>AbortController</code>，新增 <code>clipboard.ts</code> 解决局域网 HTTP 复制异常并提供明确反馈；同步重构 WebChat 静态资源与 <code>ExternalHttpChatSettingsScreen</code> 安全配置 UI，修正 <code>01_brand_and_compatibility.md</code> 版本漂移。</li>
+<li id="L179"><strong>本轮验证结果</strong>：
+<ul>
+<li id="L180">WebChat <code>typecheck</code> + <code>build</code> + <code>sync:android-assets</code>：PASS。</li>
+<li id="L181">WebChat SSE F27 行为探针（完整终态、无终态 EOF、未闭合尾帧、终态后事件）：3/3 项 PASS。</li>
+<li id="L182">Android 定向 JVM 行为测试（<code>WorkspaceServerSecurityTest</code>、<code>EnterpriseSecurityHardeningTest</code>、<code>ExternalChatRequestBodyReaderTest</code>）：19/19 项 PASS。</li>
+<li id="L183"><code>check_formal_readiness.py --require-main</code>：PASS；<code>check_documentation.py</code>：637 文件、0 问题。</li>
+<li id="L184">串行 Debug APK 构建（<code>.\gradlew.bat :app:assembleDebug --no-daemon --console=plain</code>）：BUILD SUCCESSFUL（2m 49s，429 项任务：44 执行、385 复用）。</li>
+<li id="L185">最终 Debug APK：<code>build/android/app/outputs/apk/debug/app-debug.apk</code>，569,038,971 bytes，<code>com.kiyori / 0.1.0 / 1</code>，SHA-256：<code>1446e30db792eadd65d3f6a2d4a1a8fed6886c5baff034b0f1b7b9b660b5c8e5</code>。</li>
+<li id="L186">真机多 App 广播、真实网络与线上服务验收仍保留 <code>verification_pending</code>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="L188">第二轮整改实施与回归验收（2026-12-11）</h3>
+<p id="L190">基于基线 <code>main</code> / <code>97b6c0005543c8a43988a7fa2e1207ce8495489b</code>（未提交，待维护者审阅授权提交），按根因分批修复 <a href="../read/20261211-enterprise-03.html">第二轮深度审计</a> 登记的全部 <strong>24 项发现（R2-01 至 R2-24）</strong>，并把修复前失败的负面探针全部转化为正式正向/负向/并发回归验证：</p>
+<ul>
+<li id="L192"><strong>批次 1（数据保护与恢复完整性：R2-01 ~ R2-05、R2-13）</strong>：
+<ul>
+<li id="L193"><code>ArchiveExtractionBudget.kt</code> 引入 <code>NonClosingOutputStream</code>、<code>CountingInputStream</code>、<code>copyStreamWithLimit</code>、<code>onEntryFinished</code> 与 <code>drainSkippedEntry</code>；修复 <code>RoomDatabaseBackupManager.writeZip</code> 与 <code>RoomDatabaseRestoreManager.writeStreamToFile</code> 关闭包装流后 <code>fd.sync()</code> 抛 <code>SyncFailedException</code> 的确定性回归，并闭合 <code>SkillManager</code>、<code>RoomDatabaseRestoreManager</code> 与 <code>RawSnapshotBackupManager</code> 流式 ZIP data-descriptor 压缩比与跳过条目预算。</li>
+<li id="L194">新增 <code>DataMaintenanceCoordinator.kt</code>（全局维护窗口写屏障、持久化恢复事务日志 <code>RestoreTransactionRecovery</code>、<code>SqliteCandidateValidator</code>）并接入 <code>KiyoriApplication.onCreate</code> 主进程最早期与 <code>AppDatabase.getDatabase</code>；修复 <code>RoomDatabaseFileSwapTransaction</code> 与 <code>RawSnapshotBackupManager</code> 回滚失败删除 <code>rollbackDir</code> 的风险（回滚不完整时保留副本与持久化 journal 供启动恢复），修复旧 SQLite 分支在写事务内 checkpoint 自锁，补齐 <code>AppDatabase.validateStagedRoomMigrationCopy</code> 隔离迁移/身份校验及 <code>RawSnapshot</code> 全候选数据库魔数校验。</li>
+</ul>
+</li>
+<li id="L195"><strong>批次 2（异步任务唯一 Owner 与 Outbox：R2-06 ~ R2-09）</strong>：
+<ul>
+<li id="L196"><code>ExternalChatAsyncJobStore.kt</code> 升级为先落盘（<code>fd.sync()</code> + 唯一 <code>.tmp</code> + 原子 move）后提交内存、写失败显式抛 <code>AsyncJobPersistenceException</code>、损坏文件保留并抛 <code>AsyncJobStoreCorruptedException</code>（提供显式 <code>quarantineCorruptedStoreAndReset</code>）；分离 <code>maxActiveJobs</code> 与 <code>maxTerminalHistoryJobs</code>（活跃及待投递 outbox 任务永不被历史淘汰）；提供 <code>getSharedInstance</code> 单一进程级 owner 避免 <code>ExternalChatHttpServer</code> 切端口/LAN 重建产生竞争 store；完善持久化单飞 outbox（<code>CALLBACK_RETRY_WAIT</code>、<code>CALLBACK_PERMANENT_FAILED</code>、重启恢复调度与 <code>interrupted</code> 明确错误结果）。</li>
+</ul>
+</li>
+<li id="L197"><strong>批次 3（出站网络、工作区租约、下载凭据与取消、分享守卫：R2-10 ~ R2-14、R2-22 ~ R2-24）</strong>：
+<ul>
+<li id="L198">新增 <code>OutboundCredentialPolicy.kt</code> 共享纯 origin/凭据策略；<code>WorkspaceServerSecurity.kt</code> 补齐 <code>192.0.0.0/24</code> 与 <code>198.18.0.0/15</code> 并新增连接层绑定验证地址的 <code>createPinnedValidatingDns</code>；<code>LocalWebServer.kt</code> 接入连接层 DNS 绑定、跨源剥离敏感头与禁止带凭据 HTTPS→HTTP 降级、彻底移除 <code>__kiyori_ws_lease</code> Cookie 授权改用严格同端口 <code>X-Kiyori-Workspace-Token</code> 请求头（配合 <code>WebViewHandler</code> 宿主同端口拦截与 HTML 同源闭包），虚拟工作区改为先 <code>file_info</code> 零正文 <code>HEAD</code> 与体积硬上限。</li>
+<li id="L199"><code>FileProviderShareGuard.kt</code> 对齐 <code>KiyoriPaths</code> 实际内部私有目录并统一接入 <code>StandardFileSystemTools</code>（<code>openFile</code>/<code>shareFile</code>）、<code>WebViewHandler</code>、<code>BrowserDownloadSupport</code>。</li>
+<li id="L200"><code>BrowserDownloadTransport.kt</code>、<code>BrowserDownloadM3u8Runtime.kt</code> 与 <code>BrowserDownloadSupport.kt</code> 禁用盲目自动重定向，改为受控逐跳跨站凭据过滤并通过 <code>probe.effectiveHeaders</code> 贯穿主下载与 HLS 子资源；新增任务级活跃 <code>Call</code> 注册表与取消观察者及可取消退避等待，实时打断阻塞读取与重试循环。</li>
+</ul>
+</li>
+<li id="L201"><strong>批次 4 &amp; 5（回合 Receipt、前端请求上下文、SSE 协议、配置闭环、工作流授权顺序、日志脱敏与上传配额：R2-15 ~ R2-21）</strong>：
+<ul>
+<li id="L202">新增 <code>ChatTurnSubmission.kt</code>（原子准入 <code>ChatTurnSubmissionReceipt</code> / <code>ChatTurnAdmissionCoordinator</code>）接入 <code>MessageProcessingDelegate</code>、<code>MessageCoordinationDelegate</code>、<code>ChatServiceCore</code> 与 <code>WebChatHttpBridge</code>，彻底取代 <code>preflightStream</code> 猜测；新增进程级 <code>WebChatUploadQuotaStore.kt</code> 实现解析前原子配额预留与重启目录盘点。</li>
+<li id="L203">WebChat <code>chatApi.ts</code> 重构为独立于网络分块的逐帧 SSE 状态机（单未闭合帧上限、终态立即结束并 <code>reader.cancel()</code>、<code>fatal: true</code> UTF-8 校验）；<code>ChatViewModel.ts</code> 为 <code>loadNewerMessages</code>、<code>sendPreparedMessage</code>、<code>uploadFiles</code>、<code>syncActivePromptForChat</code> 全面补齐代际/令牌/会话守卫；已完成 <code>typecheck</code> + <code>build</code> + <code>sync:android-assets</code>。</li>
+<li id="L204"><code>ModelConfigManager.kt</code> + <code>ModelConfigScreen.kt</code> 补齐 <code>Ready / Missing / Corrupted</code> 状态模型与损坏告警/备份原文并重置闭环；<code>WorkflowRepository.kt</code> 改为先认证后消费按主体/工作流隔离的去重与限流；<code>KiyoriLogRedactor.kt</code> 升级为 JSON 转义感知脱敏。</li>
+</ul>
+</li>
+<li id="L205"><strong>本轮验证证据（2026-12-11）</strong>：
+<ul>
+<li id="L206">修复前基线复现：SQLite 机制探针复现事务内 <code>database table is locked</code>；WebChat <code>web-probe.mjs</code> 复现 3 项前端缺陷（修复后原负面探针首项即转为失败，5 项正向/负向行为回归全部 PASS）。</li>
+<li id="L207">WebChat <code>typecheck</code> + <code>build</code>（232ms）+ <code>sync:android-assets</code>：PASS；Node 行为回归（2.4 MiB 合并分块 vs 8 KiB 分块、终态不等待 EOF 并 cancel、无终态 EOF 报错、非法 UTF-8 报错、<code>loadNewerMessages</code> 跨会话拦截）：5/5 PASS。</li>
+<li id="L208">Android 定向 JVM 回归单元测试（真实 XML 核验，0 failures / 0 errors / 0 skipped）：<strong>54/54 PASS</strong>（<code>WorkspaceServerSecurityTest</code> 4、<code>EnterpriseSecurityHardeningTest</code> 9、<code>ExternalChatRequestBodyReaderTest</code> 6、<code>Round2AuditVerificationTest</code> 13、<code>BrowserDownloadTransportTest</code> 20、<code>Round2DownloadVerificationTest</code> 2）。</li>
+<li id="L209"><code>check_formal_readiness.py --require-main</code>：PASS；<code>check_documentation.py</code>：PASS。</li>
+<li id="L210">串行 Debug 构建（<code>.\gradlew.bat :app:assembleDebug --no-daemon --console=plain</code>）：<strong>BUILD SUCCESSFUL</strong>（2m 39s，429 任务：42 执行、387 复用）；单 Debug launcher、脚本代理与 player runtime 包装校验通过。</li>
+<li id="L211">实际 Debug APK：<code>build/android/app/outputs/apk/debug/app-debug.apk</code>，<code>569,038,976 bytes</code>，<code>com.kiyori / 0.1.0 / 1</code>，minSdk 26，SHA-256：<code>a84f6b0c21dfb4afd41c81a20495e75b3990624fbb015e53f3ed8741766bcf89</code>。</li>
+<li id="L212"><strong>仍保留 <code>verification_pending</code> 的边界</strong>：真机 Room 完整迁移往返与低版 SQLite 引擎实测、真机 WebView 多窗口/历史切换与代理/DNS 实网测试、多 App 广播/OEM 后台生命周期、长流与大题库实机性能压测、Release/R8 与生产安装验收。</li>
+</ul>
+</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20261211-enterprise">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

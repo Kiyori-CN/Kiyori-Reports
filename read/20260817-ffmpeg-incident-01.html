@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>FFmpeg 调用闪退的现场小结 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260817-ffmpeg-incident">资料目录</a><a href="../08-测试与验收/2026-08-17_FFmpeg闪退记录节选/原测试段落.txt" download>下载节选 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260817-ffmpeg-incident" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L1">📋 问题总结</a></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-08-17</time><span>FFmpeg 调用闪退的现场小结</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L1">📋 问题总结</a></nav></details>
+<div class="note">〔节选〕旧附件中的报告节选，仅保留原材料第 27–50 行。日期取自当时附件。原作者推测与测试结论需结合对应版本核实。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><div class="literal"><h1>FFmpeg 调用闪退的现场小结</h1>
+<h2 id="L1">📋 问题总结</h2>
+<p id="L2">1️⃣ 测试环境</p>
+<p id="L3">• FFmpeg 版本: 8.1.7-kiyori-m9.1（基于 n9.0.1，Android arm64）</p>
+<p id="L4">• 目标: 生成一段测试视频（testsrc 彩色测试图案 + 440Hz 正弦音频）</p>
+<p id="L5">2️⃣ 遇到的问题（按顺序）</p>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L6"><td>问题</td><td>原因</td><td>状态</td><td></td></tr><tr id="L7"><td>1</td><td>Unrecognized option &#x27;preset&#x27;</td><td>此构建使用 libopenh264 而非 libx264，-preset 是 libx264 专属参数，openh264 不支持</td><td>✅ 已解决（去掉参数）</td></tr><tr id="L8"><td>2</td><td>No such file or directory</td><td>输出目录 /sdcard/Download/ffmpeg_test/ 不存在</td><td>✅ 已解决（创建目录）</td></tr><tr id="L9"><td>3</td><td>软件闪退 + 生成 0 字节文件</td><td>使用 libopenh264 编码时 FFmpeg 进程崩溃（SIGSEGV），把宿主 App 一起带崩</td><td>⚠️ 待解决</td></tr></tbody></table></div>
+<p id="L10">3️⃣ 核心问题：软件闪退 🔴</p>
+<p id="L11">关键证据：</p>
+<p id="L12">• source.mp4 文件存在但大小为 0 字节</p>
+<p id="L13">• 说明 FFmpeg 进程在写入文件头之后、实际编码数据之前就崩溃了</p>
+<p id="L14">崩溃原因分析（按可能性排序）：</p>
+<p id="L15">libopenh264 编码器不稳定 —— 这是最常见的原因，该编码器在部分 Android 构建中存在内存越界/段错误问题</p>
+<p id="L16">内存分配异常 —— 编码器内部缓冲区分配失败导致崩溃</p>
+<p id="L17">宿主 App 与 FFmpeg 原生库的兼容问题</p>
+<p id="L18">4️⃣ 处理措施</p>
+<p id="L19">• ✅ 已删除 0 字节的残留文件 source.mp4</p>
+<p id="L20">• ✅ 已制定替代方案：改用 mpeg4 编码器（最稳定的软件编码器）+ 降低分辨率（320x240）+ 缩短时长（2 秒）做轻量测试，避免再次闪退</p>
+<p id="L21">5️⃣ 当前状态</p>
+<p id="L22">• 安全测试命令已准备好，但尚未确认执行结果</p>
+<p id="L23">• 建议后续：先跑通稳定测试 → 再逐步尝试其他编码器（如 mediacodec 硬编、vp8/vp9）</p>
+<p id="L24">一句话总结: FFmpeg 本体功能正常，但 libopenh264 编码器在此环境中会触发崩溃导致软件闪退，建议实际使用时避开该编码器，优先使用 mpeg4、mediacodec（硬件加速）或 vp8/vp9 等稳定编码器。</p></div></article>
+<footer><a href="../index.html#library?open=20260817-ffmpeg-incident">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

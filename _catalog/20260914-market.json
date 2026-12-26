@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20260914-market",
+  "date": "2026-09-14",
+  "category": "07",
+  "folder": "上游与市场兼容审计",
+  "title": "上游与插件市场兼容审计",
+  "summary": "对照上游版本与插件市场证据，记录 AI 与插件接口的复核边界。",
+  "tags": [
+    "Operit",
+    "插件",
+    "市场"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/operit_1_12_0_plus_8_plus_9_ai_plugin_update",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "a7e6d0e5",
+  "note": "原文无观察日期，按本仓该文件的 Git 首次纳入日期归档。基线来自同专项索引。",
+  "links": [],
+  "documents": [
+    {
+      "path": "01_upstream_and_market_audit.md",
+      "title": "上游与市场兼容审计"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01_upstream_and_market_audit.md": {
+      "bytes": 1082,
+      "sha256": "76d044f280ca98888e9e25d9458b912791ac02d79890fe5fed57ec238287a69a"
+    }
+  }
+}

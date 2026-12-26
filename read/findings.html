@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>问题与关联 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../_specs/finding-standard.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html" class="back">← 返回资料目录</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#section-1">如何定位</a><a href="#section-2">四个独立判断</a><a href="#section-3">内容与验收</a><a href="#section-4">正式关系与相似提示</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html" aria-current="page">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></aside>
+<main>
+<div class="meta"><span>使用说明</span><time>离线版</time><span>Kiyori Reports</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#section-1">如何定位</a><a href="#section-2">四个独立判断</a><a href="#section-3">内容与验收</a><a href="#section-4">正式关系与相似提示</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html" aria-current="page">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></details>
+<div class="note">阅读不需要服务器。维护命令请在资料库根目录运行。</div>
+<article id="article"><h1>问题分级与关联</h1>
+<p>用一个能够单独复核、实施和验收的观察作为一条记录。完整的字段定义见 <a href="../_specs/schemas/finding-v1.schema.json">Finding Schema</a>。</p>
+<h2 id="section-1">如何定位</h2>
+<p>局部 <code>id</code> 以英文字母开头，随后可使用字母、数字、下划线和连字符，最多 49 位。批内按不区分大小写查重。完整 UID 为 <code>批次/id</code>，例如 <code>20261218-full/GROUP-07</code>。目录和行号可变化，已引用的 UID 不重用。</p>
+<p><code>module</code> 写实际功能或状态所有者，<code>title</code> 直接说明场景和结果。<code>kind</code> 取 <code>bug</code>、<code>risk</code>、<code>ux</code>、<code>improvement</code>、<code>research</code> 或 <code>test</code>。<code>audience</code> 可多选 <code>user</code>、<code>agent</code>、<code>developer</code>、<code>operator</code>。同一问题的用户观察和 Agent 输出可分开写入 <code>evidence</code>。</p>
+<h2 id="section-2">四个独立判断</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>可选值</th>
+<th>选择依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实施优先级 <code>priority</code></td>
+<td>P0、P1、P2、P3、未分级</td>
+<td>P0 代表需立即核实的阻断，P1 代表主要路径，P2 代表局部影响，P3 代表一般改进。依据当前任务排序</td>
+</tr>
+<tr>
+<td>影响严重度 <code>severity</code></td>
+<td>critical、major、moderate、minor、informational、unknown</td>
+<td>描述成真后的影响范围、损失与可恢复性。无法判断时写 unknown</td>
+</tr>
+<tr>
+<td>结论把握 <code>confidence</code></td>
+<td>confirmed、conditional、hypothesis、proposal</td>
+<td>有证据支持的事实、条件成立的风险、待验证假设、待取舍的方案</td>
+</tr>
+<tr>
+<td>实施成本 <code>effort</code> 与回归风险 <code>regressionRisk</code></td>
+<td>low、medium、high、unknown</td>
+<td>分开判断涉及的模块、需迁移的数据与回归范围</td>
+</tr>
+</tbody>
+</table></div>
+<p>新格式把成本和回归风险分别存储。严重度不能自动推出优先级。<code>confirmed</code> 需要至少一条超出推断、设计或单独用户反馈的可复核依据。<code>conditional</code> 与 <code>hypothesis</code> 需写 <code>pending</code>。未提供这些判断的历史文献继续显示原标记，不把旧 P1 自动转换为某种严重度。</p>
+<h2 id="section-3">内容与验收</h2>
+<ul>
+<li><code>scenario</code> 描述谁在什么条件下完成什么事。<code>steps</code> 提供尽可能小的复现过程。</li>
+<li><code>actual</code> 记录真实观察，<code>expected</code> 说明期望结果和依据，<code>impact</code> 说明受影响对象及范围。</li>
+<li><code>evidence</code> 至少一条。<code>locations</code> 按 <a href="../read/locations.html">源码定位规则</a> 记录。没有源码位置时填 <code>locationLimit</code>，说明原因和下一步。</li>
+<li><code>cause</code> 描述已追踪的根因。未确认时用 <code>assumptions</code> 和 <code>pending</code> 保留假设、反例和核实路径。</li>
+<li><code>recommendation</code> 说明最小修改范围与取舍，<code>avoid</code> 可列出会引入重复状态或破坏兼容性的做法。</li>
+<li><code>acceptance</code> 至少给出一项可观察的成功条件。必要时覆盖错误、并发、撤销、字体和设备差异。未验证项不得写成通过。</li>
+<li>具体 <code>ui</code>、<code>metrics</code> 字段见 <a href="../read/evidence.html">证据规范</a>。</li>
+</ul>
+<h2 id="section-4">正式关系与相似提示</h2>
+<p><code>relations</code> 中每条使用 <code>target</code> 完整 UID、<code>type</code> 和 <code>reason</code>。关系由本条指向目标，在两端显示来源与方向。入库会检查对象存在、自引用和重复关系。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>从本条指向目标的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>duplicate</code>、<code>root_cause</code></td>
+<td>重复记录、共享根因</td>
+</tr>
+<tr>
+<td><code>depends_on</code>、<code>causes</code></td>
+<td>依赖目标、可引发目标问题</td>
+</tr>
+<tr>
+<td><code>reviews</code>、<code>supersedes</code></td>
+<td>复核目标、替代目标的旧结论</td>
+</tr>
+<tr>
+<td><code>regression</code>、<code>conflicts</code>、<code>related</code></td>
+<td>目标曾解决后再次出现、与目标结论冲突、其他有依据的关联</td>
+</tr>
+</tbody>
+</table></div>
+<p>候选基于标题片段、路径、同一文件的声明和主题计算。分数只用于本地检索排序，不能换算成缺陷概率。每条最多显示四条。近似算法会漏掉跨语言改写或不同文件中的共同根因。正式关联只来自报告明确记录或追加的带依据事件。</p>
+</article>
+<footer><a href="../index.html">返回资料目录</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

@@ -1,0 +1,1725 @@
+{
+  "schema": 1,
+  "events": [
+    {
+      "uid": "20261218-full/FILE-01",
+      "at": "2026-12-18T17:14:19+08:00",
+      "note": "建立批次传输计划 planFileManagerTransfer 与 publishedTargets 跟踪，禁止同批已发布目标被后续项继承替换。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-02",
+      "at": "2026-12-18T17:14:22+08:00",
+      "note": "跟踪同批剩余待处理源 remainingOtherSources，识别目标命中同批另一源时禁用自动覆盖并阻断自毁替换。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-03",
+      "at": "2026-12-18T17:14:24+08:00",
+      "note": "verifiedMoveLocal 在删除源前以 managedTreeMatchesCopy 复核已发布目标内容一致性。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-04",
+      "at": "2026-12-18T17:14:27+08:00",
+      "note": "区分删除源前/隔离后失败文案并在详情与历史记录中保留暂存副本路径与计数提示。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-05",
+      "at": "2026-12-18T17:14:30+08:00",
+      "note": "fileManagerTaskStatus 将携带 stagingPath 的记录归类为异常/待处理，不再误标为完成。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-06",
+      "at": "2026-12-18T17:14:33+08:00",
+      "note": "FileManagerHistoryStore.prioritizeTaskResults 在 1000 条截断时优先保留含暂存路径和异常项并返回只读副本。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-07",
+      "at": "2026-12-18T17:14:36+08:00",
+      "note": "长批传输过程中周期性落盘历史检查点，减少中途异常退出时的记录丢失。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-08",
+      "at": "2026-12-18T17:14:39+08:00",
+      "note": "新增 archiveCorruptAndReset() 与历史抽屉损坏备份重置入口，允许留存损坏文件后恢复可写历史。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-09",
+      "at": "2026-12-18T17:14:42+08:00",
+      "note": "createEntry 与 confirmRename 改为校验结构化 FileOperationData 并隔离 moveFolderSorts 失败。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-10",
+      "at": "2026-12-18T17:14:45+08:00",
+      "note": "批量重命名跳过未变化项并在确认弹窗展示实际变更摘要。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-11",
+      "at": "2026-12-18T17:14:47+08:00",
+      "note": "彻底清除回收站项确认框补齐原路径信息，避免误删。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-12",
+      "at": "2026-12-18T17:14:50+08:00",
+      "note": "修正回收站与删除弹窗文案，准确说明本地移入回收站与不可恢复边界。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/FILE-13",
+      "at": "2026-12-18T17:14:52+08:00",
+      "note": "在冲突与传输确认弹窗展示完整源/目标路径、批次重名/源目标重叠告警及文件/目录复选作用域说明。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-01",
+      "at": "2026-12-18T17:14:55+08:00",
+      "note": "向 DocumentWorkspace 与文档编辑草稿贯通 archivePreview 标记，禁止对压缩包预览副本执行“同目录保存”。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-02",
+      "at": "2026-12-18T17:14:58+08:00",
+      "note": "压缩包解压状态新增 archiveFromPreview/archiveSourceDirectory，嵌套预览隐藏“删除源压缩包”并提供回源目录快捷入口。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-03",
+      "at": "2026-12-18T17:15:01+08:00",
+      "note": "extractManagedArchive 在每个顶层目标发布前记录 ManagedSnapshot 并在回滚前校验未变，异常无 stagingPath 时清理暂存。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-04",
+      "at": "2026-12-18T17:15:05+08:00",
+      "note": "解压请求透传并在执行前核验源压缩包 fingerprint，源文件变更时中止解压。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-05",
+      "at": "2026-12-18T17:15:08+08:00",
+      "note": "移除密码输入静默 .take(1024) 截断，超 1024 字符时显式校验报错。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-06",
+      "at": "2026-12-18T17:15:11+08:00",
+      "note": "在 KiyoriFileSearchPage 接入 archiveOptions 与 onPermanentDeleteChange，闭合全局搜索页压缩/解压与删除选项。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-07",
+      "at": "2026-12-18T17:15:14+08:00",
+      "note": "FileManagerArchiveSession 记录 pendingEntryOpen，输入正确密码后直接恢复打开原加密条目并清空残留错误。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-08",
+      "at": "2026-12-18T17:15:17+08:00",
+      "note": "extractManagedArchive 返回 usedPassword，仅在实际解密校验通过后才写入密码箱。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-09",
+      "at": "2026-12-18T17:15:20+08:00",
+      "note": "列表与条目提取先无密码尝试，仅触发 ArchivePasswordException 时惰性读取密码箱。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-10",
+      "at": "2026-12-18T17:15:23+08:00",
+      "note": "解压后回收源压缩包失败时保留 stagingPath 并如实回传失败提示。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-11",
+      "at": "2026-12-18T17:15:26+08:00",
+      "note": "zipManagedEntries 改用 O(N) 父路径集合判重嵌套，解压调用不再传冗余 sources 列表。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ARC-12",
+      "at": "2026-12-18T17:15:28+08:00",
+      "note": "提取前校验嵌套深度上限 < 8，提取失败或取消时立即清理本次临时预览目录。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "c177b64834620b61e8aa162cc254a390db00dd9c",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-01",
+      "at": "2026-12-18T17:15:31+08:00",
+      "note": "inspectExternalCatalogSqliteDetailed 按 PRAGMA table_info 校验 6 张核心表必需列，并先在 tmpFile 上做隔离 schema 验证。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-02",
+      "at": "2026-12-18T17:15:34+08:00",
+      "note": "替换 catalog.sqlite3 前严格关闭连接并将旧库迁至 catalog.sqlite3.prev.bak，替换失败自动回滚。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-03",
+      "at": "2026-12-18T17:15:37+08:00",
+      "note": "外部 SQLite 拷贝改为在 fos 关闭前执行 out.flush() 与 fos.fd.sync() 且不再吞掉异常。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-04",
+      "at": "2026-12-18T17:15:41+08:00",
+      "note": "预检严格尊重 detail.valid 拒绝缺列 SQLite，ZIP 预检如实显示候选文件数而不冒充有效题数。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-05",
+      "at": "2026-12-18T17:15:44+08:00",
+      "note": "ImportPreviewReport 引入唯一 previewId，切换文件时清空旧预检并重置“替换现有题库”勾选与破坏性按钮文案。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-06",
+      "at": "2026-12-18T17:15:47+08:00",
+      "note": "导入流程接入 importGen 代次校验、协作式取消 ensureActive/checkActive 与 prevJob?.join() 串行化。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-07",
+      "at": "2026-12-18T17:15:50+08:00",
+      "note": "外部 SQLite 增量 ATTACH 合并通过 _ext_accepted_occ 过滤，防止未接受题集的孤儿题目与版本灌入主库。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-08",
+      "at": "2026-12-18T17:15:52+08:00",
+      "note": "增量合并偏移量改取 maxOf(MAX(id), sqlite_sequence.seq)，避免复用到已删自增 occurrenceId。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-09",
+      "at": "2026-12-18T17:15:55+08:00",
+      "note": "新增 runCatalogAtomicBatch 将整包 ZIP 多文件导入合并入单事务提交，中途失败全量回滚。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-10",
+      "at": "2026-12-18T17:15:58+08:00",
+      "note": "部分有效 ZIP 条目与工具 import_file 完整保留并透出 skipped_rows 汇总。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-11",
+      "at": "2026-12-18T17:16:01+08:00",
+      "note": "为 ZIP 条目与题图读取增加有界流式上限（单图 8MiB、图缓存 128MiB、解压总量 1GiB）。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-12",
+      "at": "2026-12-18T17:16:04+08:00",
+      "note": "笔记、收藏、错题与 AI 对话上下文改为按 (occurrence_id, question_id) 双键匹配并新增 context_question_id 迁移列。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-13",
+      "at": "2026-12-18T17:16:07+08:00",
+      "note": "练习会话表迁移新增题目冻结快照列，已交卷历史卷与题干/身份漂移槽位按建卷快照渲染与评分，主动删题同步生效。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-14",
+      "at": "2026-12-18T17:16:10+08:00",
+      "note": "会话统计限定在已渲染题目集合内避免 answeredCount > totalQuestions，删题后安全维持 lastPosition 游标。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-15",
+      "at": "2026-12-18T17:16:13+08:00",
+      "note": "updateOccurrenceQuestion 改为写时复制创建新 question/version、重算指纹并清理孤儿记录，避免连带篡改共享题。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-16",
+      "at": "2026-12-18T17:16:16+08:00",
+      "note": "作答与统计使用 question.collectionId.ifBlank { collectionId }，修复跨题集随堂卷归属偏移。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-17",
+      "at": "2026-12-18T17:16:19+08:00",
+      "note": "browseSavedLibrary 改为仅在收藏/错题子集内统计已答/错题数，并新增无上限 listStudyItemOccurrenceIds 同步收藏集。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-18",
+      "at": "2026-12-18T17:16:21+08:00",
+      "note": "StandardQuestionBankTools 的 sample_questions 与 update_question 接入活跃测试模式保密校验。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-19",
+      "at": "2026-12-18T17:16:24+08:00",
+      "note": "语义/混合检索工具改用 workspace.readVectorApiKey()，修复读取存储密钥失败问题。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BANK-20",
+      "at": "2026-12-18T17:16:27+08:00",
+      "note": "向量配置切换 baseUrl 且未重填密钥时自动清空旧密钥，并提供“移除已保存密钥”开关与风险提示。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "d3e6b6e90eabdd6e370dbd921423b206cd2c76ae",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-01",
+      "at": "2026-12-18T17:16:30+08:00",
+      "note": "RoomDatabaseFileSwapTransaction.commitWithRollback 将最终 PHASE_COMMITTED 写入失败转为 RestoreRollbackIncompleteException，保持 RECOVERY_REQUIRED 锁定。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-02",
+      "at": "2026-12-18T17:16:33+08:00",
+      "note": "RoomDatabaseRestoreManager 在 AppDatabase.closeDatabase() 失败时立即中止恢复而非记录警告后继续换库。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-03",
+      "at": "2026-12-18T17:16:36+08:00",
+      "note": "DataMaintenanceCoordinator 与 Room 回滚清理改为先确认 PHASE_COMMITTED 落盘成功，否则保留回滚目录并进入 RECOVERY_REQUIRED。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-04",
+      "at": "2026-12-18T17:16:39+08:00",
+      "note": "ChatBackupSettingsScreen 由 DataMaintenanceCoordinator.state 直接驱动强制重启与异常恢复对话框，界面重建不再困住用户。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-05",
+      "at": "2026-12-18T17:16:42+08:00",
+      "note": "备份枚举与数量裁剪改按 canonicalPath 去重而非跨目录同名删除，并检查 delete() 返回值。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-06",
+      "at": "2026-12-18T17:16:45+08:00",
+      "note": "enforceMaxBackupCount 新增 protectedFile 保护刚生成备份不被当轮裁剪，并在返回前验证备份文件存在。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-07",
+      "at": "2026-12-18T17:16:48+08:00",
+      "note": "roomDbMaxBackupCount 初始值改为 null，加载完成前与保存期间禁用增减按钮防止按默认值误删旧备份。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-08",
+      "at": "2026-12-18T17:16:50+08:00",
+      "note": "writeZip 缺失输入文件直接抛错，发布前校验压缩包非空、未超 2GiB 恢复上限且可正常打开读取 app_database 条目。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-09",
+      "at": "2026-12-18T17:16:53+08:00",
+      "note": "手动备份文件名精确到毫秒+随机短后缀并以非覆盖原子移动发布，列表解析兼容新旧格式。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-10",
+      "at": "2026-12-18T17:16:55+08:00",
+      "note": "RoomDatabaseBackupPreferences 新增 markManualSuccess 更新最近成功时间并清空旧错误，同时不干扰每日自动备份日期。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-11",
+      "at": "2026-12-18T17:16:57+08:00",
+      "note": "setDailyBackupEnabled 在 WorkManager 调度失败时回滚 DataStore 开关，保持界面状态与调度器一致。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-12",
+      "at": "2026-12-18T17:17:00+08:00",
+      "note": "KiyoriPaths/KiyoriBackupPaths 新增只读 *Path() 解析，目录统计不再隐式建目录并显式提示不可读目录告警。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/DB-13",
+      "at": "2026-12-18T17:17:02+08:00",
+      "note": "同步修正中英文文案：列表标题与实际最多展示 5 份一致，恢复重启提示改为明确强制重启表述。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-01",
+      "at": "2026-12-18T17:17:04+08:00",
+      "note": "RawSnapshotBackupManager 新增 includeModelCredentials 选项（默认 false 排除 model_configs.preferences_pb），导出前弹窗确认范围与明文密钥勾选。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-02",
+      "at": "2026-12-18T17:17:07+08:00",
+      "note": "整机快照导出复用 RoomDatabaseBackupManager.captureConsistentSnapshotToFile 获取一致性 app_database，并尝试对题库库执行 TRUNCATE checkpoint。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-03",
+      "at": "2026-12-18T17:17:09+08:00",
+      "note": "RawSnapshot 恢复进入维护屏障后同步调用 QuestionBankWorkspace.closeActiveInstanceForMaintenance() 关闭题库连接。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-04",
+      "at": "2026-12-18T17:17:11+08:00",
+      "note": "同步清理 files/Kiyori/question-bank 过期 SQLite sidecar，并校验所有 sidecar delete() 结果。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-05",
+      "at": "2026-12-18T17:17:14+08:00",
+      "note": "恢复工作目录改为每次唯一 raw_snapshot_restore_work_<uuid> 并校验创建成功。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-06",
+      "at": "2026-12-18T17:17:16+08:00",
+      "note": "extractZipToWorkDir 强制要求 extractedPayloadFiles > 0，拒绝仅含 manifest 的空快照进入维护窗口。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-07",
+      "at": "2026-12-18T17:17:19+08:00",
+      "note": "中英文确认文案明确说明按备份覆盖同名文件、保留本机独有文件且完成后必须重启。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-08",
+      "at": "2026-12-18T17:17:21+08:00",
+      "note": "导出阶段通过 ExportBudgetTracker 强制校验条目数、单文件、未压缩总量及最终 ZIP 大小不超过恢复上限。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-09",
+      "at": "2026-12-18T17:17:23+08:00",
+      "note": "导出改为唯一临时文件 + NonClosingOutputStream + fos.fd.sync() + 毫秒/随机后缀原子发布 + finally 清理。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-10",
+      "at": "2026-12-18T17:17:26+08:00",
+      "note": "恢复替换各阶段通过 mainHandler.post 发送 REPLACING_* 进度回调，不再遗漏替换阶段反馈。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-11",
+      "at": "2026-12-18T17:17:28+08:00",
+      "note": "回滚副本 copyWithSync 落盘后立即回读复核 SHA-256，校验通过再标记 backupVerified。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SNAP-12",
+      "at": "2026-12-18T17:17:30+08:00",
+      "note": "模型配置导出改为先弹安全风险确认框（含明文密钥警告），经用户明确确认后再写入文件。",
+      "proof": "Unit tests: ./gradlew.bat :app:testDebugUnitTest (FileManagerActionLifecycleTest, FileManagerArchivePaneTest, FileManagerHistoryStoreTest, LocalVerifiedMoveTest, LocalArchiveExtractionTest, questionbank.*, data.backup.*, ThemeAndBackupSettingsContractTest, Round2AuditVerificationTest, Round3AuditVerificationTest) -> 140/140 passed; Build: ./gradlew.bat :app:assembleDebug --no-daemon --console=plain -> BUILD SUCCESSFUL, app-debug.apk SHA-256 FAB7F4102227695DE8ABA2A30B71DE730B42631EEFA1D195B0D3D9231F15E948; verification_pending: live Android device/UI interactive walkthrough not yet run.",
+      "commit": "efeeb6e854053125b053ae37f2b606cae2a81312",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-01",
+      "at": "2026-12-18T17:54:16+08:00",
+      "note": "新增 XmlRenderHostContext 与 LocalXmlRenderHostContext 由 ChatArea(MAIN)/FloatingChatWindowScreen(FLOATING) 注入稳定来源，NativePlanModePlugin 写库与提交严格绑定来源 (slot, chatId)，只读预览禁用交互",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-02",
+      "at": "2026-12-18T17:54:19+08:00",
+      "note": "分离 PlanTodoCardState.Saved 与 PlanDispatchPhase(Accepted/Busy/Rejected/Unknown)，改用 ChatServiceCore.submitUserMessage 真实回执，Busy/Rejected 保留已存计划允许仅重发实施请求且不二次写库，Unknown 禁止自动重投",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-03",
+      "at": "2026-12-18T17:54:22+08:00",
+      "note": "引入 PlanCardIdentity(runtimeSlot+chatId+messageId+messageRevision+cardKey) 作为主键并按 contentVersion 校验修订，按 chatId 分桶有界缓存(含 customAnswer 草稿)，clearCachedState 同步释放",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-04",
+      "at": "2026-12-18T17:54:25+08:00",
+      "note": "统一 buildPlanAskReplyMessage 构造器保留所有已选选项与补充说明、标明未答项待建议且不追加越权执行措辞；无有效问题时禁用自动决策并原地提示",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-05",
+      "at": "2026-12-18T17:54:28+08:00",
+      "note": "extractPlanGoalAndTasks 零步骤时原地警告现有工作台任务并提供显式「仅更新目标」与「更新目标并清空旧步骤」分支，approvePlanToConversation 支持 clearTasksWhenEmpty",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-06",
+      "at": "2026-12-18T17:54:31+08:00",
+      "note": "extractPlanGoalAndTasks 完整追踪 ```/~~~ 代码围栏、记录 >40 步溢出与超限字段截断告警并使用 safeTakeChars 代理对安全截断，卡片默认预览真正将入库的有序步骤并将原文作为次操作",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-07",
+      "at": "2026-12-18T17:54:34+08:00",
+      "note": "统一 approvePlanToConversation 委托 applyPlanUpdate 单事务写入并在事务内直接返回快照，同目标一对一复用 taskId/createdAt/author/note，全完成自动联动 GoalStatus.COMPLETED",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-08",
+      "at": "2026-12-18T17:54:37+08:00",
+      "note": "ConversationPlanTools.executeForChat 拒绝 clear_goal/clear_tasks/mode=get/update_status 互斥参数及空数组 [] 并返回变更计数，同步更新 SystemToolPrompts 中英文 schema",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-09",
+      "at": "2026-12-18T17:54:40+08:00",
+      "note": "SubagentRepository.setSubagentModeEnabled 返回 Boolean；NativePlanModePlugin 与 NativeSubagentPlugin 按 chatId 串行 Mutex + 单调代际防错序回滚、分离默认偏好保存，InputMenuTogglePluginRegistry 改为无阻塞缓存+异步预加载",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/PLAN-10",
+      "at": "2026-12-18T17:54:43+08:00",
+      "note": "更正 CONTEXT.md、strings_agent.xml、InputMenuTogglePluginRegistry 与计划提示词为「先规划再执行」及标准工具权限逐项把关，消除只读黑名单过期承诺",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-01",
+      "at": "2026-12-18T17:54:46+08:00",
+      "note": "AttachmentDelegate 按 chatId 隔离附件草稿桶并在 ChatServiceCore 切会话时同步 setActiveDraftChat，ChatViewModel 按 chatId 隔离 replyToMessageByChatId",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-02",
+      "at": "2026-12-18T17:54:49+08:00",
+      "note": "引入不可变 FrozenComposerSubmission，AIChatScreen 校验后一次性冻结 chatId/text/attachments/reply，MessageCoordinationDelegate 在挂起前冻结附件快照且受理后仅消费匹配版本",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-03",
+      "at": "2026-12-18T17:54:52+08:00",
+      "note": "MessageCoordinationDelegate 自动摘要改用显式目标 chatId 的严格读取 getRuntimeChatHistoryForCompaction(chatId)，消除重读全局 _currentChatId 与跨会话错配",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-04",
+      "at": "2026-12-18T17:54:55+08:00",
+      "note": "ChatViewModel.handleAttachment 绑定 targetChatId 并按 chatId 计数并发附件任务(归零再清 Idle)，传播 CancellationException；AttachmentDelegate 按 targetChatId 写入并在取消/失效时清理临时文件",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-05",
+      "at": "2026-12-18T17:54:58+08:00",
+      "note": "PendingQueueMessageItem 冻结 text+attachments+replyToMessage，支持纯附件入队，队列 Hook 使用 item.attachments.size，提交前校验本地附件有效性并在面板展示附件与回复徽标",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-06",
+      "at": "2026-12-18T17:55:01+08:00",
+      "note": "普通发送与队列提交改走 submitComposerMessage/submitQueuedMessage 真实回执，仅 Accepted 后发 SUBMITTED；Busy/Rejected 带原因保留队列项，越过边界异常标记 UNCONFIRMED 禁止自动重发",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-07",
+      "at": "2026-12-18T17:55:04+08:00",
+      "note": "PendingMessageQueueStore 新增 syncAutoDequeueEligibility 与原子 claimHeadForAutoDequeue，250ms 去抖窗口内删首项/编辑/切页不丢失自动出队资格",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-08",
+      "at": "2026-12-18T17:55:07+08:00",
+      "note": "PendingMessageQueuePanel 新增队列行原位编辑(保存/取消)与 updatePendingQueueMessageText，Agent/Classic 共用原位编辑不再覆盖主输入框草稿",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-09",
+      "at": "2026-12-18T17:55:10+08:00",
+      "note": "Waifu 合并批次移交 ChatViewModel 按 chatId 持有，到期后通过 submitPersistedMergedMessage(persistedUserMessage+suppressUserMessageInHistory) 直接复用已落库用户消息，彻底移除破坏性删除",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-10",
+      "at": "2026-12-18T17:55:13+08:00",
+      "note": "ChatHistoryDelegate.createNewChatAndReturnId 建库传 setAsCurrentChat=false，在开场白与列表就绪后于单一 selectionMutex+CAS 提交点切换，用户后来的切换优先",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-11",
+      "at": "2026-12-18T17:55:16+08:00",
+      "note": "PendingChatDraftHandler 升级为带 requestId/source 的 PendingChatDraftRequest 与 compare-and-clear；ChatViewModel.createNewChatWithDraft 与 MessageCoordinationDelegate 直接使用 createNewChatAndReturnId 真实 ID 定向写入草稿",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-12",
+      "at": "2026-12-18T17:55:19+08:00",
+      "note": "ChatHistoryDelegate 新增严格读取 getRuntimeChatHistoryStrict 接入 MessageProcessingDelegate，数据库异常向上传播阻止模型以空历史继续请求",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/CHAT-13",
+      "at": "2026-12-18T17:55:22+08:00",
+      "note": "ChatHistoryManager 新增 buildConversationReferencePaged 按时间倒序分页读取与清洗(内存只留单页+预算尾部)并严格抛错，ChatViewModel 区分读取失败与确实无内容",
+      "proof": "commit 5f24319259ca5a5873abd5fa31e088539607e3a7; Gradle targeted unit tests PASSED: :app:testDebugUnitTest --tests NativePlanModeAndChangesTest --tests AgentProjectTest --tests PendingMessageQueueStoreTest --tests PendingQueueSubmissionTest; 真机/模拟器实机交互验收待补 (verification_pending)",
+      "commit": "5f24319259ca5a5873abd5fa31e088539607e3a7",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-01",
+      "at": "2026-12-18T18:16:35+08:00",
+      "note": "commit 083b6567f: MessageCoordinationDelegate 入口构造不可变 FrozenGroupOrchestrationInput 冻结会话/群组/正文/附件/回复快照。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-02",
+      "at": "2026-12-18T18:16:38+08:00",
+      "note": "commit 083b6567f: 群聊附件与回复草稿收敛至首条用户消息落盘后立即消费。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-03",
+      "at": "2026-12-18T18:16:41+08:00",
+      "note": "commit 083b6567f: 移除群聊已发生写库或成员发言副作用后的普通发送回退路径，改为显式错误。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-04",
+      "at": "2026-12-18T18:16:44+08:00",
+      "note": "commit 083b6567f: 群聊每成员发送改为基于 CompletableDeferred<ChatTurnSubmissionResult> 与 receipt.terminalStateDeferred.await() 等待真实回合终态。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-05",
+      "at": "2026-12-18T18:16:47+08:00",
+      "note": "commit 083b6567f: 群聊编排登记可取消 activeGroupOrchestrationJobs 与代次并在 cancelCurrentMessage/cancelMessage/cancelMessageForDestructiveMutation 联动取消。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-06",
+      "at": "2026-12-18T18:16:51+08:00",
+      "note": "commit 083b6567f: FunctionalPrompts 共享 MAX_GROUP_ORCHESTRATION_ROUNDS=5，parseGroupPlannedRounds 显式区分 Valid/Silent/ExceededMaxRounds/Invalid。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-07",
+      "at": "2026-12-18T18:16:53+08:00",
+      "note": "commit 083b6567f: 成员标识解析严格优先成员 ID，名称映射仅允许全局唯一名称，同名或未知标识返回 Invalid。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-08",
+      "at": "2026-12-18T18:16:57+08:00",
+      "note": "commit 083b6567f: buildGroupPlannerUserSummary 注入结构化脱敏附件类型计数与回复角色摘要并按 locale 匹配中英文提示。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-09",
+      "at": "2026-12-18T18:17:00+08:00",
+      "note": "commit 083b6567f: ChatRuntimeHolder 跨 MAIN/FLOATING 共享单一 ChatTurnAdmissionCoordinator，AIMessageManager.cancelOperation 增加原子 operationId 校验。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-10",
+      "at": "2026-12-18T18:17:03+08:00",
+      "note": "commit 083b6567f: ToolProgressBus 改为按 chatId 隔离的原子桶并支持 clearForChat，Agent/Classic 输入栏按会话订阅避免串台。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/GROUP-11",
+      "at": "2026-12-18T18:17:06+08:00",
+      "note": "commit 083b6567f: SimpleLinearProgressIndicator 与输入栏统一使用 ChatInputProgressPresentation 显式区分不确定态(null)与确定进度(0f..1f)。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-01",
+      "at": "2026-12-18T18:17:09+08:00",
+      "note": "commit 083b6567f: StandardChatManagerTool.startMessageToAIStream 接入 ChatServiceCore.submitUserMessage().await() 原子回执。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-02",
+      "at": "2026-12-18T18:17:12+08:00",
+      "note": "commit 083b6567f: ExternalChatRequestExecutor 在 create_if_none=false 时先校验参数并冻结 currentChatId 与提交回执一致。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-03",
+      "at": "2026-12-18T18:17:15+08:00",
+      "note": "commit 083b6567f: MessageSendStreamSession 绑定 ChatTurnSubmissionReceipt.terminalStateDeferred 与 finalAssistantMessageDeferred，消除漏检或读错上一条回复。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-04",
+      "at": "2026-12-18T18:17:17+08:00",
+      "note": "commit 083b6567f: wait_for_response=false 时受理回执后立即返回 AcceptedOnly，不再等待整轮回复完成。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-05",
+      "at": "2026-12-18T18:17:20+08:00",
+      "note": "commit 083b6567f: StandardChatManagerTool.createNewChat 解耦悬浮窗服务依赖，直接通过核心会话路径创建。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-06",
+      "at": "2026-12-18T18:17:23+08:00",
+      "note": "commit 083b6567f: FloatingChatService.LocalBinder 改为 CopyOnWriteArrayList 并提供 removeCloseCallback，StandardChatManagerTool.unbindService 对称解绑。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-07",
+      "at": "2026-12-18T18:17:26+08:00",
+      "note": "commit 083b6567f: ExternalChatRequestExecutor 准备阶段异常路径统一幂等清理服务绑定/停止服务并向上传播 CancellationException。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-08",
+      "at": "2026-12-18T18:17:29+08:00",
+      "note": "commit 083b6567f: MessageSendStreamSession 与 ExternalChatHttpServer 采用单调时钟 deadlineNanos 贯穿 SSE 采集、waifuStreamJob.join() 与终态读取。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-09",
+      "at": "2026-12-18T18:17:32+08:00",
+      "note": "commit 083b6567f: ExternalChatResponseSanitizer 移除破坏性全局空白压缩，保留 Python/YAML/列表缩进及 Markdown 行尾双空格。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-10",
+      "at": "2026-12-18T18:17:35+08:00",
+      "note": "commit 083b6567f: ChatHistoryManager 新增 loadChatMessagesStrict/loadChatMessagesRangeStrict 并在外部历史查询中传播数据库异常。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/EXT-11",
+      "at": "2026-12-18T18:17:38+08:00",
+      "note": "commit 083b6567f: StandardChatManagerTool 与 ChatHistoryManager.loadChatMessagesRangeStrict 使用 Long 跨度校验强制 <= 200。",
+      "proof": "commit 083b6567f036a5db55cf5e6bfcc478ee6f07f163；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.externalchat.Wave5GroupAndExternalHardeningTest\" --tests \"com.kiyori.integration.http.ExternalChatRequestBodyReaderTest\" --no-daemon --console=plain` BUILD SUCCESSFUL（exit 0）；真机/模拟器多轮群聊与外部 HTTP 实机交互为 verification_pending。",
+      "commit": "083b6567f036a5db55cf5e6bfcc478ee6f07f163",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-01",
+      "at": "2026-12-18T18:36:55+08:00",
+      "note": "commit 1fbd3e167: persistLongSubagentArtifact 使用跨重启单调 persistedTurnSeq + UUID 短标识 + createNewFile 非覆写占位，杜绝重启后 turnId 复位覆盖旧产物。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-02",
+      "at": "2026-12-18T18:36:59+08:00",
+      "note": "commit 1fbd3e167: 新增 safeTakeUtf16 代理对安全截断与 ArtifactPersistResult，超长回报显式标注 output_truncated/output_total_chars/output_returned_chars 与 artifact_save_failed/artifact_save_error。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-03",
+      "at": "2026-12-18T18:37:03+08:00",
+      "note": "commit 1fbd3e167: 结算时持久化 lastSettledMessageTimestamp，checkSubagent 优先 loadMessageByTimestampStrict 精确加载并在删除后明确抛错而非返回陈旧记录。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-04",
+      "at": "2026-12-18T18:37:07+08:00",
+      "note": "commit 1fbd3e167: SubagentRuntimeMeta 分离 latestArtifactPath(+latestArtifactStatus) 与 lastSubstantiveArtifactPath，避免失败或非实质长输出覆盖主报告产物。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-05",
+      "at": "2026-12-18T18:37:11+08:00",
+      "note": "commit 1fbd3e167: spawnOrFork 的 FORK 分支改用 loadChatMessagesStrict 读取父历史，DB 异常直接中止分叉，不再静默为空历史继续派发。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-06",
+      "at": "2026-12-18T18:37:14+08:00",
+      "note": "commit 1fbd3e167: SubagentRuntimeMeta 区分 Missing/Loaded/Corrupted，采用磁盘原子写入成功后再更新缓存，inherit_budget=true 遇损坏元数据显式拒绝。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-07",
+      "at": "2026-12-18T18:37:18+08:00",
+      "note": "commit 1fbd3e167: SubagentTurnGuardrailState 新增 tryReserveToolCallSlot 并接入 ToolExecutionManager 执行前拦截，防止并发多工具批次突破 max_tool_calls；同步更新工具 Schema 说明。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-08",
+      "at": "2026-12-18T18:37:22+08:00",
+      "note": "commit 1fbd3e167: 截断回合不再把 18K 正文同时写入 output 与 partial_output，并增加 fitInlineJsonBudget 严格保证结构化 JSON 落在 24K 工具响应预算内。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-09",
+      "at": "2026-12-18T18:37:25+08:00",
+      "note": "commit 1fbd3e167: resolveDispatchModelOverride 返回 ResolvedDispatchModel，记录实际生效模型与回退原因，避免路由禁用/移除后仍误报静态 assignedModelLabel。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-10",
+      "at": "2026-12-18T18:37:29+08:00",
+      "note": "commit 1fbd3e167: checkSubagent 保留 running_count 同时补充 active_count/executing_count/awaiting_approval_count/cancelling_count；未入闸门前不返回 queue_position=0 而标 queue_state=entering_queue。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-11",
+      "at": "2026-12-18T18:37:33+08:00",
+      "note": "commit 1fbd3e167: buildDynamicRosterPrompt 按 待审批→取消/运行→排队→最近更新 优先级排序并保留前 12 项，超限时追加省略计数（含活跃数）提示。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/SUB-12",
+      "at": "2026-12-18T18:37:36+08:00",
+      "note": "commit 1fbd3e167: ChatDao/SubagentRepository 新增 getDetailedUsageForChats 批量查询消除列表 N+1 SQL，非 verbose 模式直接提取标量避免冗余 JSON 深拷贝。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-01",
+      "at": "2026-12-18T18:37:40+08:00",
+      "note": "commit 1fbd3e167: interruptSubagent 区分超时内真实落终态（SUBAGENT_INTERRUPTED）与仍在排空（SUBAGENT_INTERRUPT_REQUESTED + settled=false + turn_id），不再伪造 CANCELLED 终态。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-02",
+      "at": "2026-12-18T18:37:44+08:00",
+      "note": "commit 1fbd3e167: 拆分删除前仅停止（stopSubtreeBeforeDeletion）与事务提交后清理（onAfterCascadeDeleteSubagents -> purgeRuntimeStateForDeletedChats），删除中止时不误删元数据。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-03",
+      "at": "2026-12-18T18:37:47+08:00",
+      "note": "commit 1fbd3e167: 删除前钩子严格按传入 descendantIds 快照停止且覆盖叶子子智能体自身，提交后对全部已删 ID（含叶子与项目删除）统一清理缓存与元数据。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-04",
+      "at": "2026-12-18T18:37:51+08:00",
+      "note": "commit 1fbd3e167: requestBackgroundApproval 先完成 DB markAwaitingApproval 再在单一 approvalLock 下登记并发布 UI 快照，消除并发发布竞态与未落库提前曝光。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-05",
+      "at": "2026-12-18T18:37:55+08:00",
+      "note": "commit 1fbd3e167: resolveBackgroundApproval 在锁内检查 decision.complete(result) 胜出后才写审计并返回 true，抽屉与编队页对返回 false 给出过期提示。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-06",
+      "at": "2026-12-18T18:37:58+08:00",
+      "note": "commit 1fbd3e167: PendingApprovalCard 支持展开/收起完整操作描述，主操作行采用 48dp 拒绝/允许一次，将永久始终允许降级为次级入口。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-07",
+      "at": "2026-12-18T18:38:02+08:00",
+      "note": "commit 1fbd3e167: SubagentPermissionDialog 展示配置权限与实际生效权限差异，保存改为等待 suspend 持久化结果，失败保留弹窗并展示错误提示。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-08",
+      "at": "2026-12-18T18:38:06+08:00",
+      "note": "commit 1fbd3e167: 将 SubagentUiComponents、ConversationSquadTab、SubagentSettingsSheet 中的硬编码中文抽离到 values 与 values-en 的 strings_subagent.xml。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-09",
+      "at": "2026-12-18T18:38:10+08:00",
+      "note": "commit 1fbd3e167: 新增 SubagentPermissionBridge.onChatTurnAdmitted 在 submitUserMessage 原子准入后、协程启动前同步挂载外部回合护栏，消除快速直续漏检窗口。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-10",
+      "at": "2026-12-18T18:38:13+08:00",
+      "note": "commit 1fbd3e167: reconcileStaleRunningStates SQL 以 updatedAt - activeTurnStartedAt 为上限不再计入离线关机时长，并按 processStartedAtMs 过滤且与新派发协同互斥。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-11",
+      "at": "2026-12-18T18:38:17+08:00",
+      "note": "commit 1fbd3e167: checkSubagent 与 awaitSubagentsSettled 防护自等待并上报 waited_ms/permit_reacquire_ms/wait_timed_out 诊断指标。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-12",
+      "at": "2026-12-18T18:38:21+08:00",
+      "note": "commit 1fbd3e167: SubagentTurnGuardrailState 暴露 isPausedForApproval StateFlow，watchTurn 在审批暂停期间直接挂起等待恢复信号，消除空转唤醒。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-13",
+      "at": "2026-12-18T18:38:24+08:00",
+      "note": "commit 1fbd3e167: awaitSubagentReceipt 与 finishDispatch 增加迟到回执、繁忙重试与 5s 结算超时可观测告警日志，同时保持单次释放不变量。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/ACT-14",
+      "at": "2026-12-18T18:38:28+08:00",
+      "note": "commit 1fbd3e167: spawnOrFork 在 createSubagentChat 成功后写入关联 operation_id/subagent_id 的审计事件并对派发失败补记 SUBAGENT_DISPATCH_FAILED；messageSubagent 在准入注册确认后才写 SUBAGENT_MESSAGED。",
+      "proof": "commit 1fbd3e167a20d9ceb3786edc401bb6b5835c1c48；定向单测 `.\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.runtime.extensions.plugins.subagent.*\" --tests \"com.kiyori.feature.chat.components.Subagent*\" --no-daemon --console=plain` 全部 63 项测试 BUILD SUCCESSFUL（exit 0）；真机/模拟器多智能体并发与审批 UI 实机交互为 verification_pending。",
+      "commit": "1fbd3e167a20d9ceb3786edc401bb6b5835c1c48",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-01",
+      "at": "2026-12-18T18:57:44+08:00",
+      "note": "已重构 PendingMessageQueuePanel 与 ChatViewModel：流式期间禁用排队项立即发送并提示原因，仅在空闲回合出队发送并保持队列顺序与状态可见。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-02",
+      "at": "2026-12-18T18:57:47+08:00",
+      "note": "已在 ChatViewModel 引入按会话隔离的草稿桶 {text, uploads, queue}，切换/新建/删除会话互不串台。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-03",
+      "at": "2026-12-18T18:57:50+08:00",
+      "note": "已延迟草稿清空至服务端受理事件，发送被拒或断流时完整回滚草稿并独立展示 sendStatusNotice。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-04",
+      "at": "2026-12-18T18:57:53+08:00",
+      "note": "已跟踪 activeStreamChatId 并在 createChat 前注册 AbortController，切会话不再误杀其他会话流且新建阶段支持立即中止。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-05",
+      "at": "2026-12-18T18:57:56+08:00",
+      "note": "已为每份附件建立 WebDraftUploadItem 独立上传状态、失败重试与过期检测（结合 expires_at 与 expired_attachment_ids）。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-06",
+      "at": "2026-12-18T18:57:59+08:00",
+      "note": "已将队列编辑改为面板内就地编辑（保存/取消）与点击展开全文，不再覆盖当前输入框草稿。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-07",
+      "at": "2026-12-18T18:58:03+08:00",
+      "note": "已在切会话与定位跳转时重置分页加载标志并禁用重复点击，防止分页锁死或并发拉取。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-08",
+      "at": "2026-12-18T18:58:06+08:00",
+      "note": "已通过重叠检查的 mergeLatestConversationPage 与 replace-latest 及 returnAnchorTimestamp 保证历史窗口合并顺序与返回定位连续。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-09",
+      "at": "2026-12-18T18:58:09+08:00",
+      "note": "已在流式渲染中为非文本块后的续传文本追加独立尾部文本块，避免丢失或乱序覆盖。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-10",
+      "at": "2026-12-18T18:58:12+08:00",
+      "note": "已在 chatApi.ts 将 SSE 解析升级为 O(N) 增量分块扫描（pendingChunks + 3 字符 carryTail），消除大流重复拼接扫描。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-11",
+      "at": "2026-12-18T18:58:15+08:00",
+      "note": "已新增 isSubmitEnterKeyEvent 守卫 isComposing/keyCode=229/repeat，且流式期间回车不再误停生成。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-12",
+      "at": "2026-12-18T18:58:18+08:00",
+      "note": "已区分 QueueAddIcon 与 StopIcon，在流式期间并行提供独立停止按钮与排队发送按钮，并完善 aria-label 与 36px+ 点击区。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-13",
+      "at": "2026-12-18T18:58:21+08:00",
+      "note": "已基于 current_window_tokens 实现 O(1) 上下文统计（允许 >=100% 且区分已用/草稿/未计量附件），SimpleLinearProgressIndicator 支持不确定阶段动画。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/WEB-14",
+      "at": "2026-12-18T18:58:24+08:00",
+      "note": "已收敛 AttachmentSelector 仅保留 Web 实际可用的选择照片/文件入口，并以一行提示说明仅移动端支持的能力。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-01",
+      "at": "2026-12-18T18:58:27+08:00",
+      "note": "已在 selectChat/createChat 协议新增 sync_active_prompt 参数，单请求完成会话切换与角色卡/群组 Prompt 原子同步。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-02",
+      "at": "2026-12-18T18:58:30+08:00",
+      "note": "已改造 WebChatActionBridge 与 MessageCoordinationDelegate 接收显式 chat_id 并返回结构化 ManualActionDispatchResult，映射 HTTP 200/400/404/409。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-03",
+      "at": "2026-12-18T18:58:33+08:00",
+      "note": "已在 ChatServiceCore 暴露 switchChatAwait 并在 WebChatHttpBridge 引入单调 switchRequestSeq，保证跨会话切换完成且后发覆盖先发。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-04",
+      "at": "2026-12-18T18:58:36+08:00",
+      "note": "已在 ChatHistoryManager 新增子树级 inspectChatDeletionBlockReason 并在 ChatServiceCore 暴露 deleteChatHistoryAwait，删除前校验整棵子树锁定并等待实际删除结果。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-05",
+      "at": "2026-12-18T18:58:39+08:00",
+      "note": "已新增 DurableTurnAttachmentBatch 与 cleanupUnacceptedFiles，在 Busy/Rejected/受理前异常时仅定向回收本次新建副本且绝不误删历史文件。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-06",
+      "at": "2026-12-18T18:58:42+08:00",
+      "note": "已分离 Unicode 显示名清洗（sanitizeDisplayFilename + deduplicateDisplayName）与安全 ASCII 扩展名存储（sanitizeStorageExtension + UUID），保留中文/Emoji 文件名。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-07",
+      "at": "2026-12-18T18:58:45+08:00",
+      "note": "已新增 .meta.json 旁车持久化与重启对账、expires_at 透传、acquireForConsumptionDetailed 返回失效 ID 及缺失源文件时抛出 IOException 并回滚半成品。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-08",
+      "at": "2026-12-18T18:58:48+08:00",
+      "note": "已在 handleStream 使用 NonCancellable 收取受理回执，若客户端断连后延迟受理则立即调用 cancelMessage 终止后台孤儿生成。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-09",
+      "at": "2026-12-18T18:58:51+08:00",
+      "note": "已在流就绪超时后主动取消回合，并将取消态 Idle 映射为明确 error 事件而非误报 assistant_done。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-10",
+      "at": "2026-12-18T18:58:54+08:00",
+      "note": "已在 ChatHistoryManager 新增 Strict 严格分页查询（AscAfterStrict/OlderStrict/DescStrict）并在 handleMessages 接入，避免边界消息重复或漏页。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/BRIDGE-11",
+      "at": "2026-12-18T18:58:57+08:00",
+      "note": "已在 RegisteredAsset 维护 sourceKey 实现 O(1) 反向映射移除，增加读时 TTL 校验与 30s 节流过期清理。",
+      "proof": "commit df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94；已通过 npm --prefix apps/web-chat run typecheck (tsc --noEmit)、vite build、sync:android-assets；已通过 .\\gradlew.bat :app:testDebugUnitTest --tests \"com.kiyori.integration.http.*\"（60 项全部通过，含新增 Wave7WebBridgeHardeningTest 4 项）；verification_pending：尚未进行真机/模拟器与真实浏览器端到端 UI 交互验收，完整 Debug APK 将在 Wave 8 收尾统一构建并补充校验。",
+      "commit": "df4b1ef8b64f582e1f1b2b2ef027f7ed201dbf94",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/APK-01",
+      "at": "2026-12-18T19:03:46+08:00",
+      "note": "已在 tools/android/export_android.py 新增 fsync 原子写与 build-info.json 最终提交点及 verify_exported_sidecars/--verify 读者校验（任一不一致返回“安装包已更新，请重新核验”且绝不删包），在 apps/android/build.gradle.kts 新增 assembleDebug 终结任务 invalidateStaleDebugSidecars 自动失效陈旧旁车，并在 ci/test/test_android_export.py 补齐原位覆盖与半途中断回归测试。",
+      "proof": "commit 23588bd714b61fd75db098c2ec9daf25937690ea；已通过 .\\.venv\\Scripts\\python.exe -B -m unittest ci/test/test_android_export.py ci/test/test_android_build_mode.py ci/test/test_ubuntu_apk_packaging.py ci/test/test_android_audit.py -v（37 项全部通过）；已串行执行 .\\gradlew.bat :app:assembleDebug --no-daemon --console=plain（BUILD SUCCESSFUL，实际触发 :app:invalidateStaleDebugSidecars 清理了陈旧旁车），实测产出 build/android/app/outputs/apk/debug/app-debug.apk：570878775 B，SHA-256=56409c4908231c1927c8d82634087d0a4c9b16730d3a19ab5fa03bcf5bd44b4c；已对实包通过 tools/android/check_android_mode.py（compressedEntryBytes=548563071 + headerBytes=1540374 + gapBytes=19005951 + signingBlockBytes=4096 + centralDirBytes=1765283 = 570878775 B 严丝合缝）与 ci/script/check_ubuntu_apk_packaging.py（PASS，manifest_sha256=420bb5bb30d59a24a2ea48618b065fd8c9baacae241cd7a727214ade80f6c1b8，resolute_sha256=e1efa3879bd06902eddc5c4e73642e68c7f08149135ec353a5c915a211398a11）；verification_pending：尚未进行真机安装与实机冷启动交互验收。",
+      "commit": "23588bd714b61fd75db098c2ec9daf25937690ea",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/APK-02",
+      "at": "2026-12-18T19:03:48+08:00",
+      "note": "已在 tools/android/check_android_mode.py 新增 inspect_zip_layout 精确解析本地头、数据描述符、条目间空洞、APK Signing Block 与中央目录，输出 headerBytes/gapBytes/signingBlockBytes/centralDirBytes（总和严格等于 bytes），同步透传至 export_android.py 与 audit_android.py，并补充合成间隙+签名块单元测试；同时实测验证了新构建 Debug APK（570,878,775 B）全量对账无误差。增量打包空洞来源的独立对照与真机冷启动测试留待专项基准实验。",
+      "proof": "commit 23588bd714b61fd75db098c2ec9daf25937690ea；已通过 .\\.venv\\Scripts\\python.exe -B -m unittest ci/test/test_android_export.py ci/test/test_android_build_mode.py ci/test/test_ubuntu_apk_packaging.py ci/test/test_android_audit.py -v（37 项全部通过）；已串行执行 .\\gradlew.bat :app:assembleDebug --no-daemon --console=plain（BUILD SUCCESSFUL，实际触发 :app:invalidateStaleDebugSidecars 清理了陈旧旁车），实测产出 build/android/app/outputs/apk/debug/app-debug.apk：570878775 B，SHA-256=56409c4908231c1927c8d82634087d0a4c9b16730d3a19ab5fa03bcf5bd44b4c；已对实包通过 tools/android/check_android_mode.py（compressedEntryBytes=548563071 + headerBytes=1540374 + gapBytes=19005951 + signingBlockBytes=4096 + centralDirBytes=1765283 = 570878775 B 严丝合缝）与 ci/script/check_ubuntu_apk_packaging.py（PASS，manifest_sha256=420bb5bb30d59a24a2ea48618b065fd8c9baacae241cd7a727214ade80f6c1b8，resolute_sha256=e1efa3879bd06902eddc5c4e73642e68c7f08149135ec353a5c915a211398a11）；verification_pending：尚未进行真机安装与实机冷启动交互验收。",
+      "commit": "23588bd714b61fd75db098c2ec9daf25937690ea",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/APK-05",
+      "at": "2026-12-18T19:03:51+08:00",
+      "note": "已升级 ci/script/check_ubuntu_apk_packaging.py：以 1 MiB 流式哈希替代整包内存读入，逐字节比对入包 ubuntu-rootfs-manifest.json 与源清单并校验 schema/发行版/架构/asset 字段（明确区分“源清单不符”与“归档不符”），并在 ci/test/test_ubuntu_apk_packaging.py 补齐五类离线夹具单测，同时对新构建 Debug APK 实测通过。",
+      "proof": "commit 23588bd714b61fd75db098c2ec9daf25937690ea；已通过 .\\.venv\\Scripts\\python.exe -B -m unittest ci/test/test_android_export.py ci/test/test_android_build_mode.py ci/test/test_ubuntu_apk_packaging.py ci/test/test_android_audit.py -v（37 项全部通过）；已串行执行 .\\gradlew.bat :app:assembleDebug --no-daemon --console=plain（BUILD SUCCESSFUL，实际触发 :app:invalidateStaleDebugSidecars 清理了陈旧旁车），实测产出 build/android/app/outputs/apk/debug/app-debug.apk：570878775 B，SHA-256=56409c4908231c1927c8d82634087d0a4c9b16730d3a19ab5fa03bcf5bd44b4c；已对实包通过 tools/android/check_android_mode.py（compressedEntryBytes=548563071 + headerBytes=1540374 + gapBytes=19005951 + signingBlockBytes=4096 + centralDirBytes=1765283 = 570878775 B 严丝合缝）与 ci/script/check_ubuntu_apk_packaging.py（PASS，manifest_sha256=420bb5bb30d59a24a2ea48618b065fd8c9baacae241cd7a727214ade80f6c1b8，resolute_sha256=e1efa3879bd06902eddc5c4e73642e68c7f08149135ec353a5c915a211398a11）；verification_pending：尚未进行真机安装与实机冷启动交互验收。",
+      "commit": "23588bd714b61fd75db098c2ec9daf25937690ea",
+      "task": "",
+      "to": "已修复待验证",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/APK-03",
+      "at": "2026-12-18T19:03:53+08:00",
+      "note": "原文定性为“优化实验”（不牺牲功能下对比 Nightly/分发通道压缩参数与安装/解压耗时权衡）。本轮核对 apps/android/build.gradle.kts 与现有 noCompress/mmap 合同保持稳定未盲目改动；重新评估条件：进入发布渠道优化阶段时，在同一提交与冻结原生字节下完成 Nightly 默认打包与分发压缩参数的配对构建、安装耗时、首次开文档及首次联网真机基准测试。",
+      "proof": "",
+      "commit": "",
+      "task": "",
+      "to": "暂缓",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/APK-04",
+      "at": "2026-12-18T19:03:57+08:00",
+      "note": "原文定性为“优化实验”（要求仅在 -Pkiyori.nightly.r8=true 独立对照中评估五套 Material 图标字形保留成本，明确保持 Debug 与 Release 默认开关及反射 keep 规则不动）。本轮确认现行 keep 规则与默认开关完整保留；重新评估条件：推进 Nightly R8 瘦身专项时，在同一提交下生成标准 Nightly 与 R8 Nightly 配对 mapping/DEX 对照并在真机逐一验证 DSL 插件、抽屉及双输入风格图标。",
+      "proof": "",
+      "commit": "",
+      "task": "",
+      "to": "暂缓",
+      "from": "待复核"
+    },
+    {
+      "uid": "20261218-full/APK-06",
+      "at": "2026-12-18T19:03:59+08:00",
+      "note": "原文定性为“设计建议”（评估将 apktool.toolpkg、Windows 导出模板、WebToApp 壳与 Ubuntu rootfs 改为延后按需准备的产品与分发合同，明确指出未改变离线承诺前须保留现行内置打包项）。本轮按产品边界保留完整离线内置能力；重新评估条件：产品明确离线供给与按需下载策略、完成分发安全校验合同及空间/飞行模式/断点恢复方案评审后再立项实施。",
+      "proof": "",
+      "commit": "",
+      "task": "",
+      "to": "暂缓",
+      "from": "待复核"
+    }
+  ]
+}

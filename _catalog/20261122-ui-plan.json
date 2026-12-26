@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "20261122-ui-plan",
+  "date": "2026-11-22",
+  "category": "03",
+  "folder": "全应用UI统一调研与交接",
+  "title": "全应用 UI 与功能统一调研",
+  "summary": "含设计系统盘点、全仓不一致热点、统一实施顺序和历史验收建议。",
+  "tags": [
+    "Material",
+    "Design",
+    "导航",
+    "交互"
+  ],
+  "kind": "交接材料",
+  "source": "Kiyori/work/handoff",
+  "sourceHead": "",
+  "baseline": "3b86387c9",
+  "note": "按文中调研日期归档。原文含交接指令，执行前需要重新确认当前任务。",
+  "links": [],
+  "documents": [
+    {
+      "path": "ui_unification_prompt.md",
+      "title": "全应用 UI 与功能统一调研"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "ui_unification_prompt.md": {
+      "bytes": 23081,
+      "sha256": "487ae91f3e6a0dc508652f8639d81e52000189e3d22d409d0e0911ad358c2a6f"
+    }
+  }
+}

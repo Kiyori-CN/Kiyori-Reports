@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "20260729-ui-audit",
+  "date": "2026-07-29",
+  "category": "03",
+  "folder": "全量UI与功能链路审计",
+  "title": "全量 UI 与功能逻辑链路审计",
+  "summary": "视觉设计、页面覆盖、功能链路和分阶段验收记录。",
+  "tags": [
+    "UI",
+    "交互",
+    "设计系统",
+    "功能链路"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/kiyori_full_ui_and_function_chain_audit",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "c036a03e",
+  "note": "档案中的 verification_pending 为当时状态。",
+  "links": [],
+  "documents": [
+    {
+      "path": "index.md",
+      "title": "审计目标与当时结论"
+    },
+    {
+      "path": "01_ui_inventory_and_design.md",
+      "title": "UI 覆盖矩阵与设计规则"
+    },
+    {
+      "path": "02_function_chain_inventory.md",
+      "title": "功能逻辑链路矩阵"
+    },
+    {
+      "path": "03_implementation_and_validation.md",
+      "title": "实施阶段与验证门禁"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01_ui_inventory_and_design.md": {
+      "bytes": 8305,
+      "sha256": "915e833a9203f0292c7021ab0735fedb7bac6ece5be13b678a13434146f25947"
+    },
+    "02_function_chain_inventory.md": {
+      "bytes": 6911,
+      "sha256": "ad2165f084ad87238c4109a6f5a251fc7eb9d3bc9a2f2de150f2eade12eb9158"
+    },
+    "03_implementation_and_validation.md": {
+      "bytes": 5352,
+      "sha256": "86b2750620c49831910f7b737a2b2711fca1a25946ac0523bf073c83152e9b4e"
+    },
+    "index.md": {
+      "bytes": 5575,
+      "sha256": "3bc6baa62e7d87ece44f501ed7807989d3d72da72739cb8c84585e02dcef60f9"
+    }
+  }
+}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Kiyori 报告库</title>
+<link rel="stylesheet" href="_views/library.css">
+</head>
+<body id="top">
+<a href="#results" class="skip" id="skip">跳到结果</a>
+<header><div class="wrap bar">
+<a class="brand" href="#library" data-home><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg><span>Kiyori</span><span class="mark-label">报告库</span></a>
+<nav id="tabs" aria-label="主导航">
+<a id="library-tab" href="#library">资料目录 <b>@@BATCHES@@</b></a>
+<a id="issues-tab" href="#issues">审查清单 <b>@@COUNT@@</b></a>
+<a id="desk-tab" href="#desk">Agent 协作</a>
+</nav>
+<div class="links"><a href="read/guide.html" aria-label="使用说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .3-1 1-1 1.8M12 17v.1"/></svg><span>使用说明</span></a>
+<a href="_tracking/issues.csv" download aria-label="下载全部审查记录 CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>全部 CSV</span></a></div>
+</div></header>
+<div class="wrap layout">
+<aside id="sidebar"><h2 id="sidebar-heading">资料分类</h2><nav id="shelves" aria-label="报告分类"></nav>
+<div class="rail-foot"><a href="read/sources.html">来源与收录范围 ↗</a><a href="INDEX.md">Markdown 总索引 ↗</a><a href="_tracking/issues.json">结构化清单 ↗</a>
+<p id="inventory">@@DOCS@@ 份正文，@@BATCHES@@ 批资料<br>@@FILES@@ 个原件<br>@@EXTRA@@ 份恢复件与节选</p></div></aside>
+<main>
+<section class="hero" id="hero">
+<div class="feature"><div class="kicker"><i></i>最近归档 <time>@@DATE@@</time></div>
+<h1>@@TITLE@@</h1>
+<p>@@INTRO@@</p>
+<div class="cta"><a class="primary" href="@@ENTRY@@">打开报告 <span>↗</span></a><a class="ghost" href="#library?open=@@KEY@@">查看本批资料 <span>→</span></a></div>
+</div>
+<svg class="cover" viewBox="0 0 335 235" fill="none" aria-hidden="true">
+<defs>
+<linearGradient id="card" x1="0" y1="0" x2=".83" y2="1"><stop stop-color="#fffef3"/><stop offset="1" stop-color="#d9e9da"/></linearGradient>
+<linearGradient id="jade" x1=".1" y1="0" x2="1" y2="1"><stop stop-color="#c9e5a2"/><stop offset="1" stop-color="#67b990"/></linearGradient>
+</defs>
+<g stroke="#b2d6bc" stroke-width=".7" opacity=".28"><path d="M7 185 154 15h147M15 200 172 17h139M19 222 189 25h145M53 216 204 38h142M67 234 228 45h120M111 216 248 57h105M134 217 264 66h95"/><circle cx="212" cy="126" r="109"/><circle cx="212" cy="126" r="132"/></g>
+<path d="m49 134 131-65 132 76-16 25-131 51-119-66Z" fill="#0c3d32" opacity=".55"/>
+<g stroke-linejoin="round">
+<path d="m58 123 127-62 113 57-2 20-128 67L58 145Z" fill="#5d987d" stroke="#74ad8b"/>
+<path d="m59 127 110 58 127-65-1 15-126 65-110-58Z" fill="#d2decd"/>
+<path d="m59 131 110 58 127-65M59 136l110 58 126-65" stroke="#aac1ac" stroke-width="1"/>
+<path d="m52 121 129-66 119 63-129 67Z" fill="#62a081" stroke="#8dc6a5"/>
+<path d="m72 102 134-51 98 65-3 14-135 52-98-64Z" fill="#8eb696"/>
+<path d="m71 104 95 64 137-52-2 12-135 51-96-63Z" fill="#f6f9e9"/>
+<path d="m70 109 96 64 137-52M70 113l96 64 137-52" stroke="#cadacb"/>
+<path d="m70 102 136-52 99 65-137 54Z" fill="url(#jade)" stroke="#d6efac"/>
+<path d="m208 155 24-10v24l-12-1-13 11Z" fill="#e8a674"/>
+<path d="m69 89 125-65 100 53-1 20-128 67-99-53Z" fill="#c9ddbf"/>
+<path d="m67 91 97 53 129-67v17l-128 66-98-53Z" fill="#f4f2de"/>
+<path d="m68 97 97 52 128-67M68 102l97 52 128-67" stroke="#cbd9c7" stroke-width="1"/>
+<path d="M66 89 194 23l102 54-131 67Z" fill="url(#card)" stroke="#f7f9ec" stroke-width="1.6"/>
+<path d="m66 89 11-5 99 54-11 6-99-54Z" fill="#85c69d"/>
+<path d="m122 77 66-34 6 3-66 34Z" fill="#286b55"/>
+<path d="m135 84 39-20 3 1.7-39 20Z" fill="#60a889"/>
+<path d="m144 89 54-28 2 1-54 28Z" fill="#9dbda2"/>
+<path d="m152 93 29-15 2.5 1-29 15Z" fill="#9dbda2"/>
+<path d="m183 113 14-7-8-4-13 7Z" fill="#a1cc96"/>
+<path d="m196 107 25-13-8-4-25 13Z" fill="#6ab291"/>
+<path d="m208 101 42-22-8-4-43 22Z" fill="#2d755b"/>
+<path d="m167 102 7-4M259 74l7-4" stroke="#638d77" stroke-width="1.8"/>
+</g>
+<path d="M275 24v22M264 35h22M83 48v14M76 55h14M286 164v16M278 172h16" stroke="#deeda7" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+</section>
+<section id="desk" hidden aria-labelledby="desk-title" tabindex="-1"></section>
+<section id="mainarea">
+<div class="toolbar">
+<div class="label"><h2 id="heading">全部资料</h2><span id="count" aria-live="polite">@@BATCHES@@ 批</span></div>
+<div class="searchrow"><label class="search">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+<input id="search" type="search" placeholder="搜索标题、正文、编号…" autocomplete="off" aria-label="查找资料或审查项">
+<kbd>/</kbd></label>
+<button id="sort" aria-label="切换时间排序"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 11h8M8 16h4M4 4v16m-2-3 2 3 2-3"/></svg><span>最新在前</span></button></div>
+</div>
+<div class="filters" id="filters">
+<label class="category"><span>分类</span><select id="category" aria-label="选择资料分类"></select></label>
+<label id="kindbox"><span>类型</span><select id="kind" aria-label="资料类型"></select></label>
+<label class="audit" hidden><span>批次</span><select id="batch" aria-label="审查批次"></select></label>
+<label class="audit topics" hidden><span>主题</span><select id="topic" aria-label="选择审查主题"></select></label>
+<label class="audit" hidden><span>优先级</span><select id="priority" aria-label="原优先级"></select></label>
+<label class="audit" hidden><span>证据</span><select id="evidence" aria-label="原始证据分级"></select></label>
+<label class="audit" hidden><span>状态</span><select id="status" aria-label="跟踪状态"></select></label>
+<label class="audit" hidden><span>复核</span><select id="follow" aria-label="历史复核"></select></label>
+<label class="audit" hidden><span>定位</span><select id="place" aria-label="源码定位"></select></label>
+<button type="button" class="audit extra-trigger" id="advanced" hidden aria-expanded="false" aria-controls="extra-options">更多筛选</button>
+<button type="button" id="clear" hidden>清空筛选</button>
+<div id="extra-options" hidden>
+<label><span>来源</span><select id="agent" aria-label="分析工具"></select></label>
+<label><span>严重度</span><select id="severity" aria-label="独立严重度"></select></label>
+<label><span>把握</span><select id="confidence" aria-label="证据把握"></select></label>
+<label><span>复核</span><select id="independent" aria-label="独立复核"></select></label>
+<label><span>关联</span><select id="related" aria-label="关联情况"></select></label>
+</div>
+</div>
+<div id="notice" hidden>优先级与证据来自原报告。“待复核”表示资料库暂未记录新的判定。请结合后续复核与当前实现阅读。</div>
+<div id="snapshot" hidden></div>
+<div id="results" tabindex="-1"></div>
+<noscript>检索需要启用浏览器脚本。可直接阅读 <a href="INDEX.md">Markdown 总索引</a> 或 <a href="@@ENTRY@@">最近归档的报告</a>。</noscript>
+<div class="bottom" id="more"></div>
+</section>
+<footer>离线资料库　·　原件按批次保存　·　<a href="read/guide.html">查看使用与维护说明</a><button id="go-top">回到顶部 ↑</button></footer>
+</main>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="copy-box" aria-labelledby="copy-title">
+<form method="dialog"><h2 id="copy-title">复制文本</h2><button type="submit" aria-label="关闭">关闭</button></form>
+<textarea id="copy-value" readonly spellcheck="false" aria-label="可复制内容"></textarea>
+<div class="copy-actions"><button id="copy-again" type="button">复制到剪贴板</button><p id="copy-state" role="status"></p></div>
+</dialog>
+<script type="application/json" id="records">@@DATA@@</script>
+<script src="_views/library.js"></script>
+</body>
+</html>

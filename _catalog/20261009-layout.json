@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "20261009-layout",
+  "date": "2026-10-09",
+  "category": "04",
+  "folder": "仓库布局与目录治理",
+  "title": "仓库布局、磁盘清理与命名审计",
+  "summary": "两轮盘点中的目录职责、存储归属、清理边界及恢复条件。",
+  "tags": [
+    "仓库",
+    "目录",
+    "构建",
+    "存储"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/kiyori_architecture_refactor",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "",
+  "links": [],
+  "documents": [
+    {
+      "path": "24_repository_layout_and_cleanup.md",
+      "title": "第一轮 · 目录架构与磁盘清理",
+      "base": "d8ce128a88ca92b657b1495e3bd0b1ff48e5f942 + 既有改动"
+    },
+    {
+      "path": "25_repository_naming_and_cleanup.md",
+      "title": "第二轮 · 目录与命名整理",
+      "base": "56137e9600a587db5b1176a85972e0c017e0b6e2，续轮 6984b294e7cf29a99995e7f45b5842fdc132df01"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "24_repository_layout_and_cleanup.md": {
+      "bytes": 20818,
+      "sha256": "70bc57f7d57f6642648c31adff7dd03a76fb67c179e126b0a59297018f451ccb"
+    },
+    "25_repository_naming_and_cleanup.md": {
+      "bytes": 18610,
+      "sha256": "f89395e042648cc9cdff6557bf424f5d4849937d138c9416f7ce17279f9aa9d6"
+    }
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "byCategory": {
+    "other": {
+      "entries": 10156,
+      "debug": 5978962,
+      "nightly": 5978962,
+      "difference": 0
+    },
+    "lib": {
+      "entries": 59,
+      "debug": 173906048,
+      "nightly": 161436665,
+      "difference": 12469383
+    },
+    "assets": {
+      "entries": 1442,
+      "debug": 170824967,
+      "nightly": 167823019,
+      "difference": 3001948
+    },
+    "res": {
+      "entries": 284,
+      "debug": 189436,
+      "nightly": 189436,
+      "difference": 0
+    }
+  },
+  "largest": [
+    {
+      "name": "lib/arm64-v8a/liblo-native-code.so",
+      "sha256": "cefe4015d57c69482f13bc3cd26f4510e9089aa0ada9f7fd3b05734a9f719729",
+      "debug": 76533288,
+      "nightly": 70621620,
+      "difference": 5911668
+    },
+    {
+      "name": "lib/arm64-v8a/libkiyori_mihomo.so",
+      "sha256": "706ec1c45f900320063a724ad87f4e693bca6eecc241afc8fd6d902ddf8e18e5",
+      "debug": 18591302,
+      "nightly": 16876742,
+      "difference": 1714560
+    },
+    {
+      "name": "lib/arm64-v8a/libonnxruntime.so",
+      "sha256": "580c8a2e25cde963e753dac1d0d3f52467016b7f4a52ce11a5d2800a0a1a3150",
+      "debug": 14826800,
+      "nightly": 13739662,
+      "difference": 1087138
+    },
+    {
+      "name": "assets/subfont.ttf",
+      "sha256": "882afbab965608c2d2bc627fd8016b962aa5a6be2d358f9de24a7b5967c5632e",
+      "debug": 8130755,
+      "nightly": 7570512,
+      "difference": 560243
+    },
+    {
+      "name": "assets/network/geodata/geoip.dat",
+      "sha256": "116cc0f03d48991962f7f9cdbbcf53d45d89777f9c3cd1a663210853e5df6093",
+      "debug": 4196123,
+      "nightly": 3712892,
+      "difference": 483231
+    },
+    {
+      "name": "lib/arm64-v8a/libmpv.so",
+      "sha256": "c9ac1e77e1a00352fe149eeac6b96708c37265a23afe25c2979fc5433fdb0989",
+      "debug": 5197425,
+      "nightly": 4778378,
+      "difference": 419047
+    },
+    {
+      "name": "lib/arm64-v8a/libnightmare_diffusion_core.so",
+      "sha256": "535d29ed1cd33fb720e6608841361a691115d5fb93fb6a362b7a250608e68a55",
+      "debug": 4619841,
+      "nightly": 4264474,
+      "difference": 355367
+    },
+    {
+      "name": "lib/arm64-v8a/libavcodec.so",
+      "sha256": "e62cd1ad394b2af99a54f47a34128df8c088b8bdc3a79d0608b056989a41797f",
+      "debug": 9943655,
+      "nightly": 9590035,
+      "difference": 353620
+    },
+    {
+      "name": "lib/arm64-v8a/libmlkit_google_ocr_pipeline.so",
+      "sha256": "fa41d509a661e8aa8b3e3ac1a28541f8823f308414fcad733fe26d61feea2646",
+      "debug": 4689888,
+      "nightly": 4405669,
+      "difference": 284219
+    },
+    {
+      "name": "lib/arm64-v8a/libmpcodec.so",
+      "sha256": "757cefb73242fa69d27b1ce82b89770e80caf2a9b8abf16245887c352380fa85",
+      "debug": 6467202,
+      "nightly": 6216182,
+      "difference": 251020
+    },
+    {
+      "name": "assets/manga-vision/detector-v4-s_int8.onnx",
+      "sha256": "5fe9e4f576e49d4e7e8b0e029d6d3cdc252abd4694113e1cae120e62c931ea79",
+      "debug": 7634056,
+      "nightly": 7416416,
+      "difference": 217640
+    },
+    {
+      "name": "assets/network/geodata/geosite.dat",
+      "sha256": "c951c1afc331ea82a46f568785d73d5bd1bcc99626739639ae9dfaa3f6aa6e71",
+      "debug": 1505651,
+      "nightly": 1289447,
+      "difference": 216204
+    },
+    {
+      "name": "lib/arm64-v8a/libfoxlet.so",
+      "sha256": "84bbbcf46ad9da041521abad81037eb3fda226545496e780df610ee25f12112b",
+      "debug": 2121420,
+      "nightly": 1939042,
+      "difference": 182378
+    },
+    {
+      "name": "lib/arm64-v8a/libkiyori_mnnsr.so",
+      "sha256": "f909b457a9c7cd2266da4cda6aa62af3e23f3bbd73a2466906c8a11d040d4959",
+      "debug": 3251134,
+      "nightly": 3078448,
+      "difference": 172686
+    },
+    {
+      "name": "assets/templates/shared/android-tools/aapt2-arm64-v8a",
+      "sha256": "e5b5ff7f0d4f6ecd7fa5d05d77fed3f09f6f1bf80f078b8aada82bc578848561",
+      "debug": 2163104,
+      "nightly": 2001900,
+      "difference": 161204
+    },
+    {
+      "name": "lib/arm64-v8a/libkiyori_realcugan.so",
+      "sha256": "f499f595ca167df05c8811cb75b6863599bac34f5ba79ac7566bdf30d982eabb",
+      "debug": 2719827,
+      "nightly": 2573611,
+      "difference": 146216
+    },
+    {
+      "name": "lib/arm64-v8a/libkiyori_realsr.so",
+      "sha256": "aa96cf75cb3a339015db552a43aed4fa5c47c019f9c0284ab56ad6d6917b9890",
+      "debug": 2655918,
+      "nightly": 2512376,
+      "difference": 143542
+    },
+    {
+      "name": "lib/arm64-v8a/libavfilter.so",
+      "sha256": "13b176e484faa3f2608a2519ec862c8275e9b2081e5d39a2aae6c28bfbb2c439",
+      "debug": 2408541,
+      "nightly": 2281985,
+      "difference": 126556
+    },
+    {
+      "name": "lib/arm64-v8a/libsherpa-mnn-jni.so",
+      "sha256": "4285a62b38c54ca714076bd69007306408c00509568b893eef3fdbf141cef5bb",
+      "debug": 1575151,
+      "nightly": 1449549,
+      "difference": 125602
+    },
+    {
+      "name": "lib/arm64-v8a/libmpfilter.so",
+      "sha256": "12a12eb80773274ca8b58aa5dd7da817a6f721253335ceecbd8edd945c54b046",
+      "debug": 1900542,
+      "nightly": 1806778,
+      "difference": 93764
+    },
+    {
+      "name": "lib/arm64-v8a/libnss3.so",
+      "sha256": "6541a8ad3ae4d4f7a6726c0ad6e337f292cb3900bf77ab18581f3d5b3d3215a0",
+      "debug": 584306,
+      "nightly": 493412,
+      "difference": 90894
+    },
+    {
+      "name": "lib/arm64-v8a/libfilament-jni.so",
+      "sha256": "0df2f789925ca8c680f28b62007344faf9e85fa216f7d5386cf706aa5d002857",
+      "debug": 1291274,
+      "nightly": 1201389,
+      "difference": 89885
+    },
+    {
+      "name": "lib/arm64-v8a/libobjectbox-jni.so",
+      "sha256": "358e3c707a78bc6d58c5b6e26bd08c367b98595f1c1b7d9a2fc60ae71796142c",
+      "debug": 946632,
+      "nightly": 858695,
+      "difference": 87937
+    },
+    {
+      "name": "lib/arm64-v8a/libmpformat.so",
+      "sha256": "4f4b13af4a8c7b535464c20f5fac4616e7d1a99e04b772373389a5e22cc1e2e3",
+      "debug": 1492176,
+      "nightly": 1405007,
+      "difference": 87169
+    },
+    {
+      "name": "lib/arm64-v8a/libavformat.so",
+      "sha256": "32f97ed4dc5f385d3c5228155840e8db655776a0167e44b2683cdb23f890751d",
+      "debug": 2015031,
+      "nightly": 1943091,
+      "difference": 71940
+    },
+    {
+      "name": "lib/arm64-v8a/libsqlite3.so",
+      "sha256": "668862e908773d2133899ef349803d54c369b8bc4d886b1f6ac9e3295403bbc6",
+      "debug": 558517,
+      "nightly": 487131,
+      "difference": 71386
+    },
+    {
+      "name": "lib/arm64-v8a/libgltfio-jni.so",
+      "sha256": "28597580e0d06f5139dc180015db2e30e2771bad4eaa7f86099be26a6f749a6f",
+      "debug": 1433695,
+      "nightly": 1366038,
+      "difference": 67657
+    },
+    {
+      "name": "lib/arm64-v8a/libarchive-jni.so",
+      "sha256": "435a83d238e251be55bc50f597dba0ce0f88dd7459c4e87bb992930498931985",
+      "debug": 1175236,
+      "nightly": 1111652,
+      "difference": 63584
+    },
+    {
+      "name": "assets/js/terser.bundle.min.js",
+      "sha256": "8091db07a8e3e985589460ce9443b9b5a896f5288eb6484a3f689182b1e4618b",
+      "debug": 268664,
+      "nightly": 212345,
+      "difference": 56319
+    },
+    {
+      "name": "lib/arm64-v8a/libfreebl3.so",
+      "sha256": "5d7510198fa5b1e201c4d6b83ab5f03004afacb2edadd783860dc13ba47b3b91",
+      "debug": 474503,
+      "nightly": 420189,
+      "difference": 54314
+    },
+    {
+      "name": "lib/arm64-v8a/libbash.so",
+      "sha256": "6fdd98014bfbeaf3084f1b56d878f7e13b943ab19c02bd00bf901384a2d24f9f",
+      "debug": 856670,
+      "nightly": 803660,
+      "difference": 53010
+    },
+    {
+      "name": "assets/bridge/spawn-helper.js",
+      "sha256": "062fa352f51c1a8dabf4d5a1e6fa39b7f78eb002debe0f34fb5758e463bd4102",
+      "debug": 251662,
+      "nightly": 204083,
+      "difference": 47579
+    },
+    {
+      "name": "lib/arm64-v8a/libc++_shared.so",
+      "sha256": "c4c2fe5cbcb1fba0003a31fc7ab29a9bb12df6cc187ec45a806462540e83d93b",
+      "debug": 501772,
+      "nightly": 454850,
+      "difference": 46922
+    },
+    {
+      "name": "assets/shizuku.apk",
+      "sha256": "6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f",
+      "debug": 1789214,
+      "nightly": 1749599,
+      "difference": 39615
+    },
+    {
+      "name": "assets/material_symbols/rounded.ttf",
+      "sha256": "4f5a633bb014c9e36fc6967e71d8f745f58050e0fd0b25fb5764ba8de1c055c4",
+      "debug": 531273,
+      "nightly": 491759,
+      "difference": 39514
+    },
+    {
+      "name": "lib/arm64-v8a/libssl3.so",
+      "sha256": "74a7287c5faddddf83808b777d2057fb80adfcd29e9b3f1ce634d7e2b6893ada",
+      "debug": 279985,
+      "nightly": 242541,
+      "difference": 37444
+    },
+    {
+      "name": "assets/manga-vision/ONNX-Runtime-ThirdPartyNotices.txt",
+      "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2",
+      "debug": 63399,
+      "nightly": 31749,
+      "difference": 31650
+    },
+    {
+      "name": "lib/arm64-v8a/libomp.so",
+      "sha256": "21c3a7a0e5cad804f8659c05995c1b2432871dd34e3441875e80eb3d0d557a69",
+      "debug": 374449,
+      "nightly": 342828,
+      "difference": 31621
+    },
+    {
+      "name": "lib/arm64-v8a/libbusybox.so",
+      "sha256": "68ce6e0c640fceba26b834c454aab18a15911e007002485aa25f77387463b82e",
+      "debug": 942087,
+      "nightly": 910618,
+      "difference": 31469
+    },
+    {
+      "name": "assets/unpack/profile/user/fonts/Carlito-BoldItalic.ttf",
+      "sha256": "380764b6898d7b73ceae6384b2958b196d2a0428962ef3adf138d27947228666",
+      "debug": 352753,
+      "nightly": 325537,
+      "difference": 27216
+    },
+    {
+      "name": "lib/arm64-v8a/libmpscale.so",
+      "sha256": "bc068ce3b8e8a2b0c3dab75a9fe8912996439b99b372f42e9ce80ff8f1f4e4b3",
+      "debug": 549763,
+      "nightly": 524818,
+      "difference": 24945
+    },
+    {
+      "name": "assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Kore_ctc/optical/lstm_model.fb",
+      "sha256": "523f56f8e9e6dc590df71baa051ea05a980671e824c1dadb4bb1318ebf56337e",
+      "debug": 499672,
+      "nightly": 475017,
+      "difference": 24655
+    },
+    {
+      "name": "assets/unpack/profile/user/fonts/Carlito-Bold.ttf",
+      "sha256": "0f62ab34ad5d079a0a28fac01bcf7c7a724a4db4d6cb99cab9cabff382fbb80f",
+      "debug": 306986,
+      "nightly": 282402,
+      "difference": 24584
+    },
+    {
+      "name": "assets/web/vue/assets/index-C3D06dPi.js",
+      "sha256": "354519b938018aa4a1f3bb62b1944769e5ff428c0d709c38402eb46a46f6ac5d",
+      "debug": 185676,
+      "nightly": 162642,
+      "difference": 23034
+    },
+    {
+      "name": "assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Jpan_ctc/optical/lstm_model.fb",
+      "sha256": "865fd25bf048505251261b67bf6ed69f6314a5d0f336e6790b29aa259f4135d8",
+      "debug": 569436,
+      "nightly": 546507,
+      "difference": 22929
+    },
+    {
+      "name": "assets/unpack/profile/user/fonts/Carlito-Italic.ttf",
+      "sha256": "718a0663864d37a4868220a19b9668a5fe10a46197f6df367b4c2c30c04c026c",
+      "debug": 307219,
+      "nightly": 284806,
+      "difference": 22413
+    },
+    {
+      "name": "assets/unpack/profile/user/fonts/Carlito-Regular.ttf",
+      "sha256": "b4ff23ba370cc95a3c349336b73f9c28514a1371210f89832efc85c4b1ea7131",
+      "debug": 293389,
+      "nightly": 271018,
+      "difference": 22371
+    },
+    {
+      "name": "lib/arm64-v8a/libsoftokn3.so",
+      "sha256": "9146c0c1dbfb878e68cc7b3481f7734de3e121193b2792f6da8e2ec65543c0a2",
+      "debug": 179385,
+      "nightly": 157841,
+      "difference": 21544
+    },
+    {
+      "name": "lib/arm64-v8a/libffmpegkit.so",
+      "sha256": "da21cd5ac427ed94954c9e42a375f0c6198862e748b3180d25c9089ba05bbfc0",
+      "debug": 256062,
+      "nightly": 237261,
+      "difference": 18801
+    },
+    {
+      "name": "assets/ditlibs/libggml-htp-v85.so",
+      "sha256": "c051c710bdc9a00057c53fe4d61eae7cfb7bd449ab1bbb8669af74929a003cef",
+      "debug": 524950,
+      "nightly": 506287,
+      "difference": 18663
+    },
+    {
+      "name": "assets/ditlibs/libggml-htp-v75.so",
+      "sha256": "1886d279636e282cf8dea6031ad3035dee7fcd038f724416444b29522fc7a147",
+      "debug": 514629,
+      "nightly": 496278,
+      "difference": 18351
+    },
+    {
+      "name": "assets/desktop.apk",
+      "sha256": "fdd67207de3e1b61ebae83e829f5da708b7be2608679e682eec4fda204889157",
+      "debug": 6346817,
+      "nightly": 6328773,
+      "difference": 18044
+    },
+    {
+      "name": "assets/ditlibs/libggml-htp-v81.so",
+      "sha256": "fd8d4cb68599af67f6686076534df766c4491114cc6707b6de00d2dc8bed00e9",
+      "debug": 519324,
+      "nightly": 501463,
+      "difference": 17861
+    },
+    {
+      "name": "assets/ditlibs/libggml-htp-v79.so",
+      "sha256": "9e6bca58be3e1548f4c9e4b25c24b1d316062a6e04787ffe0f56d26dd8a1f674",
+      "debug": 522374,
+      "nightly": 504571,
+      "difference": 17803
+    },
+    {
+      "name": "assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Hani_ctc/optical/lstm_model.fb",
+      "sha256": "e68a3e9bc71a974db4195e0bceccc6fe4e27c1b7c5ba424b5dbc4d301e0f6c3a",
+      "debug": 617111,
+      "nightly": 599499,
+      "difference": 17612
+    },
+    {
+      "name": "assets/ditlibs/libggml-htp-v69.so",
+      "sha256": "237e0deab931f074e601e35dea0ed0580a00138596cfd8cc01bc205a6f01ce50",
+      "debug": 491622,
+      "nightly": 474022,
+      "difference": 17600
+    },
+    {
+      "name": "assets/ditlibs/libggml-htp-v73.so",
+      "sha256": "33043a03127bf54486178299c8a1e77d1ba08369005bceaba5a5270f932c5302",
+      "debug": 467843,
+      "nightly": 450385,
+      "difference": 17458
+    },
+    {
+      "name": "lib/arm64-v8a/libmputil.so",
+      "sha256": "2ebc06e38436b6eedbb3bed2dd21c7482edf881c08c00e4fce97fe18e9a33f5d",
+      "debug": 344001,
+      "nightly": 326656,
+      "difference": 17345
+    },
+    {
+      "name": "lib/arm64-v8a/libfilament-utils-jni.so",
+      "sha256": "d6e4136dab571fbfbc60755e31b26f4125bd4b034e7c9dd6de96f1c5706a23be",
+      "debug": 262507,
+      "nightly": 245711,
+      "difference": 16796
+    },
+    {
+      "name": "lib/arm64-v8a/libnspr4.so",
+      "sha256": "4fbfc8b3d79c715c113f43d5fa4f34bb37247417a52b5f05b133af6db58fbd80",
+      "debug": 137043,
+      "nightly": 120688,
+      "difference": 16355
+    }
+  ]
+}

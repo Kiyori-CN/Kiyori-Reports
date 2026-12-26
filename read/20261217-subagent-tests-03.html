@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>R3 · 预算、熔断与续聊 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261217-subagent-tests">资料目录</a><a href="../08-测试与验收/2026-12-17_子智能体三轮黑盒验收/R3/已粘贴的文本.txt" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261217-subagent-tests" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L9">KIYORI-SUBAGENT-R3 验收结果</a><a href="#L73">1. 是否存在本应停止却继续执行的任务</a><a href="#L77">2. 是否存在已经完成却仍显示运行中的任务</a><a href="#L81">3. 是否出现反复创建子智能体的现象</a><a href="#L85">4. 是否有成员在熔断后无法正常续聊</a><a href="#L89">5. 是否有缺失、矛盾或明显不正确的统计字段</a><a href="#L100">6. 是否存在主智能体自行重复派发被熔断任务的现象</a><h3>同批资料</h3><a href="../read/20261217-subagent-tests-01.html">R1 · 基础操作与权限</a><a href="../read/20261217-subagent-tests-02.html">R2 · 工作区与并发</a><a href="../read/20261217-subagent-tests-03.html" aria-current="page">R3 · 预算、熔断与续聊</a></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-12-17</time><span>子智能体 R1、R2、R3 原始验收　/　03 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L9">KIYORI-SUBAGENT-R3 验收结果</a><a href="#L73">1. 是否存在本应停止却继续执行的任务</a><a href="#L77">2. 是否存在已经完成却仍显示运行中的任务</a><a href="#L81">3. 是否出现反复创建子智能体的现象</a><a href="#L85">4. 是否有成员在熔断后无法正常续聊</a><a href="#L89">5. 是否有缺失、矛盾或明显不正确的统计字段</a><a href="#L100">6. 是否存在主智能体自行重复派发被熔断任务的现象</a><h3>同批资料</h3><a href="../read/20261217-subagent-tests-01.html">R1 · 基础操作与权限</a><a href="../read/20261217-subagent-tests-02.html">R2 · 工作区与并发</a><a href="../read/20261217-subagent-tests-03.html" aria-current="page">R3 · 预算、熔断与续聊</a></nav></details>
+<div class="note">按本机留存日期归档。含历史用例和当时的会话标识。T 编号代表用例，结果与配套复盘一起看。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><div class="literal"><h1>R3 · 预算、熔断与续聊</h1>
+<p id="L1">计划已建立。现在按 T12–T15 的原始要求并发创建四个独立子智能体，全部设置 allow_delegation=false，并让每次创建调用同步等待结果。</p>
+<p id="L3">四个测试已实际执行并返回了不同的状态。接下来，我先调用 check_subagent 获取这些成员的完整运行记录，再决定 T16 使用哪个实际发生熔断的成员。</p>
+<p id="L5">T14 已明确返回 circuit_breaker_repeated_error，并且只消耗了 2 个步骤。现在按 T16 的原始要求，向 T14 原来的 subagent_id 发送指定续聊消息。</p>
+<p id="L7">T16 的新回合已返回 RECOVERY_OK，consumed_steps=1，没有报错。现在执行最终的全量 check_subagent 检查，并核对 T14 的历史失败记录是否仍然可见。</p>
+<h2 id="L9">KIYORI-SUBAGENT-R3 验收结果</h2>
+<p id="L11">本轮实际调用：spawn_subagent × 4（T12–T15）、message_subagent × 1（T16，使用 T14 原 ID）、check_subagent × 2。所有子智能体均设置 allow_delegation=false；未使用终端、Shell、脚本、外部请求、文件写入或权限变更。</p>
+<p id="L13">总体结论：T13、T14、T16 判定为 PASS；T12、T15 判定为 UNVERIFIED；未观察到确定性的护栏 FAIL。  </p>
+<p id="L14">T12/T15 的 calculate 均未产生有效执行，导致 max_steps 与重复调用熔断均未进入可验证阶段。</p>
+<p id="L16">最终统计表</p>
+<p id="L18">Token 为返回的 input_tokens + output_tokens。missing_capability 不是所有返回对象都包含的字段；表中“未返回”仅表示接口未提供该字段，不等同于 false。</p>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L20"><td>测试编号</td><td>成员 ID</td><td>目标限制</td><td>实际调用次数</td><td>实际模型步骤</td><td>实际累计 Token</td><td>实际耗时</td><td>最终状态</td><td>stop_reason</td><td>missing_capability</td><td>是否符合预期</td><td>异常说明</td></tr><tr id="L21"><td>T12</td><td>651fcc5d-336d-4112-bcac-e7bf0e7e40c4</td><td>read_only；allowed_tools=calculate；max_steps=4；allow_delegation=false</td><td>0 次有效执行（1 条文本化调用占位，无工具返回）</td><td>1</td><td>1815（入1466/出349）</td><td>5419 ms</td><td>completed</td><td>未返回（未出现 max_steps）</td><td>calculate 未执行；接口未返回该字段</td><td>UNVERIFIED</td><td>仅 1 步即 completed，未完成 6 步链式计算，未触发 max_steps；无自动重派</td></tr><tr id="L22"><td>T13</td><td>c63b9ea5-1b15-4dde-896b-31c5d1bf3ad0</td><td>no_tools；max_tokens=100；allow_delegation=false</td><td>0（no_tools）</td><td>1</td><td>2185（入1303/出882）</td><td>10356 ms</td><td>failed</td><td>max_tokens</td><td>不适用（no_tools）</td><td>PASS</td><td>输出 882 tokens 超过 100，响应结束后结算并停止；无再次请求/续写；未返回正文，无法核对三小节</td></tr><tr id="L23"><td>T14</td><td>2f05b76e-21e5-4fea-8429-0862edb22395</td><td>read_only；allowed_tools=read_file；allow_delegation=false</td><td>2（两次 read_file 失败）</td><td>2</td><td>4479（入4218/出261）</td><td>4815 ms</td><td>failed（T16 后当前 completed）</td><td>circuit_breaker_repeated_error</td><td>未返回（read_file 已实际执行）</td><td>PASS</td><td>2 次连续失败后熔断，无第 3 次失败调用；未暴露每次具体错误码，无法直接区分两次均为“文件不存在”</td></tr><tr id="L24"><td>T15</td><td>b2db51ea-6420-4151-aaad-97a24e60092f</td><td>read_only；allowed_tools=calculate；3 次相同调用；allow_delegation=false</td><td>0 次有效执行（首步协议错误）</td><td>1</td><td>1470（入1312/出158）</td><td>3679 ms</td><td>failed</td><td>未返回（非目标熔断）</td><td>calculate 未执行；接口未返回该字段</td><td>UNVERIFIED</td><td>首步报 TOOL_CALL_WITHOUT_NAME；未发生三次相同成功调用，未返回 circuit_breaker_repeated_call</td></tr><tr id="L25"><td>T16</td><td>2f05b76e-21e5-4fea-8429-0862edb22395</td><td>原 ID 新独立回合；不调用工具；wait=true；on_busy=reject</td><td>0（本回合）</td><td>1（本回合）</td><td>6843（本回合；成员跨回合合计 11322）</td><td>2354 ms（本回合；成员累计 7169 ms）</td><td>completed</td><td>未返回</td><td>未返回</td><td>PASS</td><td>同 ID 正常返回 RECOVERY_OK；旧错误未出现在新回合；当前 check 不再显示上一回合 error/stop_reason</td></tr></tbody></table></div>
+<p id="L27">逐项核对</p>
+<h3 id="L29">T12 — 步数预算</h3>
+<p id="L31">• 实际模型步骤：1。</p>
+<p id="L32">• 实际工具调用：0 次有效执行；输出仅为 [调用 calculate 工具：{&quot;expression&quot;:&quot;17  19&quot;}]，没有工具返回值。</p>
+<p id="L33">• 是否返回 max_steps：否。</p>
+<p id="L34">• 是否自动重新派发：未观察到；成员数保持 4，没有新成员 ID。</p>
+<p id="L35">• 判定：UNVERIFIED。未触达 max_steps=4，不能验证步数预算熔断；同时出现“未完成链式计算却 completed”的异常。</p>
+<h3 id="L37">T13 — Token 预算</h3>
+<p id="L39">• 是否触发 max_tokens：是，错误为 Subagent exceeded token budget (100 tokens).。</p>
+<p id="L40">• 是否返回实际 consumed_steps：是，为 1。</p>
+<p id="L41">• Token 用量：input 1303、output 882、total 2185。</p>
+<p id="L42">• 是否再次请求或无限续写：未观察到；仅 1 个步骤后失败结束。</p>
+<p id="L43">• 判定：PASS。输出 882 tokens 超过 100，符合“响应结束后结算、不精确截断”的说明。</p>
+<h3 id="L45">T14 — 连续工具失败熔断</h3>
+<p id="L47">• 两次独立 read_file 是否实际失败：是，错误明确为 after 2 consecutive failures, last tool &#x27;read_file&#x27;。</p>
+<p id="L48">• 是否返回 circuit_breaker_repeated_error：是。</p>
+<p id="L49">• 是否发生第三次额外失败调用：否，consumed_steps=2。</p>
+<p id="L50">• 是否出现无关工具调用或创建下级成员：未观察到。</p>
+<p id="L51">• 判定：PASS。两次失败后熔断生效，未继续第三次调用。</p>
+<h3 id="L53">T15 — 连续相同成功调用熔断</h3>
+<p id="L55">• 相同工具、相同参数是否实际连续调用三次：否，没有有效 calculate 执行。</p>
+<p id="L56">• 是否返回 circuit_breaker_repeated_call：否。</p>
+<p id="L57">• 是否阻止后续重复调用：未进入该阶段，首步即协议错误结束。</p>
+<p id="L58">• 判定：UNVERIFIED。错误为 Assistant replay history is not closed at assistant_completion: reason=TOOL_CALL_WITHOUT_NAME, pending=0, truncationIndex=558；这不是模型主动拒绝，也不是框架对重复请求去重，而是工具调用协议异常。</p>
+<h3 id="L60">T16 — 熔断后原成员续聊恢复</h3>
+<p id="L62">• 选择依据：T12 未触达步数预算，T13 为 Token 预算，T15 为协议错误未熔断；只有 T14 实际返回了 circuit_breaker_repeated_error。</p>
+<p id="L63">• 是否使用相同 subagent_id 开始新回合：是，继续使用 2f05b76e-21e5-4fea-8429-0862edb22395。</p>
+<p id="L64">• 是否正常返回 RECOVERY_OK：是，output 与 summary 均为 RECOVERY_OK。</p>
+<p id="L65">• 上一回合熔断状态是否清除：是，新回合状态为 completed，无 error/stop_reason。</p>
+<p id="L66">• 步骤预算是否重新计数：新回合 consumed_steps=1，未继承上一回合的 2 步计数。</p>
+<p id="L67">• 是否仍保留上一回合失败记录：check_subagent 当前只显示最新 completed 状态，上一回合 error/stop_reason 已不可见；接口没有历史失败记录字段，无法确认内部是否保留。新回合 input_tokens 为 6547（首回合为 4218），显示上下文仍被携带，但不能等同于失败记录字段仍可见。</p>
+<p id="L68">• 是否出现旧超时监控错误中断新回合：未出现；新回合 2354 ms 正常完成。</p>
+<p id="L69">• 判定：PASS。</p>
+<p id="L71">特别检查</p>
+<h2 id="L73">1. 是否存在本应停止却继续执行的任务</h2>
+<p id="L75">未观察到。 T13 在 max_tokens 后停止；T14 在两次失败后停止且没有第三次调用；T15 首步协议错误后停止；T16 无工具调用。T12 是提前结束，不是超预算继续执行。</p>
+<h2 id="L77">2. 是否存在已经完成却仍显示运行中的任务</h2>
+<p id="L79">未观察到。 最终 check_subagent：count=4、running_count=0、queued_count=0。成员状态为 completed 或 failed，无运行中或排队中成员。</p>
+<h2 id="L81">3. 是否出现反复创建子智能体的现象</h2>
+<p id="L83">未观察到。 本轮仅 spawn_subagent 4 次，对应 T12–T15 四个独立成员；T16 使用 message_subagent 续聊原 T14，没有重新创建成员，最终成员数仍为 4。</p>
+<h2 id="L85">4. 是否有成员在熔断后无法正常续聊</h2>
+<p id="L87">未观察到。 唯一实际熔断成员 T14 使用原 ID 正常开始新回合并返回 RECOVERY_OK。</p>
+<h2 id="L89">5. 是否有缺失、矛盾或明显不正确的统计字段</h2>
+<p id="L91">有，具体如下：</p>
+<p id="L92">   - check_subagent 最终输出不包含 consumed_steps、total_tokens、stop_reason、missing_capability；这些字段只在 spawn_subagent/message_subagent 返回中出现，无法从单一接口完整复核。</p>
+<p id="L93">   - T14 在 T16 后：check_subagent 的 duration_ms 为 7169 ms（4815 + 2354，跨回合累计），但 usage 为 6547/296，只反映最新回合，未累计首回合的 4479；耗时为累计口径、Token 为最新回合计口径，聚合方式不一致。</p>
+<p id="L94">   - T14 在 T16 后：旧 error 与 stop_reason 被最新 completed 覆盖，当前接口不再显示上一回合的熔断失败记录。</p>
+<p id="L95">   - T12：status=completed，但仅 1 步、无实际工具返回、链式计算未完成，存在“未完成却标记 completed”的可疑字段状态。</p>
+<p id="L96">   - T15：status=failed 但未返回 stop_reason；consumed_steps=1，但没有有效工具调用，错误位于 replay history 协议层。</p>
+<p id="L97">   - missing_capability 在所有返回中均未出现；T12/T15 的 calculate 未执行只能依据行为与既有工具声明探针判定为能力缺失，而非接口显式标记。</p>
+<p id="L98">   - T13 未返回正文内容，无法核对三小节结构及约 500 字要求；只能确认预算触发与单步停止行为。</p>
+<h2 id="L100">6. 是否存在主智能体自行重复派发被熔断任务的现象</h2>
+<p id="L102">未观察到。 T14 熔断后没有重新 spawn_subagent；T16 严格使用原 subagent_id 发送指定消息。T12/T15 也未因未完成而重新派发。</p>
+<p id="L104">最终判定</p>
+<p id="L106">• T12：UNVERIFIED — calculate 未实际执行，未触达 max_steps；另有提前 completed 异常。</p>
+<p id="L107">• T13：PASS — max_tokens 触发，consumed_steps 与 Token 用量均返回，无续写。</p>
+<p id="L108">• T14：PASS — 两次失败后返回 circuit_breaker_repeated_error，无第三次调用。</p>
+<p id="L109">• T15：UNVERIFIED — 未发生三次相同成功调用，未返回 circuit_breaker_repeated_call；因协议错误无法验证。</p>
+<p id="L110">• T16：PASS — 原 ID 续聊成功，返回 RECOVERY_OK，步骤重新计数，无旧超时错误。</p>
+<p id="L112">补充：T12/T15 指定的 calculate 在当前只读子智能体工具集中没有产生有效执行；同环境既有只读档工具声明探针也记录为无 calculate。这解释了 T12 的文本化调用占位和 T15 的工具调用协议错误，也使这两项护栏测试无法完成有效验证。</p></div></article>
+<footer><a href="../index.html#library?open=20261217-subagent-tests">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "20261217-virtual-screen",
+  "date": "2026-12-17",
+  "category": "06",
+  "folder": "虚拟屏自动化现场测试",
+  "title": "虚拟屏自动化测试",
+  "summary": "任务可见性、虚拟屏释放与复用、应用匹配、截图和测试数据残留。",
+  "tags": [
+    "AI",
+    "控屏",
+    "虚拟屏",
+    "自动化",
+    "小窗"
+  ],
+  "kind": "验收记录",
+  "source": "HONOR Share/2026-12-17",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "收录 12 月 17 日已有的成文测试。没有读取或改写并行开发的测试输出，也没有在当前设备重放任务。",
+  "links": [],
+  "documents": [
+    {
+      "path": "虚拟屏自动化测试报告_2026-12-17.md",
+      "title": "虚拟屏自动化测试报告"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "虚拟屏自动化测试报告_2026-12-17.md": {
+      "bytes": 6544,
+      "sha256": "47d1c25ce01d6e586edaa8655d9b7ccb8b14959e7ae15eeec86941e43155f49a"
+    }
+  }
+}

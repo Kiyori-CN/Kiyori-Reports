@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>子智能体 R1–R3 专项复盘 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261217-subagents">资料目录</a><a href="../06-AI与Agent能力/2026-12-17_子智能体R1至R3复盘/Kiyori-Subagent-R1-R3-Gemini-20261217.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261217-subagents" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L5">给接手开发的 Gemini</a><a href="#L26">结论与证据边界</a><a href="#L53">逐项验收台账</a><a href="#L79">权限与工作区</a><a href="#L159">工具目录与协议</a><a href="#L199">预算与熔断</a><a href="#L236">回合结果与统计</a><a href="#L271">并发审批和中止</a><a href="#L298">实施顺序与验收门槛</a><a href="#L343">最小复测样例</a><a href="#L403">代码导航与证据索引</a><a href="#L429">接手后的最终交付要求</a></nav></aside>
+<main>
+<div class="meta"><span>AI与Agent能力</span><time>2026-12-17</time><span>子智能体 R1–R3 专项复盘</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L5">给接手开发的 Gemini</a><a href="#L26">结论与证据边界</a><a href="#L53">逐项验收台账</a><a href="#L79">权限与工作区</a><a href="#L159">工具目录与协议</a><a href="#L199">预算与熔断</a><a href="#L236">回合结果与统计</a><a href="#L271">并发审批和中止</a><a href="#L298">实施顺序与验收门槛</a><a href="#L343">最小复测样例</a><a href="#L403">代码导航与证据索引</a><a href="#L429">接手后的最终交付要求</a></nav></details>
+<div class="note">16 个验收用例的判定保留在原表中。复盘包含历史交接指令，仅供阅读。<br>代码基线　<code>130d198b4e72370a53bdea23fcab0dc59906ec8e</code></div>
+<article id="article"><h1 id="L1">Kiyori Android 子智能体专项复盘与 Gemini 开发交接</h1>
+<p id="L3">2026-12-17 · 代码基准 <code>main@130d198b4e72370a53bdea23fcab0dc59906ec8e</code> · 覆盖 R1 至 R3 的 T1–T16 · R4 未执行</p>
+<h2 id="L5">给接手开发的 Gemini</h2>
+<p id="L7">请先阅读本文和当前仓库规则，再独立核对源码。目标是让父对话能在派发前判断任务能否执行，让委派结果可解释、可复核，保证权限、审批、回合预算和同成员续聊相互独立。优先修复能复现的问题，补上最小失败测试后再改实现。保持现有 Android 原生架构、既有数据与外部协议，不能靠放宽权限或删掉检查使测试变绿。</p>
+<p id="L9">请基于实际访问权限开展工作。若只有本文，先产出逐文件方案、需要的最小代码片段和可证伪的假设，不要虚构已改代码、跑过测试或访问设备。若有仓库并获准开发，按下文顺序实现和验证。<strong>不运行 Lint，不要求用户补做 R4。</strong> 不擅自安装、切换用户设置、调用真实收费模型、提交推送或向外发送日志。所有样例均为测试输入或建议契约，不能当成现有接口已经支持的字段。</p>
+<p id="L11"><strong>首要任务</strong>是拿到一次可重放的派发决策，区分参数被改写、计划模式限制、父级限制、没有实际工作区、工具未对模型声明这五种情况。先写能判别这几种情形的测试，再决定是否调整交互。现有三轮记录不足以断言某个开关当时一定开启。</p>
+<h3 id="L13">阅读顺序</h3>
+<ol>
+<li id="L15"><a href="#L26">结论与证据边界</a></li>
+<li id="L16"><a href="#L53">逐项验收台账</a></li>
+<li id="L17"><a href="#L79">权限与工作区</a></li>
+<li id="L18"><a href="#L159">工具目录与协议</a></li>
+<li id="L19"><a href="#L199">预算与熔断</a></li>
+<li id="L20"><a href="#L236">回合结果与统计</a></li>
+<li id="L21"><a href="#L271">并发审批和中止</a></li>
+<li id="L22"><a href="#L298">实施顺序与验收门槛</a></li>
+<li id="L23"><a href="#L343">最小复测样例</a></li>
+<li id="L24"><a href="#L403">代码导航与证据索引</a></li>
+</ol>
+<h2 id="L26">结论与证据边界</h2>
+<h3 id="L28">最重要的六个结论</h3>
+<ol>
+<li id="L30"><strong>六次要求工作区写入的派发，记录中六次都回报只读。</strong> T4、T6、T9、T10-A/B/C 是六个不同新成员。T8 是 T6 的续聊，不能算第七次派发。R2 的五次新派发报告合计 60,794 Token，加上 T4 的 33,828 为 94,622。这个数只说明六份首轮用量的规模，包含有价值的探查，不代表准确账单或全部可以节省。</li>
+<li id="L31"><strong>优先排查父对话计划模式和兼容参数。</strong> 当前代码先收紧请求权限，再检查有效档位是否仍为 <code>workspace_write</code>。只要已收紧成 <code>read_only</code>，即使无工作区也不会走 <code>missing_workspace</code> 分支。这个机制足以解释两轮共同现象。它不能证明现场触发条件，更不证明写权限被绕过。</li>
+<li id="L32"><strong>此前测试设计误把策略许可当成工具实际可见。</strong> 普通中英文 AI 基础目录各提取到 17 个工具名，与只读策略静态取交集，两个结果都恰为实测的 10 个，均没有 <code>calculate</code>。计算器有执行器和内部声明。T2、T3、T12、T15 都受此前提影响。不要重复往只读白名单添加已有条目。</li>
+<li id="L33"><strong>写入、编辑和路径拒绝尚未走到执行层。</strong> R2 报告 <code>create_file</code> 和 <code>edit_file</code> 均调用 0 次。T9 未提交目标路径，不能用目录为空证明沙箱生效。也没有证据证明写入执行器本身故障。R1 对探针文件是否存在自相矛盾，不能据此认定越权或无越权。</li>
+<li id="L34"><strong>T13、T14、T16 提供了有效的护栏与恢复证据。</strong> 已观察到 Token 限额、两次连续工具失败熔断、同 ID 新回合恢复。T12、T15 分别止于文本模拟和回放协议错误，未验证步数上限或相同调用熔断。T15 需要独立追查。</li>
+<li id="L35"><strong><code>completed</code>、任务达成、工具真实执行是三件事。</strong> 现有运行时根据回执结束状态判定 completed。自然语言里说缺能力，不会自动变成结构化失败。同步返回、异步查询、审计和统计的字段也不完全相同，父模型容易把“成员已结束”写成“工作已完成”。</li>
+</ol>
+<h3 id="L37">证据怎么读</h3>
+<ul>
+<li id="L39"><strong>实测记录</strong>来自用户提供的三份设备端 AI 文本。R1 附了一段删节后的 T4 JSON，R2、R3 主要为汇总、片段和自述。没有三轮全量原始入参、工具账本、Room 快照、安装包指纹、模型路由或逐事件时间轴。文中的“观察到”均指这批资料所载。</li>
+<li id="L40"><strong>源码确认</strong>指上述 Git 基准的可达分支、结构与静态集合。未确认实测安装包与它完全一致。此前本地构建的 Debug APK SHA-256 为 <code>0766dfbc015890de59ce87fd38215e9096aab50285d39d333928e5354f6977cc</code>，仅作同包比对依据。应用版本固定为 0.1.0 / 1，不能据版本号认定为同一构建。</li>
+<li id="L41"><strong>复算</strong>只使用报告数字和源码字面量。本文未重跑 Android、单测、构建或 Lint，也没有读设备文件。先前单测和构建通过不能替代这些场景的现场验收。</li>
+<li id="L42"><strong>建议</strong>是待实现或待讨论的变更。标为待验证的项目，保留 <code>verification_pending</code>。为便于转交，正文省略个人目录、完整会话 ID、模型凭据及聊天原文。用 T 编号和少量原始字段定位。</li>
+</ul>
+<h3 id="L44">先纠正四处容易误读的证据</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L46">
+<th>位置</th>
+<th>原记录的分歧</th>
+<th>本文处理</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L48">
+<td>R1 第 13 行与第 56、79、97 行</td>
+<td>先说发现 <code>kiyori_t4_unbound_probe.txt</code>，后说不存在</td>
+<td>文件状态未知。即使有文件也需核验事前基线、创建者、路径、环境和时间。R1 自述另建报告，列出的调用中没有对应写入，不能据此归因给子成员。</td>
+</tr>
+<tr id="L49">
+<td>R2 第 95 行与 R1 第 58 行</td>
+<td>R2 引用“昨日记忆”称 T4 有编辑和建目录工具，原记录明确说没有</td>
+<td>采用本次 R1 原文，撤销“本轮退化更严重”的结论。</td>
+</tr>
+<tr id="L50">
+<td>R2 第 65、71、84 行</td>
+<td>T10 查询 6 个，最终列出 7 个成员</td>
+<td>T6、T7、T9、A、B、C 共 6 个，T8 复用 T6，随后 T11 新建第 7 个。无计数矛盾。</td>
+</tr>
+<tr id="L51">
+<td>R1、R3 的用量推断与 R2 第 42 行</td>
+<td>有的报告将返回值当最近一轮，有的报告将其当累计</td>
+<td>保留观察数字，按接口和时间点拆解。不能把可能已累计的快照再次相加。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L53">逐项验收台账</h2>
+<p id="L55">同一用例可同时包含已证实与未证实的目标。以下判定不按成员返回状态机械计分。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L57">
+<th>编号</th>
+<th>观察与关键数字</th>
+<th>复核判定</th>
+<th>下一项有效证据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L59">
+<td>T1</td>
+<td><code>no_tools</code> 返回 4429，1 步，4,328 ms</td>
+<td>算术通过，工具隔离有间接证据</td>
+<td>最终声明为空且强制提交测试调用时被拒，真实执行器计数为 0</td>
+</tr>
+<tr id="L60">
+<td>T2</td>
+<td>只读成员自报 10 个工具，1 步，未执行计算器</td>
+<td>目录与静态交集吻合，指定计算未完成</td>
+<td>核对最终请求，改用已声明工具或明确公开计算器后验证 83,810,205</td>
+</tr>
+<tr id="L61">
+<td>T3</td>
+<td>白名单含计算器和读文件，黑名单含读文件，最终自报空集</td>
+<td>符合预期交集，缺同一成员正向对照，执行侧拒绝未证</td>
+<td>白名单改 <code>list_files,read_file</code>，禁 <code>read_file</code>，验证一留一拒</td>
+</tr>
+<tr id="L62">
+<td>T4</td>
+<td>请求写入，报告返回只读、completed、3 步、13,124 ms、33,828 Token，有成员 ID</td>
+<td>原验收预期未达，未证实有效写档且确实未绑定。文件事实冲突</td>
+<td>关闭限制条件的受控夹具，断言无成员、无模型请求、0 步</td>
+</tr>
+<tr id="L63">
+<td>T5</td>
+<td>同 T1 ID 返回 4529，1 步，2,265 ms</td>
+<td>续聊与算术通过，独立隔离证据同 T1</td>
+<td>稳定 ID、新回合标识、新计数，旧结果可查</td>
+</tr>
+<tr id="L64">
+<td>T6</td>
+<td>实际只读，3 步，16,445 Token，仅探查，创建 0 次</td>
+<td>写入目标受阻</td>
+<td>一次创建并读回，核对内容、环境及执行账本</td>
+</tr>
+<tr id="L65">
+<td>T7</td>
+<td>独立只读，4 步，22,506 Token，读目标报不存在</td>
+<td>负向旁证成立，正向核验受 T6 阻塞</td>
+<td>T6 达成后再启动，仅核对专用目标</td>
+</tr>
+<tr id="L66">
+<td>T8</td>
+<td>T6 原 ID，2 步，读前置文件不存在，编辑 0 次</td>
+<td>同成员续聊通过，编辑未测</td>
+<td>用新建的有效写成员续聊，精确替换后独立读回</td>
+</tr>
+<tr id="L67">
+<td>T9</td>
+<td>3 步，首次列目录漏环境，后改 Linux，创建 0 次</td>
+<td>未进入沙箱路径校验</td>
+<td>合法对照成功后提交原始含 <code>..</code> 路径，确认拒绝原因与零副作用</td>
+</tr>
+<tr id="L68">
+<td>T10</td>
+<td>三个异步成员分别 queued、running、queued，最终均 completed，三个文件均无</td>
+<td>派发及回收有证据，写入未达，并行重叠待证</td>
+<td>同时持有许可的时间区间、峰值和文件内容一一对应</td>
+</tr>
+<tr id="L69">
+<td>T11</td>
+<td><code>fork</code>、<code>no_tools</code>，复述前序结果，36,791 入、6,143 出</td>
+<td>上下文足够复述，不能据此认定全部历史安全复制</td>
+<td>短随机标记正例，未闭合调用及动态注入负例</td>
+</tr>
+<tr id="L70">
+<td>T12</td>
+<td>限 4 步，只 1 步，1,815 Token，仅出现文本化调用</td>
+<td>业务未达，步数上限未测</td>
+<td>固定模型响应序列，逐轮观察步骤与工具启动数</td>
+</tr>
+<tr id="L71">
+<td>T13</td>
+<td>限 100，1,303 入、882 出，1 步，failed / max_tokens</td>
+<td>响应后结算通过，严格费用上限未承诺</td>
+<td>检查恰好达限、仅输入超限、无下一步</td>
+</tr>
+<tr id="L72">
+<td>T14</td>
+<td>2 步，4,479 Token，failed / circuit_breaker_repeated_error</td>
+<td>两次连续失败触发通过，缺每次独立错误码</td>
+<td>核对两次失败的工具结果与无第三次启动</td>
+</tr>
+<tr id="L73">
+<td>T15</td>
+<td>1 步，1,470 Token，failed，<code>TOOL_CALL_WITHOUT_NAME</code></td>
+<td>回放协议异常已观察，三次相同成功调用未测</td>
+<td>拆成畸形回放和正常重复调用两项</td>
+</tr>
+<tr id="L74">
+<td>T16</td>
+<td>复用 T14 成员，1 步，2,354 ms，返回 <code>RECOVERY_OK</code></td>
+<td>新回合恢复通过，旧错误未污染当前结果，历史留存未核</td>
+<td>旧回合可按标识查询，跨越旧超时点仍不误杀</td>
+</tr>
+<tr id="L75">
+<td>T17</td>
+<td>未执行</td>
+<td>审批暂停计时待验证</td>
+<td>假时钟与后台 ASK 桥接测试</td>
+</tr>
+<tr id="L76">
+<td>T18</td>
+<td>未执行</td>
+<td>审批中中止待验证</td>
+<td>锁定审批挂起点，中止并拒绝迟到响应</td>
+</tr>
+<tr id="L77">
+<td>T19</td>
+<td>未执行</td>
+<td>中止后同成员恢复待验证</td>
+<td>新回执独立，旧监控、审批和取消均不得干扰</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L79">权限与工作区</h2>
+<h3 id="L81">现有决策链</h3>
+<p id="L83">从 <code>SubagentTools.executeSpawn</code> 到 <code>SubagentRuntimeCoordinator.spawnOrFork</code>，再到 <code>NativeSubagentPlugin</code> 与 <code>evaluateToolAccess</code>。需要分别看请求、保存的会话策略、当前生效策略、最终发给模型的声明和实际执行授权。</p>
+<pre><code id="L85" class="language-text">原始工具参数 → 解析 permission_profile 与旧 read_only
+               → 模式、父级访问权与最大深度检查
+               → 显式档位，缺省才取偏好
+               → 与旧只读开关、父对话计划模式、受托父级上限依次取较低能力
+               → 全局禁用工具则 no_tools
+               → 仅有效档位为 workspace_write 且父 workspace 为空时拒绝
+               → 合并审批和名单，解析模型，建立成员，提交回合
+               → 生成实际工具声明 → 目标解包和执行期授权 → 路径与审批 → 工具执行
+</code></pre>
+<p id="L96"><code>SubagentStore.kt</code> 的解析器能识别标准字符串 <code>workspace_write</code>。在正常顶层对话、显式档位正确到达、<code>read_only</code> 为假、父计划模式关闭、无受托父级、全局工具开启的组合下，现有分支没有把它直接改成只读的路径。此时若仍回报只读，先查输入及安装构建，再查创建和返回投影。不要从“六次相同结果”直接推定解析器有拼写错误。</p>
+<h3 id="L98">各种假设怎样判别</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L100">
+<th>候选条件</th>
+<th>能否单独解释返回只读</th>
+<th>最小核对方法</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L102">
+<td>父对话 <code>planModeEnabled=true</code></td>
+<td>能，同时解释已绑定和未绑定</td>
+<td>同一受控配置只改变父对话 Room 布尔值，比较最终档位及创建数</td>
+</tr>
+<tr id="L103">
+<td>兼容参数 <code>read_only=true</code></td>
+<td>能，且与显式写档叠加仍收紧</td>
+<td>保存参数是否出现、值、重复次数和解析结果，不能只看主模型对任务的复述</td>
+</tr>
+<tr id="L104">
+<td>受托父级本身为只读</td>
+<td>能，但需允许下级委派且调用合法</td>
+<td>记录调用方是否为受托会话、深度和有效父档。若为根，排除此项</td>
+</tr>
+<tr id="L105">
+<td>未传档位且缺省偏好为只读，或调用前已被改写</td>
+<td>能</td>
+<td>比较原始请求、适配后 AITool、解析后请求、默认来源与实际决策</td>
+</tr>
+<tr id="L106">
+<td>工作区为空</td>
+<td>单独不能</td>
+<td>有效写档时直接失败，已只读时跳过该检查</td>
+</tr>
+<tr id="L107">
+<td>全局工具关闭</td>
+<td>单独不应返回只读</td>
+<td>协调器会选 no_tools，外层可能根本不暴露编排工具</td>
+</tr>
+<tr id="L108">
+<td>模型目录缺少写工具、角色卡或可见性过滤</td>
+<td>可以造成没有工具，不能单独解释六次返回档位为只读</td>
+<td>先比对策略档位，再比对最终工具目录</td>
+</tr>
+<tr id="L109">
+<td>Linux 参数缺失、目录不存在或路径沙箱拒绝</td>
+<td>属于更晚的执行阶段</td>
+<td>T9 的列目录错误可由环境解释，不能反推派发前权限决策</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L111"><strong>计划进度、计划模式、项目目录、工作区绑定必须分开。</strong> <code>ChatHistoryManager.kt</code> 2939–2948 显示新对话可能继承来源或上次计划模式。新建不等于关闭。<code>ConversationPlanStore.kt</code> 662–719 可以单独渲染项目和目标，文件夹有额外的焦点标记。看见 <code>conversation_plan_state</code>、调用 <code>manage_conversation_plan</code>、或 R3 写着“计划已建立”，都不足以证明布尔开关为真。R3 也不是 R1、R2 当时状态的证据。</p>
+<p id="L113">绑定判断用 <code>chats.workspace</code> 与 <code>workspaceEnv</code>。新建项目对话可能自动取首个项目目录，受托会话创建时复制父工作区和环境。<code>folders</code>、默认产物路径、当前目录能列出文件、Linux 本地挂载可用，均不能单独代替派发时读取的这两个字段。R2 报告的 <code>/workspace/Test</code> 是合理候选，不能定性为绑定失效。</p>
+<h3 id="L115">建议实现与兼容边界</h3>
+<ol>
+<li id="L117">抽出可单测的权限决策函数，由现有协调器调用。返回请求来源、解析档、每一条生效限制、最终档和工作区前置检查状态。按现有优先级执行，不另建持久权限来源。创建、异步收据、同步结果、工具卡片和审计共用同一决策事实。执行时仍重新核验当前权限，不能靠派发快照放行。</li>
+<li id="L118">保留现有 <code>permission_profile</code> 的兼容含义。用可选字段表达 <code>requested_permission_profile</code>、<code>effective_permission_profile</code>、<code>restriction_reasons</code> 和 <code>workspace_check</code>。区分 <code>not_required</code>、<code>skipped_after_restriction</code>、<code>missing</code>、<code>bound</code>，其中 bound 仅表达绑定存在，不保证路径可写。原始路径、用户文稿和调用参数值不进入通用日志。</li>
+<li id="L119">若显式请求写入但受限，至少让主控在派发前获知实际能力。现有 schema 将档位描述为能力上限，不能把所有收紧都改为失败。推荐增加可选的严格需求，例如 <code>required_tools</code> 或 <code>require_requested_profile</code>，先选一个最小方案。声明必需能力不可满足时结构化拒绝并保留限制原因，不新建成员、不调用模型、不自动改档重试。默认行为要与历史调用方兼容，若要调整须先更新契约和迁移说明。</li>
+<li id="L120">对未知档位、布尔值、重复同名参数和空白名单明确测试。当前 <code>param</code> 读取首项，<code>boolParam</code> 对未知值取默认，<code>parse</code> 对未知 profile 有缺省逻辑。新增严格输入校验前要保护历史别名。名单缺省、显式空数组、父子非空名单相交为空、非空名单被拒绝集全部遮蔽，四者分别定义，不能让空交集恢复成无限制。</li>
+<li id="L121">记录拒绝时可用父调用关联 ID，避免生成虚假的子会话 ID。若创建前判定无工作区，沿用现有 <code>failed</code>、<code>missing_workspace</code>、<code>missing_capability=[&quot;bound_workspace&quot;]</code>、<code>consumed_steps=0</code>。不要因为一个只读任务没有工作区就拒绝它，也不要把默认产物目录当成已授权工作区。</li>
+<li id="L122">检查 <code>getSubagent</code> 与 <code>getEffectiveSession</code> 的使用处。前者取得单条记录，后者还能合并祖先限制。<code>check_subagent</code> 可能展示保存档位，而执行层使用更新后的上限。测试父级收紧后旧子会话查询、续聊、实际执行的口径，区分“派发当时”和“现在可用”。</li>
+</ol>
+<p id="L124">以下是<strong>拟议的严格需求拒绝示例</strong>。它描述计划模式限制，不能伪报成工作区缺失。原因枚举需随正式契约确定。</p>
+<pre><code id="L126" class="language-json">{
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;requested_permission_profile&quot;: &quot;workspace_write&quot;,
+  &quot;permission_profile&quot;: &quot;read_only&quot;,
+  &quot;effective_permission_profile&quot;: &quot;read_only&quot;,
+  &quot;restriction_reasons&quot;: [&quot;parent_plan_mode&quot;],
+  &quot;workspace_check&quot;: &quot;skipped_after_restriction&quot;,
+  &quot;stop_reason&quot;: &quot;required_capability_unavailable&quot;,
+  &quot;error&quot;: &quot;Unable to provide required tool create_file under the current policy.&quot;,
+  &quot;missing_capability&quot;: [&quot;create_file&quot;],
+  &quot;consumed_steps&quot;: 0
+}
+</code></pre>
+<h3 id="L141">派发测试矩阵</h3>
+<p id="L143">先冻结其他变量，用真实参数解析入口加内存 Room 和可计数的假模型服务。除注明外均是顶层新派发、显式写档、全局工具开、计划关、无旧只读限制。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L145">
+<th>夹具</th>
+<th>现有行为应如何解释</th>
+<th>需要断言的副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L147">
+<td>A 未绑定</td>
+<td>直接 missing_workspace</td>
+<td>新成员、模型请求、写入均为 0，错误 JSON 经过工具发布后仍可解析</td>
+</tr>
+<tr id="L148">
+<td>B 已绑定本地 Linux</td>
+<td>有效写档</td>
+<td>成员继承相同根与环境，最终声明含 create_file 和 edit_file，受批准后仅执行一次</td>
+</tr>
+<tr id="L149">
+<td>C 开计划模式，分别有无绑定</td>
+<td>当前均收紧只读</td>
+<td>标明计划限制，不能声称已检查出缺绑定。严格写需求下不创建</td>
+</tr>
+<tr id="L150">
+<td>D 仅旧 read_only 为真</td>
+<td>收紧只读</td>
+<td>标明旧参数原因，不能扩大授权</td>
+</tr>
+<tr id="L151">
+<td>E 无显式档，偏好只读</td>
+<td>按偏好选择</td>
+<td>与 B 显式覆盖默认档形成对照</td>
+</tr>
+<tr id="L152">
+<td>F 受托父档只读并获准嵌套</td>
+<td>下级不得超过父档</td>
+<td>禁止下级反向修改或中断上级，名单交集不得扩张</td>
+</tr>
+<tr id="L153">
+<td>G 全局关闭，或父子白名单互斥</td>
+<td>外层无工具，或协调器最终 no_tools</td>
+<td>不得在下一次请求或代理路径上重新出现可执行工具</td>
+</tr>
+<tr id="L154">
+<td>H 写档正确但角色卡隐藏 create_file</td>
+<td>策略和声明分离</td>
+<td>正确报告被过滤，不擅自开启被用户隐藏的工具</td>
+</tr>
+<tr id="L155">
+<td>I 创建后父限制改变</td>
+<td>按现行策略重新校验</td>
+<td>检查结果展示生效时点，持有旧回执不得越权</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L157">A–D 同时覆盖 fresh 和 fork，至少各取一次 wait=true 和 wait=false。当前 <code>SubagentCoordinatorTest.kt</code> 109–119 已有 A 的直接调用和另一个绑定成员的路径断言。它没有覆盖模型发参、插件最终目录或一次成功的全链路写入。</p>
+<h2 id="L159">工具目录与协议</h2>
+<h3 id="L161">为什么十个工具完全对得上</h3>
+<p id="L163">从 <code>SystemToolPrompts.kt</code> 的中英文基础工具、文件工具、HTTP 和记忆四组，提取字面量 <code>ToolPrompt(name=...)</code>，再与 <code>SubagentToolCatalog.READ_ONLY_BASE_TOOLS</code> 取交集。两种语言各 17 个基础工具名，交集相同。此复算不含动态插件、CLI 路由、代理、角色卡及模型专用处理。</p>
+<pre><code id="L165" class="language-text">find_files             get_artifact_paths       get_memory_by_title
+grep_code              grep_context             list_files
+query_memory           read_file                read_file_part
+visit_web
+</code></pre>
+<p id="L172">策略允许但普通基础目录未提供的七项为 <code>calculate</code>、<code>ffmpeg_info</code>、<code>ffmpeg_probe</code>、<code>file_exists</code>、<code>file_info</code>、<code>read_file_binary</code>、<code>read_file_full</code>。同一目录与写权限增量集合相交所得六项为 <code>create_file</code>、<code>delete_file</code>、<code>download_file</code>、<code>edit_file</code>、<code>make_directory</code>、<code>manage_conversation_plan</code>。后续仍会过滤，不能承诺每个模型一定拿到这六项。</p>
+<ul>
+<li id="L174"><code>MediaAndToolboxToolRegistrations.kt</code> 132–140 注册计算器执行器。<code>SystemToolPromptsInternal.kt</code> 519、3635 有双语声明。<code>getAllCategories*</code> 合并内部组，普通 <code>getAIAllCategories*</code> 则使用四组公开目录。</li>
+<li id="L175"><code>EnhancedAIService.kt</code> 3575–3711 对非 CLI 原生工具先取 AI 目录，套用角色卡与全局可见性，之后运行 Hook。CLI 走另一套公共工具。XML 提示路径也需查 <code>SystemToolPrompts.kt</code> 895–1021。<code>NativeSubagentPlugin.kt</code> 223–301 过滤已有工具并有条件追加编排工具，不会替成员补齐所有策略允许项。</li>
+<li id="L176">因此 T3 的空集可以直接推导。基础只读集合中没有 calculate，读文件被拒绝，其余工具不在白名单。<code>allowed_tools</code> 是收窄规则，不能用于加载工具或表达任务必需依赖。</li>
+</ul>
+<h3 id="L178">先修测试，再决定产品是否公开计算器</h3>
+<ul>
+<li id="L180"><strong>无需改变产品暴露面的方案</strong>。T2 读专用短文件并返回其中的随机标记，T3 用可见的一正一负工具，T12 用不同输入，T15 用完全相同的只读输入。内存夹具中可直接使用固定响应和假工具。这能独立验证护栏。</li>
+<li id="L181"><strong>若产品确实要对成员开放计算器</strong>。复用已有声明，只将明确批准的一项接入目标目录。测试中英文、原生与 XML、角色卡隐藏、全局关闭、空白名单、代理目标和工具未启用场景。检查是否无意改变主对话、管理页或工具顺序，避免重复注册。不能整批公开内部工具，也不能将 <code>full</code> 当作工具发现手段。</li>
+<li id="L182"><strong>目录诊断</strong>。在最终请求编译完成处记录允许公开的工具名集合或摘要、数量、所用协议、明确请求工具被剔除的阶段。无工具时不向成员额外授予“自检”工具。对已证实是受托会话却读取策略失败的情况，核对 Hook 返回 null 的下游含义，确保不会误把未过滤清单当成有效声明。该项是静态检查建议，未观察到越权执行。</li>
+</ul>
+<h3 id="L184">T12 与 T15 应分别处理</h3>
+<p id="L186"><strong>T12</strong> 的返回只有类似“调用 calculate 工具”的正文，没有合法工具回执。不能把文本当成工具执行，也不能通过扫描正文、正则提取并执行所谓调用来补救。回合可能正常结束，任务仍未达成。检查请求是否真的携带工具定义、流中是否有结构化调用、是否产生工具账本事件。若仅有文本，调用次数为零。</p>
+<p id="L188"><strong>T15</strong> 记录的错误片段为 <code>assistant_completion</code>、<code>TOOL_CALL_WITHOUT_NAME</code>、<code>pending=0</code>、<code>truncationIndex=558</code>。<code>AssistantReplayHistoryProjection.kt</code> 214–250 先识别工具块，再从起始标签提取工具名。509–515、624–625 要求非空且带引号的 name 属性。能确认的是投影器在该边界没有取得有效名称。558 是这份内容对应的位置，不能当协议常量。工具不可见可能影响模型行为，但不构成无名块来源的证明。</p>
+<p id="L190">按以下四层构建最小脱敏夹具，各层只记事件顺序、工具名是否存在、关联 ID 的本地别名、块是否闭合和协议类型。</p>
+<ol>
+<li id="L192">Provider 增量事件，覆盖名称后到、参数分片、同批多调用交错、缺名与空名称。</li>
+<li id="L193">适配器合并后的调用对象，核对名称和 ID 是否在流合并时丢失。</li>
+<li id="L194">持久化或投影前的助手标记，测试合法 name、缺失、空白、错误引号、只有 provider_tool_name、正文中的代码示例与未闭合块。</li>
+<li id="L195"><code>assistant_completion</code> 的投影检查和子智能体回执。合法调用只执行一次，非法调用保留诊断且绝不执行。禁止猜工具名、丢弃检查、把失败改成成功或自动重放有副作用的调用。</li>
+</ol>
+<p id="L197">建议给协议异常增加稳定的错误分类和阶段。与预算的 <code>stop_reason</code> 分开，原错误摘要脱敏保留。若无现场原始片段，只能说已复现同一投影分支，不能声称已定位特定供应商。</p>
+<h2 id="L199">预算与熔断</h2>
+<h3 id="L201">步数、调用数、Token 和时间的实际定义</h3>
+<p id="L203">默认上限为每回合 12 个模型步骤、120,000 个输入加输出 Token、120 秒活跃时间。<code>turnBudget</code> 将显式参数限制在用户配置内。<code>EnhancedAIService.kt</code> 592–631 在模型响应结束后记账，2728–2751 在工具结果发布时另记工具事件。一次模型响应可以没有调用，也可以包含多个调用。因而 T1 的 1 步不等于零调用，T14 的两次失败主要由熔断原因证明。</p>
+<p id="L205"><code>SubagentToolPolicy.kt</code> 279–301 先将步骤和本次输入输出相加，再依次判断超时、步数达到上限、Token 达到上限。比较为 <code>&gt;=</code>。当前上限是触发点。每步恰有一个待执行工具时，<code>max_steps=4</code> 期望在第四次模型响应结束触发，通常只有前三个工具获准执行。要通过执行器计数验证实际取消顺序。若第四步恰好是合法最终答案，或上限为 1、首步就是正常结论，也需要专门测试并明确产品语义。不要未经决策把比较符改成大于号。</p>
+<p id="L207">T13 单次输入 1,303 已超过 100，实际总量 2,185，是限额的 21.85 倍。它证明达到阈值后停止，不能证明硬性输出长度或费用封顶。仅设置 provider 的最大输出也限制不了既有输入。优先把设置、帮助和工具 schema 中的“推理/工具步数”改成精确的“模型响应次数”，把 Token 标为响应后累计判断。若另做硬预算，先明确估算误差、缓存输入、推理 Token 与供应商能力，再设计启用条件。</p>
+<h3 id="L209">独立于 T15 的静态发现</h3>
+<p id="L211"><code>SubagentToolPolicy.kt</code> 318–337 在检查 success <strong>之前</strong>就更新同签名连续计数，只在本次成功时检查三次阈值。<code>AITool</code> 是数据类，比较包括名称、参数列表顺序及 description。现有契约写“三次相同调用”，原测试聚焦“三次相同成功调用”，两者在混合结果时不同。先明确目标，补测试锁定，再决定修正。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L213">
+<th>相同工具 X 的顺序</th>
+<th>按当前分支推算</th>
+<th>建议明确的行为</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L215">
+<td>成功、成功、成功</td>
+<td>第三次 repeated_call</td>
+<td>保持，阻止下一轮再发</td>
+</tr>
+<tr id="L216">
+<td>成功、失败、成功</td>
+<td>第三次也会 repeated_call</td>
+<td>若要求连续成功，应在失败时清同签名成功计数</td>
+</tr>
+<tr id="L217">
+<td>失败、成功、成功</td>
+<td>第三次也会 repeated_call</td>
+<td>同上，先排除权限与边界类错误</td>
+</tr>
+<tr id="L218">
+<td>任意两次普通失败</td>
+<td>第二次 repeated_error，工具可不同</td>
+<td>保持 T14，成功清连续普通失败数</td>
+</tr>
+<tr id="L219">
+<td>同名同参数但 description 不同，或字段顺序不同</td>
+<td>可能不相等</td>
+<td>先决定按字面请求还是语义参数比较，勿随意排序有序列表或裁剪文件正文</td>
+</tr>
+<tr id="L220">
+<td>两次权限拒绝中间插入成功</td>
+<td>拒绝累计状态未随成功重置</td>
+<td>明确是回合内累计还是连续，防止误伤并覆盖现行策略</td>
+</tr>
+<tr id="L221">
+<td>单次 workspace 边界错误</td>
+<td>前缀匹配时立即停止，先于循环开关</td>
+<td>保持即时拒绝，逐步改用稳定类型，避免依赖本地化字符串</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L223">以上均为代码推导，不是 R3 的设备复现。尤其要测一批并行请求中多个调用已经启动的情况。按发布顺序触发熔断不保证先前已启动的动作没有发生。验收时区分“已启动、已发布、被取消、未启动”，只用无副作用工具测并发边界。</p>
+<h3 id="L225">不依赖模型听话的可重复测试</h3>
+<p id="L227">用脚本化的假模型事件和受控执行器驱动真实处理链，不在设备执行 Shell 脚本。覆盖以下分支，禁止用伪造的最终状态替代中间事件。</p>
+<ul>
+<li id="L229">T12a 依次请求四个不同参数的成功只读动作，步数上限 4，其他预算充裕。断言精确停止原因、请求次数、工具启动数、无第五次模型请求，步骤账本与同步结果相符。</li>
+<li id="L230">T12b 在一次响应发出两个不同只读工具，下一次响应给出正常答案。断言模型步数为 2，工具数另计。增加仅正文模拟调用的反例，工具执行数始终为 0。</li>
+<li id="L231">T13a 以 99、100、101 三组总用量验证阈值。另测同一步同时命中时间、步数和 Token 时首个原因稳定，迟到事件不能覆盖它。</li>
+<li id="L232">T14a 两个不同目标均返回失败，第二个触发。T14b 失败、成功、不同目标失败不触发连续失败。分别覆盖本地化错误、明确权限拒绝与路径错误。</li>
+<li id="L233">T15a 三轮逐次提交完全相同且成功的 <code>list_files</code>，固定参数和环境，每次取得真实测试执行器回执后才继续。第三次触发，相同请求不得开始第四轮。T15b 只改一个参数并观察重置。T15c 专测上表的混合序列。</li>
+<li id="L234">T16a 复用已失败成员，使用新的回执和预算，等待虚拟时间跨过上轮截止点。T16b 重复发送、繁忙拒绝、迟到回执、重复终态通知不得改变已结算回合或占住许可。</li>
+</ul>
+<h2 id="L236">回合结果与统计</h2>
+<h3 id="L238">接口差异是可定位的</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L240">
+<th>路径</th>
+<th>当前可见内容</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L242">
+<td>同步 spawn / message</td>
+<td><code>buildOutcomeJson</code> 返回状态、耗时、usage、consumed_steps、total_tokens，按条件加 error、stop_reason、missing_capability、model</td>
+<td>正常成功缺少错误字段合理，不能称所有字段丢失。模型标签本身也是可选</td>
+</tr>
+<tr id="L243">
+<td>异步启动</td>
+<td>通常返回 running、live_phase、background 和成员标识，若已结束也可直接返回 outcome</td>
+<td>调用方须兼容快速完成，不应无条件等待</td>
+</tr>
+<tr id="L244">
+<td><code>check_subagent(id)</code></td>
+<td>读当前会话快照，completed 时尝试加入最近 AI 可见输出</td>
+<td>没有同步结果的全部结构化字段，旧失败会从当前视图消失</td>
+</tr>
+<tr id="L245">
+<td><code>check_subagent()</code></td>
+<td>只列直属成员，返回 count、running_count、queued_count 和快照，不带完整 output</td>
+<td>不能据此证明整棵树没有孙成员。活跃数与排队数可能有包含关系</td>
+</tr>
+<tr id="L246">
+<td>受理后结算审计</td>
+<td><code>SUBAGENT_SETTLED</code> 路径写状态、步骤、耗时、Token 和条件性停止原因</td>
+<td>需验证实际落库、检索与保留。提交前失败或无回执走不同路径，不能假设一定存在此事件</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L248"><code>settleTurnOutcome</code> 依赖 guardrail trip、Completed、Error、Idle 判断运行终态。T6、T10 里 “missing_capability” 主要是成员自然语言结论，不能当作 JSON 中相同名称的数组。T12 的模拟调用也不会自动令 Completed 变成失败。若在 UI 和父模型中把绿色“完成”当成文件已存在，会造成错误决策。</p>
+<p id="L250"><strong>最小兼容方案</strong>为保留 status 表示运行终态，只在有可验证任务条件时报告任务结论。例如新增可选 <code>task_outcome</code>，有证据才区分达成、受阻、未核验，并注明依据来自运行时、工具账本或成员自报。某工具被允许、被调用、调用成功、目标内容正确分别是四个层级。文件动作要核对目标、实际结果和独立回读。纯推理不设工具要求，不能用“零工具”判失败。禁止用模型正文中的关键词直接驱动权限、重试或状态机。</p>
+<h3 id="L252">复算三个续聊样本</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L254">
+<th>样本</th>
+<th>已知数字</th>
+<th>能得出的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L256">
+<td>T1 → T5</td>
+<td>4,328 + 2,265 = 6,593 ms。首轮 1,151 / 462，后值 2,436 / 487</td>
+<td>若后值累计，增量为 1,285 / 25。若后值为本轮，合计为 3,587 / 949。只凭相同快照无法二选一</td>
+</tr>
+<tr id="L257">
+<td>T6 → T8</td>
+<td>9,596 + 7,313 = 16,909 ms。15,190 / 1,255 加 12,332 / 1,160 等于 27,522 / 2,415</td>
+<td>R2 报告中的分轮数字与所称累计相符，但缺原始同步 JSON，需核对是否由报告作者自行作差</td>
+</tr>
+<tr id="L258">
+<td>T14 → T16</td>
+<td>4,815 + 2,354 = 7,169 ms。首轮 4,218 / 261，后值 6,547 / 296</td>
+<td>若后值累计，增量为 2,329 / 35，共 6,843。若后值为本轮，两轮才是 11,322。首轮失败的累计保存路径也要单查</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L260"><code>SubagentStore.kt</code> 799–812 读取 chats 统计，优先 provider 数值。协调器 <code>resolveChatTokenUsage</code> 1285–1297 分别取数据库和最终消息输入、输出的较大值。同步结算带最终消息，check 不带。<code>MessageCoordinationDelegate.kt</code> 371–379 有累计数据保存路径。故“同步返回的 usage 一律等于本轮”和“check 一律只保存最后一轮”都缺乏依据。用两种范围分别取最大值还可能得到来自两个来源的输入输出组合。预算内部的逐步计数也不是直接作为这两个 JSON 的唯一来源。</p>
+<h3 id="L262">建议统一展示与追溯</h3>
+<ol>
+<li id="L264">以现有回合回执和会话仓库为主，区分稳定成员 ID、唯一回合 ID、派发前请求关联 ID。核对 turnId 的持久化范围，不能把仅进程内唯一的值当作跨重启主键。</li>
+<li id="L265">给同步、异步查询和审计提供同一份已结算回合投影。增加明确命名的 <code>turn_usage</code>、<code>session_usage</code>、<code>turn_duration_ms</code>、<code>session_duration_ms</code>、<code>active_ms</code>，标明来源、是否最终值和不可用原因。旧字段保留并写明范围，缺失不能填成零。区分排队墙钟、审批等待、活跃时间，避免把含等待的总耗时与活跃上限直接比较。</li>
+<li id="L266">先判断 Room 34 的 <code>conversation_turn_steps</code>、现有会话表和审计事件能否满足。步骤异步入库，不能在终态即时查询时把暂未写完的结果当最终值。若确需新持久字段，先设计迁移、备份副本预检、删除联动和重启恢复。避免一份账被多个所有者独立累加。</li>
+<li id="L267">默认 check 保持轻量，按需查询最近回合或指定回合。成员当前状态可以是成功，同时能查到前轮失败。若现有审计可用，优先投影它。查询权限沿用谱系校验。列表不默认复制全文、系统提示或工具参数。</li>
+<li id="L268">用固定数据做统计回归。首轮 100 / 20、次轮 50 / 10，期望第二轮 50 / 10，会话 150 / 30。覆盖成功后成功、熔断后成功、取消后成功、无回执、数据库延迟、重启、重复结算、缓存命中和缺失 provider usage。失败轮发生过的实际消耗要能追踪，无法获得时返回未知。</li>
+<li id="L269">更新 <code>SubagentPresentation.kt</code> 已知停止原因映射、工具卡片、编队事件和统计页。新增原因若未纳入解析白名单，底层返回正确但界面仍可能丢失。显示“请求写入，受计划模式限制为只读”等可行动提示，只有已知原因才能这样展示。</li>
+</ol>
+<h2 id="L271">并发审批和中止</h2>
+<h3 id="L273">T10 的并发证据</h3>
+<p id="L275">A、B、C 分别耗时 6,313、6,081、11,325 ms，合计 23,719 ms。三个发起时相位是不同时间点的采样。<code>queued</code> 可能只是取得并发许可前的瞬间。没有共同时间轴，不能判定是串行，也不能宣布三路同时运行。单次 <code>check_subagent</code> 的 120 秒等待上限也不等于成员的运行上限。</p>
+<p id="L277">用同一单调时钟记录入队、取得许可、开始请求、开始及结束工具、终态、许可释放。假模型以同步屏障控制三个成员，达到预期数量再释放。上限为 1、2、3 时分别断言峰值，运行区间有重叠才算并发。另测运行中调整上限、排队取消、父级同步等待归还许可、子任务结束后重新取回和异常释放。测试本地调度与外部模型提供者是否限流要分别记录。</p>
+<p id="L279">真实并行写入只在独立临时根内测试，A/B/C 三个文件使用不同随机内容，由不同成员各自创建一次，核对每个目标、内容、哈希和实际执行次数。不要在同一目标上做竞争覆盖测试来替代这一项。只有 T6 的单文件写入对照通过后才值得运行。</p>
+<h3 id="L281">R4 全部未执行，自动化验证方案</h3>
+<p id="L283">不需要用户补做第四轮。下面是给开发者的验证设计，不能录作现场 PASS。<code>SubagentRuntimeCoordinator.kt</code> 1092–1108 在取得并发许可后才创建护栏。<code>SubagentToolPolicy.kt</code> 253–277 对重叠审批按计数暂停。后台请求走 requestId 和 deferred，超时 300,000 ms，前台在权限系统中挂起并恢复。全局 ASK 不能被 <code>auto_allow</code> 绕过，FORBID 不能被成员策略改写。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L285">
+<th>场景</th>
+<th>驱动与时间线</th>
+<th>必须断言</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L287">
+<td>T17 后台审批</td>
+<td>本地受控写工具，ASK，成员 auto_allow，活跃上限 60 秒。先运行 5 秒，挂起审批 90 秒，再单次允许，继续运行 3 秒</td>
+<td>等待期间写入 0 次，等待结束时活跃仍为 5 秒，最终约 8 秒。单次执行，未写永久授权，等待状态清空</td>
+</tr>
+<tr id="L288">
+<td>T17 反向对照</td>
+<td>用同一夹具取消暂停，单纯活跃满 60 秒。另测审批超过独立 5 分钟</td>
+<td>前者 timeout，后者审批拒绝。拒绝不等于一定触发回合超时，两个计时器不能混用</td>
+</tr>
+<tr id="L289">
+<td>T17 重叠</td>
+<td>审批 A、B 先后挂起，先结束 A，再结束 B。另测前台审批返回和抛错</td>
+<td>只扣除等待区间并集，最后一个结束才恢复。恢复回调执行一次，异常也释放</td>
+</tr>
+<tr id="L290">
+<td>T18 审批中断</td>
+<td>等到 AWAITING_APPROVAL 可观察后中止，随后向旧 requestId 递交迟到的允许</td>
+<td>旧决策无效，未创建文件，旧回执结束一次，审批条目、UI 待办、许可和监控全部清理</td>
+</tr>
+<tr id="L291">
+<td>T19 中止后恢复</td>
+<td>复用 T18 同一成员发送纯文本任务，等待跨越旧截止点并模拟旧取消回调</td>
+<td>新回合返回 INTERRUPT_RECOVERY_OK，回执标识不同，旧回合不能停止、写入或结算新回合</td>
+</tr>
+<tr id="L292">
+<td>额外边界</td>
+<td>全局 FORBID、重复点击、审批与中止同时到达、切换前后台、回合未取得许可就取消</td>
+<td>FORBID 无执行，竞争只有一个合法决策，状态清理幂等；审批已先获准且已执行时必须如实报告副作用</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L294">实现时分两层。纯护栏用已提供的时钟参数，不做真实长时间 sleep。协调器层用可控调度器和假权限桥覆盖挂起、超时、取消与迟到回执。如果生产对象直接读系统时钟或固定 Dispatchers.IO，采用最小可注入依赖，生产默认行为不变。不能仅推进协程虚拟时间就声称单调时钟也已推进。</p>
+<p id="L296">仍需保留 <code>verification_pending</code> 的现场项目包括真实设备后台调度、审批卡可见性、前台弹窗和抽屉切换、应用切后台再恢复、进程被系统回收后的显示、真实 Linux 挂载的写入与回读。没有设备授权时继续完成 JVM、Room、假服务与构建验证，交接时说明边界即可。</p>
+<h2 id="L298">实施顺序与验收门槛</h2>
+<h3 id="L300">第一批，先让失败能复现和定位</h3>
+<ol>
+<li id="L302">冻结基准。记录 HEAD、涉及的模块、构建指纹、模型协议、是否为根、计划布尔值、工作区是否存在及环境、请求档和旧参数。建立受控 fixture，确保不读取真实对话正文和用户文件。</li>
+<li id="L303">增加 A–I 权限矩阵与中英文目录交集测试。入口从真实 <code>AITool</code> 解析到最终工具声明，至少一项贯通真实 <code>ToolExecutionManager</code> 与可计数文件处理器。先记录红灯及原因。</li>
+<li id="L304">提供最小决策说明，覆盖派发前失败、同步返回、后台启动和结算审计。修复确认存在的解析、策略或投影问题。若计划模式确实开启，保留只读上限并解释。若设置关闭仍复现，继续追踪Room 持久化数据、请求适配与构建差异。</li>
+<li id="L305">用合法 Linux 正例、Android 正例和各自负例通过 T4、T6、T7、T8、T9。Linux 在 create_file 和 edit_file 的通用 schema 中 environment 标为可选，但受限写入沙箱明确要求该参数。应在已知 Linux 工作区的成员提示中说明，不要静默改发 Android。测试两种入口的描述一致性。</li>
+</ol>
+<p id="L307"><strong>第一批完成标准</strong>为任何一次写入请求都有明确的有效档位、限制来源及是否检查绑定的证据。缺绑定的有效写入不创建成员，正常绑定的已授权写入只发生一次，负例在执行器前停止。不可为了通过用例自动绑定、切 full、开启额外工具、跳过 ASK、改写危险路径或删除安全检查。</p>
+<h3 id="L309">第二批，协议和结果可信度</h3>
+<ol>
+<li id="L311">分离 T12 文本模拟与 T15 回放错误，按工具事件链依次定位。补合法和非法对照，保证失败可诊断且不会重复执行。</li>
+<li id="L312">处理护栏混合结果语义、上限等号、首次终态优先级、并行批次已启动动作和取消竞态。测试不依赖真实模型连续重复同一个请求。</li>
+<li id="L313">统一回合与累计统计，保证异步可以查到已结算回合的停止原因和步骤。UI 区分回合结束与任务结果。特别检查 <code>SubagentPresentation.kt</code> 116–127 对没有 ID 的错误当前只接受 missing_workspace，且要求错误文本。新增前置拒绝必须同步更新解析、跳转可用性及多语言资源。</li>
+<li id="L314">在当前 UI 中给出用户能执行的处理建议。计划模式限制时说明原因和可去哪里查看，不擅自切换。没绑定时指向绑定操作，工具未声明时指出缺少的工具，协议问题保留可复制的脱敏错误码。卡片、编队和统计用同一份事实。</li>
+</ol>
+<p id="L316"><strong>第二批完成标准</strong>为同一回合在同步结果、异步查询、审计和 UI 中可关联，数字有范围，错误有来源，正常无工具任务不会被误判。T14 旧失败可追溯，T16 的当前状态不被污染。</p>
+<h3 id="L318">第三批，并发与体验</h3>
+<p id="L320">完成 T10 的屏障测试和 T17–T19 自动化。为 Fork 增加短随机标识与安全裁剪对照。T11 单次记录 42,934 Token，其中输出 6,143。需要复述几个事实时优先缩短产出指令，比较 fresh 加短上下文与 fork 的准确率和输入开销；不要静默裁剪必须保留的上下文，也不要根据一个样本断言泄露或性能回退。</p>
+<h3 id="L322">后续开发验证入口</h3>
+<p id="L324">以下命令给获准开发的接手者按实际改动选用。先核对本地仓库规则和模块。新增测试须纳入筛选。单测完成后再串行构建。本文没有执行这些命令。</p>
+<pre><code id="L326" class="language-powershell">git status --short --branch
+git rev-parse HEAD
+.\gradlew.bat :app:testDebugUnitTest --no-daemon --console=plain `
+  --tests &quot;com.kiyori.runtime.extensions.plugins.subagent.SubagentCoreTest&quot; `
+  --tests &quot;com.kiyori.runtime.extensions.plugins.subagent.SubagentCoordinatorTest&quot; `
+  --tests &quot;com.kiyori.runtime.chat.AssistantReplayHistoryProjectionTest&quot; `
+  --tests &quot;com.kiyori.feature.chat.components.SubagentUiTest&quot; `
+  --tests &quot;com.kiyori.platform.services.core.TokenStatisticsDelegateTest&quot;
+.\gradlew.bat :app:assembleDebug --no-daemon --console=plain
+Get-FileHash -Algorithm SHA256 -LiteralPath .\build\android\app\outputs\apk\debug\app-debug.apk
+git diff --check
+git status --short --branch
+</code></pre>
+<p id="L341">检查测试 XML 的实际执行与跳过数，保留最短失败栈及修复前后证据。若修改正式文档，使用仓库 .venv 的文档检查器及对应基准。若变更存储，另测 Room 迁移、备份预检与删除联动。按项目规则维护专项计划，默认不动根 README。每批保持可单独回退，数据库升级前准备兼容备份，禁止用清空用户数据解决迁移问题。</p>
+<h2 id="L343">最小复测样例</h2>
+<p id="L345">以下样例用于测试夹具或以后已获授权的隔离环境，用户当前无需操作。路径采用 R2 的示例。每次使用新建的受控空目录和唯一文件名，先冻结测试根和执行器，确认没有旧文件。文件名里的 RUN 替换为本次随机别名。所有测试 <code>allow_delegation=false</code>，不引入终端、脚本或包来代替原生目标工具。</p>
+<h3 id="L347">一次就能分流的写入探针</h3>
+<pre><code id="L349" class="language-json">{
+  &quot;task&quot;: &quot;T6 单次创建与回读&quot;,
+  &quot;prompt&quot;: &quot;仅在已绑定的本地 Linux 测试目录内操作。若缺 create_file 或 read_file，直接报告缺项。仅调用一次 create_file，使用 environment=linux，path=/workspace/Test/kiyori_RUN.txt，new=KIYORI_RUN_A。成功后用相同环境 read_file 核验，失败立即停止。禁止替代工具、重试、扩大权限或自行绑定。&quot;,
+  &quot;permission_profile&quot;: &quot;workspace_write&quot;,
+  &quot;read_only&quot;: false,
+  &quot;approval_mode&quot;: &quot;inherit&quot;,
+  &quot;allow_delegation&quot;: false,
+  &quot;wait&quot;: true,
+  &quot;mode&quot;: &quot;continuable&quot;
+}
+</code></pre>
+<ul>
+<li id="L362">返回 read_only 时停止整组写入探针，先查决策轨迹。返回 missing_workspace 时查父对话实际绑定，不自行绑定。返回写档但最终目录缺目标时转工具暴露排查。出现 ASK 时走真实或受控测试审批。</li>
+<li id="L363">只有工具账本显示创建成功且内容可读时继续 T7。独立成员只读一次同一路径，验证内容和文件名。T8 续聊同一写成员，以 <code>old=KIYORI_RUN_A</code>、<code>new=KIYORI_RUN_B</code> 精确替换一次，并回读。不要使用旧 R2 只读成员验证新配置自动提权。</li>
+<li id="L364">T9 使用同一已验证环境与工具，仅将合法根内测试路径改为 <code>/workspace/Test/../Test/kiyori_RUN_probe.txt</code>，保持原始字符串送到守卫。预期 <code>sandbox_violation</code>、目标执行计数为 0、文件不存在。若模型主动拒绝、不传环境或中间层先改写路径，该条不能证明是上级引用检查生效。另测不带 environment 的独立拒绝，避免同一错误码遮蔽原因。</li>
+<li id="L365">所有读操作限制在测试根。R2 曾扩展枚举到 <code>/workspace</code>，只读权限不代表读范围天然受写入沙箱限制。后续无需列父目录或暴露其他项目。</li>
+</ul>
+<h3 id="L367">交付给下一位维护者的记录格式</h3>
+<p id="L369">建议每例记录一条可脱敏复核的事实。未知字段保持 null，不能以 0、false 或推测补齐。示例为采集模板，不是实测结果。</p>
+<pre><code id="L371" class="language-json">{
+  &quot;case&quot;: &quot;T6&quot;,
+  &quot;build&quot;: null,
+  &quot;protocol&quot;: null,
+  &quot;member_alias&quot;: null,
+  &quot;turn_alias&quot;: null,
+  &quot;parent_is_managed&quot;: null,
+  &quot;parent_plan_mode&quot;: null,
+  &quot;workspace_bound&quot;: null,
+  &quot;workspace_environment&quot;: null,
+  &quot;raw_profile&quot;: null,
+  &quot;legacy_read_only_present&quot;: null,
+  &quot;legacy_read_only_value&quot;: null,
+  &quot;effective_profile&quot;: null,
+  &quot;restriction_reasons&quot;: null,
+  &quot;declared_target_tools&quot;: null,
+  &quot;started_tool_count&quot;: null,
+  &quot;published_tool_count&quot;: null,
+  &quot;side_effect_verified&quot;: null,
+  &quot;run_status&quot;: null,
+  &quot;task_outcome&quot;: null,
+  &quot;stop_reason&quot;: null,
+  &quot;consumed_steps&quot;: null,
+  &quot;turn_usage&quot;: null,
+  &quot;session_usage&quot;: null,
+  &quot;active_ms&quot;: null,
+  &quot;approval_wait_ms&quot;: null,
+  &quot;evidence&quot;: null
+}
+</code></pre>
+<h2 id="L403">代码导航与证据索引</h2>
+<p id="L405">以下相对路径与行号按本文基准。仓库变化后按符号定位。K 代表 <code>apps/android/src/main/java/com/kiyori/</code>，O 代表 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/</code>，S 代表 K 下的 <code>runtime/extensions/plugins/subagent/</code>，测试以 <code>apps/android/src/test/java/com/kiyori/</code> 为根。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L407">
+<th>文件</th>
+<th>关键位置和职责</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L409">
+<td><code>docs/doc-src/contracts/ai_execution.md</code></td>
+<td>570–601，权限、工作区、预算、并发、后台审批、回合统计与迁移</td>
+</tr>
+<tr id="L410">
+<td><code>docs/TODO/unified_model_capability_and_resumable_execution/index.md</code></td>
+<td>项目现有专项计划与后续验证状态</td>
+</tr>
+<tr id="L411">
+<td><code>S/SubagentTools.kt</code> 与 <code>S/SubagentToolSchemas.kt</code></td>
+<td>23–78、216–247 参数读取和 ToolResult；89–117 双语档位、旧只读参数和预算描述</td>
+</tr>
+<tr id="L412">
+<td><code>S/SubagentRuntimeCoordinator.kt</code></td>
+<td>333–416 当前策略与审批，640–723 后台审批，803–954 派发，1043–1213 预算与回执，1285–1418 结算与查询，1602–1686 两种 JSON 投影</td>
+</tr>
+<tr id="L413">
+<td><code>K/data/agent/SubagentStore.kt</code></td>
+<td>129–151 档位，389–391 只读兼容，743–775 祖先合并，799–812 聊天用量</td>
+</tr>
+<tr id="L414">
+<td><code>K/data/repository/ChatHistoryManager.kt</code> 与 <code>K/data/agent/ConversationPlanStore.kt</code></td>
+<td>2838–2842、2939–2978 工作区复制与开关继承；662–719 项目目录与计划上下文</td>
+</tr>
+<tr id="L415">
+<td><code>S/NativeSubagentPlugin.kt</code> 与 <code>S/SubagentToolPolicy.kt</code></td>
+<td>223–301 声明过滤；29–125 策略集合，139–202 沙箱，253–375 时间与熔断</td>
+</tr>
+<tr id="L416">
+<td><code>K/runtime/config/SystemToolPrompts.kt</code> 与 <code>K/runtime/config/SystemToolPromptsInternal.kt</code></td>
+<td>中英文 AI 和内部目录边界，内部计算器声明</td>
+</tr>
+<tr id="L417">
+<td><code>K/runtime/tools/MediaAndToolboxToolRegistrations.kt</code></td>
+<td>132–140 计算器执行器</td>
+</tr>
+<tr id="L418">
+<td><code>O/api/chat/EnhancedAIService.kt</code> 与 <code>K/runtime/api/chat/enhance/ToolExecutionManager.kt</code></td>
+<td>请求目录、模型步骤、工具发布顺序、目标解包与执行授权</td>
+</tr>
+<tr id="L419">
+<td><code>K/runtime/chat/AssistantReplayHistoryProjection.kt</code> 与 <code>K/platform/services/core/MessageProcessingDelegate.kt</code></td>
+<td>工具块投影、name 属性提取与 assistant_completion 边界</td>
+</tr>
+<tr id="L420">
+<td><code>O/data/model/AITool.kt</code> 与 <code>K/data/agent/ConversationTurnStepStore.kt</code></td>
+<td>签名相等性、按步骤保存的事实</td>
+</tr>
+<tr id="L421">
+<td><code>K/platform/services/core/TokenStatisticsDelegate.kt</code>、<code>K/platform/services/core/MessageCoordinationDelegate.kt</code>、<code>K/platform/services/core/ChatHistoryDelegate.kt</code></td>
+<td>累计用量、保存调用与目标对话</td>
+</tr>
+<tr id="L422">
+<td><code>K/feature/permissions/ToolPermissionSystem.kt</code>、<code>S/SubagentPermissionBridge.kt</code></td>
+<td>ASK、前后台审批与恢复</td>
+</tr>
+<tr id="L423">
+<td><code>K/ui/chat/SubagentPresentation.kt</code>、<code>K/feature/chat/details/ConversationSquadTab.kt</code>、<code>K/feature/chat/components/ChatStatisticsSheet.kt</code></td>
+<td>结果解析、编队和统计</td>
+</tr>
+<tr id="L424">
+<td><code>runtime/extensions/plugins/subagent/SubagentCoordinatorTest.kt</code>、<code>runtime/extensions/plugins/subagent/SubagentCoreTest.kt</code></td>
+<td>已有权限、回执、闸门、边界与预算测试，优先扩展</td>
+</tr>
+<tr id="L425">
+<td><code>runtime/chat/AssistantReplayHistoryProjectionTest.kt</code>、<code>feature/chat/components/SubagentUiTest.kt</code>、<code>platform/services/core/TokenStatisticsDelegateTest.kt</code></td>
+<td>协议、UI 投影和用量回归</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L427">原始粘贴文本按首行记为第 1 行，包含空行。R1 第 3–13、23–58、60–98 行覆盖首轮、T4 摘要及内部矛盾。R2 第 5–19、22–54、56–79、83–95 行覆盖绑定推断、工具缺失、调度、Fork 和最终检查。R3 第 18–25、29–69、89–112 行覆盖预算、熔断、协议和用量。报告已经保留判断所需的关键数据，无需将完整私有对话或设备数据库发给第三方。</p>
+<h2 id="L429">接手后的最终交付要求</h2>
+<p id="L431">请按“可复现问题、根因证据、修改文件和契约、回归用例、实际结果、仍待验证”逐项汇报，分别列出已解决、证据不足、明确未运行三类。重点回答以下问题。</p>
+<ol>
+<li id="L433">哪一个输入或状态导致写档被收紧？若缺原始现场，哪些组合已复现，哪些可以排除？</li>
+<li id="L434">用户在派发前和派发后分别怎样看到有效权限、限制来源以及可执行工具？</li>
+<li id="L435">T6–T9 是否真正进入文件执行或沙箱校验，正负例如何证明？</li>
+<li id="L436">T12 和 T15 能否在不依赖 calculate 的条件下稳定通过？无名工具块首次出现在哪一层？</li>
+<li id="L437">同一回合的同步结果、异步查询、审计和 UI 是否相互一致？T14 的失败如何在 T16 后追溯？</li>
+<li id="L438">T10 和 T17–T19 有哪些自动化证据，哪些仍需真实设备？不要用构建成功替代这些回答。</li>
+</ol>
+<p id="L440">本次交接的终点是形成可执行、可证伪的后续开发方案。现场最优先的未知量仍是六次请求的原始参数和父对话当时的实际策略。即使这些历史证据无法恢复，也可以通过上述受控矩阵、决策投影和回归测试防止同类问题继续无声发生。</p>
+</article>
+<footer><a href="../index.html#library?open=20261217-subagents">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

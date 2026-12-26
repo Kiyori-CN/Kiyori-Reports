@@ -1,0 +1,179 @@
+我来全面测试办公套件。先激活相关包并探测环境。
+
+五个包都已激活。先读内置指引并做环境探测。
+
+环境良好（Tier1-3 全就绪，仅 Tier4 OCR/TeX 缺失）。接着读四个格式的指引并初始化工作区。
+
+环境完备。现在初始化测试工作区，并开始 DOCX 测试。
+
+工作区已就绪。现在并行创建四种格式的基础文档。
+
+四种格式创建成功。现在读取结构（outline/info）验证读取能力。
+
+读取全部正常。现在做校验、公式重算和预览。
+
+校验全通过、公式重算 0 错误。查看预览图确认中文渲染。
+
+预览产物需落在 Android 才能查看。重新渲染到 Android。
+
+中文渲染、图表、页码、公式计算全部正确。现在测试 DOCX 编辑链。
+
+DOCX 编辑链全部成功。继续模板填充、合并、媒体导出与 diff。
+
+DOCX 全部通过（含严格模式报错）。现在测试 XLSX 格式化、工作表、表格、图表。
+
+XLSX 功能全部成功。重算图表文件并测试工作表重命名。
+
+strict 校验正确拦截了未重算的 xlsx（符合预期）。现在验证重算产物并开始 PPTX 测试。
+
+PPTX 媒体插入因图片纵向超出页面被正确拦截（E_INPUT_SCHEMA）。调整尺寸重试，并继续其他 PPTX 操作。
+
+PPTX 全部通过。现在创建多页 PDF 并测试 PDF 各类操作。
+
+多页文档仍为 1 页（reportlab 排版紧凑），改用合并来构造多页文件，同时测试解密与错误拦截。
+
+PDF 错误拦截全部正确。继续测试拆分、重排、删除页与格式转换。
+
+页级操作与转换全部成功。现在测试统一读取器（office_read）与 Pandoc 引擎。
+
+office_read 对四种格式均正常。测试 Pandoc 引擎与更多文本格式。
+
+现在把产物交付到 Android 并打包，同时测试工作区清理。
+
+交付完成。最后补测剩余的工作表复制/删除、幻灯片删除/重排、PDF 表格提取。pdf_extract 的 tables 模式报错了，需要进一步定位。换一个含真实表格的 PDF 再试。mode=tables 稳定复现失败。用 code_runner 直接验证 pdfplumber 本身是否正常，以定位是环境还是封装问题。
+
+有进展：指定 range 后 tables 模式就成功了。验证一下是不是“省略 range 就崩”的规律。
+
+办公套件全面测试报告
+
+测试时间：2026-09-10 ｜ 测试环境：Linux (Ubuntu proot) + Android 交付目录
+
+一、环境探测（office_env_check）
+
+层级	组件	状态
+Tier 1	python-docx 1.2.0 / openpyxl 3.1.5 / python-pptx 1.0.2 / pypdf 6.18.0 / reportlab 5.0.1 / lxml 6.1.3 / Pillow 12.3.0 / cryptography 50.0.1	✅ 全部就绪
+Tier 2	pandoc / poppler-utils / poppler-data / CJK 字体 STSong-Light	✅ 就绪（中文不会变方框）
+Tier 3	LibreOffice（Writer + Calc + Impress）	✅ 就绪
+Tier 4	tesseract-ocr / texlive-xetex	❌ 缺失（本次不涉及 OCR 与 LaTeX，无需安装）
+可选	pdfplumber 0.11.10、pandas 3.0.5	✅ 可用
+
+磁盘余量约 78.7 GB。
+
+二、office 主包（10 项）
+
+工具	结果	说明
+office_read_guide	✅	core / docx / xlsx / pptx / pdf 五份指引均正常返回
+office_env_check	✅	分层状态、CJK 字体、磁盘余量完整
+office_workspace_init	✅	生成 source/output/templates/assets + AGENTS.md
+office_read	✅	docx/xlsx/pptx/pdf/md/csv/html 七种输入全部正确（outline/full 两种模式）
+office_convert	✅	libreoffice：docx→pdf、xlsx→pdf；pandoc：md→docx
+office_render_preview	✅	四种格式均成功出图，并已逐页查看确认
+office_validate	✅	8 次严格校验通过；并正确拦截两类问题（见下）
+office_diff	✅	准确给出两版 DOCX 的 4 行差异
+office_workspace_clean	✅	暂存区清理成功
+office_env_setup	⏭️ 未执行	无缺失组件且未获安装授权，按规范不擅自安装
+
+严格校验拦截验证（均为预期行为）：
+
+• 未重算的 xlsx → E_VALIDATION_FAILED: FORMULA_NOT_RECALCULATED（精确列出 D2:D5、B6:D6）
+• 加密 PDF → E_VALIDATION_FAILED: PDF_ENCRYPTED
+
+三、docx 包（10/10 全通过）
+
+工具	结果	验证要点
+docx_outline	✅	段落索引/样式/标题层级/表格坐标/章节均正确
+docx_create（spec）	✅	A4 版式、页眉页脚、页码域、粗体 run、多级标题、表格
+docx_create（markdown）	✅	标题/列表/表格解析正确
+docx_from_template	✅	6 个 {{变量}} 全部填充，missing_variables: 
+docx_from_template（strict）	✅	缺变量时正确报 E_ANCHOR_NOT_FOUND
+docx_edit	✅	按 index 锚点替换成功
+docx_find_replace	✅	FINDME → 目标文本，命中 1 处
+docx_table	✅	追加 3×2 表格 + 列宽设置
+docx_insert_image	✅	14cm 居中插入，跨环境读取 Android 图片正常
+docx_style	✅	默认字体 + Normal 样式（行距/首行缩进）
+docx_merge	✅	2 份合并，preserve 模式
+docx_extract_media	✅	导出内嵌 image1.jpg，字节数与源图一致
+
+四、xlsx 包（8/8 全通过）
+
+工具	结果	验证要点
+xlsx_info	✅	工作表、公式数、外部链接、宏检测
+xlsx_read	✅	同时返回公式与缓存值，重算前后对比清晰
+xlsx_write	✅	新建工作簿 + rows/cells 混合写入，7 个公式
+xlsx_format	✅	字体/填充/列宽/冻结窗格/自动筛选
+xlsx_sheet	✅	create / rename / copy / delete 四种操作
+xlsx_table	✅	A1:D6 转为 Excel Table（TableStyleMedium9）
+xlsx_chart	✅	原生柱状图，3 个系列，锚点 F2
+xlsx_recalc	✅	total_errors = 0、missing_cache_count = 0，合计 585000 / 373000 / 212000 计算正确
+
+五、pptx 包（8/8 全通过）
+
+工具	结果	验证要点
+pptx_outline	✅	形状坐标（cm/EMU）、占位符、图表系列、备注
+pptx_create	✅	16:9、双版式、背景色、原生柱状图、备注
+pptx_template_fill	✅	4 个 {{变量}} 全部填充
+pptx_slide	✅	add / duplicate / delete / move 四种操作
+pptx_edit	✅	按 shape_name 改文本 + 字号 + 颜色
+pptx_notes	✅	写入演讲者备注
+pptx_media	✅	插入图片，自动等比补算高度
+pptx_media（越界）	✅	尺寸超出页面时正确报 E_INPUT_SCHEMA
+pptx_clean	✅	幻灯片数量与 sldIdLst 一致
+
+六、pdf 包（13/14 通过）
+
+工具	结果	说明
+pdf_info	✅	页数/尺寸/元数据/加密/文本层/表单
+pdf_create	✅	reportlab 引擎，中文正常
+pdf_extract（text）	✅	中文文本完整提取
+pdf_extract（layout）	✅	版面保留正常
+pdf_extract（tables）	⚠️	发现 bug，见下
+pdf_merge	✅	3 份合并为 3 页
+pdf_split	✅	拆出单页文件
+pdf_rotate	✅	90° 旋转
+pdf_reorder	✅	完整排列 3,2,1
+pdf_delete_pages	✅	删页成功；删全部时正确拒绝
+pdf_watermark	✅	中文水印（STSong-Light）
+pdf_encrypt	✅	AES-256
+pdf_decrypt	✅	正确密码成功；错误密码报 E_DOC_CORRUPT 且不重试
+pdf_to_images	✅	150 DPI 转 JPEG
+pdf_form_list	✅	无表单时返回 0 字段
+
+⚠️ 发现的问题：pdf_extract(mode="tables") 省略 range 时崩溃
+
+现象：报错 E_ENGINE_FAILED: TypeError: 'NoneType' object is not iterable，在 3 个不同 PDF 上 100% 复现。
+
+根因定位（用 code_runner 直接调用 pdfplumber 0.11.10 验证）：
+
+• pdfplumber 本身工作正常，extract_tables() 能正确提取出 ['组件','版本','状态' ...]；
+• 说明是 pdf 包的封装层在 range 为 None 时把 None 当可迭代对象遍历导致的崩溃，与文档标注的「range 可选」不一致。
+
+规避方案：调用时显式传 range，例如：
+
+----json-----
+{"mode": "tables", "range": "1", "path": "...", "env": "linux"}
+
+实测指定 range="1" 后，含表格的 PDF 正确返回 1 个表格，无表格的 PDF 返回 table_count: 0，均正常。
+
+附注：LibreOffice 渲染的 xlsx→PDF 会被 pdfplumber 识别为一个「全 null 的伪表格」，这是 pdfplumber 对网格型页面的固有行为，非工具缺陷。
+
+七、能力边界（已验证的限制）
+
+1. Tier 4 未安装：无 OCR（tesseract）与 LaTeX（xetex）。扫描件应走 pdf_to_images + 多模态读图，而非 OCR。
+2. 溢出数组函数禁止：XLOOKUP/FILTER/SORT 等写入后会静默出错，工具已在写入阶段拦截。
+3. 含图表/图片/Table 的工作表不支持复制，需先复制基础表再添加对象。
+4. 不支持原生批注/修订、组合图表、数据透视编辑。
+5. .xlsm 宏模型无法用 xlsx_recalc 验收。
+
+八、交付物
+
+📁 /storage/emulated/0/Download/Kiyori/workspace/office_test/**
+
+• output/ — 37 个测试产物（docx/xlsx/pptx/pdf 及转换结果）
+• preview_pdf/、preview_docx/、preview_xlsx/、preview_pptx/、preview_xlsx_chart/ — 渲染预览图
+• office_test_bundle.zip — 全部产物打包（约 940 KB）
+
+结论
+
+办公套件整体质量很高：31 个工具中 30 个通过，四大格式的「创建 → 读取 → 编辑 → 校验 → 预览」全链路闭环可用，中文渲染、公式重算、原生图表、页码域、错误码拦截（8 类）均符合预期，且失败时报错信息定位精确、不会静默降级。
+
+唯一缺陷是 pdf_extract(mode="tables") 省略 range 时的封装层崩溃，已定位到根因并给出可用规避方案（显式传 range）。

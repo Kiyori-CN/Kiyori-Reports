@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "20261217-search-tools",
+  "date": "2026-12-17",
+  "category": "09",
+  "folder": "联网搜索工具质量评估",
+  "title": "联网搜索工具横向评估与 OpenAI 单测",
+  "summary": "同一组探针下比较五家工具的调用、来源、延迟和主观评分，再阅读 OpenAI 单测。",
+  "tags": [
+    "搜索",
+    "OpenAI",
+    "联网",
+    "时效",
+    "引用"
+  ],
+  "kind": "技术调研",
+  "source": "HONOR Share/2026-12-17",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "原作者在同一时段完成，观察与评分仅对应当时样本。报告中的时事类答案未重新核验。",
+  "links": [
+    "20260813-web-search"
+  ],
+  "documents": [
+    {
+      "path": "搜索工具质量评估_2026-12-17.md",
+      "title": "五个联网搜索工具质量评估"
+    },
+    {
+      "path": "OpenAI搜索测试报告_2026-12-17.md",
+      "title": "OpenAI Web Search 单独测试"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "OpenAI搜索测试报告_2026-12-17.md": {
+      "bytes": 5504,
+      "sha256": "0959718b1b29edc7c2a59ab0808119c34345694b989c34f86d46a9355dfa1a53"
+    },
+    "搜索工具质量评估_2026-12-17.md": {
+      "bytes": 6928,
+      "sha256": "e481934bcf3a9a2f476f7d402c8e94fcdbbb209ea2c8fecd34da474cd40cce55"
+    }
+  }
+}

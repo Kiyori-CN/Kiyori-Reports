@@ -1,0 +1,41 @@
+{
+  "base": "4ea5240df17ce0beffa384f9dd7a6cbbdc6aee17",
+  "sqlite": "3.53.4",
+  "scope": "Synthetic rows and SQLite SQL fragments only. Not Android execution.",
+  "same_number": {
+    "old": [
+      1,
+      "old-A",
+      "A"
+    ],
+    "new": [
+      1,
+      "new-B",
+      "B"
+    ],
+    "note_visible_when_looking_up_new_number": "remember A",
+    "after_note_edit": [
+      [
+        "old-A",
+        "remember B"
+      ]
+    ],
+    "same_submitted_letter": "A",
+    "grade_expected": true,
+    "grade_against_new": false
+  },
+  "metadata_only": {
+    "five_table_names": true,
+    "three_counts": [
+      1,
+      1,
+      1
+    ],
+    "first_index_error": "no such column: relative_path"
+  },
+  "removed_question": {
+    "original_count": 2,
+    "remaining": 1,
+    "answered": 2
+  }
+}

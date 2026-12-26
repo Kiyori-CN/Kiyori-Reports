@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20260911-operit-sep",
+  "date": "2026-09-11",
+  "category": "07",
+  "folder": "Operit九月修复审计",
+  "title": "Operit 九月修复审计与 Kiyori 根因完善",
+  "summary": "对照上游修复、采纳范围、设备验收与恢复边界。",
+  "tags": [
+    "上游",
+    "兼容",
+    "回归"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/operit_post_1_12_1_sync",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "934ee7978e05bce1094bae16843d20193edd944a + 既有改动",
+  "note": "",
+  "links": [],
+  "documents": [
+    {
+      "path": "01_september_bugfix_audit.md",
+      "title": "九月修复审计"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01_september_bugfix_audit.md": {
+      "bytes": 11822,
+      "sha256": "cec4860dbeaf89ca2b64ccb35fa76ff3c055c767ef1fdc649151b62c58e9e23e"
+    }
+  }
+}

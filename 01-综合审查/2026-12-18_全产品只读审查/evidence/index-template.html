@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kiyori · 产品与工程审阅</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f4;--paper:#fff;--fg:#172522;--muted:#50625c;--sub:#667671;--line:#d6ded9;--accent:#00685c;--tint:#d9efe6;--quiet:#edf1ee;--p1:#a43223;--p2:#875504;--p3:#375884;--focus:#3569b3;--rail:17.5rem;--mono:ui-monospace,Consolas,"Courier New",monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#131a19;--paper:#1b2422;--fg:#ebf2f0;--muted:#b3c5bf;--sub:#a7bab4;--line:#344743;--accent:#7ad9c4;--tint:#14463c;--quiet:#253632;--p1:#ffa796;--p2:#f0c47d;--p3:#a7c8fd;--focus:#82b2ff}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);background:var(--bg);font:15px/1.75 "Segoe UI Variable","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+a{color:var(--accent);text-decoration-thickness:.07em;text-underline-offset:.2em}
+button,input,select{font:inherit;color:inherit;background:var(--paper)}
+h1,h2,h3,h4,h5,p{margin:0}
+button,select,summary{cursor:pointer}
+button{border:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+hr{border:0;border-top:1px solid var(--line)}
+.head{padding:13px clamp(16px,4vw,62px);background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{margin:auto;max-width:1400px}
+.bar,.brand,.subrow,.badges,.links,.barActions,.headline{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.bar,.subrow,.headline{justify-content:space-between}
+.brand{font-weight:720;letter-spacing:.02em;font-size:18px}
+.brand svg{width:27px;height:27px;fill:var(--accent)}
+.eyebrow,.num,.pri,.id,.date{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.015em}
+.eyebrow,.date,.muted,.subrow,.number{color:var(--muted)}
+.eyebrow{font-size:12px;letter-spacing:.09em}
+.date,.links,.subrow{font-size:13px}
+.links{gap:18px}
+.shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:0 clamp(16px,4vw,62px) 70px;max-width:1524px;margin:auto}
+nav{align-self:start;position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:30px 10px 40px 2px;scrollbar-width:thin}
+.navhead{font-size:12px;color:var(--muted);margin:0 10px 12px;letter-spacing:.12em}
+nav button{display:flex;align-items:baseline;gap:8px;text-align:left;width:100%;padding:11px 10px;border-radius:9px;background:transparent;font-size:14px;line-height:1.55;margin:2px 0}
+nav button:hover,.smallbtn:hover,summary:hover{background:var(--quiet)}
+nav button[aria-current=true]{background:var(--tint);color:var(--accent);font-weight:700}
+nav .num{font-size:12px;color:var(--muted);min-width:19px}
+nav .number{margin-left:auto;font:12px var(--mono);padding-left:5px}
+nav hr{margin:16px 8px}
+nav p{font-size:13px;margin:8px;color:var(--muted)}
+main{min-width:0;padding-top:32px}
+h1{font-size:clamp(25px,3.15vw,39px);font-weight:740;letter-spacing:-.035em;line-height:1.32}
+.lead{padding:8px 0 18px;max-width:50em;color:var(--muted)}
+.lead b{color:var(--fg)}
+.scope{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted)}
+.scope b{color:var(--accent);font-size:16px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(220px,2fr) minmax(100px,1fr) minmax(120px,1fr);gap:10px}
+label{display:grid;gap:5px;font-size:12px;color:var(--muted);min-width:0}
+select,input{font-size:14px;width:100%;min-width:0;height:43px;border-radius:8px;border:1px solid var(--line);color:var(--fg);padding:0 12px}
+input::placeholder{color:var(--sub);opacity:1}
+#groupLabel{grid-column:1/3}
+#mobileLabel{display:none}
+.subrow{margin:12px 0 22px;gap:4px}
+.smallbtn,.back{padding:7px 12px;min-height:38px;border-radius:8px;color:var(--accent);background:var(--paper);border:1px solid var(--line);text-decoration:none;font-size:13px;font-weight:590}
+.barActions{gap:7px}
+#view{min-height:200px}
+.headline{margin:25px 0 9px;gap:4px;padding:0 3px}
+.headline h2{font-size:18px;line-height:1.45;letter-spacing:-.01em}
+.headline a{font-size:13px}
+.sectionNum{color:var(--accent);font:14px var(--mono);margin-right:9px}
+.slab{background:var(--paper);border:1px solid var(--line);border-radius:13px;overflow:clip}
+details{scroll-margin-top:24px}
+details+details{border-top:1px solid var(--line)}
+summary{display:grid;grid-template-columns:minmax(105px,auto) minmax(0,1fr) 16px;align-items:center;padding:17px 20px;gap:12px;list-style:none;line-height:1.65}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline-offset:-4px}
+summary::after{content:"＋";font-size:18px;color:var(--sub)}
+details[open]>summary::after{content:"−"}
+details[open]>summary{background:var(--quiet)}
+details[open]{box-shadow:inset 3px 0 var(--accent)}
+.badges{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.id{color:var(--accent);font-size:13px;font-weight:700}
+.pri{font-weight:700;font-size:12px}
+.P0,.P1{color:var(--p1)}.P2{color:var(--p2)}.P3{color:var(--p3)}
+.grade{display:flex;gap:7px;align-items:baseline;color:var(--muted);font-size:12px;white-space:nowrap}
+.heading{font-size:16px;font-weight:620;text-wrap:pretty;overflow-wrap:anywhere}
+.detail{padding:20px 22px 18px}
+.para{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;margin:0 0 14px;overflow-wrap:anywhere}
+.para h4{font-size:14px;font-weight:630;color:var(--accent);line-height:1.95}
+.para code,.copy code,.prose code{font: .91em/1.65 var(--mono);overflow-wrap:anywhere;border-radius:.3em;padding:.08em .22em;background:var(--quiet)}
+.para:last-of-type code{background:none}
+.para h4+div{max-width:61em}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.foot a{margin-right:10px}
+.prose{max-width:64em;overflow-wrap:anywhere;line-height:1.85}
+.prose p{margin:10px 0}
+.prose h3{margin:26px 0 10px;font-size:18px}
+.prose h4{margin:18px 0 8px}
+.prose aside,.callout{border-left:3px solid var(--accent);padding:10px 15px;background:var(--quiet);color:var(--muted);margin:10px 0 18px;overflow-wrap:anywhere}
+.callout b{color:var(--accent)}
+.recommend{display:flex;gap:5px 17px;flex-wrap:wrap;margin-top:5px;font-size:13px}
+.tablebox{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--paper)}
+td,th{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;min-width:8em;overflow-wrap:anywhere}
+th{background:var(--quiet)}
+pre{white-space:pre-wrap;background:var(--quiet);padding:14px;overflow-wrap:anywhere}
+footer{margin-top:36px;border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:13px}
+#empty{padding:26px 0}
+#toplink{display:block;text-align:center;margin-top:30px}
+.mobileOnly{display:none}
+@media(max-width:1080px){:root{--rail:14.5rem}.shell{gap:20px}.grid{grid-template-columns:1fr 1fr}#groupLabel,.search{grid-column:1/-1}}
+@media(max-width:850px){.shell{display:block}nav{display:none}#mobileLabel{display:grid;grid-column:1/-1}.mobileOnly{display:block}.head{padding:10px 16px}.brand{font-size:16px}.links{gap:12px}.grid{gap:8px}main{padding-top:22px}label{font-size:13px}input,select{font-size:16px;height:46px}.smallbtn,.back{min-height:44px}.para{display:block}.para h4{margin-bottom:2px}.lead{padding-bottom:11px}.bar{gap:5px 12px}}
+@media(max-width:560px){.head .date{display:none}main{padding-top:16px}.scope{gap:3px 10px;margin-bottom:12px}.detail{padding:16px}summary{padding:14px;grid-template-columns:minmax(0,1fr) 16px;gap:5px}.badges{flex-direction:row;gap:14px;align-items:baseline}.heading{grid-row:2}.grade{gap:5px}summary::after{grid-row:1/3;grid-column:2}.eyebrow{display:none}.headline h2{font-size:17px}.barActions{gap:5px}.smallbtn{padding:6px 9px}.subrow{margin-bottom:12px}.links{font-size:12px}.heading{font-size:15px}.lead{font-size:14px}}
+@media print{.head,.lead,nav,.grid,.barActions,.foot,.headline a,#toplink,.recommend{display:none}.shell,main{display:block;margin:0;padding:0}.slab,.callout{border:0}body{background:white;color:black;font-size:10pt}.detail,summary{padding:5px;break-after:avoid}summary::after{display:none}.para{margin-bottom:5px}.para h4{break-after:avoid}.prose,.para{max-width:none}.headline{break-after:avoid}summary{break-after:avoid}h1{font-size:16pt}.heading{font-size:12pt}.tablebox{overflow:visible}td,th{min-width:0}}
+</style>
+</head>
+<body id="top">
+<header class="head"><div class="wrap bar">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 3h6v26H3zm10 11L24 3h7L18 16l13 13h-8L12 18z"/></svg>Kiyori<span class="date">2026.12.18</span></div>
+<div class="links"><a href="overview.html">本轮汇总</a><a href="issues.csv" download>导出 CSV</a><a href="issues.json" download>JSON</a><a href="evidence/source_index.json">定位清单</a></div>
+</div></header>
+<div class="shell">
+<nav aria-label="专项报告"><h2 class="navhead">审阅目录</h2><div id="nav"></div><hr><p>基线 <code>4ea5240df</code></p><p>行号对应固定提交。现场、耗时与发布行为未验收时，按条目的验证方案复核。</p></nav>
+<main>
+<div class="eyebrow">PRODUCT REVIEW　/　READ ONLY</div>
+<h1>产品与工程审阅</h1>
+<p class="lead">从用户动作追到实现，按证据判断先修什么。<b>编号统计包含同源问题和实验建议</b>，可按修复主题合并阅读。</p>
+<div id="scope" class="scope"></div>
+<div class="grid">
+<label id="mobileLabel">专项报告<select id="chapter"></select></label>
+<label class="search">查找问题<input type="search" autocomplete="off" id="q" placeholder="输入编号、功能、文案或文件名"></label>
+<label>优先级<select id="priority"><option value="">全部优先级</option></select></label>
+<label>证据<select id="certainty"><option value="">全部证据</option></select></label>
+<label id="groupLabel">合并修复主题<select id="group"><option value="">所有主题</option></select></label>
+<label>展示方式<select id="mode"><option value="index">问题清单</option><option value="full">完整报告</option></select></label>
+</div>
+<div class="subrow"><div role="status" aria-live="polite" id="count"></div><div class="barActions"><button class="smallbtn" id="clear">清除筛选</button><button class="smallbtn" id="expand">展开本页</button><button class="smallbtn" id="print">打印筛选结果</button></div></div>
+<div id="view"></div>
+<a id="toplink" href="#top">回到检索区 ↑</a>
+<footer>优先级表示排查顺序。P1 优先核查影响用户工作、数据或请求归属的问题，P2 计划修复或测量，P3 体验细节。实测仅覆盖具体样本。静态确认表示分支或计算可从源码直接核对，条件风险依赖触发时序或输入。所有验收段落都是建议执行的用例。<br>目录和数据均在本地。外部标准链接只在主动点击后打开。</footer>
+</main>
+</div>
+<script id="data" type="application/json">##DATA##</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const db=JSON.parse($('data').textContent);
+const all=Object.values(db.items);
+const labels={P0:'立即阻断',P1:'优先核查',P2:'计划改进',P3:'体验细节'};
+const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const root=$('view');
+const lookups=Object.create(null);
+const flatten=source=>{
+ const box=document.createElement('div');box.innerHTML=source;return box.textContent||'';
+};
+const chapterNames=Object.fromEntries(db.chapters.map(c=>[c.n,c.title]));
+for(const i of all)lookups[i.id]=[i.id,i.p,i.evidence,i.title,chapterNames[i.chapter],db.groups[i.group]?.[0],flatten(i.html)].join(' ').toLowerCase();
+const opt=(id,label,value)=>$(id).add(new Option(label,value));
+opt('chapter','所有报告','');
+let rail='<button data-ch=""><span>全部报告</span><span class="number">'+all.length+'</span></button><hr>';
+for(const c of db.chapters){
+ opt('chapter',c.n+'　'+c.title,c.n);
+ rail+='<button data-ch="'+c.n+'"><span class="num">'+c.n+'</span><span>'+safe(c.title)+'</span><span class="number">'+c.count+'</span></button>';
+}
+$('nav').innerHTML=rail;
+const choices=Array.from($('nav').querySelectorAll('button'));
+for(const k of Object.keys(labels))if(db.stats.priority[k])opt('priority',k+'  '+labels[k]+' · '+db.stats.priority[k],k);
+for(const k of ['实测','静态确认','条件风险','设计建议','优化实验'])if(db.stats.evidence[k])opt('certainty',k+' · '+db.stats.evidence[k],k);
+for(const [n,g] of db.groups.entries())opt('group',g[0]+' · '+g[2].trim().split(/\s+/).length,String(n));
+$('scope').innerHTML=[[db.stats.sections,'份专项'],[db.stats.items,'条记录'],[db.stats.paths,'个引用文件'],[db.stats.groups,'个修复主题']].map(([n,label])=>'<span><b>'+n+'</b> '+label+'</span>').join('');
+let expanded=false;
+function card(it,open){
+ const groupName=db.groups[it.group]?.[0];
+ return '<details id="'+it.id+'"'+(open?' open':'')+'><summary><span class="badges"><span class="id">'+it.id+'</span><span class="grade"><b class="pri '+it.p+'">'+it.p+'</b>'+it.evidence+'</span></span><span class="heading">'+safe(it.title)+'</span></summary><div class="detail">'+it.html+'<div class="foot"><span><a href="#'+it.id+'">定位 '+it.id+'</a><a href="'+it.file+'" target="_blank" rel="noopener">原文 · '+it.line+' 行</a></span>'+(groupName?'<button type="button" data-similar="'+it.group+'" class="smallbtn">同主题 · '+safe(groupName)+'</button>':'')+'</div></div></details>';
+}
+function draw(){
+ const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),p=$('priority').value,v=$('certainty').value,n=$('chapter').value,g=$('group').value;
+ const full=$('mode').value==='full',filtered=Boolean(q.length||p||v||g);
+ const matches=i=>(!n||n===i.chapter)&&(!p||i.p===p)&&(!v||i.evidence===v)&&(!g||String(i.group)===g)&&q.every(k=>lookups[i.id].includes(k));
+ const hit=new Set(all.filter(matches).map(i=>i.id));
+ for(const tab of choices)tab.setAttribute('aria-current',String(tab.dataset.ch===n));
+ let body='';
+ if(g!==''&&db.groups[Number(g)])body+='<div class="callout"><b>'+safe(db.groups[Number(g)][0])+'</b>　'+safe(db.groups[Number(g)][1])+'</div>';
+ if(!filtered&&!n&&!full)body+='<div class="callout"><b>建议先看</b>　用下面的最短路径核对用户内容、发送结果和分发文件。<div class="recommend"><a href="#PLAN-04">用户限制是否保留</a><a href="#WEB-01">队列项是否丢失</a><a href="#GROUP-04">停止能否中止整轮</a><a href="#EXT-01">回答属于谁</a><a href="#APK-01">产物校验信息</a></div></div>';
+ let sections=0;
+ for(const c of db.chapters){
+  if(n&&n!==c.n)continue;
+  const count=c.blocks.filter(b=>hit.has(b.key)).length;
+  if(!count&&(filtered||!full))continue;
+  sections++;
+  body+='<section><div class="headline"><h2><span class="sectionNum">'+c.n+'</span>'+safe(c.title)+'</h2><a href="'+c.file+'" target="_blank" rel="noopener">原文 ↗</a></div>';
+  let started=false;
+  for(const block of c.blocks){
+   if(block.key&&hit.has(block.key)){
+    if(!started){body+='<div class="slab">';started=true}
+    body+=card(db.items[block.key],expanded);
+   }else if(block.prose&&full){
+    if(started){body+='</div>';started=false}
+    body+='<div class="prose">'+block.prose+'</div>';
+   }
+  }
+  if(started)body+='</div>';
+  body+='</section>';
+ }
+ $('count').textContent='显示 '+hit.size+' / '+all.length+' 条，涉及 '+sections+' 份报告';
+ $('expand').textContent=expanded?'收起本页':'展开本页';
+ root.innerHTML=body||'<p id="empty">没有匹配的记录。可先清除筛选或缩短关键词。</p>';
+}
+function unfilter(){
+ for(const name of ['q','chapter','group','priority','certainty'])$(name).value='';
+ $('mode').value='index';expanded=false;
+}
+function startAtTop(){window.scrollTo({top:0,behavior:'instant'})}
+function resetHash(){if(location.hash&&location.hash!=='#top'){try{history.replaceState(null,'',location.href.split('#')[0])}catch{}}}
+function selectSection(n){
+ resetHash();unfilter();$('chapter').value=n;draw();startAtTop();
+}
+function showTarget(key){
+ const it=db.items[key];if(!it)return;
+ if(!$(key)){unfilter();$('chapter').value=it.chapter;draw()}
+ const el=$(key);el.open=true;el.scrollIntoView({block:'start'});
+}
+function update(){resetHash();draw()}
+$('q').addEventListener('input',update);
+for(const id of ['priority','certainty','group','chapter','mode'])$(id).addEventListener('change',()=>{
+ if(id==='mode')expanded=$('mode').value==='full';
+ update();
+});
+for(const tab of choices)tab.addEventListener('click',()=>selectSection(tab.dataset.ch));
+$('clear').addEventListener('click',()=>selectSection(''));
+$('expand').addEventListener('click',()=>{
+ expanded=!expanded;root.querySelectorAll('details').forEach(d=>{d.open=expanded});
+ $('expand').textContent=expanded?'收起本页':'展开本页';
+});
+root.addEventListener('click',e=>{
+ const cb=e.target.closest('[data-similar]');
+ if(cb){unfilter();$('group').value=cb.dataset.similar;update();startAtTop();return}
+ const a=e.target.closest('a[href^="#"]');
+ if(a&&a.hash===location.hash)showTarget(a.hash.slice(1));
+});
+let restore=[];
+window.addEventListener('beforeprint',()=>{restore=Array.from(root.querySelectorAll('details:not([open])'));restore.forEach(d=>{d.open=true})});
+window.addEventListener('afterprint',()=>{restore.forEach(d=>{d.open=false});restore=[]});
+$('print').addEventListener('click',()=>window.print());
+window.addEventListener('hashchange',()=>showTarget(location.hash.slice(1)));
+draw();
+if(location.hash)showTarget(location.hash.slice(1));
+</script>
+</body>
+</html>

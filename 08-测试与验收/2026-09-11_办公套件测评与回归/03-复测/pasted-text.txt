@@ -1,0 +1,402 @@
+# 办公套件修复回归验证报告
+
+- **验证对象**：Kiyori 办公套件（ToolPkg：`office` / `docx` / `xlsx` / `pptx` / `pdf`）
+- **验证日期**：2026-09-11（第二轮，修复后复测）
+- **基线文档**：`办公套件全面测试报告.md`（首轮，缺陷 D1–D11）
+- **验证环境**：Android 端 App + 本机 Ubuntu 24 终端（proot）
+- **验证产物（Linux）**：`/workspace/office-suite-test/output/regression/`
+- **证据归档（Android）**：`/storage/emulated/0/Download/Kiyori/workspace/办公套件测试报告/复现证据/回归验证/`
+- **结论**：首轮 11 项缺陷中 **10 项已修复**（D1–D10 全部通过复测），1 项（D11）属可选建议、行为未变更；核心链路回归抽检通过，未发现因修复引入的新缺陷。**另外，weasyprint 已按用户要求实际安装（67.0），D4 的最后一环（出件 + 视觉验收）也已跑通。** 首轮已提出但未采纳的改进仅剩 1 项（`E_ENGINE_FAILED` 缺底层 stderr）。
+
+---
+
+## 1. 修复验证总览
+
+| 编号 | 首轮严重程度 | 缺陷摘要 | 本轮结论 | 关键证据 |
+| --- | --- | --- | --- | --- |
+| **D1** | 🔴 High | `pdf_form_fill` 复选框填写静默无效 | ✅ **已修复**（并泛化到单选组/状态名解析） | `/V='/Yes'` + widget `/AS='/Yes'`；渲染图可见勾选 |
+| **D2** | 🔴 High | `pdf_extract(tables)` 单元格全空 | ✅ **已修复**（默认策略失效时自动回退 + 告警） | 单元格有文本 + `PDF_TABLE_STRATEGY_FALLBACK` |
+| **D3** | 🟠 Med-High | `office_convert` PDF→DOCX 必然失败 | ✅ **已修复**（docx/odt/html 均通；txt/rtf 改为参数层明确拒绝） | 27 KB docx，渲染验收通过 |
+| **D4** | 🟠 Medium | weasyprint remedy 指向装不到它的 Tier | ✅ **已修复并端到端验证**（已实际安装 67.0，`pdf_create(weasyprint)` 出件 + 视觉验收通过） | Tier2 全绿；179 KB PDF |
+| **D5** | 🟡 Medium | 备注变量不填也不报缺失 | ✅ **已修复**（备注参与替换与缺失检查，文档已声明） | `replacements=7` / `missing_variables=["note"]` |
+| **D6** | 🔵 Low | 错误码语义错配 | ✅ **已修复**（新增独立错误码） | `E_TEMPLATE_VAR_MISSING`、`E_FORM_FIELD_NOT_FOUND` |
+| **D7** | 🔵 Low | `pdf_create` 顶层 `engine` 回填错误 | ✅ **已修复** | pandoc 路线返回 `"engine":"pandoc"` |
+| **D8** | 🔵 Low | 形状文字垂直贴顶 | ✅ **已修复**（形状默认居中，文本框仍贴顶） | `vertical_anchor=MIDDLE` / `TOP` |
+| **D9** | 🔵 Low | 表格行高被 `height_cm` 均匀拉伸 | ✅ **已修复**（默认 0.8cm/行，不按 `height_cm` 均分） | 4 行均 `0.800 cm`，表体 3.2cm |
+| **D10** | 🔵 Low | Schema 报错不回显可用字段 | ✅ **已修复**（回显「该层级可用字段」列表） | 多处实测 |
+| **D11** | 🔵 Low | 题注重复无提示 | ➖ **未变更**（首轮即标注为「可选建议，不建议默认改行为」） | 行为与首轮一致 |
+
+**统计**：已修复 10 / 可修复 10，行为符合预期率 **100%**；D11 为开放性建议，不视为缺陷未修复。
+
+---
+
+## 2. 逐项复测详情
+
+### ✅ D1｜`pdf_form_fill` 复选框（/Btn）——已修复
+
+**测试素材**：`assets/standard-form.pdf`（标准 AcroForm，`/AP << /N << /Yes … /Off … >> >>`）、`assets/form.pdf`（ReportLab 生成）、新构造 `assets/radio-form2.pdf`（单选组，每 widget 只声明自身状态）。
+
+**1) 字段状态解析新增能力**
+
+`pdf_form_list` 现在返回 `available_states`，且能跨 widget 合并单选组的全部状态：
+
+```json
+{"name":"agree","type":"/Btn","value":"/Off","available_states":["/Yes","/Off"]}
+{"name":"choice","type":"/Btn","flags":32768,"available_states":["/1","/Off","/2"]}   // 单选组
+```
+
+**2) 写入结果（pypdf 读回，字段级 + widget 级双层验证）**
+
+| 传入值 | 文件 | 字段 `/V` | 命中 widget `/AS` | 判定 |
+| --- | --- | --- | --- | --- |
+| `true` | D1-1-true.pdf | `/Yes` | `/Yes` | ✅ |
+| `"Yes"` | D1-2-Yes.pdf | `/Yes` | `/Yes` | ✅ |
+| `"On"` | D1-3-On.pdf | `/Yes` | `/Yes` | ✅ 正确映射到**实际状态名**，非硬编码 |
+| `false` | D1f-uncheck.pdf | `/Off` | `/Off` | ✅ 取消勾选亦正确 |
+| ReportLab `true` | D1-4-reportlab-true.pdf | `/Yes` | `/Yes` | ✅ 跨生成器一致 |
+
+> 对照首轮：`/V` 恒为 `/Off` 且 `/AS=None`。现两者同时写入，符合 AcroForm 规范要求。
+
+**3) 单选组（新增覆盖，首轮未测）**
+
+```text
+choice = "2" → 字段 /V='/2'，kid0 /AS='/Off'，kid1 /AS='/2'   ← 仅命中项置 on
+choice = "1" → 字段 /V='/1'，kid0 /AS='/1'，  kid1 /AS='/Off'  ← 组内互斥正确
+```
+
+**4) 无效值不再静默**
+
+- pushbutton（`/Ff` bit17）填值 → `E_INPUT_SCHEMA`，提示「不支持填写按钮」✅
+- 无法解析的状态值 → `E_INPUT_SCHEMA`，提示「多选项单选组必须指定实际状态名」并指回 `available_states` ✅
+
+> 首轮缺陷描述中的「返回值把 agree 列入 filled 造成静默数据错误」已彻底消除：现在只有真正写入成功才进 `filled`。
+
+**5) 视觉验收**：`D1-渲染图-勾选可见.jpg` —— 真实渲染器（LibreOffice→pdftoppm）中复选框显示 ✓，非仅元数据正确。
+
+---
+
+### ✅ D2｜`pdf_extract(mode=tables)`——已修复
+
+**复现路径**：`10-basic.xlsx` → LibreOffice → `D2-xlsx-to-pdf.pdf`（含完整网格线）→ `pdf_extract(mode="tables")`。
+
+```json
+{"tables":[{"page":1,"index":0,"rows":[
+  ["季度 销售额","成本","利润","",""],
+  ["一季度","120.00","80.00","40.00",""],
+  ... ["合计","660.00","415.00","245.00",""],
+  ["平均","165.00","","61.25",""], ...]}],
+ "table_count":1,
+ "warnings":[{"code":"PDF_TABLE_STRATEGY_FALLBACK",
+   "message":"第 1 页默认线条策略识别到表格结构但单元格文本为空，已自动回退为按文本位置聚类的策略重新提取"}]}
+```
+
+- 单元格文本完整，与首轮 pdfplumber 对照组（`['季度 销售额','成本','利润',...]`）一致 ✅
+- **恰好采纳了首轮的两条建议**：① 回退到文本聚类策略；② 识别到表格但文本为空时**告警而不当成功**。新的 `PDF_TABLE_STRATEGY_FALLBACK` 错误码使该退化路径可观测。
+- 一致性复测：不带网格线的 `20-create-reportlab.pdf` 仍返回 `table_count=0`（与首轮一致，无误报）；`25-watermark.pdf` 正常提取出 3×2 表格 ✅
+
+---
+
+### ✅ D3｜`office_convert` PDF→DOCX——已修复
+
+| 源 | 目标 | engine | 首轮 | 本轮 |
+| --- | --- | --- | --- | --- |
+| `20-create-reportlab.pdf` | docx | libreoffice | ❌ E_ENGINE_FAILED | ✅ 27,416 B |
+| 同上 | odt | libreoffice | ❌（首轮推断同样失败） | ✅ 41,982 B |
+| 同上 | html | libreoffice | 未测 | ✅ 7,013 B |
+| 同上 | txt | libreoffice | ❌ no export filter | ⚠️ **参数层拒绝**：`E_FORMAT_UNSUPPORTED: libreoffice 不支持目标格式: txt` |
+| 同上 | rtf | libreoffice | 未测 | ⚠️ 参数层拒绝（同上） |
+| `R-pptx-full.pptx` | pdf | libreoffice | ✅ | ✅ 57,026 B |
+| `R-xlsx-basic.xlsx` | pdf | libreoffice | ✅ | ✅ |
+
+- **PDF→DOCX 渲染验收**（`D3-PDF转DOCX-渲染验收.jpg`）：标题、编号小标题、正文、三线表、项目符号、图片、题注**全部还原且中文无方框** —— 转换内容质量合格。
+- **txt / rtf 的处理差异（合规）**：首轮 `E_ENGINE_FAILED`（底层 soffice 失败）比首轮更早失败，改为**参数层统一明确拒绝**并去掉不可靠承诺。这不是回归：LibreOffice 无法把 PDF 以 Writer 语义导出纯文本/RTF，提前拒绝比"报引擎失败"更准确，也不会让调用方误判为环境故障。
+- **转换矩阵穷举（首轮回归建议 #3）**：PDF→{docx, odt, html} 通过；PDF→{txt, rtf} 明确拒绝；PDF→md 未在支持矩阵内（未测）。
+
+**附带说明（首轮的定位建议）**：`E_ENGINE_FAILED` 的 stderr 明细**仍未附加**（详见第 4.2 节 N2）。
+
+---
+
+### ✅ D4｜weasyprint remedy——已修复（含实际安装后完整验证）
+
+**第一步：remedy 可兑现性**
+
+```text
+office_env_setup(tier=2)
+→ {"tier":2,
+   "components":["pandoc","poppler-utils","poppler-data","cjk-fonts","weasyprint"],
+   "commands":["apt-get install -y pandoc poppler-utils poppler-data weasyprint fontconfig fonts-noto-cjk"]}
+```
+
+- 与首轮（计划中**没有** weasyprint）相比，remedy 现在可执行 ✅
+- 系统层核验包可达性：`apt-cache policy weasyprint` → `Candidate: 67.0-1`（tuna arm64 universe 源）**可安装** ✅
+
+**第二步：实际安装（用户授权后执行）**
+
+```text
+office_env_setup(tier=2, components=["weasyprint"], confirm=true)
+→ executed=true, completed=true
+   commands: ["apt-get install -y weasyprint"]
+   session_id: 52b5e1e3-67c2-406e-95d1-e12b1b202d88   （可见 PTY 流式执行）
+```
+
+安装后复检：
+
+| 检查项 | 结果 |
+| --- | --- |
+| `office_env_check` → `tier2.complete` | ✅ **`true`**（首轮为 false） |
+| `tier2.components.weasyprint` | ✅ `{"available":true,"path":"/usr/bin/weasyprint"}` |
+| `which weasyprint` / `--version` | ✅ `/usr/bin/weasyprint` / `WeasyPrint version 67.0` |
+| pango/cairo 链接库 | ✅ `ldconfig -p` 命中 5 项 |
+| 磁盘变化 | 81674616832 → 81451028480（约 **-213 MB**，低于 367 MB 保守估计） |
+
+**第三步：出件链路复验（首轮留下的最后一环）**
+
+```text
+pdf_create(engine="weasyprint", source_path="assets/sample.html")
+→ success, engine="weasyprint", pages=1, 179,127 B（首轮为 E_ENV_MISSING）  ✅
+```
+
+| 验收维度 | 结果 |
+| --- | --- |
+| `pdf_extract(text)` | ✅ 中文完整：「WeasyPrint 引擎测试报告 / 本文件用于验证…中文渲染、表格边框与标题样式。项目 数值 样本 120 准确率 98.5%」 |
+| `office_validate(strict=true)` | ✅ `issues=0`、`pages_without_text=[]` |
+| 渲染图目视 | ✅ 标题、正文、表格边框线、中文字形全部正常，**无方框/TOFU** |
+| 字体嵌入（`pdffonts`） | ✅ `Noto-Sans-CJK-SC-Bold` + `Noto-Sans-CJK-SC`，均为 `CID Type 0C (OT)`，`emb=yes / sub=yes / uni=yes` |
+
+**第四步：`cjk_font` 参数实际生效验证**
+
+注意：`assets/sample.html` 自带 `body{font-family:"Noto Sans CJK SC"}`，HTML 内声明优先级高于 `cjk_font`，因此**无法**用它判断参数是否生效（换传 `Noto Serif CJK SC` 后产物字节数完全相同）。故新建不带字体声明的 `assets/sample-no-font.html` 复测：
+
+| 用例 | 传入 `cjk_font` | `pdffonts` 嵌入结果 | 判定 |
+| --- | --- | --- | --- |
+| D4c-nofont-serif.pdf | `Noto Serif CJK SC` | `Noto-Serif-CJK-SC-Bold` + `Noto-Serif-CJK-SC`（另含 `DejaVu-Serif` 用于拉丁字符、`WenQuanYi-Zen-Hei-Medium` 兜底个别字形），全部 `emb=yes` | ✅ **参数确实生效** |
+
+渲染验收（`D4-cjk_font生效-渲染验收.jpg`）：中文以衬线体呈现且无缺字。
+
+> 小结：D4 已从「remedy 可执行」升级为**端到端跑通并视觉验收**。首轮附录 1.1 的「⚠️ weasyprint 未安装」告警现已消除，Tier2 全绿。
+
+---
+
+### ✅ D5｜`pptx_template_fill` 备注变量——已修复
+
+| 场景 | 首轮 | 本轮 |
+| --- | --- | --- |
+| 提供 `note` 变量 | 备注仍为 `{{note}}` 原文 | ✅ `replacements=7`；`pptx_notes` 读回 `"备注：这是备注变量的回归测试内容"` |
+| 不提供 `note`（strict 默认） | 成功，`missing_variables=[]` | ✅ **拒绝**：`E_TEMPLATE_VAR_MISSING` |
+| 不提供 `note`（`strict=false`） | — | ✅ 成功，`missing_variables=["note"]`，占位符保留 |
+
+- 采纳了首轮建议 ①②③ **全部三条**：备注支持填充 + strict 计入缺失 + 非 strict 列入 `missing_variables`。
+- 内置 pptx Skill 文档已同步声明：「**已存在的演讲者备注同样参与变量替换和缺失检查**；没有备注页时不创建新页」 —— 契约与实践一致，首轮的「契约不一致」问题消除。
+- `office_validate(D5-template-fill.pptx, strict=true)` → `issues=0` ✅
+
+---
+
+### ✅ D6｜错误码语义——已修复
+
+| 场景 | 工具 | 首轮 | 本轮 |
+| --- | --- | --- | --- |
+| 模板变量缺失（strict） | `docx:docx_from_template` | `E_ANCHOR_NOT_FOUND` | ✅ `E_TEMPLATE_VAR_MISSING` |
+| 模板变量缺失（strict） | `pptx:pptx_template_fill` | `E_ANCHOR_NOT_FOUND` | ✅ `E_TEMPLATE_VAR_MISSING` |
+| 表单字段不存在（strict） | `pdf:pdf_form_fill` | `E_ANCHOR_NOT_FOUND` | ✅ `E_FORM_FIELD_NOT_FOUND` |
+| 段落锚点未找到 | `docx:docx_edit` | `E_ANCHOR_NOT_FOUND` ✅ | ✅ 保持不变（未过度拆分） |
+| 无匹配可替换内容 | `docx:docx_find_replace` | — | ✅ `E_ANCHOR_NOT_FOUND`（语义恰当） |
+
+新错误码均带可执行 remedy，例如：`补齐 variables，或显式设置 strict=false 保留原样`。
+
+---
+
+### ✅ D7｜`pdf_create` 顶层 `engine`——已修复
+
+```json
+// pdf_create(engine="pandoc", source_path=".../sample.md")
+{"success":true, "engine":"pandoc",                    ← ✅ 已与 data 一致
+ "data":{"engine":"pandoc","pages":1}, ...}
+```
+
+- reportlab 路线两条路径均正常：`engine=reportlab`，`font=STSong-Light`，1 页 ✅
+- 顺带确认 `pdf_create` 的参数结构已收紧：顶层不再接受 `title`，需放入 `blocks`（`E_INPUT_SCHEMA` 会列出可用字段）。
+
+---
+
+### ✅ D8/D9｜`pptx_create` 形状垂直对齐与表格行高——已修复
+
+用同一个 1 页 spec 同时验证两项，并以普通文本框作对照：
+
+| 元素 | 首轮行为 | 本轮实测 |
+| --- | --- | --- |
+| `{"type":"shape","shape":"rounded_rectangle"}` | 文字贴形状顶部 | ✅ `vertical_anchor = MIDDLE` |
+| `{"type":"text"}`（对照） | 贴顶 | ✅ `vertical_anchor = TOP`（符合「文本框保持贴顶更合阅读习惯」） |
+| `{"type":"table","height_cm":10}`（4 行） | 4 行被均分到 10cm（2.5cm/行） | ✅ 每行 `0.800 cm`，表体 `3.20 cm`，不按 `height_cm` 均分 |
+
+**视觉验收**：
+- `D8-渲染图-形状文字已居中.jpg` —— 蓝色圆角条内「数据驱动决策」上下居中，不再贴顶。
+- `D9-渲染图-表格行高紧凑.jpg` —— 表格行高紧凑、无异常留白。
+- 内置 Skill 已同步声明：「新建形状文字默认垂直居中，文本框默认贴顶……表格未指定 `row_heights_cm` 时采用每行 0.8cm 的工具默认值，**不按预留 `height_cm` 均分**」✅ 文档与实现一致。
+
+---
+
+### ✅ D10｜Schema 校验错误信息——已修复
+
+本轮 10+ 处参数错误均回显**该层级可用字段清单**，并保留 `field/expected/reason` 结构：
+
+| 错误传参 | 本轮返回 |
+| --- | --- |
+| `pptx_create` 顶层传 `transition` | `args.transition 不是已登记字段；该层级可用字段：allow_roots、file_name、layout_index、output_path、overwrite、slide_size_cm、slides、task_id、template_path、theme` |
+| `pptx_notes` 传 `mode` | `args.mode 不是已登记字段；该层级可用字段：allow_roots、in_place、operation、output_path、overwrite、path、slide_index、task_id、text` |
+| `pdf_create` 传 `title` | 回显并用例上正确指出应使用 `blocks` |
+| `xlsx_sheet` 传 `sheet_name` | 回显 `name` / `new_name` 等真实字段名 |
+| `pptx_edit` 传 `new_text` | 回显 `text` 等 30+ 可用字段 |
+| `icon` 元素缺 `icon` | `icon 支持：check/arrow_right/chart/document/download/play/code/search` ✅ |
+| `docx_outline` 传 `with_anchors` | 回显该层级真实字段 ✅ |
+
+统一尾注：`按 field/expected/actual 修正参数后重试；不要用字符串强转掩盖类型错误`。
+
+**遗留小瑕疵（低优先级，见 4.3）**：字段**缺失**类错误仍会复用范围校验文案。例如 `pptx_create` 元素省略 `left_cm` 时报 `left_cm 必须是 0 到 200 的有限数字`，而非 `{field:"left_cm", reason:"MISSING"}`。虽可定位，但不如 `docx_edit` 那类明确。
+
+---
+
+### ➖ D11｜题注重复——行为未变更（符合首轮建议）
+
+```text
+{"type":"image","caption":"图1 测试图片"} + {"type":"caption","label":"图","number":"2","text":"题注测试"}
+→ 渲染为「图1 测试图片」「图 2 题注测试」两条题注，无去重告警
+```
+
+与首轮完全一致。首轮原文即为「可选加一条 warning……**不建议默认改行为**」，故**不视为缺陷未修复**。
+
+---
+
+## 3. 回归抽检（确认修复未破坏既有能力）
+
+| 模块 | 用例 | 结果 |
+| --- | --- | --- |
+| office | `office_env_check` | ✅ **T1/T2/T3/T4 全绿**（装完 weasyprint 后 T2 亦 complete） |
+| office | `office_read` docx full | ✅ 合同 docx 117 字符、导航正确 |
+| office | `office_read` docx（PDF 转换产物） | ⚠️ `total_chars=0`（见 4.1 新边界 N1） |
+| office | `office_validate` pptx/xlsx/pdf/docx strict | ✅ 全部 `issues=0`（4/4） |
+| office | `office_render_preview` pptx / xlsx / docx / pdf | ✅ 图像均已附并逐张看图验收 |
+| office | `office_diff` docx 锚点前后 | ✅ 精确 1 行增删（`changed_lines=2`） |
+| office | `office_workspace_status` | ✅ 369 任务、分页正常 |
+| office | `office_workspace_clean` 两阶段 | ✅ 预览返回 `plan_token` → confirm 后 `removed_files=1` |
+| docx | `docx_create` spec | ✅ 5 段、标题层级、Caption 样式正确 |
+| docx | `docx_outline` | ✅ 段落/样式/对象/章节/图片齐备 |
+| docx | `docx_find_replace` | ✅ `replacements=1`、`paragraphs_touched=1` |
+| docx | `docx_from_template` 8 变量 | ✅ `replacements=8`，含嵌套表格 |
+| docx | `docx_from_template` strict 缺变量 | ✅ 拒绝（新错误码） |
+| docx | `docx_from_template` `strict=false` | ✅ `missing_variables` 列全 8 项、保原文 |
+| xlsx | `xlsx_write` + 7 公式 | ✅ `cells_written=24, formula_cells=7` + 缓存失效提醒 |
+| xlsx | `xlsx_recalc` | ✅ `total_errors=0, missing_cache_count=0, spill=[]` |
+| xlsx | 公式缓存正确性 | ✅ SUM=660/415/245、`=B-C`=40/55/70/80 |
+| xlsx | `xlsx_format` / `xlsx_table` / `xlsx_sheet`（含图表拒绝） | ✅ 三种结果均符合预期 |
+| xlsx | `xlsx_chart` 原生柱状图 | ✅ 2 系列，渲染轴/图例/数字格式正常 |
+| xlsx | `xlsx_info` | ✅ 表清单/命名区域/外链/宏 |
+| pptx | `pptx_create` 16:9 全要素 | ✅ 标题+文本框+图表+形状+图标+表格+背景+备注 |
+| pptx | `pptx_edit` set_text | ✅ `changed=["set_text"]` |
+| pptx | `pptx_notes` read | ✅ 备注正确读回 |
+| pptx | `pptx_outline(layout_report)` | ✅ 坐标/图层/分组/溢出/重叠诊断可用 |
+| pptx | `pptx_edit` 目标无文本框 | ✅ 明确拒绝 `目标形状没有文本框` |
+| pdf | `pdf_create` reportlab | ✅ 1 页，中文正常 |
+| pdf | `pdf_extract` text / tables | ✅ 文本正确；表格见 D2 |
+| pdf | `pdf_merge` / `pdf_split` | ✅ 2 页 / 2 个单页 |
+| pdf | `pdf_watermark` CJK | ✅ `STSong-Light`、2 页覆盖 |
+| pdf | `pdf_encrypt` AES-256 / `pdf_decrypt` | ✅ |
+| pdf | `pdf_info` | ✅ 2 页、有文本层、无表单 |
+| pdf | 边界拒绝 | ✅ `order` 不完整、删除全部页、`output_path` 后缀不符 均被拒 |
+
+**回归结论**：核心链路无退化，产物 `office_validate` 全绿，预览视觉均正常。
+
+---
+
+## 4. 本轮新发现（均为低优先级，非回归）
+
+### 4.1 🔵 N1｜`office_read` 读「PDF 转换得到的 DOCX」返回空文本
+
+- **现象**：`office_read(D3-pdf-to-docx.docx)` → `total_chars=0`、`text=""`、`navigation=[]`、`success=true`、**无警告**。
+- **根因**：LibreOffice 的 `writer_pdf_import` 会把整页内容做成 **112 个文本框**（`word/document.xml` 中 `txbxContent` 出现 112 次），body 只有 **1 个顶层 `<w:p>`**。工具的 Textract/段落实体遍历只覆盖正文流，且当前**未递归文本框**（`docx_outline` 同样只返回 1 段含图片的空段落）。
+- **判定**：**不是 D3 的回归**（D3 的产物渲染完全正确，见 `D3-PDF转DOCX-渲染验收.jpg`），而是 PDF→DOCX 这条新打通路径暴露出的**新边界**。
+- **建议**（二选一，成本都很低）：
+  1. `office_read` / `docx_outline` 递归统计 `txbxContent` 内文本并计入 `total_chars`；
+  2. 至少在「正文文本为 0 但存在文本框/图形内容」时返回 warning，例如 `DOCX_TEXT_MAY_BE_IN_TEXTBOXES`，避免调用方误判为空文档。
+- 备选：`office_convert` 在 `writer_pdf_import` 路径下追加 `--infilter="writer_pdf_import:RefreshExtraTextFrames"` 之类的适配器选项（需实测），使产物把内容落到正文层。
+
+### 4.2 🔵 N2｜`E_ENGINE_FAILED` 仍未附底层 stderr（首轮建议未采纳）
+
+- 首轮 D3 的定位建议第 2 条是「对 `E_ENGINE_FAILED` 附带 soffice 的 stderr 末尾若干行」。本轮实测该消息仍为：
+
+```text
+E_ENGINE_FAILED: LibreOffice 转换失败
+检查源文件与 LibreOffice 安装；不要自动切换引擎
+```
+
+- 复现用例：`R-xlsx-basic.xlsx → docx`（LibreOffice 结构性不支持，stderr 为 `Error: no export filter for ... found, aborting.`）。
+- **建议**：在 `E_ENGINE_FAILED` 的 message 或 `data` 中附 `stderr_tail`（末 5–10 行）。当前调用方无法自助判断是「源格式不支持」还是「环境损坏」。
+
+### 4.3 🔵 N3｜若干参数校验文案的精度问题（体验）
+
+| 场景 | 实际文案 | 更精确的表达 |
+| --- | --- | --- |
+| `pptx_create` 元素省略 `left_cm` | `left_cm 必须是 0 到 200 的有限数字` | `{field:"left_cm", reason:"MISSING"}`（与 `docx_edit` 对齐） |
+| `xlsx_chart` 传 `data_range={"min_row":1,...}` 对象 | `范围须含表头，首列为分类或 X 值`（语义误导） | 提示仅接受 `"A1:C5"` 字符串形式 |
+| `pdf_watermark` 传 `cjk_font="Noto Sans CJK SC"` | `E_FORMAT_UNSUPPORTED: ReportLab 不支持此字体文件` | 文案已给出 remedy（用 `STSong-Light`），但该参数名与 `office_convert` 的 `cjk_font`（要求 fontconfig 族名）**同名不同义**，易误用；建议改名或在文档中并列说明 |
+
+### 4.4 🔵 N4｜未覆盖项（沿用首轮清单，本轮未展开）
+
+`.xlsm` 宏工作簿、`pptx` 母版/版式占位符、`docx_merge` 编号/批注/脚注/分节、PDF 签名域与 pushbutton（本轮已验证 pushbutton 明确拒绝）、加密 PDF 的页操作链路、OCR 链路。
+
+---
+
+## 5. 建议的下一步
+
+| 优先级 | 项 | 说明 |
+| --- | --- | --- |
+| P1 | 采纳 N1 | 文本框文本统计或 warning，避免 PDF→DOCX 产物被读成空文档 |
+| P2 | 采纳 N2 | `E_ENGINE_FAILED` 附 `stderr_tail` |
+| P3 | 采纳 N3 | 统一 MISSING 类错误结构、澄清 `cjk_font` 语义 |
+| P3 | D11（可选） | 同一文档内两个题注入口重复给值时，可选加 warning |
+| ✅ 已完成 | 安装 weasyprint | `office_env_setup(tier=2, components=["weasyprint"], confirm=true)` 已执行，Tier2 全绿，`pdf_create(engine="weasyprint")` 端到端验证通过（见 2.4 节） |
+| — | 回归建议（首轮 5.1） | 首轮提出的 5 条回归用例中，**#1 单选组、#2 表格三策略、#3 转换矩阵** 本轮已覆盖并通过；#4（备注/页眉页脚/脚注占位符扫描）本轮覆盖了备注；#5（预览自动化断言无 `{{}}`/无 TOFU）仍未自动化 |
+
+---
+
+## 6. 附录
+
+### 6.1 证据文件索引
+
+归档目录：`/storage/emulated/0/Download/Kiyori/workspace/办公套件测试报告/复现证据/回归验证/`
+
+| 文件 | 对应 |
+| --- | --- |
+| `D1-true后-已勾选.pdf` | D1，`true` → `/V='/Yes'`、`/AS='/Yes'` |
+| `D1-false后-已取消勾选.pdf` | D1，`false` → `/V='/Off'` |
+| `D1-单选组-选1.pdf` / `D1-单选组-选2.pdf` | D1，单选组互斥正确 |
+| `D1-单选组测试源文件.pdf` | D1，新构造 fixture（每 widget 只声明自身状态） |
+| `D1-渲染图-勾选可见.jpg` | D1，真实渲染器中勾选可见 |
+| `D2-含网格线表格-提取成功.pdf` | D2，表格提取源 |
+| `D3-PDF转DOCX-成功.docx` | D3，转换产物 |
+| `D3-PDF转DOCX-渲染验收.jpg` | D3，产物渲染验收（内容完整、中文正常） |
+| `D4-weasyprint出件-179KB.pdf` | D4，装完 weasyprint 后的出件产物 |
+| `D4-weasyprint-渲染验收.jpg` | D4，出件渲染验收（标题/表格/中文正常，无 TOFU） |
+| `D4-cjk_font生效-NotoSerif.pdf` | D4，无字体声明 HTML + `cjk_font=Noto Serif CJK SC`，`pdffonts` 确认衬线体已嵌入 |
+| `D4-cjk_font生效-渲染验收.jpg` | D4，衬线体渲染验收 |
+| `D4-无字体声明测试源文件.html` | D4，为验证 `cjk_font` 生效而新建的素材 |
+| `D5-备注变量已替换.pptx` | D5，备注变量替换成功 |
+| `D7-顶层engine已修正-pandoc.pdf` | D7，pandoc 路线产物 |
+| `D8D9-形状居中与行高默认值.pptx` | D8/D9，含形状/表格/文本框对照 |
+| `D8-渲染图-形状文字已居中.jpg` | D8，形状文字垂直居中 |
+| `D9-渲染图-表格行高紧凑.jpg` | D9，表格行高紧凑 |
+
+完整复测产物（含中间文件）位于 Ubuntu：`/workspace/office-suite-test/output/regression/`
+
+### 6.2 本轮新增测试素材
+
+| 素材 | 说明 |
+| --- | --- |
+| `/workspace/office-suite-test/assets/radio-form.pdf` | 手工构造：单选组（两 widget 共享 /AP）+ pushbutton + 文本框 |
+| `/workspace/office-suite-test/assets/radio-form2.pdf` | 手工构造：单选组，**每 widget 只声明自身状态**（更贴近真实阅读器产物，用于判定组内互斥） |
+| `/workspace/office-suite-test/assets/sample-no-font.html` | 不声明 `font-family` 的 HTML，用于验证 `pdf_create(cjk_font=…)` 是否真正生效 |
+
+### 6.3 验证方法说明（可复现）
+
+- 所有表单写入结果**不依赖工具自述**，均用 `pypdf` 独立读回**字段级 `/V`** 与**widget 级 `/AS`**。
+- 所有版式类结论均以 `python-pptx` 读回 XML 属性（`vertical_anchor`、`row.height`）**或**渲染图目视双重确认。
+- 渲染验收统一走 `office_render_preview`（LibreOffice → pdftoppm），确实看图后再判定。

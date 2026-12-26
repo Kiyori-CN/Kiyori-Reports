@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "20261216-agent-observations",
+  "date": "2026-12-16",
+  "category": "06",
+  "folder": "子智能体功能与消息阻塞",
+  "title": "子智能体功能测试与消息阻塞调查",
+  "summary": "两份独立报告涵盖功能测试、权限、预算可见性与 message_subagent 长时间运行提示。",
+  "tags": [
+    "子智能体",
+    "消息",
+    "验收",
+    "续聊"
+  ],
+  "kind": "验收记录",
+  "source": "HONOR Share/2026-12-16",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "消息缺陷报告的日期只写至年份，此篇按本机文件日期归档。未验证的根因假设保持原状。",
+  "links": [
+    "20261217-subagent-system"
+  ],
+  "documents": [
+    {
+      "path": "子智能体功能测试报告.md",
+      "title": "子智能体功能测试"
+    },
+    {
+      "path": "bug-report-message_subagent.md",
+      "title": "message_subagent 持续运行状态复现"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "bug-report-message_subagent.md": {
+      "bytes": 5485,
+      "sha256": "60059f2f916a039cfcaf2be9ef99609f87822a5f1587dfeefd625c5df6ace089"
+    },
+    "子智能体功能测试报告.md": {
+      "bytes": 6319,
+      "sha256": "8dc25306ba055967601c4d0f13b958952dadd8709a9d6dafe116ca3a4e6089d3"
+    }
+  }
+}

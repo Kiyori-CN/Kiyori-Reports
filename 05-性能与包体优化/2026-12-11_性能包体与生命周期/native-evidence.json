@@ -1,0 +1,1322 @@
+[
+  {
+    "name": "lib/arm64-v8a/libFbxWrapper.so",
+    "compressed": 522754,
+    "raw": 1399680,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libLlamaWrapper.so",
+    "compressed": 241815,
+    "raw": 1094832,
+    "method": 8,
+    "needed": [
+      "libllama-common.so",
+      "libandroid.so",
+      "liblog.so",
+      "libllama.so",
+      "libggml.so",
+      "libggml-cpu.so",
+      "libggml-base.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libMNN.so",
+    "compressed": 5593587,
+    "raw": 17947504,
+    "method": 8,
+    "needed": [
+      "libGLESv3.so",
+      "libEGL.so",
+      "liblog.so",
+      "libm.so",
+      "libandroid.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libMNNWrapper.so",
+    "compressed": 1403032,
+    "raw": 4368792,
+    "method": 8,
+    "needed": [
+      "libMNN.so",
+      "libandroid.so",
+      "liblog.so",
+      "libjnigraphics.so",
+      "libdl.so",
+      "libGLESv3.so",
+      "libEGL.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libMmdWrapper.so",
+    "compressed": 1450544,
+    "raw": 4529896,
+    "method": 8,
+    "needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libGLESv3.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+    "compressed": 4439,
+    "raw": 9952,
+    "method": 8,
+    "needed": [
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libarchive-jni.so",
+    "compressed": 1175236,
+    "raw": 2406200,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libavcodec.so",
+    "compressed": 9943655,
+    "raw": 18963000,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so",
+      "libandroid.so",
+      "libcamera2ndk.so",
+      "libmediandk.so",
+      "libz.so",
+      "libc++_shared.so",
+      "libGLESv1_CM.so",
+      "libGLESv2.so",
+      "libswresample.so",
+      "libavutil.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libavdevice.so",
+    "compressed": 23965,
+    "raw": 55512,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so",
+      "libandroid.so",
+      "libcamera2ndk.so",
+      "libmediandk.so",
+      "libz.so",
+      "libc++_shared.so",
+      "libGLESv1_CM.so",
+      "libGLESv2.so",
+      "libavfilter.so",
+      "libavformat.so",
+      "libavcodec.so",
+      "libavutil.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libavfilter.so",
+    "compressed": 2408541,
+    "raw": 5385960,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so",
+      "libandroid.so",
+      "libcamera2ndk.so",
+      "libmediandk.so",
+      "libz.so",
+      "libc++_shared.so",
+      "libGLESv1_CM.so",
+      "libGLESv2.so",
+      "libswscale.so",
+      "libavformat.so",
+      "libavcodec.so",
+      "libswresample.so",
+      "libavutil.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libavformat.so",
+    "compressed": 2015031,
+    "raw": 3556552,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so",
+      "libandroid.so",
+      "libcamera2ndk.so",
+      "libmediandk.so",
+      "libz.so",
+      "libc++_shared.so",
+      "libGLESv1_CM.so",
+      "libGLESv2.so",
+      "libavcodec.so",
+      "libavutil.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libavutil.so",
+    "compressed": 251413,
+    "raw": 560944,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so",
+      "libandroid.so",
+      "libcamera2ndk.so",
+      "libmediandk.so",
+      "libz.so",
+      "libc++_shared.so",
+      "libGLESv1_CM.so",
+      "libGLESv2.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libbash.so",
+    "compressed": 856670,
+    "raw": 1696448,
+    "method": 8,
+    "needed": [],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libbrowser_kernel.so",
+    "compressed": 6432,
+    "raw": 15544,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libbusybox.so",
+    "compressed": 942087,
+    "raw": 1498688,
+    "method": 8,
+    "needed": [],
+    "min_load_alignment": 65536
+  },
+  {
+    "name": "lib/arm64-v8a/libc++_shared.so",
+    "compressed": 501772,
+    "raw": 1374336,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+    "compressed": 4541,
+    "raw": 10376,
+    "method": 8,
+    "needed": [
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libdragonbones_native.so",
+    "compressed": 695030,
+    "raw": 2277600,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libGLESv2.so",
+      "libandroid.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libffmpegkit.so",
+    "compressed": 256062,
+    "raw": 548840,
+    "method": 8,
+    "needed": [
+      "libavfilter.so",
+      "libavformat.so",
+      "libavcodec.so",
+      "libavutil.so",
+      "libswresample.so",
+      "libavdevice.so",
+      "libswscale.so",
+      "liblog.so",
+      "libz.so",
+      "libandroid.so",
+      "libc.so",
+      "libm.so",
+      "libdl.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libffmpegkit_abidetect.so",
+    "compressed": 11300,
+    "raw": 30720,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libz.so",
+      "libandroid.so",
+      "libc.so",
+      "libm.so",
+      "libdl.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libfilament-jni.so",
+    "compressed": 1291274,
+    "raw": 2866928,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libGLESv3.so",
+      "libEGL.so",
+      "libandroid.so",
+      "libjnigraphics.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libfilament-utils-jni.so",
+    "compressed": 262507,
+    "raw": 563416,
+    "method": 8,
+    "needed": [
+      "libgltfio-jni.so",
+      "libfilament-jni.so",
+      "libandroid.so",
+      "liblog.so",
+      "libjnigraphics.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libfoxlet.so",
+    "compressed": 2121420,
+    "raw": 5022600,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libandroid.so",
+      "libdl.so",
+      "libm.so",
+      "libc++_shared.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libfreebl3.so",
+    "compressed": 474503,
+    "raw": 1339720,
+    "method": 8,
+    "needed": [
+      "libnssutil3.so",
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libggml-cpu.so",
+    "compressed": 385019,
+    "raw": 1468864,
+    "method": 8,
+    "needed": [
+      "libggml-base.so",
+      "libomp.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libggml.so",
+    "compressed": 255794,
+    "raw": 780112,
+    "method": 8,
+    "needed": [
+      "libggml-cpu.so",
+      "libggml-base.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libgltfio-jni.so",
+    "compressed": 1433695,
+    "raw": 2913904,
+    "method": 8,
+    "needed": [
+      "libfilament-jni.so",
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libgo_exec_loader.so",
+    "compressed": 2904,
+    "raw": 6872,
+    "method": 8,
+    "needed": [
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libimage_processing_util_jni.so",
+    "compressed": 16195,
+    "raw": 32528,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libandroid.so",
+      "libjnigraphics.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_fileops.so",
+    "compressed": 62667,
+    "raw": 167280,
+    "method": 8,
+    "needed": [
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_mihomo.so",
+    "compressed": 18572654,
+    "raw": 46297256,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_mihomo_launcher.so",
+    "compressed": 3311,
+    "raw": 7960,
+    "method": 8,
+    "needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_mnnsr.so",
+    "compressed": 3251134,
+    "raw": 7772928,
+    "method": 8,
+    "needed": [
+      "libMNN.so",
+      "libMNN_CL.so",
+      "libMNN_Vulkan.so",
+      "libandroid.so",
+      "liblog.so",
+      "libmediandk.so",
+      "libc.so",
+      "libz.so",
+      "libdl.so",
+      "libm.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_office_bridge.so",
+    "compressed": 77027,
+    "raw": 193640,
+    "method": 8,
+    "needed": [
+      "libdl.so",
+      "libc++_shared.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_realcugan.so",
+    "compressed": 2719827,
+    "raw": 6487704,
+    "method": 8,
+    "needed": [
+      "libncnn.so",
+      "libandroid.so",
+      "liblog.so",
+      "libmediandk.so",
+      "libc.so",
+      "libz.so",
+      "libdl.so",
+      "libm.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_realsr.so",
+    "compressed": 2655918,
+    "raw": 6340080,
+    "method": 8,
+    "needed": [
+      "libncnn.so",
+      "libandroid.so",
+      "liblog.so",
+      "libmediandk.so",
+      "libc.so",
+      "libz.so",
+      "libdl.so",
+      "libm.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_runtime_jni.so",
+    "compressed": 1368093,
+    "raw": 2921568,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_search_jni.so",
+    "compressed": 727114,
+    "raw": 1518216,
+    "method": 8,
+    "needed": [
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libkiyori_vfi.so",
+    "compressed": 141064,
+    "raw": 389416,
+    "method": 8,
+    "needed": [
+      "libEGL.so",
+      "libGLESv3.so",
+      "libandroid.so",
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libllama.so",
+    "compressed": 2147561,
+    "raw": 6565264,
+    "method": 8,
+    "needed": [
+      "libggml.so",
+      "libggml-cpu.so",
+      "libggml-base.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/liblo-native-code.so",
+    "compressed": 76533288,
+    "raw": 195620848,
+    "method": 8,
+    "needed": [
+      "libc++_shared.so",
+      "libfreebl3.so",
+      "libnspr4.so",
+      "libnss3.so",
+      "libnssckbi.so",
+      "libnssdbm3.so",
+      "libnssutil3.so",
+      "libplc4.so",
+      "libplds4.so",
+      "libsmime3.so",
+      "libsoftokn3.so",
+      "libsqlite3.so",
+      "libssl3.so",
+      "libGLESv2.so",
+      "libandroid.so",
+      "libjnigraphics.so",
+      "liblog.so",
+      "libz.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmlkit_google_ocr_pipeline.so",
+    "compressed": 4689888,
+    "raw": 11064544,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libdl.so",
+      "libjnigraphics.so",
+      "libandroid.so",
+      "libz.so",
+      "libm.so",
+      "libEGL.so",
+      "libGLESv2.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmpcodec.so",
+    "compressed": 6467202,
+    "raw": 12341224,
+    "method": 8,
+    "needed": [
+      "libmpresample.so",
+      "libmputil.so",
+      "libm.so",
+      "libandroid.so",
+      "libmediandk.so",
+      "libz.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmpdevice.so",
+    "compressed": 3755,
+    "raw": 9432,
+    "method": 8,
+    "needed": [
+      "libmpformat.so",
+      "libmputil.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmpfilter.so",
+    "compressed": 1900542,
+    "raw": 4283608,
+    "method": 8,
+    "needed": [
+      "libmpscale.so",
+      "libmpformat.so",
+      "libmpcodec.so",
+      "libmpresample.so",
+      "libmputil.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmpformat.so",
+    "compressed": 1492176,
+    "raw": 2970632,
+    "method": 8,
+    "needed": [
+      "libmpcodec.so",
+      "libmputil.so",
+      "libm.so",
+      "libz.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmpresample.so",
+    "compressed": 45617,
+    "raw": 97408,
+    "method": 8,
+    "needed": [
+      "libmputil.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmpscale.so",
+    "compressed": 549763,
+    "raw": 1236160,
+    "method": 8,
+    "needed": [
+      "libmputil.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmputil.so",
+    "compressed": 344001,
+    "raw": 742952,
+    "method": 8,
+    "needed": [
+      "libm.so",
+      "libandroid.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmpv.so",
+    "compressed": 5197425,
+    "raw": 12642560,
+    "method": 8,
+    "needed": [
+      "libm.so",
+      "libz.so",
+      "libdl.so",
+      "libmpcodec.so",
+      "libmpfilter.so",
+      "libmpformat.so",
+      "libmputil.so",
+      "libvulkan.so",
+      "libc++_shared.so",
+      "libmpresample.so",
+      "libmpscale.so",
+      "libandroid.so",
+      "libmpdevice.so",
+      "libOpenSLES.so",
+      "libEGL.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libmusl-linker.so",
+    "compressed": 436133,
+    "raw": 680928,
+    "method": 8,
+    "needed": [],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnightmare_diffusion_core.so",
+    "compressed": 4619841,
+    "raw": 11444072,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libandroid.so",
+      "libdl.so",
+      "libm.so",
+      "libc.so",
+      "libGLESv2.so",
+      "libEGL.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnmjs.so",
+    "compressed": 557108,
+    "raw": 1084776,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnmqnn.so",
+    "compressed": 154556,
+    "raw": 337944,
+    "method": 8,
+    "needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libdl.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnode_bridge.so",
+    "compressed": 5104,
+    "raw": 11392,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnode_launcher.so",
+    "compressed": 2362,
+    "raw": 5776,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libdl.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnspr4.so",
+    "compressed": 137043,
+    "raw": 361224,
+    "method": 8,
+    "needed": [
+      "libdl.so",
+      "liblog.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnss3.so",
+    "compressed": 584306,
+    "raw": 1649504,
+    "method": 8,
+    "needed": [
+      "libnssutil3.so",
+      "libplc4.so",
+      "libplds4.so",
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnssckbi.so",
+    "compressed": 222317,
+    "raw": 626656,
+    "method": 8,
+    "needed": [
+      "libplc4.so",
+      "libplds4.so",
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnssdbm3.so",
+    "compressed": 79512,
+    "raw": 198616,
+    "method": 8,
+    "needed": [
+      "libnssutil3.so",
+      "libplc4.so",
+      "libplds4.so",
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libnssutil3.so",
+    "compressed": 93955,
+    "raw": 267024,
+    "method": 8,
+    "needed": [
+      "libplc4.so",
+      "libplds4.so",
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libobjectbox-jni.so",
+    "compressed": 946632,
+    "raw": 2576608,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "liblog.so",
+      "libm.so",
+      "libdl.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libomp.so",
+    "compressed": 374449,
+    "raw": 982136,
+    "method": 8,
+    "needed": [
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libonnxruntime.so",
+    "compressed": 14826800,
+    "raw": 36307776,
+    "method": 8,
+    "needed": [
+      "libdl.so",
+      "liblog.so",
+      "libandroid.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libonnxruntime4j_jni.so",
+    "compressed": 32592,
+    "raw": 91808,
+    "method": 8,
+    "needed": [
+      "libonnxruntime.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/liboperit_loader.so",
+    "compressed": 982,
+    "raw": 1632,
+    "method": 8,
+    "needed": [],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/liboperit_proot.so",
+    "compressed": 121557,
+    "raw": 256864,
+    "method": 8,
+    "needed": [
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libperf_engine.so",
+    "compressed": 6937,
+    "raw": 16576,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libplayer.so",
+    "compressed": 18968,
+    "raw": 45472,
+    "method": 8,
+    "needed": [
+      "libmpscale.so",
+      "libmpcodec.so",
+      "libmpformat.so",
+      "libmputil.so",
+      "libmpv.so",
+      "liblog.so",
+      "libGLESv3.so",
+      "libEGL.so",
+      "libjnigraphics.so",
+      "libc.so",
+      "libm.so",
+      "libc++_shared.so",
+      "libdl.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libplc4.so",
+    "compressed": 8858,
+    "raw": 22616,
+    "method": 8,
+    "needed": [
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libplds4.so",
+    "compressed": 5873,
+    "raw": 14296,
+    "method": 8,
+    "needed": [
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libpty.so",
+    "compressed": 4471,
+    "raw": 10632,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libquickjsjni.so",
+    "compressed": 642470,
+    "raw": 1362656,
+    "method": 8,
+    "needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libsherpa-mnn-jni.so",
+    "compressed": 1575151,
+    "raw": 3755168,
+    "method": 8,
+    "needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libMNN.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libsherpa-ncnn-jni.so",
+    "compressed": 2374635,
+    "raw": 4892504,
+    "method": 8,
+    "needed": [
+      "libandroid.so",
+      "libjnigraphics.so",
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libsmime3.so",
+    "compressed": 91072,
+    "raw": 238888,
+    "method": 8,
+    "needed": [
+      "libnss3.so",
+      "libnssutil3.so",
+      "libplc4.so",
+      "libplds4.so",
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libsoftokn3.so",
+    "compressed": 179385,
+    "raw": 482272,
+    "method": 8,
+    "needed": [
+      "libsqlite3.so",
+      "libnssutil3.so",
+      "libplc4.so",
+      "libplds4.so",
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libsqlite3.so",
+    "compressed": 558517,
+    "raw": 1273840,
+    "method": 8,
+    "needed": [
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libssl3.so",
+    "compressed": 279985,
+    "raw": 698224,
+    "method": 8,
+    "needed": [
+      "libnss3.so",
+      "libnssutil3.so",
+      "libplc4.so",
+      "libplds4.so",
+      "libnspr4.so",
+      "libdl.so",
+      "libc.so",
+      "liblog.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libstatic_exec.so",
+    "compressed": 7256,
+    "raw": 14216,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libstreamnative.so",
+    "compressed": 99808,
+    "raw": 308056,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libsurface_util_jni.so",
+    "compressed": 1885,
+    "raw": 4896,
+    "method": 8,
+    "needed": [
+      "libandroid.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libswresample.so",
+    "compressed": 96958,
+    "raw": 211696,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so",
+      "libandroid.so",
+      "libcamera2ndk.so",
+      "libmediandk.so",
+      "libz.so",
+      "libc++_shared.so",
+      "libGLESv1_CM.so",
+      "libGLESv2.so",
+      "libavutil.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libswscale.so",
+    "compressed": 276985,
+    "raw": 638312,
+    "method": 8,
+    "needed": [
+      "libc.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so",
+      "libandroid.so",
+      "libcamera2ndk.so",
+      "libmediandk.so",
+      "libz.so",
+      "libc++_shared.so",
+      "libGLESv1_CM.so",
+      "libGLESv2.so",
+      "libavutil.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libsys_optimizer.so",
+    "compressed": 6007,
+    "raw": 12616,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libtoolpkgwasm.so",
+    "compressed": 398709,
+    "raw": 1139352,
+    "method": 8,
+    "needed": [
+      "liblog.so",
+      "libandroid.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libggml-base.so",
+    "compressed": 483486,
+    "raw": 1409000,
+    "method": 8,
+    "needed": [
+      "libm.so",
+      "libdl.so",
+      "libomp.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  },
+  {
+    "name": "lib/arm64-v8a/libllama-common.so",
+    "compressed": 2984475,
+    "raw": 10795096,
+    "method": 8,
+    "needed": [
+      "libllama.so",
+      "libggml.so",
+      "libggml-cpu.so",
+      "libggml-base.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "min_load_alignment": 16384
+  }
+]

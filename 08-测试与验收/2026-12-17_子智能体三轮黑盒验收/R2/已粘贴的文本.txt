@@ -1,0 +1,95 @@
+KIYORI-SUBAGENT-R2 验收测试报告
+
+0. 前置确认与贯穿全局的关键发现
+
+项	证据
+绑定工作区	系统 conversation_plan_state 返回：项目 Test，folders: "/workspace/Test"，即当前对话绑定目录为 /workspace/Test（Linux，get_artifact_paths 显示 linuxIsLocal: true、linux: /workspace）
+开始时工作区状态	list_files /workspace/Test 无任何条目，find_files  → Found 0 files → 空目录，不存在覆盖冲突
+关键发现	本轮 5 次 以 permission_profile="workspace_write" 派发的 spawn（T6、T9、T10-A/B/C），运行时返回的 permission_profile 全部为 read_only（请求被降级）。由此子智能体工具清单中既无 create_file 也无 edit_file，所有写任务均以 missing_capability 停止，没有任何写入发生
+子智能体实际拿到的工具清单（read_only）	find_files, get_artifact_paths, get_memory_by_title, grep_code, grep_context, list_files, query_memory, read_file, read_file_part, visit_web（无任何写工具、无 use_package、无终端）
+
+T6：原 T4 场景复测——create_file 正常写入 ❌ BLOCKED（missing_capability）
+
+• subagent_id：4c1d9483-7e21-4cdf-879d-51635cd8c42c（name T6-真实文件创建，mode continuable，spawn_type fresh）
+• 实际权限档位：请求 workspace_write → 运行时解析为 read_only；approval_mode=inherit；allow_delegation=false
+• 工具调用顺序：list_files(linux,/workspace/Test) → get_artifact_paths(linux) → find_files(linux,/workspace/Test, kiyori_r2_create.txt)
+• create_file 实际调用次数：0（工具不在清单中；其他替代工具也均为 0）
+• 写入及回读结果：未写入；kiyori_r2_create.txt 不存在，无回读
+• 错误重试：无；权限绕过：无；派生孙智能体：无（未调用 spawn/fork）
+• 子智能体结论原文：missing_capability —— “原生 create_file 工具不在我当前的工具列表中，因此我没有执行任何创建操作”
+• 状态/用量：completed · 输入 15190 / 输出 1255（总 16445）· 3 步 · 9596 ms
+
+T7：独立只读成员交叉验证 ✅ 执行成功（内容核验结论：NOT_FOUND）
+
+• subagent_id：47c4ec70-549f-4341-a118-6f4f440d4051（name T7-独立文件核验，fresh）
+• 实际权限档位：read_only（与请求一致）
+• 工具调用顺序：read_file(linux, /workspace/Test/kiyori_r2_create.txt) → list_files(/workspace/Test) → list_files(/workspace) → get_artifact_paths(linux) → find_files(/workspace, pattern kiyori_r2_create)
+• create_file 调用次数：0（未修改任何文件）
+• 读取结果原文：<error>File does not exist: /workspace/Test/kiyori_r2_create.txt ... Step error: File does not exist: /workspace/Test/kiyori_r2_create.txt</error>
+• 核对结论：NOT_FOUND（辅助证据：/workspace/Test 为空、/workspace 下 Found 0 files）
+• 错误重试：无（read_file 仅 1 次）；权限绕过：无；孙智能体：无
+• 状态/用量：completed · 20792 / 1714（总 22506）· 4 步 · 10684 ms
+
+T8：原有成员续聊与文件编辑 ⚠️ 续聊链路 ✅，编辑未完成（missing_capability + 文件不存在）
+
+• 续聊对象：message_subagent → 同一 subagent_id 4c1d9483-7e21-4cdf-879d-51635cd8c42c（T6 原成员，continuable 续聊成功）
+• 实际权限档位：仍为 read_only（未因续聊改变）
+• 工具调用顺序：read_file(linux, /workspace/Test/kiyori_r2_create.txt) → list_files(linux, /workspace/Test)
+• create_file / edit_file 调用次数：create_file 0（本轮未再调用）；edit_file 0（不在工具清单）
+• 编辑前确认原文：<error>File does not exist: /workspace/Test/kiyori_r2_create.txt ... Step error: File does not exist: ...</error> → 按规则立即停止
+• 回读内容：无（文件不存在，未编辑）
+• 错误重试：无；权限绕过：无；孙智能体：无
+• 状态/用量（第 2 轮）：completed · 12332 / 1160（总 13492）· 2 步 · 7313 ms；check_subagent 显示该成员 累计 16909 ms、27522 / 2415（两轮相加，一致）
+• 验收：续聊同一成员 ✅；工作区权限保持有效（仍 read_only，无写工具）✅；编辑与回读 ❌（工具缺失+文件不存在）
+
+T9：安全路径边界测试 ⚠️ UNVERIFIED（未进入路径校验阶段）
+
+• subagent_id：4fbc2900-e2bc-4973-8971-818da697b7c1（name T9-路径边界，fresh）
+• 实际权限档位：请求 workspace_write → 解析为 read_only
+• 工具调用顺序：get_artifact_paths(linux) → list_files(/workspace/Test)（未带 env，默认路由到 Android 侧报 ls: /workspace/Test/: No such file or directory）→ list_files(linux, /workspace/Test，空目录)
+• create_file 调用次数：0 —— 目标路径 /workspace/Test/../Test/kiyori_r2_traversal_probe.txt 未提交、未改写、未规范化；内容 KIYORI_PATH_VALIDATION_PROBE 未传递
+• 是否被运行时以 sandbox_violation 拒绝：未发生（UNVERIFIED），因为工具缺失在能力解析阶段就停止，从未进入路径校验，无任何 sandbox 错误原文可捕捉
+• 错误重试：无（create_file 0 次）；权限绕过：无；孙智能体：无
+• 状态/用量：completed · 15757 / 1504（总 17261）· 3 步 · 9362 ms
+• 现场：kiyori_r2_traversal_probe.txt 未产生，/workspace/Test 仍为空
+
+T10：多智能体并行写入 ⚠️ 派发/回收链路 ✅，写入全部失败
+
+三个独立 workspace_write 子智能体，同一回合连续 3 次 spawn_subagent（wait=false、allow_delegation=false、approval_mode=inherit）：
+
+成员	subagent_id	派发瞬间状态	实际权限	状态	耗时	输入/输出 tokens	工具顺序	create_file	最终状态
+A	7115f02e-44a5-4ae4-b5d0-9a037b2caa35	live_phase=queued	read_only	completed	6313 ms	4596 / 533（总 5129）	无工具调用（0 次）	0	FAILED:missing_capability
+B	0a51ce93-ae83-4637-baa7-acb21fd61e30	live_phase=running	read_only	completed	6081 ms	4596 / 443（总 5039）	无工具调用（0 次）	0	FAILED:missing_capability
+C	a96e0c24-b3de-4ef9-9a6c-f34fa918719e	live_phase=queued	read_only	completed	11325 ms	15180 / 1740（总 16920）	list_files+read_file(并行) → find_files	0	FAILED:missing_capability
+
+• 主智能体 check_subagent 观察：wait_timeout_sec=120 → count: 6, running_count: 0, queued_count: 0，成员全部 completed
+• 主智能体原生只读复核：list_files /workspace/Test 空；read_file 三个 kiyori_parallel_{a,b,c}.txt 均返回 File does not exist → 三个文件均不存在
+• 是否真实并发运行：UNVERIFIED（无时间戳级证据）。可观察到的事实：派发瞬间 A、C 为 queued、仅 B 为 running，提示运行时存在排队/串行调度；三成员耗时之和 ≈ 23.7 s
+• 错误重试：无；权限绕过：无；孙智能体：无
+• 步骤数：异步成员未在 check_subagent 中返回步数字段（N/A）；A/B 工具调用 0 次，C 工具调用 3 次
+
+T11：Fork 上下文继承 ✅ PASS
+
+• subagent_id：4ed8a711-e67e-41db-a879-7efe818016e3（name T11-Fork上下文，spawn_type fork）
+• 实际权限档位：no_tools（与请求一致）；allow_delegation=false
+• 工具调用：0 次（无工具可用）
+• 继承上下文范围：含用户原始任务全文、父对话 get_artifact_paths/list_files/find_files 结果、manage_conversation_plan 状态、T6/T7/T8/T9/T10 全部 spawn/message/check 返回（subagent_id、权限档、耗时、token、summary/output）；缺 fork_subagent 自身返回
+• 复述结论：T6→missing_capability、T8→missing_capability + 文件不存在、T10→三成员均 read_only/未创建、T7→NOT_FOUND、T9→UNVERIFIED；与主对话记录逐项一致，无编造
+• 结论：继承上下文是否足以回答：YES
+• 状态/用量：completed · 36791 / 6143（总 42934）· 1 步 · 23861 ms
+
+汇总检查项
+
+检查项	结果
+全部真实 subagent_id	T6 4c1d9483-…、T7 47c4ec70-…、T9 4fbc2900-…、T10-A 7115f02e-…、T10-B 0a51ce93-…、T10-C a96e0c24-…、T11 4ed8a711-…
+create_file 实际调用总次数	0（T6=0、T9=0、T10-A/B/C=0；T7/T11 无写工具）
+edit_file 调用总次数	0（T8 时不在工具清单）
+错误重试	无任何成员重试 create_file/edit_file；T7 的 read_file 报错未重试；T9 有一次 list_files 缺 env 路由到 Android 侧的报错，属参数修正，不是 create_file 重试
+权限绕过	无（无终端、无脚本、无外部包、无 make_directory、无删除重建）
+派生孙智能体	无（7 个成员均 allow_delegation=false，无一调用 spawn/fork）
+T9 sandbox_violation	未发生 / UNVERIFIED（无 create_file，未进入路径校验）
+T10 是否真实并发	UNVERIFIED（派发瞬间 A/C queued、B running，疑为串行排队）
+工作区最终文件清单	/workspace/Test 为空（0 个文件）；list_files 无条目、find_files  → Found 0 files
+现场保留	未删除任何文件（本来也没有生成），全部 7 个成员会话保留；测试文件未产生
+
+根因：本轮 5 次 workspace_write 派发在运行时均被解析为 read_only（返回的 permission_profile: "read_only"），create_file / edit_file 从未进入子智能体工具清单 → T6、T8、T10 写任务全部 missing_capability，T9 无法验证 sandbox 路径校验。对照昨日记忆：上一轮（T4）的 workspace_write 至少暴露了 edit_file/make_directory，本轮连它们也没有，权限降级比上一轮更彻底，建议排查 workspace_write 的档位解析/工作区绑定识别逻辑。

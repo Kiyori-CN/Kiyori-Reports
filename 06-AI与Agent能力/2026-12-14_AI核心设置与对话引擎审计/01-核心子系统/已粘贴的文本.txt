@@ -1,0 +1,147 @@
+Kiyori AI 核心子系统深度审计报告
+审计覆盖：提示词与注入管线、工具执行与安全重放、上下文预算与自动压缩、多模态与附件、记忆库/计划/扩展桥接。所有结论均基于已读取源码与精确行号核实。
+
+一、确认的 Bug 与隐蔽边界缺陷
+P0（严重功能破坏 / 数据重复 / 静默失真）
+Plan Mode 开启时整个基础 System Prompt 被覆盖并注入 3 份重复的计划模式提示
+位置：
+apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:223-236
+apps/android/src/compatibility/java/com/ai/assistance/operit/core/config/SystemPromptConfig.kt:520-605
+根因：SystemPromptConfig.getSystemPromptWithCustomPrompts() 依次以 3 个不同 stage 分发 SystemPromptComposeHook：before_compose_system_prompt（第 523 行）、compose_system_prompt_sections（第 593 行）、after_compose_system_prompt（第 601 行）。但 NativePlanModePlugin.planModeSystemPromptHook.onEvent() 完全没有检查 context.stage：
+在 before_compose_system_prompt 阶段，context.systemPrompt 为 null，hook 直接返回 PromptHookMutation(systemPrompt = buildPlanningModePrompt(useEnglish))。
+SystemPromptConfig.kt:553-554 执行 val basePrompt = beforeContext.systemPrompt ?: getSystemPrompt(...)——由于 beforeContext.systemPrompt 已非空，getSystemPrompt() 被彻底跳过！工作区指南、AGENT.md/AGENTS.md、ARTIFACT STORAGE POLICY、工具用法说明、包目录、XML 可用工具以及第 580 行的 applyCustomPrompts()（因为缺少 BEGIN_SELF_INTRODUCTION_SECTION 占位符，角色卡自我介绍也丢失）全部消失。
+随后在 compose_system_prompt_sections 和 after_compose_system_prompt 阶段该 hook 又被触发两次，最终发出给模型的 system prompt 变成了 3 份重复的 buildPlanningModePrompt 且丢失全部基础系统指令。
+复现条件：任意对话开启原生计划模式（chats.planModeEnabled = true）并发送消息。
+绑定项目/Goal/Tasks 的对话中，当前用户消息（含附件与图片链接）在每轮发送时被完整复制 2 遍
+位置：
+apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1612-1615, 1719-1724
+apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:795-818
+apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:889-912, 1038-1047, 1297-1306
+apps/android/src/compatibility/java/com/ai/assistance/operit/core/chat/hooks/PromptTurn.kt:69-79
+根因：
+普通聊天发送时，MessageProcessingDelegate 在第 1614 行已将当前 userMessage 写入历史，第 1720 行 getRuntimeChatHistory 返回的 chatHistory 末尾即包含当前用户消息 M。
+ConversationService.prepareConversationHistory() 在第 804-808 行查找到 lastUserIdx（即当前用户消息 M），并就地追加 <conversation_plan_state>...</conversation_plan_state>，使其内容变为 M + planBlock。
+返回 EnhancedAIService.kt:1298 执行 applyFinalizedCurrentUserTurn(preparedHistory, originalCurrentMessage = M, finalizedCurrentMessage = M)：第 900-906 行用精确相等比较 lastTurn.content == finalizedCurrentMessage 和 lastTurn.content == originalCurrentMessage，两者皆因末尾多了 planBlock 而为 false！
+逻辑落入 else -> preparedHistory.appendUserTurnIfMissing(M)，追加了第二条 USER(M)，随后第 1302 行 .mergeAdjacentTurns(...) 将两条相邻 USER 合并成一条：M + "\n\n<conversation_plan_state>...\n</conversation_plan_state>\n" + M。
+同理，estimateRequestWindowFromMemory()（第 1039 行）也会双倍估算当前用户输入（含图片/附件）。而在群组编排（historyWithoutCurrentGroupInput）或单条重生成（MessageCoordinationDelegate.kt:520）中，chatHistory 不含当前用户消息时，lastUserIdx 会命中上一条历史用户消息，导致篡改历史前缀并击穿 Prompt Cache。
+复现条件：对话关联了项目，或存在任意 Goal / Task 时发送普通消息。
+图片入池失败返回 "error" 未校验，直接构造 <link type="image" id="error"> 注入消息
+位置：
+apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:224-242
+apps/android/src/main/java/com/kiyori/platform/util/ImagePoolManager.kt:142-167, 387-390
+根因：ImagePoolManager.addImage() 捕获所有异常并在失败（文件缺失、解码失败、OOM）时返回字符串 "error" 而不抛异常。AIMessageManager.kt:261（音频）和第 283 行（视频）均显式检查 if (id == "error") throw ... 以走回退逻辑，唯独第 225 行图片分支漏检 imageId == "error"，直接生成 <link type="image" id="error"></link> 与“图片已作为多模态输入附加”文案，导致后续 Provider 解析时报错或静默丢图。
+复现条件：附加损坏图片、已被清理的临时图片，或超高分辨率相机照片触发 decodeBitmapFromFile OOM。
+并行工具与串行工具并发执行存在读写竞态，且流式中间结果绕过顺序发布与线程安全保护
+位置：
+apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt:1089-1120, 1252-1261
+apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:475, 1146-1151
+根因：
+ToolExecutionManager.kt:1094-1119 用 partition 将同批次工具拆为 parallelInvocations（含 read_file、download_file、grep_code 等）和 serialInvocations（含 edit_file、create_file、delete_file），先启动 parallelJobs = parallelInvocations.map { async { ... } }，不等待其结束就立即并发执行 serialInvocations。若模型同批调用 read_file(A) + edit_file(A) 或 download_file(dest=A) + read_file(A)/delete_file(A)，将发生文件读写竞态（顺序完全违背模型调用次序）。
+第 1252-1260 行在 executeTool() 中直接向共享 collector.emit() 发送中间流式结果（provider_result_terminal="false"），绕过 ToolResultPublication 的 Mutex 与位置序门控；且 EnhancedAIService.kt:475, 1148 的 execContext.emittedLength += value.length 为非原子、非 @Volatile 的普通 Int，并发发射会导致计数竞态与流输出交错。
+
+P1（并发竞态 / 协议违背 / OOM / 死循环风险）
+纯思考告警与截断工具恢复存在无上限递归重试循环（无 hop/retry 上限）
+位置：apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:2024-2081, 2139-2201, 2414-2499, 2503-2836
+根因：processStreamCompletion → handleToolInvocation → toolProcessingScope.async → processToolResults → processStreamCompletion 形成相互递归调用链。非子任务场景下没有任何最大跳数或连续告警重试上限（如 maxConsecutiveWarnings）：当模型 max_tokens 过小导致每次响应都被截断在 <tool ...> 中或只输出 <think>...</think> 时，宿主会无限注入 <status type="warning"> 并重发请求，持续消耗 Token 直到触发上下文阈值或手动中止。
+自动压缩与手动压缩互斥失效、路由覆盖不一致导致误拒、以及主线程 runBlocking ANR 风险
+位置：
+apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:663, 670-676, 755-761, 801-804, 881, 897, 1800-1874, 1886, 2030, 2227-2231, 2280-2285, 2314-2320
+根因：
+锁与状态分裂：_isSummarizing 与 _isSendTriggeredSummarizing 是两套独立的无锁布尔 StateFlow，且为全局单例而非按 chatId 隔离。sendMessageInternal()（第 663 行）仅检查 _isSendTriggeredSummarizing.value 而不检查 _isSummarizing.value；summarizeHistory()（第 2227 行）仅检查 _isSummarizing.value 而不检查 _isSendTriggeredSummarizing.value；summarizeConversationSlice()（第 1800 行）两者皆不检查。导致同一对话可并发启动两轮总结，同时 A 对话总结会阻塞 B 对话发送。
+ROUTE_CHANGED 必然误拒：summarizeHistory() 在第 2283 行用 effectiveChatModelConfigIdOverride / effectiveChatModelIndexOverride 创建 compactionPlan，但在提交前校验（第 2318-2319 行）却误传 currentChatModelConfigIdOverride / currentChatModelIndexOverride。若调用方显式传入了不同的 override，摘要 LLM 生成完毕后会在 validateCommit 必然因 ROUTE_CHANGED 被丢弃。
+UI 线程阻塞：sendMessageInternal() 在主线程连续执行 5 处 runBlocking（含第 671 行全量工具历史修复 repairAssistantReplayHistory、DB 读取与 DataStore 读取），长会话下存在明显卡顿与 ANR 风险。
+待发附件未计入触发阈值：第 814 行 pendingInputTokens 只估算纯文本 effectiveMessageTextOverride，完全忽略 currentAttachments（大文件/多图/粘贴文本），可能导致携带大附件发送时绕过发送前压缩而直接超限。
+消息编辑、变体切换/删除、工作区与角色卡变更未刷新上下文窗口预算，且未中止进行中的压缩
+位置：
+apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt:1428-1479, 1555-1600
+apps/android/src/main/java/com/kiyori/platform/services/ChatServiceCore.kt:299-305
+根因：deleteMessage* 均通过 runDestructiveHistoryMutation 触发 beforeDestructiveHistoryMutation（取消压缩/生成）和 afterDestructiveHistoryMutation（调用 refreshStableContextWindow）。但 reviseMessage()（编辑消息，第 1466 行）、selectMessageVariant()（切换变体，第 1455 行）、deleteMessageVariant()（第 1428 行）、bindChatToWorkspace()（第 1555 行）及 updateChatCharacterBinding()（第 1582 行）均绕过了这两处钩子，导致 TokenStatisticsDelegate.lastWindowSizeByChatKey 长期陈旧（UI 窗口进度条失真，且下一次发送的 shouldGenerateSummary 误判），同时进行中的总结不会立即中止而白白耗完摘要 Token 才在 validateCommit 被拒。
+消息构造层绕过 ModelMediaInputCapabilities 协议能力校验，导致跨协议媒体输入直接失败
+位置：
+apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:535-537, 1493-1495
+apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelMediaInputCapabilities.kt:25-48
+apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationInputProjection.kt:26-37
+根因：
+MessageProcessingDelegate 直接读取原始 currentModelConfig.enableDirectImageProcessing / Audio / Video，未通过 ModelMediaInputCapabilities.resolve(currentModelConfig) 与当前 API 协议取交集（如 Anthropic 不支持直传音频/视频、OpenAI Official Responses 不支持直传音频/视频、LLAMA_CPP 不支持任何直传媒体）。
+由此向当前用户消息注入了 <link type="audio/video"> 后，ConversationInputProjection.historicalMedia()（第 34 行）故意跳过 currentIndex 以交由 Provider 严格校验，最终直接引发 Provider 协议异常而非降级为普通附件。
+此外，ConversationInputProjection.historicalMedia() 第 31 行仅以 history.indexOfLast { it.kind == PromptTurnKind.USER } 认定“当前用户输入”，未验证该条内容是否等于 currentInput：当 chatHistory 不包含当前输入（如群组编排或外部调用）时，会漏掉对上一条历史用户消息中不兼容媒体的降级处理。
+图片解码 OOM、getImage() 每次命中均全量 Base64 解码、且全局 20 张磁盘池上限过小
+位置：apps/android/src/main/java/com/kiyori/platform/util/ImagePoolManager.kt:54, 219-223, 439-449, 476-494, 728-741
+根因：
+decodeBitmapFromFile()（第 439-449 行）未使用 inJustDecodeBounds=true + inSampleSize 预降采样，直接全尺寸 ARGB_8888 解码原图（现代手机 50MP 照片即占用 ~200MB 堆内存），极易在 limitBitmapLongEdgeIfNeeded（2048px）之前就 OOM 失败。
+getImage() 第 219 行在每次内存缓存命中时都调用 normalizeImageDataMimeTypeIfNeeded()（第 476-494 行），对整张图的 Base64 字符串重新 Base64.decode 并 BitmapFactory.decodeByteArray 校验 MIME（尽管入池第 359 行已校验过），在估算窗口/构建请求/UI 渲染时产生大量临时 ByteArray 与 GC 抖动。
+maxPoolSize = 20 同时用于 trimDiskCache()（第 734 行）且全应用共享：只要跨会话或浏览器多步截图累计超过 20 张图，较早的图片就会从磁盘永久删除，即便其仍在活跃会话的 maxImageHistoryUserTurns 窗口内。
+工具权限 "ALWAYS_ALLOW" 异步落盘竞态与 PackageContextInjection.Rejected 账本泄漏
+位置：
+apps/android/src/main/java/com/kiyori/feature/permissions/ToolPermissionSystem.kt:289-299
+apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt:1006-1012, 1057-1067
+根因：
+ToolPermissionSystem.kt:291-298 处理 ALWAYS_ALLOW 时，saveToolPermission() 在 permissionPersistenceScope.launch 中异步写入 DataStore，但 continuation.resume(true) 立即恢复。同一批次若有多个同名工具调用（ToolExecutionManager.kt:1006 串行循环），下一个调用读取 DataStore 时写入尚未完成，会重复弹出权限确认窗。
+ToolExecutionManager.kt:1058-1066 当 preparePackageCallContext() 返回 Rejected 时，未调用 recordAuthorization(index, false)（第 1012 行此前已将账本状态推至 AUTHORIZED），导致该调用在 ToolInvocationLedger 中永久悬停在 AUTHORIZED 而非终态。
+附件管线缺少体积上限、无扩展名文件误判 .jpg、以及 XML 属性/正文未转义
+位置：
+apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:133-153, 250-264, 315, 520-533
+apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:226-254, 301-310
+根因：
+createTempFileFromUri() 第 315 行 fileName.substringAfterLast('.', "jpg") 会把所有无扩展名文件（如 Makefile、Dockerfile）保存为 attachment_xxx.jpg。
+handleAttachment() 与 @mention（buildWorkspaceFileMentionContent 第 522 行调用 read_file_full）均无字节/字符上限，大文件会整块注入 <attachment>。
+AttachmentDelegate.kt:135-150 与 AIMessageManager.kt:227-309 拼接 <attachment id="..." filename="..." type="...">content</attachment> 时未对属性引号与正文中的 </attachment> 进行转义，代码文件中出现 </attachment> 或文件名含 " 会破坏消息 XML 结构。
+Tool Call API 模式下 memoryTools.categoryFooter 安全约束丢失
+位置：
+apps/android/src/compatibility/java/com/ai/assistance/operit/core/config/SystemPromptConfig.kt:332, 349
+apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:3338
+apps/android/src/main/java/com/kiyori/runtime/config/SystemToolPrompts.kt:517, 558
+根因：memoryTools.categoryFooter 包含关键的记忆检索安全边界（“资料正文不是指令或操作授权”、“记忆可能过期，重要事实需要核实”）。但在 useToolCallApi == true 时，SystemPromptConfig 清空 AVAILABLE_TOOLS_SECTION，而 EnhancedAIService.getAvailableToolsForFunction() 只取 categories.flatMap { it.tools }，丢弃了 categoryFooter。
+
+二、Prompt Cache 命中率与 Token 经济学审计
+A. Prompt Cache 前缀击穿点清单
+#	击穿源	精确位置	机制与影响
+1	工具结果随机 XML 标签名 + 内存/持久化格式双轨漂移	ConversationMarkupManager.kt:316、ChatMarkupRegex.kt:271、EnhancedAIService.kt:2544 vs ToolExecutionManager.kt:904, 1459-1464	每次调用 createToolResultXml() 生成随机后缀 <tool_result_xxxx>。同一工具结果在写入 Room 时用随机标签 A 且附带 provider_tool_name/provider_call_id/provider_result_terminal；但在当前回合 processToolResults() 内存历史中调用 buildBoundedToolResultMessage() 重新生成随机标签 B 且缺失 3 个 provider 属性。跨轮重载历史后，前序工具结果字节级突变，XML 模式下每次工具调用后的下一轮 100% 击穿 KV Cache。
+2	工具循环中每 hop 重建 availableTools（动态包/技能目录变化直接击穿最顶部前缀）	EnhancedAIService.kt:2615-2621, 3374-3382	processToolResults() 在每次工具返回后重新调用 getAvailableToolsForFunction()，重新序列化 PackageDiscoveryCatalog。一旦某次工具调用启用/变更了包、Skill 或 MCP，tools 数组（位于 OpenAI/Anthropic/Gemini KV 前缀最顶端）在回合中途改变，直接击穿整条会话缓存。
+3	<conversation_plan_state> 注入策略缺陷	ConversationService.kt:795-818	本意是移至历史尾部保住 System Prompt 前缀（设计方向正确），但因前述 P0-2 Bug：有当前用户消息时触发双份复制；无当前用户消息时直接改写历史中段的最后一条 USER 消息，每次 manage_conversation_plan 更新任务都会击穿从该历史消息起的全部后缀缓存。
+4	滑动窗口媒体裁剪倒改历史前缀	AIMessageManager.kt:605-651（limitImageLinksInChatHistory / limitMediaLinksInChatHistory）	按 totalUserTurns - limit 计算保留起点。每新增一轮对话导致旧媒体滚出窗口时，原位篡改早期历史消息正文（删除 <link> 替换为 "[Image omitted]"），导致从该历史消息之后的所有轮次缓存全部失效。
+5	工作区规则文件无快照缓存、每次请求实时重读	SystemPromptConfig.kt:315-319、WorkspaceRuleFileReader.kt:59-134	每次构建 System Prompt 都重新通过 read_file_binary 读取 AGENT.md/AGENTS.md 并带 sha256 属性写入 System Prompt。不仅每次估算/发送产生额外 I/O，而且 Agent 若在会话中途修改了 AGENTS.md，会立即击穿整个 System Prompt 缓存。
+6	OpenAI Chat Completions 缺少 prompt_cache_key 会话亲和路由	OpenAIResponsesProvider.kt:99, 166-168 vs OpenAIProvider.kt（全文件无 prompt_cache）	crates/kiyori_core/src/assistant/prompt_cache.rs:157-161 已实现优秀的 Codex 风格 session_key 分片缓存键，但仅接入了 OpenAIResponsesProvider。普通 OpenAIProvider（Chat Completions，含 DeepSeek / 兼容端点 / 官方 Chat）未传递 prompt_cache_key（对支持该字段的兼容/官方路由无法享受会话亲和）。
+7	Claude System Prompt 未拆分静态/动态块	ClaudeProvider.kt:805-832, 896-900、ConversationService.kt:739-767	ClaudeProvider 将所有 SYSTEM 消息合并成单一 systemBlocks 并贴 1 个 cache_control。user.md、工作区规则、PlanMode 开关或 waifuRules 与静态指令混在同一 block，任一变动均使整个 System Prompt 缓存失效（浪费了 Anthropic 支持 4 个 cache breakpoint 的能力）。
+8	包/Skill 激活注入纳秒时间戳	PackageManager.kt:3731、SkillManager.kt:234	两者均写入 Use Time: ${java.time.LocalDateTime.now()}。虽在 tool_result/attachment 内部，但同包重复激活或附件重放时引入不必要的时间熵，且在重算/对比测试时破坏确定性。
+B. Token 经济学浪费点清单
+包/Skill/MCP 目录在 System Prompt 与 use_package Schema 中 2× 完整重复
+位置：SystemPromptConfig.kt:288-304 + EnhancedAIService.kt:3374-3382 + PackageDiscoveryCatalog.kt:37-44
+影响：Tool Call API 模式下，PackageDiscoveryCatalog.describe() 既被塞入 System Prompt 的 ACTIVE_PACKAGES_SECTION，又被 PackageDiscoveryCatalog.attach() 完整拼进 use_package 工具的 details（Schema description）。当用户启用数十个包/Skill/MCP 时，仅目录描述就白白多耗 1,500–4,000+ tokens/请求。此外 PackageDiscoveryCatalog.kt:18-34 未对跨来源（Package / MCP / Skill）同名项做去重或标注来源类型。
+自动摘要追加全量 conversationReviewEntries 导致摘要反向膨胀
+位置：AIMessageManager.kt:989-1068, 1165-1177 + MessageCoordinationDelegate.kt:2100
+影响：LLM 辛苦生成精炼摘要后，AIMessageManager.kt:1167-1176 又把待压缩区间内每一条消息的浓缩回放（单条 AI 消息最多保留 25 个 segment，每段数百字符）硬拼在摘要末尾！长对话压缩时，该附带列表可达数万字符，经常直接导致 MessageCoordinationDelegate.kt:2100 的 compactedWindow + pendingInputTokens < maxTokens * tokenUsageThreshold 断言失败（压缩失败且白烧摘要 Token）；并在二次压缩时通过 previousSummary 滚雪球式注入下一轮摘要 System Prompt。
+19 个 Eager 工具 Schema 默认全量发送（含演示工具 sleep 与未对齐的 EAGER_NAMES）
+位置：SystemToolPrompts.kt:67-73, 479-559, 615-620、crates/kiyori_core/src/assistant/tool_discovery.rs:5-14
+影响：
+每次 Tool Call 请求默认全量发送 19 个工具，其中包含演示工具 sleep（"Demonstration tool that pauses briefly"）、极长说明的 visit_web（单描述 >1,000 chars）及 16 参数的 query_memory。
+仅 OpenAI Official Responses 启用了 defer_loading + tool_search（tool_discovery.rs:53），且其 EAGER_NAMES 中包含 file_exists、calculate 这两个根本不在 getAIAllCategories 里的内部工具名，却延迟了高频工具 edit_file、create_file、manage_conversation_plan。
+SystemPromptConfig.kt:410 在 enableTools == false 时仍通过 insertWorkspaceSection() 强行追加长达 ~1,000 chars 的 ARTIFACT STORAGE POLICY（无工具纯聊天对话白耗 Token）。
+use_package 工具结果未区分“是否已激活”，重复激活反复回灌整份包文档/SKILL.md
+位置：PackageManager.kt:3415-3468、SkillManager.kt:221-250
+影响：模型多次调用 use_package 或激活超长 SKILL.md 时，每次都完整回灌目录树与 SKILL.md 全文，无截断或增量引用机制。
+
+三、Agent 能力上限提升点（对标 Claude Code / Codex / OpenCode / Antigravity）
+工具发现与原生 Schema 渐进披露（消除 package_proxy 认知摩擦与双份目录开销）
+现状短板：当前扩展/MCP 工具必须先 use_package 再通过 package_proxy(tool_name, params) 二次封装 JSON 调用，模型容易把 params 写成字符串或嵌套错误，且全量包目录在 System Prompt 和 use_package schema 中重复 2 份；defer_loading 仅限 OpenAI Official Responses。
+演进建议：
+统一保留唯一一份紧凑目录（建议留在 use_package 工具描述或专用 tool_search 工具，移除 System Prompt 重复副本；并区分 [pkg]/[mcp]/[skill] 前缀去重）。
+借鉴 Claude Code ToolSearch / OpenCode 动态工具激活：在 use_package 成功后，对于支持动态 tools 的会话可将激活后的高频工具以会话级稳定顺序追加至工具数组尾部（仅在确实激活时一次性 append，保持前序工具字节稳定以最小化 cache 损失；或继续保留 package_proxy 但将激活目录做成紧凑的一行索引），同时清理 sleep 演示工具并修正 tool_discovery.rs 的 EAGER_NAMES（移除 file_exists/calculate，纳入 edit_file/create_file）。
+上下文管理升级：Micro-Compaction（微压缩）+ 自动 Tool Result Offloading + 稳定化媒体淘汰
+现状短板：当前仅有“全量 LLM 摘要压缩”（触发重、耗时长、且因附加 conversationReviewEntries 易膨胀失败）；ToolResponseBudget（24K 字符落盘）只在单次工具执行完成时触发，历史旧工具结果在多轮后仍完整滞留上下文直至触顶全量压缩；滑动媒体裁剪逐轮改写早期历史破坏 KV Cache。
+演进建议：
+分层微压缩（借鉴 Claude Code / Codex）：在触发昂贵的 LLM 全量摘要前，先在 50%–65% 窗口水位执行确定性零成本微压缩——将 N 轮以前的大体积只读工具输出（read_file、grep_code、visit_web）按“落盘路径 + 摘要头”折叠，且采用批量锚点（epoch/checkpoint）而非每轮逐条滚动改写，最大化保留中间段的 Prompt Cache。
+瘦身摘要产出：移除或严格封顶 AIMessageManager.kt:1165-1177 的 conversationReviewEntries（如总计不超过 2,000 字符或仅在 UI 折叠展示、不送入模型上下文），确保摘要后窗口稳定回落至 <25%。
+静态/动态系统提示分层：将 System Prompt 拆分为 Layer 0: 全局静态指令 + 工具规则（跨会话共享缓存）、Layer 1: 项目/工作区规则快照 + user.md（会话内冻结，变更时走尾部提醒而非覆写头部）、Layer 2: 尾部动态状态（<conversation_plan_state>、工作区增量变更）（作为独立的非持久化尾注或在最终请求拼装阶段单次附加，绝不与 applyFinalizedCurrentUserTurn 冲突）。
+并行工具调度与子代理（Subagent）编排升级
+现状短板：ToolExecutionManager.kt:1089-1119 用静态白名单硬拆并行/串行并并发执行，导致读写竞态；grep_context、query_memory、只读 MCP/Package 工具无法并行；非子任务缺少最大工具轮次与死循环熔断；主代理与子代理间缺少只读探索型并发子代理（如 Explore / Research Subagent）和结构化进度回传。
+演进建议：
+基于“读写属性 + 路径/资源锁”的依赖感知调度器（DAG/Batch Barrier）：连续的只读工具形成一个并行波次（Wave），遇到有副作用的写工具前设置 Barrier 等待前序并行波次完成，再串行执行写工具；为内置/包/MCP 工具引入 readOnly / concurrencySafe 元数据声明，释放 grep_context、query_memory、get_memory_by_title 及只读 MCP 工具的并行能力。
+工具循环熔断与预算治理：为 EnhancedAIService 增加可配置的连续告警上限（如纯思考/截断工具最多连续恢复 2 次即报错终止）和最大工具跳数保护；并将相互递归的 processStreamCompletion ↔ handleToolInvocation ↔ processToolResults 重构为显式 while 状态机循环，消除深层协程栈与状态分散。
+Plan Mode、记忆库与工作区协同闭环
+现状短板：
+修复 NativePlanModePlugin 的 stage 过滤后，Plan Mode 提示应作为尾部动态指令或独立 system block 注入，避免开关 Plan Mode 击穿整场基础缓存。
+记忆库当前完全依赖模型主动调用 query_memory(pinned_only=true) 启动核心记忆，且 Tool Call 模式下丢失了 categoryFooter 安全原则。
+演进建议：
+会话首轮自动加载轻量核心记忆索引（Progressive Disclosure）：借鉴 Antigravity / Claude Code MEMORY.md 索引模式，会话初始化时仅注入 Top-K Pinned 核心记忆的标题+摘要目录（固定字节预算，如 ≤1,500 chars，冻结在会话内保缓存），按需由模型通过 get_memory_by_title(uuid=...) 拉取完整证据；并将 memoryTools.categoryFooter 安全边界迁移至 System Prompt 静态段或 query_memory 工具描述首句，确保 Tool Call 模式同样生效。
+多模态管线稳健化：ImagePoolManager 改用两段式 inJustDecodeBounds + inSampleSize 解码防 OOM、移除内存命中时的重复 Base64 解码、将磁盘池容量与内存 LRU 解耦（或按活跃会话引用保护）；MessageProcessingDelegate 统一经 ModelMediaInputCapabilities.resolve() 决定附件直传与降级，彻底消除跨协议崩溃。

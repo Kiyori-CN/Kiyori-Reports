@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "20260813-web-search",
+  "date": "2026-08-13",
+  "category": "07",
+  "folder": "托管搜索日志分析与复核",
+  "title": "托管搜索的可行性与日志分析",
+  "summary": "从接口约束到运行日志、现场矩阵与第七轮实施取舍，保留四份阶段分析。",
+  "tags": [
+    "托管搜索",
+    "检索",
+    "复核"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/openai_hosted_web_search",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "8 月 11 日至 13 日四份分析。仅含成文材料，原始运行日志未入库。",
+  "links": [],
+  "documents": [
+    {
+      "path": "01_official_contract_and_feasibility.md",
+      "title": "官方合同与可行性",
+      "date": "2026-08-11"
+    },
+    {
+      "path": "06_log_deep_analysis_20260812.md",
+      "title": "日志深度分析",
+      "date": "2026-08-12"
+    },
+    {
+      "path": "08_20260813_readonly_analysis_checkpoint.md",
+      "title": "优化调查与证据基线",
+      "base": "180db686aaeedfa301b3c8a31057ee4940d58649"
+    },
+    {
+      "path": "10_20260813_field_matrix_deep_analysis_and_revision_7_plan.md",
+      "title": "现场矩阵深度分析与实施计划"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01_official_contract_and_feasibility.md": {
+      "bytes": 15372,
+      "sha256": "8ef1d2650e65e46d998aefdb8a4344571a446168a1048ecdac1ec33db6e0d967"
+    },
+    "06_log_deep_analysis_20260812.md": {
+      "bytes": 19594,
+      "sha256": "04d2a1adb24a3f6e14369b3631473cc946a18db9d76379c0123988716afee56b"
+    },
+    "08_20260813_readonly_analysis_checkpoint.md": {
+      "bytes": 45164,
+      "sha256": "7a6d559059dad0c44082e6022dacf133bc75ef7729f326fa10ab787aa4c86e71"
+    },
+    "10_20260813_field_matrix_deep_analysis_and_revision_7_plan.md": {
+      "bytes": 37339,
+      "sha256": "ce3b23d510399e0ff7c9cf320fc33f95430815cf1a5db61c00650e5b233ac5f8"
+    }
+  }
+}

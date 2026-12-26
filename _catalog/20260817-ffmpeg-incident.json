@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "20260817-ffmpeg-incident",
+  "date": "2026-08-17",
+  "category": "08",
+  "folder": "FFmpeg闪退记录节选",
+  "title": "FFmpeg 调用闪退的现场小结",
+  "summary": "保留原测试人写下的环境、实际表现与当时推断。未将相关对话或命令输出一并归档。",
+  "tags": [
+    "FFmpeg",
+    "原生",
+    "转码",
+    "闪退"
+  ],
+  "kind": "验收记录",
+  "source": "Codex/历史附件节选/2026-08-17",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "旧附件中的报告节选，仅保留原材料第 27–50 行。日期取自当时附件。原作者推测与测试结论需结合对应版本核实。",
+  "links": [
+    "20260817-ffmpeg"
+  ],
+  "documents": [
+    {
+      "path": "原测试段落.txt",
+      "title": "FFmpeg 调用闪退的现场小结",
+      "origin": "excerpt",
+      "format": "plain",
+      "source": "粘贴材料第 27–50 行 · 源文件 SHA-256 c861bce073a25a329dd70027cb974167b6df7c930fc6dcfd8776beb48be1f5e7"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "原测试段落.txt": {
+      "bytes": 1882,
+      "sha256": "4506778325edfdafec93fd2ec00b9ee847c65496e034664e5e5b7c34b8b0ac33"
+    }
+  }
+}

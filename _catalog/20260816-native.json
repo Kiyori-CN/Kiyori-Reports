@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "20260816-native",
+  "date": "2026-08-16",
+  "category": "08",
+  "folder": "原生库16KB对齐审计",
+  "title": "原生依赖 16 KB 对齐审计",
+  "summary": "原生库来源、页对齐、播放器与终端依赖处理的阶段验收。",
+  "tags": [
+    "Android",
+    "Native",
+    "16KB",
+    "验收"
+  ],
+  "kind": "验收记录",
+  "source": "Kiyori/docs/TODO/android_toolchain_16kb_native",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "多期汇编，按文中最近一组标注日期归档。",
+  "links": [],
+  "documents": [
+    {
+      "path": "02_native_16kb_dependencies.md",
+      "title": "16 KB native 依赖审计与处理"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "02_native_16kb_dependencies.md": {
+      "bytes": 12507,
+      "sha256": "e43f712ffa0d146bec2f4fdf39588cb7e9d8628f0ca68258f7d75be5cd64f6e8"
+    }
+  }
+}

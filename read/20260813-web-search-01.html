@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>官方合同与可行性 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260813-web-search">资料目录</a><a href="../07-专项问题调查/2026-08-13_托管搜索日志分析与复核/01_official_contract_and_feasibility.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260813-web-search" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L22">1.1 研究范围</a><a href="#L34">1.2 Codex 产品配置</a><a href="#L61">1.3 Responses 托管 Web Search</a><a href="#L122">1.4 为什么它仍然是模型请求</a><a href="#L146">1.5 模型支持</a><a href="#L185">1.6 gpt-5-search-api</a><a href="#L211">1.7 Codex standalone search</a><a href="#L251">1.8 Responses-compatible 中转站</a><a href="#L361">1.9 可行性矩阵</a><a href="#L384">1.10 与 Codex 的相似度边界</a><a href="#L407">1.11 定价边界</a><h3>同批资料</h3><a href="../read/20260813-web-search-01.html" aria-current="page">官方合同与可行性</a><a href="../read/20260813-web-search-02.html">日志深度分析</a><a href="../read/20260813-web-search-03.html">优化调查与证据基线</a><a href="../read/20260813-web-search-04.html">现场矩阵深度分析与实施计划</a></nav></aside>
+<main>
+<div class="meta"><span>专项问题调查</span><time>2026-08-11</time><span>托管搜索的可行性与日志分析　/　01 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L22">1.1 研究范围</a><a href="#L34">1.2 Codex 产品配置</a><a href="#L61">1.3 Responses 托管 Web Search</a><a href="#L122">1.4 为什么它仍然是模型请求</a><a href="#L146">1.5 模型支持</a><a href="#L185">1.6 gpt-5-search-api</a><a href="#L211">1.7 Codex standalone search</a><a href="#L251">1.8 Responses-compatible 中转站</a><a href="#L361">1.9 可行性矩阵</a><a href="#L384">1.10 与 Codex 的相似度边界</a><a href="#L407">1.11 定价边界</a><h3>同批资料</h3><a href="../read/20260813-web-search-01.html" aria-current="page">官方合同与可行性</a><a href="../read/20260813-web-search-02.html">日志深度分析</a><a href="../read/20260813-web-search-03.html">优化调查与证据基线</a><a href="../read/20260813-web-search-04.html">现场矩阵深度分析与实施计划</a></nav></details>
+<div class="note">8 月 11 日至 13 日四份分析。仅含成文材料，原始运行日志未入库。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">1. 官方合同与可行性</h1>
+<ul>
+<li id="L7"><a href="#L22">1.1 研究范围</a></li>
+<li id="L8"><a href="#L34">1.2 Codex 产品配置</a></li>
+<li id="L9"><a href="#L61">1.3 Responses 托管 Web Search</a></li>
+<li id="L10"><a href="#L122">1.4 为什么它仍然是模型请求</a></li>
+<li id="L11"><a href="#L146">1.5 模型支持</a></li>
+<li id="L12"><a href="#L185">1.6 <code>gpt-5-search-api</code></a></li>
+<li id="L13"><a href="#L211">1.7 Codex standalone search</a></li>
+<li id="L14"><a href="#L251">1.8 Responses-compatible 中转站</a></li>
+<li id="L15"><a href="#L361">1.9 可行性矩阵</a></li>
+<li id="L16"><a href="#L384">1.10 与 Codex 的相似度边界</a></li>
+<li id="L17"><a href="#L407">1.11 定价边界</a></li>
+</ul>
+<h2 id="L22">1.1 研究范围</h2>
+<p id="L24">本设计区分四个容易混淆的官方能力：</p>
+<ol>
+<li id="L26">Codex 产品配置中的 <code>web_search</code></li>
+<li id="L27">OpenAI Responses API 托管 <code>web_search</code></li>
+<li id="L28">Chat Completions 的 <code>gpt-5-search-api</code></li>
+<li id="L29">Codex 源码中的 standalone search endpoint</li>
+</ol>
+<p id="L31">Kiyori 正式接入应选择具有公开 API 文档、稳定请求字段和可测试输出合同的路线，不能只因为某个
+接口出现在 Codex 源码中就把它当成可长期依赖的公开产品合同。</p>
+<h2 id="L34">1.2 Codex 产品配置</h2>
+<p id="L36">当前 Codex 文档定义三种模式：</p>
+<pre><code id="L38" class="language-toml">web_search = &quot;disabled&quot;
+web_search = &quot;indexed&quot;
+web_search = &quot;live&quot;
+</code></pre>
+<p id="L44">语义是：</p>
+<ul>
+<li id="L46"><code>disabled</code>：不提供网页搜索</li>
+<li id="L47"><code>indexed</code>：只使用 OpenAI 索引或缓存的网页结果</li>
+<li id="L48"><code>live</code>：允许从公开互联网获取最新内容</li>
+</ul>
+<p id="L50">旧资料中可能出现 <code>cached</code>。本设计按 2026-08-11 的当前官方命名使用 <code>indexed</code>，开发前仍需
+重新核对。</p>
+<p id="L53">Codex 产品配置是上层能力开关，不是 Kiyori 可以直接复制的公开网络协议。Kiyori 应对接其下层
+公开 API，或者在未来官方稳定发布 standalone search 后再增加新的 backend。</p>
+<p id="L56">官方资料：</p>
+<ul>
+<li id="L58"><a href="https://developers.openai.com/codex/web-search" rel="noreferrer noopener" target="_blank">Codex Web Search</a></li>
+<li id="L59"><a href="https://developers.openai.com/codex/config-reference" rel="noreferrer noopener" target="_blank">Codex Configuration Reference</a></li>
+</ul>
+<h2 id="L61">1.3 Responses 托管 Web Search</h2>
+<p id="L63">公开、稳定且最适合 Kiyori 正式接入的合同是：</p>
+<pre><code id="L65" class="language-json">{
+  &quot;model&quot;: &quot;gpt-5.6&quot;,
+  &quot;tools&quot;: [
+    {
+      &quot;type&quot;: &quot;web_search&quot;
+    }
+  ],
+  &quot;input&quot;: &quot;...&quot;
+}
+</code></pre>
+<p id="L77">它提供：</p>
+<ul>
+<li id="L79"><code>web_search_call</code> output item</li>
+<li id="L80"><code>search</code>、<code>open_page</code>、<code>find_in_page</code> 等 action</li>
+<li id="L81">assistant <code>output_text</code></li>
+<li id="L82"><code>output_text.annotations[]</code></li>
+<li id="L83"><code>url_citation</code></li>
+<li id="L84"><code>include: [&quot;web_search_call.action.sources&quot;]</code> 请求 action 级来源信息</li>
+<li id="L85"><code>action.sources</code> 的数量可以多于 citation 数量；除 URL source 外，还可能包含无 URL 的
+<code>oai-sports</code>、<code>oai-weather</code> 和 <code>oai-finance</code> 实时第三方 feed</li>
+<li id="L87"><code>search_context_size</code></li>
+<li id="L88"><code>return_token_budget</code></li>
+<li id="L89"><code>filters.allowed_domains</code></li>
+<li id="L90"><code>filters.blocked_domains</code></li>
+<li id="L91"><code>user_location</code></li>
+<li id="L92"><code>external_web_access</code></li>
+<li id="L93"><code>tool_choice: &quot;required&quot;</code> 强制工具调用</li>
+</ul>
+<p id="L95">live 与 indexed 可以映射为：</p>
+<pre><code id="L97" class="language-text">LIVE
+	external_web_access = true
+
+INDEXED
+	external_web_access = false
+</code></pre>
+<p id="L105">官方说明中 <code>external_web_access</code> 缺省值为 <code>true</code>。Kiyori 仍应显式写出该字段，避免默认语义
+变化或日志难以判断实际模式。</p>
+<p id="L108"><code>return_token_budget</code> 当前只支持：</p>
+<pre><code id="L110" class="language-text">default
+unlimited
+</code></pre>
+<p id="L115">它不是数值 token 上限。模型最终输出长度应由 <code>max_output_tokens</code> 等单独字段控制。</p>
+<p id="L117">官方资料：</p>
+<ul>
+<li id="L119"><a href="https://developers.openai.com/api/docs/guides/tools-web-search" rel="noreferrer noopener" target="_blank">OpenAI Web Search Tool Guide</a></li>
+<li id="L120"><a href="https://developers.openai.com/api/docs/guides/responses-vs-chat-completions" rel="noreferrer noopener" target="_blank">Responses API</a></li>
+</ul>
+<h2 id="L122">1.4 为什么它仍然是模型请求</h2>
+<p id="L124">Responses 请求必须指定 <code>model</code>。模型决定：</p>
+<ul>
+<li id="L126">如何理解用户查询</li>
+<li id="L127">是否拆分搜索词</li>
+<li id="L128">是否继续打开页面或在页面中查找</li>
+<li id="L129">如何筛选证据</li>
+<li id="L130">如何生成带引用的答案</li>
+</ul>
+<p id="L132">因此“搜索插件不用于大模型聊天”只能解释为产品职责分离：</p>
+<pre><code id="L134" class="language-text">主聊天模型负责对话与最终任务
+GPT-5.6 搜索模型只负责联网检索与证据整理
+</code></pre>
+<p id="L139">它不能解释为网络层没有模型推理。费用和用量仍可能包括：</p>
+<ul>
+<li id="L141">GPT-5.6 输入 token</li>
+<li id="L142">GPT-5.6 输出 token</li>
+<li id="L143">Web Search 工具调用</li>
+<li id="L144">搜索内容 token 或对应工具计费</li>
+</ul>
+<h2 id="L146">1.5 模型支持</h2>
+<p id="L148">“官方 Web Search 只支持 GPT 系列”不是完整的 OpenAI 全局结论。官方 Web Search 指南还列出
+<code>o3</code>、<code>o4-mini</code> 等 capable models。Kiyori 第一阶段只支持 GPT-5.6 family，是产品范围选择，
+不是对 OpenAI 全部模型能力的断言。</p>
+<p id="L152">第一阶段通用搜索允许列表：</p>
+<pre><code id="L154" class="language-text">gpt-5.6
+gpt-5.6-sol
+gpt-5.6-terra
+gpt-5.6-luna
+</code></pre>
+<p id="L161">官方当前还列出 <code>gpt-5.6-cyber</code>，并标注支持 Responses Web Search。它是安全领域专用模型，
+第一版不纳入通用搜索 allowlist。后续只有在产品明确增加安全研究模式、补齐 capability profile
+和专项测试后才单独评估。</p>
+<p id="L165">建议默认 <code>gpt-5.6-luna</code>：</p>
+<ul>
+<li id="L167">适合成本敏感、日常检索和工具结果整理</li>
+<li id="L168">与用户要求的 GPT-5.6 系列一致</li>
+<li id="L169">用户仍可显式选择 Terra、Sol 或基础 <code>gpt-5.6</code></li>
+</ul>
+<p id="L171">不根据查询复杂度自动切换模型。模型选择变化会直接影响费用、质量、延迟和结果稳定性，必须由
+用户配置或未来明确的产品策略控制。</p>
+<p id="L174">中转站允许使用自定义模型别名，但不能从名称推断它支持 GPT-5.6、Responses 或 Web Search。中转
+模型必须通过当前 endpoint、认证、参数和模型组合的严格兼容探测。</p>
+<p id="L177">官方模型页：</p>
+<ul>
+<li id="L179"><a href="https://developers.openai.com/api/docs/models/gpt-5.6" rel="noreferrer noopener" target="_blank">GPT-5.6</a></li>
+<li id="L180"><a href="https://developers.openai.com/api/docs/models/gpt-5.6-sol" rel="noreferrer noopener" target="_blank">GPT-5.6 Sol</a></li>
+<li id="L181"><a href="https://developers.openai.com/api/docs/models/gpt-5.6-terra" rel="noreferrer noopener" target="_blank">GPT-5.6 Terra</a></li>
+<li id="L182"><a href="https://developers.openai.com/api/docs/models/gpt-5.6-luna" rel="noreferrer noopener" target="_blank">GPT-5.6 Luna</a></li>
+<li id="L183"><a href="https://developers.openai.com/api/docs/models/gpt-5.6-cyber" rel="noreferrer noopener" target="_blank">GPT-5.6 Cyber</a></li>
+</ul>
+<h2 id="L185">1.6 <code>gpt-5-search-api</code></h2>
+<p id="L187">OpenAI 还提供 Chat Completions 搜索模型：</p>
+<pre><code id="L189" class="language-json">{
+  &quot;model&quot;: &quot;gpt-5-search-api&quot;,
+  &quot;web_search_options&quot;: {},
+  &quot;messages&quot;: [
+    {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;content&quot;: &quot;...&quot;
+    }
+  ]
+}
+</code></pre>
+<p id="L202">这个模型总会先搜索再回答，适合必须留在 Chat Completions 的应用。它不是本项目第一选择：</p>
+<ul>
+<li id="L204">用户明确要求优先 GPT-5.6 系列</li>
+<li id="L205">Responses <code>web_search</code> 提供更多控制项</li>
+<li id="L206">Responses 更容易取得完整 sources 和 action</li>
+<li id="L207">Kiyori 已经有成熟的 Responses 能力边界</li>
+</ul>
+<p id="L209">它可以作为官方路线对照，不作为失败后的自动切换目标。</p>
+<h2 id="L211">1.7 Codex standalone search</h2>
+<p id="L213">当前 Codex 文档和源码存在独立搜索路线：</p>
+<pre><code id="L215" class="language-text">POST /v1/alpha/search
+</code></pre>
+<p id="L219">Codex 的 extension-backed <code>web.run</code> 使用这条路线时，可以提供：</p>
+<ul>
+<li id="L221">多个并行 query</li>
+<li id="L222"><code>search</code></li>
+<li id="L223">通过 <code>ref_id</code> 或 URL 执行 <code>open</code></li>
+<li id="L224">页面内 <code>find</code></li>
+<li id="L225">会话历史和 source reference</li>
+</ul>
+<p id="L227">Codex 源码中的请求仍包含：</p>
+<pre><code id="L229" class="language-text">model
+queries[]
+</code></pre>
+<p id="L234">因此它同样不是无模型搜索。</p>
+<p id="L236">这条路线更接近 Codex <code>web.run</code> 的工具交互，但当前存在三个正式接入风险：</p>
+<ul>
+<li id="L238">Codex 文档仍标注 standalone search 处于开发中</li>
+<li id="L239">自定义 provider 支持默认关闭</li>
+<li id="L240"><code>/v1/alpha/search</code> 没有与 Responses Web Search 等价的公开稳定 API 参考和版本承诺</li>
+</ul>
+<p id="L242">所以第一版不使用该 endpoint。只有当 OpenAI 提供公开稳定文档、认证、模型支持、计费、错误和
+兼容承诺后，才评估新增 <code>CODEX_STANDALONE</code> backend。</p>
+<p id="L245">源码参考：</p>
+<ul>
+<li id="L247"><a href="https://github.com/openai/codex/blob/main/codex-rs/ext/web-search/src/tool.rs" rel="noreferrer noopener" target="_blank">Codex web search tool</a></li>
+<li id="L248"><a href="https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/endpoint/search.rs" rel="noreferrer noopener" target="_blank">Codex Search API endpoint models</a></li>
+<li id="L249"><a href="https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/endpoint/search_client.rs" rel="noreferrer noopener" target="_blank">Codex Search API client</a></li>
+</ul>
+<h2 id="L251">1.8 Responses-compatible 中转站</h2>
+<p id="L253">Kiyori 已经存在 <code>OPENAI_RESPONSES_GENERIC</code>，所以从传输层连接中转站是可行的。</p>
+<p id="L255">但“能接受 <code>/v1/responses</code> 请求”不等于“支持 OpenAI hosted Web Search”。中转站可能：</p>
+<ul>
+<li id="L257">删除 <code>tools[].type=web_search</code></li>
+<li id="L258">不支持 <code>external_web_access</code></li>
+<li id="L259">不支持 <code>reasoning</code></li>
+<li id="L260">返回普通文本而没有 <code>web_search_call</code></li>
+<li id="L261">丢失 annotations</li>
+<li id="L262">不返回 <code>action.sources</code></li>
+<li id="L263">返回 URL source 与无 URL 官方实时 feed 的混合集合</li>
+<li id="L264">使用其他搜索服务后伪装成模型回答</li>
+</ul>
+<p id="L266">因此第一版定义两种明确合同：</p>
+<pre><code id="L268" class="language-text">RESPONSES_HOSTED_OFFICIAL
+RESPONSES_RELAY_STRICT
+</code></pre>
+<p id="L273"><code>RESPONSES_RELAY_STRICT</code> 必须由用户显式执行一次可能产生费用的兼容探测，并实际返回：</p>
+<ul>
+<li id="L275">Responses object schema</li>
+<li id="L276">至少一个 <code>web_search_call</code></li>
+<li id="L277">非空 output text</li>
+<li id="L278">至少一个 <code>url_citation</code></li>
+<li id="L279">usage，或明确的中转缺失 warning</li>
+</ul>
+<p id="L281">探测必须固定访问公开网页，不能使用当前日期、天气、体育或金融问题。后者可以合法路由到无 URL 的
+结构化实时数据，因此不能证明或否定网页 URL citation 能力。</p>
+<p id="L284">普通 relay 搜索接受下列真实 evidence mode：</p>
+<pre><code id="L286" class="language-text">url_citations_and_action_sources
+url_citations
+action_sources
+structured_feeds
+</code></pre>
+<p id="L293"><code>url_citation</code> annotation 是行内 citation span 的权威来源；<code>action.sources</code> 是独立的检索审计
+通道。<code>url_citations</code> 和 <code>action_sources</code> 只保留远端实际返回的 URL 通道，不从答案文本推断
+另一个通道。两个 URL 通道同时存在时也不要求 URL 集合完全相同：后续 <code>open_page</code> 可以产生不在
+先前 search sources 中的 citation，relay 也可能返回部分 action sources。差异只进入结构化诊断
+和 warning，不使有效 citation 失败。<code>structured_feeds</code> 保留官方实时 feed 与 relay 返回的命名
+<code>api</code> feed，不生成 citation span。</p>
+<p id="L300">中转站配置改变 endpoint、模型、认证方式、请求头或 reasoning 后，旧探测结果失效。</p>
+<h3 id="L302">2026-08-12 本机 Codex 与中转实测</h3>
+<p id="L304">本机 Codex <code>0.147.0-alpha.6.6</code> 使用：</p>
+<pre><code id="L306" class="language-text">wire_api = responses
+web_search = live
+model = gpt-5.6-sol
+</code></pre>
+<p id="L312">当前 <code>standalone_web_search</code> feature 关闭，因此本轮不能把二进制中存在的 <code>/alpha/search</code> 实验模型
+当作当前会话的活跃路径。脱敏真实请求得到：</p>
+<ul>
+<li id="L315">旧 UTC 日期 probe：<code>web_search_call + output_text + {type:&quot;api&quot;, name:...}</code>，无 URL citation</li>
+<li id="L316">固定公开网页、非流式且不加 actor header：有标准 <code>url_citation</code>，<code>action.sources</code> 为空</li>
+<li id="L317">同一请求增加 <code>x-openai-actor-authorization: enabled</code>：有 citation 与 URL action sources</li>
+<li id="L318">同一公开网页流式请求：完成响应可有 citation 而没有 action sources</li>
+</ul>
+<p id="L320">这些结果证明当前中转支持 Web Search，但其证据通道受查询类型、请求头和流式形态影响。该结论是
+本机 Codex 和指定中转的 2026-08-12 实测，不扩大为 OpenAI 官方对所有中转站的保证。</p>
+<p id="L323">revision <code>3</code> 用户现场失败后，第二轮真实矩阵同时覆盖 Pixel 与 Sub2api。两个站点的普通 Responses
+和 OpenAI 官方最小 <code>web_search</code> 请求均为 HTTP <code>200</code>。精确复刻 Kiyori revision <code>3</code> 请求时，
+Pixel 返回 HTTP <code>502 upstream_error</code>，Sub2api 超时；保持所有其他字段不变，只省略空
+<code>blocked_domains</code> 后两个站点均为 HTTP <code>200</code>，并返回 citation 与 action sources。</p>
+<p id="L328">因此 actor header 与流式形态不是本轮成功的必要条件。revision <code>4</code> 的单一确定合同仍为非流式
+Responses POST，只修正空过滤数组序列化。</p>
+<h3 id="L331">2026-08-12 Sekirocloud 来源通道复现</h3>
+<p id="L333">用户在 revision <code>4</code> APK 上切换到 Sekirocloud 后，compatibility probe 和普通搜索可以成功到达
+真实 Web Search，但现场 11 次搜索只有 2 次成功、9 次因旧 parser 抛出 <code>SOURCE_INVALID</code>。完全
+相同的英文查询曾先成功、随后失败；有无 <code>allowed_domains</code>、中文或英文、<code>low</code> 或 <code>medium</code> 都
+不是稳定决定因素。Python 和 NASA 官方站点同样失败，F1 查询在返回完整 action sources 时成功。</p>
+<p id="L338">使用同一 relay 的脱敏原始非流式 Responses 请求精确复现：</p>
+<pre><code id="L340" class="language-text">OpenAI 中文限域查询
+	HTTP 200
+	web_search_call = 3
+	url_citation URL = 2
+	action source URL = 18
+	其中 1 个 citation URL 不在 action sources
+
+OpenAI 英文查询
+	HTTP 200
+	web_search_call = 3
+	url_citation URL = 2
+	action source URL = 0
+	open_page URL = 1
+</code></pre>
+<p id="L356">两者都是真实搜索成功响应。旧 revision <code>4</code> 只在 action source 集合非空但不能覆盖全部 citation
+时失败，因此根因不是 allowed domains、模型、语言、站点或网络，而是把独立 action audit 列表
+错误当成 citation 白名单。revision <code>5</code> 删除这项错误不变量，同时保留 citation URL、HTTP(S)、
+span、source mapping 和 response schema 的硬校验。</p>
+<h2 id="L361">1.9 可行性矩阵</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L363">
+<th>目标</th>
+<th>可行性</th>
+<th>第一版</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L365">
+<td>让 DeepSeek、Gemini、本地模型调用 OpenAI 搜索</td>
+<td>高</td>
+<td>支持</td>
+</tr>
+<tr id="L366">
+<td>搜索账号与主聊天模型完全分离</td>
+<td>高</td>
+<td>支持</td>
+</tr>
+<tr id="L367">
+<td>独立 OpenAI API Key 与预算</td>
+<td>高</td>
+<td>推荐</td>
+</tr>
+<tr id="L368">
+<td>使用环境变量配置中转 endpoint、模型、Key 和 reasoning</td>
+<td>高</td>
+<td>支持</td>
+</tr>
+<tr id="L369">
+<td>显式共用一个固定 Responses 配置</td>
+<td>高</td>
+<td>可选</td>
+</tr>
+<tr id="L370">
+<td>自动跟随当前聊天 Provider</td>
+<td>技术上可拼接，产品风险高</td>
+<td>不支持</td>
+</tr>
+<tr id="L371">
+<td>使用 GPT-5.6 只承担搜索角色</td>
+<td>高</td>
+<td>支持</td>
+</tr>
+<tr id="L372">
+<td>不发生任何 GPT 推理</td>
+<td>不可行</td>
+<td>不支持</td>
+</tr>
+<tr id="L373">
+<td>返回答案、引用、来源和 usage</td>
+<td>高</td>
+<td>支持</td>
+</tr>
+<tr id="L374">
+<td>官方 OpenAI Responses</td>
+<td>高</td>
+<td>支持</td>
+</tr>
+<tr id="L375">
+<td>严格兼容中转站</td>
+<td>中到高，取决于中转实现</td>
+<td>探测通过后支持</td>
+</tr>
+<tr id="L376">
+<td>只返回普通文本的中转站</td>
+<td>无法证明 Web Search 等价</td>
+<td>不支持</td>
+</tr>
+<tr id="L377">
+<td>精确复刻 Codex <code>search/open/find/ref_id</code></td>
+<td>中</td>
+<td>第一版不支持</td>
+</tr>
+<tr id="L378">
+<td>直接使用 <code>/v1/alpha/search</code> 正式发布</td>
+<td>风险高</td>
+<td>不支持</td>
+</tr>
+<tr id="L379">
+<td>作为与现有 ToolPkg 同级的插件</td>
+<td>高</td>
+<td>推荐</td>
+</tr>
+<tr id="L380">
+<td>作为普通 JS 脚本包</td>
+<td>技术上可做</td>
+<td>不作为正式产品形态</td>
+</tr>
+<tr id="L381">
+<td>纯 JS + 环境变量直接请求 Responses</td>
+<td>高</td>
+<td>只作为开发原型</td>
+</tr>
+<tr id="L382">
+<td>使用 ToolPkg AI Provider 注册搜索</td>
+<td>方向不匹配</td>
+<td>不支持</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L384">1.10 与 Codex 的相似度边界</h2>
+<p id="L386">第一版能够复制的产品能力：</p>
+<ul>
+<li id="L388">live 搜索</li>
+<li id="L389">模型驱动的查询规划</li>
+<li id="L390">搜索、打开页面和页内查找 action 的证据记录</li>
+<li id="L391">带 URL 的引用</li>
+<li id="L392">完整来源集合</li>
+<li id="L393">域名和大致位置控制</li>
+<li id="L394">可被任意主模型作为工具调用</li>
+</ul>
+<p id="L396">第一版不能宣称精确复制：</p>
+<ul>
+<li id="L398">Codex 工具的跨调用 <code>ref_id</code></li>
+<li id="L399">Codex <code>open</code> 返回的行号视图</li>
+<li id="L400">Codex <code>find</code> 的指定页面匹配结果</li>
+<li id="L401">Codex standalone search 的 provider/history 协议</li>
+<li id="L402">Codex 内部排序、缓存、反滥用和 source lifecycle</li>
+</ul>
+<p id="L404">如果未来确实需要 <code>web.run</code> 风格多步浏览，应建立新的明确 backend 和 session contract，不能把
+Responses 的内部 action 伪装成可由主模型继续操作的稳定 <code>ref_id</code>。</p>
+<h2 id="L407">1.11 定价边界</h2>
+<p id="L409">截至 2026-08-11，官方价格页将 Web Search 工具费、搜索内容 token 和模型 token 分开描述。
+价格和计费方式可能调整，因此：</p>
+<ul>
+<li id="L412">文档只记录研究日期，不在源码硬编码长期价格</li>
+<li id="L413">设置页链接官方价格页</li>
+<li id="L414">每次结果分别记录模型 token usage 和 <code>web_search_call</code> 数量</li>
+<li id="L415">开发前和发布前重新核对官方价格</li>
+<li id="L416">用户执行显式联网测试前显示可能产生费用</li>
+</ul>
+<p id="L418">官方资料：</p>
+<ul>
+<li id="L420"><a href="https://developers.openai.com/api/docs/pricing" rel="noreferrer noopener" target="_blank">OpenAI API Pricing</a></li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20260813-web-search">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

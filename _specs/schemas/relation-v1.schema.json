@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "target": {
+      "pattern": "^[0-9]{8}-[a-z][a-z0-9-]{1,39}/[A-Za-z][A-Za-z0-9_-]{0,48}$",
+      "title": "Target",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "duplicate",
+        "root_cause",
+        "depends_on",
+        "causes",
+        "reviews",
+        "supersedes",
+        "regression",
+        "conflicts",
+        "related"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "reason": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "target",
+    "type",
+    "reason"
+  ],
+  "title": "Relation",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kiyori:relation:1"
+}

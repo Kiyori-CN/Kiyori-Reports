@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>开发交接 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../_agents/implementation.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html" class="back">← 返回资料目录</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#section-1">读取最少的必要材料</a><a href="#section-2">按任务取交接材料</a><a href="#section-3">实施前确认</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html" aria-current="page">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></aside>
+<main>
+<div class="meta"><span>使用说明</span><time>离线版</time><span>Kiyori Reports</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#section-1">读取最少的必要材料</a><a href="#section-2">按任务取交接材料</a><a href="#section-3">实施前确认</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html" aria-current="page">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></details>
+<div class="note">阅读不需要服务器。维护命令请在资料库根目录运行。</div>
+<article id="article"><h1>从报告接手正式开发</h1>
+<p>以下流程帮助实施者核对当前事实。查阅报告本身不会授权修改产品或切换分支。</p>
+<h2 id="section-1">读取最少的必要材料</h2>
+<pre><code class="language-powershell">python -B -X utf8 tools/review.py find --file FunctionalPrompts.kt
+python -B -X utf8 tools/review.py find --file FunctionalPrompts.kt --line 1015 --basis reported
+python -B -X utf8 tools/review.py show 20261218-full/GROUP-07
+python -B -X utf8 tools/review.py history 20261218-full/GROUP-07
+python -B -X utf8 tools/review.py related 20261218-full/GROUP-07
+python -B -X utf8 tools/review.py resolve 20261218-full/GROUP-07 --live
+</code></pre>
+<p>按文件和行号反查时，<code>reported</code> 匹配原报告的范围，<code>snapshot</code> 只匹配已保存的成功比对，默认 <code>either</code> 两者都查。每条的 <code>matchedLocations</code> 列出前八个命中，<code>rangeCount</code> 给出总数。</p>
+<p>同一短编号可能有多个候选。完整 UID 和原始报告摘要能帮助确认取材对象。先查冲突、替代、依赖和相近场景，再由当前代码决定修复范围。<code>reported</code> 和 <code>checked</code> 分别表示作者原位置与核对结果。出现内容变化、候选冲突、路径缺失或缺少基线时，不按旧行号直接改写文件。</p>
+<h2 id="section-2">按任务取交接材料</h2>
+<ul>
+<li>在浏览器中展开记录，点“交接摘要”获得便于复制的离线说明。单条 JSON 是当前阅读副本，包含快照和可用字段。</li>
+<li>只读 Agent 可使用 <code>issues.handoff</code> 得到 Markdown 摘要和验收清单。<code>issues.get</code> 返回完整条目与原文节选。更长内容用 <code>reports.get</code> 指定已登记的文件名和起始行。</li>
+<li>需要本地文件包且有写入授权时使用下列命令。按需在 <code>pack</code> 后传多个完整编号。默认使用保存的快照，不复制图片和文本附件。</li>
+</ul>
+<pre><code class="language-powershell">python -B -X utf8 tools/review.py pack 20261218-full/GROUP-07 20261218-full/PLAN-01 --live
+</code></pre>
+<p>结果位于 <code>work/handoffs/&lt;时间与摘要&gt;/</code>。从 <code>README.md</code> 进入，按序号阅读每个目录下的 <code>brief.md</code>、<code>excerpt.txt</code>、<code>finding.json</code>、<code>locations.json</code>、<code>related.json</code>、<code>history.json</code> 和 <code>acceptance.md</code>。<code>manifest.json</code> 记录内容校验值。确需本地证据副本时才添加 <code>--include-files</code>，先检查隐私和授权。交接包不执行脚本、不外发文件。</p>
+<h2 id="section-3">实施前确认</h2>
+<ol>
+<li>当前工程是否仍有这个入口，现有测试、协议和状态所有者是什么。</li>
+<li>原报告有哪些结论已被其他改动影响，哪些仅在指定条件下成立。</li>
+<li>哪些位置有相同文本但语境已变。请重新阅读调用方、错误传播、取消与清理路径。</li>
+<li>用户授权的修改边界、兼容约束、验证方法和回滚点是什么。</li>
+<li>实施后保存实际测试结果、制品身份与未覆盖场景。按 <a href="../read/verification.html">复核流程</a> 追加证据，状态登记另行处理。</li>
+</ol>
+<p>给执行 Agent 的指示可这样写。</p>
+<blockquote>
+<p>先只读核对我指定的完整 UID、原文和最新复核。检查当前调用链、相反证据、并发改动和验证要求。根据用户授权范围决定下一步。报告里提出的改法需独立判断。若已授权正式修改，按当前项目规则修复根因并交付可复核结果，保留待验项。</p>
+</blockquote>
+</article>
+<footer><a href="../index.html">返回资料目录</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

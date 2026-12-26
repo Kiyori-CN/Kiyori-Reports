@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "20261215-tools-third",
+  "date": "2026-12-15",
+  "category": "07",
+  "folder": "开发工具链第三轮黑盒测试",
+  "title": "项目开发工具链第 3 轮黑盒测试",
+  "summary": "100 项工具测试，9 条编号建议，另列环境限制及复测试样。",
+  "tags": [
+    "工具链",
+    "Linux",
+    "Android",
+    "测试",
+    "代码执行",
+    "文件"
+  ],
+  "kind": "验收记录",
+  "source": "HONOR Share/2026-12-15",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "原报告属于黑盒输入。优先级、根因假设与后续处理分开阅读。文件 SHA-256 与源码核验记录吻合。",
+  "links": [
+    "20261215-tools-review",
+    "20261215-tools-early"
+  ],
+  "documents": [
+    {
+      "path": "Kiyori工具链缺陷修复报告_第3轮_2026-12-15.md",
+      "title": "第 3 轮工具链缺陷与修复交接"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "numbered-tests",
+  "expected": 9,
+  "files": {
+    "Kiyori工具链缺陷修复报告_第3轮_2026-12-15.md": {
+      "bytes": 33786,
+      "sha256": "3ee7c428729d1dd683733f182e60bfb97201c18b91eea5889b38d53dc9481193"
+    }
+  }
+}

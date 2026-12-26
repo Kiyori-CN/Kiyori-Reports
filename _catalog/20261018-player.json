@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "20261018-player",
+  "date": "2026-10-18",
+  "category": "02",
+  "folder": "播放器对照与小窗验收",
+  "title": "视频播放器功能对照与小窗验收",
+  "summary": "源码对照、原创交互设计、错误审查、悬浮窗和大屏窗口交接。",
+  "tags": [
+    "播放器",
+    "PiP",
+    "设计",
+    "视频",
+    "大屏"
+  ],
+  "kind": "设计方案",
+  "source": "Kiyori/docs/TODO/kiyori_browser_product_completion",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "跨轮记录，分篇按最近观察日期归档。仅保留 Kiyori 的分析和验收文稿。",
+  "links": [
+    "20260828-browser-logs"
+  ],
+  "documents": [
+    {
+      "path": "22_video_player_experience.md",
+      "title": "视频播放器功能对照与界面取舍",
+      "date": "2026-10-01",
+      "base": "4df86870cd41b0998128f9715a5c5d4ce163052e（初始）"
+    },
+    {
+      "path": "23_video_floating_window.md",
+      "title": "视频自由小窗设计与验收"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "22_video_player_experience.md": {
+      "bytes": 29331,
+      "sha256": "921d99215a4a3bf47c0e1e70bea4fda44f5e4815fd32cd54896eca0d82fb005f"
+    },
+    "23_video_floating_window.md": {
+      "bytes": 27050,
+      "sha256": "d7b79f6211b8e52fb403bff2465b049792e473b3a4e7bf81d6f568c171f8b05e"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20260317-mnn",
+  "date": "2026-03-17",
+  "category": "09",
+  "folder": "MNN工具调用研究",
+  "title": "MNN 工具调用研究",
+  "summary": "本地模型工具调用的能力边界、实现层次与候选方案。",
+  "tags": [
+    "MNN",
+    "本地模型",
+    "工具调用"
+  ],
+  "kind": "技术调研",
+  "source": "Kiyori/docs/doc-src/research",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "日期取文中更新时间。",
+  "links": [],
+  "documents": [
+    {
+      "path": "mnn_toolcall_research.md",
+      "title": "MNN Tool Call 调研记录"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "mnn_toolcall_research.md": {
+      "bytes": 6622,
+      "sha256": "472c0e16fa34b33b5725564b2769c533e2e96e325234bd7c275e5d9d324e100d"
+    }
+  }
+}

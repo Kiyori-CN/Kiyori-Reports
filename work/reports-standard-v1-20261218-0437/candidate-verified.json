@@ -1,0 +1,1462 @@
+{
+  "01-综合审查/2026-12-11_企业级产品三轮审计/01_audit_report.md": {
+    "bytes": 81544,
+    "sha256": "8abb0ee9f3a9e7bc3916dee263867417cda96d72dff44e97da6fff7664cf2c09"
+  },
+  "01-综合审查/2026-12-11_企业级产品三轮审计/02_post_remediation_audit.md": {
+    "bytes": 101162,
+    "sha256": "dfabd55008ba7d1d60e021050a9f185edcce697711b818eb0e3c217b3e05d568"
+  },
+  "01-综合审查/2026-12-11_企业级产品三轮审计/03_third_round_audit.md": {
+    "bytes": 95522,
+    "sha256": "c39c057dcfe7a8a2655c74ef953425b569ee94d243da32b33ac3d07aaa2f1507"
+  },
+  "01-综合审查/2026-12-11_企业级产品三轮审计/index.md": {
+    "bytes": 29058,
+    "sha256": "46d8d833229d28f3f25dafc1225568b9ee870abb6a48b193a5e70273c37b1ef6"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/00-Overview.md": {
+    "bytes": 11665,
+    "sha256": "f1c68d64f9100161d987818306994e6e21f189f09eb38284bcd75db9c7ccc9cc"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/01-APK.md": {
+    "bytes": 15599,
+    "sha256": "b1bfae9c82574098d9ae453276655ad27024d723ee205f9937e76a20dbca872d"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/02-Plan.md": {
+    "bytes": 19836,
+    "sha256": "33df2a0e41055e50b459943d8af24f8cb98209a592da48ef23edb1b9f4d81bdb"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/03-Chat.md": {
+    "bytes": 24407,
+    "sha256": "fc7e6ef6118144887fb5bf2703615d2e40bb736500fc0e4c6b679786b46c1447"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/04-Group.md": {
+    "bytes": 20167,
+    "sha256": "b4beb9b8e3fea56a6d4d77e0ee917323831b9c15219eb0507520d48169fdafa2"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/05-External.md": {
+    "bytes": 20617,
+    "sha256": "d3b6084ffb1722fe84e8245e7ba30ad4bf7e96a130d4ed275c1dd4f1109c75b3"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/06-Web.md": {
+    "bytes": 23382,
+    "sha256": "ccc77cafb17476c0e7b2004a053bfd9fef945f4f2f8bbe7ed612652a5f51a107"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/07-WebBridge.md": {
+    "bytes": 20045,
+    "sha256": "e3d9ab48fd6a95f544832eae991a745844646ea3ce16a4805066b528a0c6c1e4"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/08-Subagents.md": {
+    "bytes": 21747,
+    "sha256": "d995f8d881e8f22530cd52a375d2e1250cc8a9ace81dd28338cf8aed7f8dcfb0"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/09-AgentUX.md": {
+    "bytes": 23136,
+    "sha256": "664c8db61d6012afba6b15cad7520989ea2f31ccd8afe8edfccd2311e87db395"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/10-Transfers.md": {
+    "bytes": 25510,
+    "sha256": "104e4cb38b3f2881295650d24d32676f1fdee6005d4885542277dc1245c29b3c"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/11-Archives.md": {
+    "bytes": 23504,
+    "sha256": "8f4c89fce656d0aa622491b786f28f9a9967bd4e82d936479fc0d4012b3be144"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/12-Database.md": {
+    "bytes": 23426,
+    "sha256": "b90b00598dcf249f21ee5039f8aac0df8369d1d033ec37dd90015664338497d5"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/13-Snapshots.md": {
+    "bytes": 22596,
+    "sha256": "168e5fb0670993430a39697ec8af2858b3d460d0381524914be2f5d5f1d7a54b"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/14-Bank.md": {
+    "bytes": 32407,
+    "sha256": "5e954b32a3287535b6691c332890341752652408d56501c68f0c93929a0b2f51"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/apk.json": {
+    "bytes": 255579,
+    "sha256": "f03f20514c763117bfb74e88b61d5c03af05c710d1ff03917ec6c1efea746359"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/apk_compare.json": {
+    "bytes": 14123,
+    "sha256": "a6573bb582dc0d84a5f2ac738c9507f31322045f856925914f1e5571ea047d20"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/apk_compare.py": {
+    "bytes": 1632,
+    "sha256": "92e821ed342c0345d725aea0749812a1973fa028abd57224d1fb71139ebd9697"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/apk_facts.py": {
+    "bytes": 6162,
+    "sha256": "9d12713c3d00bbf57f2ce4c6615755811edd8f38309ee08aa103443f2b16d982"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/backup_policy_cases.json": {
+    "bytes": 2864,
+    "sha256": "8c9942f7e3fab564f00a41d7599a176fb7589d254d8a05dca7de6666b086b617"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/backup_policy_cases.py": {
+    "bytes": 1742,
+    "sha256": "3d2a17f16221c6943404834716a449f0f0e892f4c08916f4359d5858244d5f82"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/build_index.py": {
+    "bytes": 8564,
+    "sha256": "45746e59b41e49c08f778df16d73080e668f5c71ad644a01ed4dda8aac5a0c9d"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/check_index.cjs": {
+    "bytes": 3170,
+    "sha256": "f086f765a977aae86a51bc6b341ce1c4aea95f4cdffa416a0f8a32a6064b046f"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/dex_detail.json": {
+    "bytes": 379329,
+    "sha256": "7861acdb1bca611244023d4ce4ff3fadc4da6a29261338de9f638103b7fea576"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/groups.json": {
+    "bytes": 3451,
+    "sha256": "610c5a4f9f0d878836d26903362cbd2328130e46f157669fd1c807d54a1fff50"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/index-template.html": {
+    "bytes": 18030,
+    "sha256": "f004ebdef17ded7315e242bbaa93c1c58d8d90cc9ea00a9d7f3e10ad7aeeac21"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/questionbank_cases.json": {
+    "bytes": 794,
+    "sha256": "6837ca7f60d7cde630be7b673cf01680851fb76389badfffa5180907c1ea333f"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/questionbank_cases.py": {
+    "bytes": 2824,
+    "sha256": "34b062baf3a2c21dbc70f7a376379a66788bf710d56784c26542f690ce5b42a7"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/questionbank_merge.json": {
+    "bytes": 1643,
+    "sha256": "37492144b05eb21ba094931038ff1893a64d57237294d4925cd73b03c89e4590"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/questionbank_merge.py": {
+    "bytes": 4233,
+    "sha256": "6f8e634441a1706f83ba228e9d0045d8c2cd2f10fed4403b722b9a3503c39e32"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/source.py": {
+    "bytes": 2770,
+    "sha256": "91282e2df5fb94973c73334ad395766d563e67e5e05d6d76a089f39a8b063279"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/source_index.json": {
+    "bytes": 57263,
+    "sha256": "26df0c0d4ee4ce3c6f5ab7c3147ea9d167891fd4b4e4d128b5e2a18cf3ca6183"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/transfer_cases.json": {
+    "bytes": 4001,
+    "sha256": "38f751c033b19c7c35d92dc25c34b99a228a844db68f91a87e1b7265afe4aaec"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/transfer_cases.py": {
+    "bytes": 2992,
+    "sha256": "0b5cace78adfa5901ff0abdcbff1803e87ba6e8131a92cf0a06a2ff1c1721a86"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/web_cases.json": {
+    "bytes": 2005,
+    "sha256": "f3584a4f6360cc63e58e7925914f059499f242e06c60b07e631c8506851e07f4"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/evidence/web_cases.py": {
+    "bytes": 2126,
+    "sha256": "bfa1eeebba5f5e0f0fb148438af4bd170368109c2eeb4d89f002358eecc70e25"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/index.html": {
+    "bytes": 499489,
+    "sha256": "7b0f95062010b26c3a54fc3200cae1112e67ac96aec895f573dafd0b517e65d0"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/issues.csv": {
+    "bytes": 292145,
+    "sha256": "079c40554f87da554b26337d19a0ea8eb67b0fab43c5a534ad661f603c66c495"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/issues.json": {
+    "bytes": 400152,
+    "sha256": "2ca4aa64abfb05d3685963ca3c155e6be9ad55e3e1ab5da1f48b4ba8bfd68418"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/Kiyori-review-20261218.zip": {
+    "bytes": 660798,
+    "sha256": "190dee6f1eac70a87f52d8bf326a52ccb8a8dbfdaffc39de1a35a0fe87a49198"
+  },
+  "01-综合审查/2026-12-18_全产品只读审查/overview.html": {
+    "bytes": 25859,
+    "sha256": "615936ddd217e4d53493f4485e095c63ff38b8f73da9618a2d5bc8d2a7d84d5d"
+  },
+  "02-产品与功能设计/2026-10-10_首次引导与协议风险核查/05_legal_documents_review.md": {
+    "bytes": 9486,
+    "sha256": "e7e74915b6d0455df1b80572f69af058277b01b7f10d5c1447d4241a6ed878f1"
+  },
+  "02-产品与功能设计/2026-10-18_播放器对照与小窗验收/22_video_player_experience.md": {
+    "bytes": 29331,
+    "sha256": "921d99215a4a3bf47c0e1e70bea4fda44f5e4815fd32cd54896eca0d82fb005f"
+  },
+  "02-产品与功能设计/2026-10-18_播放器对照与小窗验收/23_video_floating_window.md": {
+    "bytes": 27050,
+    "sha256": "d7b79f6211b8e52fb403bff2465b049792e473b3a4e7bf81d6f568c171f8b05e"
+  },
+  "02-产品与功能设计/2026-12-13_项目资料对照交接/Kiyori-下一轮开发提示词-项目资料对照与可核验交付.md": {
+    "bytes": 26096,
+    "sha256": "8a3e1794d1623eecefda66bcbc3adae1f41634c026676e8584fc62f3e40a0cd2"
+  },
+  "03-UI与交互设计/2026-07-29_全量UI与功能链路审计/01_ui_inventory_and_design.md": {
+    "bytes": 8305,
+    "sha256": "915e833a9203f0292c7021ab0735fedb7bac6ece5be13b678a13434146f25947"
+  },
+  "03-UI与交互设计/2026-07-29_全量UI与功能链路审计/02_function_chain_inventory.md": {
+    "bytes": 6911,
+    "sha256": "ad2165f084ad87238c4109a6f5a251fc7eb9d3bc9a2f2de150f2eade12eb9158"
+  },
+  "03-UI与交互设计/2026-07-29_全量UI与功能链路审计/03_implementation_and_validation.md": {
+    "bytes": 5352,
+    "sha256": "86b2750620c49831910f7b737a2b2711fca1a25946ac0523bf073c83152e9b4e"
+  },
+  "03-UI与交互设计/2026-07-29_全量UI与功能链路审计/index.md": {
+    "bytes": 5575,
+    "sha256": "3bc6baa62e7d87ece44f501ed7807989d3d72da72739cb8c84585e02dcef60f9"
+  },
+  "03-UI与交互设计/2026-08-30_全应用界面历史盘点/01_full_inventory.md": {
+    "bytes": 6638,
+    "sha256": "dc81d8f2a77e80577cd4aefc009238cbe8bc64d9b409fd2f41667b80f8b1d318"
+  },
+  "03-UI与交互设计/2026-11-22_全应用UI统一调研与交接/ui_unification_prompt.md": {
+    "bytes": 23081,
+    "sha256": "487ae91f3e6a0dc508652f8639d81e52000189e3d22d409d0e0911ad358c2a6f"
+  },
+  "03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵/01_material_design_plan.md": {
+    "bytes": 28426,
+    "sha256": "21f92d251a75478a17ab076968b2756cb24680b32732598d148f733adcb571e5"
+  },
+  "03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵/02_module_coverage.md": {
+    "bytes": 19426,
+    "sha256": "0ebe28dab9f4c7049102f5f7828a30ed80d01b734d2a1a3a6656205c314be1a7"
+  },
+  "03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵/entry_inventory.csv": {
+    "bytes": 41302,
+    "sha256": "01526f61f4a3383755265b6a8afa3379caa18e1cb0454066c150df8092460d6f"
+  },
+  "03-UI与交互设计/2026-11-22_全应用设计与覆盖矩阵/page_inventory.csv": {
+    "bytes": 161588,
+    "sha256": "ff99e8a104a49170732955847cc6c9071aee6387250f0dae7fb4439eb8558bb1"
+  },
+  "04-架构与代码质量/2026-10-09_仓库布局与目录治理/24_repository_layout_and_cleanup.md": {
+    "bytes": 20818,
+    "sha256": "70bc57f7d57f6642648c31adff7dd03a76fb67c179e126b0a59297018f451ccb"
+  },
+  "04-架构与代码质量/2026-10-09_仓库布局与目录治理/25_repository_naming_and_cleanup.md": {
+    "bytes": 18610,
+    "sha256": "f89395e042648cc9cdff6557bf424f5d4849937d138c9416f7ce17279f9aa9d6"
+  },
+  "04-架构与代码质量/2026-11-03_全项目架构与质量审阅/26_project_quality_20261103.md": {
+    "bytes": 29479,
+    "sha256": "d03708fff3a0c6bbadd9d7ceb35965181084ee5404ae4654bc7a4af3b9a08426"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/apk-components.csv": {
+    "bytes": 5773,
+    "sha256": "68c43522eae835fcde71686a3b36ef4d4d7f62f23132a3078cbf3b8f5b70cf64"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/apk-drift-check.json": {
+    "bytes": 838,
+    "sha256": "8f6a20851b7cee4db1db622f22010de72c9be91b4f66723823402d0b9eb91a34"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/apk-evidence-initial.json": {
+    "bytes": 2578730,
+    "sha256": "c718530b4aaee29496ed30f9dc6c1a67e858c6e8d5775a9542b727ad4f724fe9"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/apk-evidence.json": {
+    "bytes": 2578764,
+    "sha256": "8b0001e512de7292f46fb49ad539c2eb5f5e47280e9d822efbaac97be9609253"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/audit_apk.py": {
+    "bytes": 4950,
+    "sha256": "da258ba801cd3b775df86643c15be01dd8aab5046a897719e5da7619e92f2e38"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/audit_inventory.py": {
+    "bytes": 1785,
+    "sha256": "df39adca8e0f1e5de447dec98fd7144bcfe7195c77853d4742e266048b880270"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/audit_native.py": {
+    "bytes": 1847,
+    "sha256": "002714f666856d552696f697a7dfbf0b4e6347c46970cb359fa6f030c8c9971a"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/audit_zip_layout.py": {
+    "bytes": 3086,
+    "sha256": "098a27254a272ebb844bc127f13b711fb6157a54c7361eb4ba812b95557e52db"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/delivery-manifest.json": {
+    "bytes": 3171,
+    "sha256": "097c9dd95104fdea255a8a13db0f451862fd976bdebff84c75e929bf7f8c45dd"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/findings.csv": {
+    "bytes": 1208,
+    "sha256": "1d37e4080ec8963787eb91d65b2d03b7f757e6ace62d69efe681e5e2bb96450b"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/Kiyori-performance-size-audit-2026-12-11-bundle.zip": {
+    "bytes": 456126,
+    "sha256": "2297640dbc9887d70959c0a7f32d2322730db0360aa0e665699ea79d1ddf8032"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/Kiyori-performance-size-audit-2026-12-11.html": {
+    "bytes": 113415,
+    "sha256": "a66c287a232382b135e9307ac33427001916a2c25a721c1ae0095155b9be835a"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/Kiyori-performance-size-audit-2026-12-11.txt": {
+    "bytes": 92472,
+    "sha256": "d94e840e96374d5d88543b879e9ef172fe3fea89f61a2f4cfd0bf0ef0c497a45"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/native-evidence-initial.json": {
+    "bytes": 27040,
+    "sha256": "69bffb5435b14f88b29b609fd17bb17092889274840f031e3d421b17d814b2b4"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/native-evidence.json": {
+    "bytes": 27040,
+    "sha256": "69bffb5435b14f88b29b609fd17bb17092889274840f031e3d421b17d814b2b4"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/read_source.py": {
+    "bytes": 380,
+    "sha256": "7cd9d27eaa906f778318576787c31ed5c7a4c60e269b5510b65803bbc16eb059"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/render_report.py": {
+    "bytes": 11083,
+    "sha256": "7983525c31481b50183639491eeb49a91266f5a59c4a82758997fc24d48f2a5c"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/report-validation.json": {
+    "bytes": 1257,
+    "sha256": "1308efa208cc1a712dd8a4b596cab0fb8617ed93f30516caa3d029cd20b0953c"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/source-inventory.json": {
+    "bytes": 15149,
+    "sha256": "0cc23921059d1a4a3183a1f43b31ae14a572d7b18a17a55efc0ec28fd176dae5"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/tool-lifecycles.csv": {
+    "bytes": 6348,
+    "sha256": "03e8a6b7df680acb6095bcf1e736157c0e3f8c9dfafc7f3265e32c566de0502d"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/verify_delivery.py": {
+    "bytes": 3469,
+    "sha256": "fa8885cda69e8b0a0bfd763e72edae54a443ec8d44b8f259d41bbdd456f52c36"
+  },
+  "05-性能与包体优化/2026-12-11_性能包体与生命周期/zip-layout-evidence.json": {
+    "bytes": 4918,
+    "sha256": "014779ca611eeae6ac8305b6ebd158b0f6abd75c86e739f028da933879b1916a"
+  },
+  "06-AI与Agent能力/2026-12-14_AI核心设置与对话引擎审计/01-核心子系统/已粘贴的文本.txt": {
+    "bytes": 26918,
+    "sha256": "26cf3e9347a3db77fea5bdb8448a0051ed5f7799af737338f03bf052fe825add"
+  },
+  "06-AI与Agent能力/2026-12-14_AI核心设置与对话引擎审计/02-助手设置/已粘贴的文本.txt": {
+    "bytes": 32672,
+    "sha256": "525f6dd40bbf7eb2a7ec08a411cae29160cd4ae883d9524cceef602b92aa2230"
+  },
+  "06-AI与Agent能力/2026-12-14_AI核心设置与对话引擎审计/03-多协议/已粘贴的文本.txt": {
+    "bytes": 30132,
+    "sha256": "0823757a1defadde594918efa9081aad217bf9246d539289269a73a4a55c6492"
+  },
+  "06-AI与Agent能力/2026-12-16_子智能体与会话四批交接/已粘贴的文本.txt": {
+    "bytes": 8985,
+    "sha256": "b3bd9c6911660db4818410df428aa44bae9dc16e066f63431a14d0d39b35ed13"
+  },
+  "06-AI与Agent能力/2026-12-16_子智能体功能与消息阻塞/bug-report-message_subagent.md": {
+    "bytes": 5485,
+    "sha256": "60059f2f916a039cfcaf2be9ef99609f87822a5f1587dfeefd625c5df6ace089"
+  },
+  "06-AI与Agent能力/2026-12-16_子智能体功能与消息阻塞/子智能体功能测试报告.md": {
+    "bytes": 6319,
+    "sha256": "8dc25306ba055967601c4d0f13b958952dadd8709a9d6dafe116ca3a4e6089d3"
+  },
+  "06-AI与Agent能力/2026-12-17_子智能体R1至R3复盘/Kiyori-Subagent-R1-R3-Gemini-20261217.md": {
+    "bytes": 50124,
+    "sha256": "9f948b9f05b864ccf04d1aaa1f623ae7cefe2cb94e3e6b9e2fa1844c5b0a1730"
+  },
+  "06-AI与Agent能力/2026-12-17_子智能体与上下文交接/01-子智能体/已粘贴的文本.txt": {
+    "bytes": 11405,
+    "sha256": "7642a49e3a980ba0b4d17de724d80d38caa97d26dc076b93c6c9b73da70d465f"
+  },
+  "06-AI与Agent能力/2026-12-17_子智能体与上下文交接/02-对话压缩/已粘贴的文本.txt": {
+    "bytes": 7751,
+    "sha256": "f6992fb9373c32f66ce74c427cc447e69a3442f9e8b71a72534f90fab1f58e3f"
+  },
+  "06-AI与Agent能力/2026-12-17_子智能体系统测试/子智能体系统测试报告_20261217.md": {
+    "bytes": 20709,
+    "sha256": "57965397b73c15d4ac3c347f4156c391ca64c88e21626404740a5ac6c306fe44"
+  },
+  "06-AI与Agent能力/2026-12-17_虚拟屏自动化现场测试/虚拟屏自动化测试报告_2026-12-17.md": {
+    "bytes": 6544,
+    "sha256": "47d1c25ce01d6e586edaa8655d9b7ccb8b14959e7ae15eeec86941e43155f49a"
+  },
+  "07-专项问题调查/2026-07-07_浏览器与播放时间线/pasted-text.txt": {
+    "bytes": 8951,
+    "sha256": "5a54917f53c48f13d02a9a3b65e8ef9cdb39eb8032cda6237b1fc5a5b753aa8a"
+  },
+  "07-专项问题调查/2026-08-13_托管搜索日志分析与复核/01_official_contract_and_feasibility.md": {
+    "bytes": 15372,
+    "sha256": "8ef1d2650e65e46d998aefdb8a4344571a446168a1048ecdac1ec33db6e0d967"
+  },
+  "07-专项问题调查/2026-08-13_托管搜索日志分析与复核/06_log_deep_analysis_20260812.md": {
+    "bytes": 19594,
+    "sha256": "04d2a1adb24a3f6e14369b3631473cc946a18db9d76379c0123988716afee56b"
+  },
+  "07-专项问题调查/2026-08-13_托管搜索日志分析与复核/08_20260813_readonly_analysis_checkpoint.md": {
+    "bytes": 45164,
+    "sha256": "7a6d559059dad0c44082e6022dacf133bc75ef7729f326fa10ab787aa4c86e71"
+  },
+  "07-专项问题调查/2026-08-13_托管搜索日志分析与复核/10_20260813_field_matrix_deep_analysis_and_revision_7_plan.md": {
+    "bytes": 37339,
+    "sha256": "ce3b23d510399e0ff7c9cf320fc33f95430815cf1a5db61c00650e5b233ac5f8"
+  },
+  "07-专项问题调查/2026-08-28_浏览器与播放器交接复核/16_browser_runtime_diagnostics_and_menu_optimization.md": {
+    "bytes": 13667,
+    "sha256": "d0c6a975ff41a635fb1e61e4cd8070cc0b696850e9b9a09082c514246832012c"
+  },
+  "07-专项问题调查/2026-08-28_浏览器与播放器交接复核/17_log_driven_browser_player_proxy_repair.md": {
+    "bytes": 18016,
+    "sha256": "5ba8eea0bc02dc4f8bd33aa91fb23567129440c163eac008f966e493bf6aa46b"
+  },
+  "07-专项问题调查/2026-08-28_浏览器与播放器交接复核/18_android16_player_close_and_handoff_repair.md": {
+    "bytes": 2854,
+    "sha256": "ca8510c749af03eacbca4133f4c89dd2e96ee54931154b35c0d31542e4e24d4e"
+  },
+  "07-专项问题调查/2026-08-28_浏览器与播放器交接复核/19_latest_log_runtime_readiness_and_diagnostic_noise.md": {
+    "bytes": 4996,
+    "sha256": "2ad3d8ace051c4aa5653eafcc5504edf6ca1823033a292bfbab761f52816ebab"
+  },
+  "07-专项问题调查/2026-09-05_浏览器手势与重复刷新/21_browser_gesture_reload_ua_stability.md": {
+    "bytes": 6227,
+    "sha256": "9904f46a7baaa25c71012242daa2c0a6abc20db127c6298763006ed3207e12a0"
+  },
+  "07-专项问题调查/2026-09-11_Operit九月修复审计/01_september_bugfix_audit.md": {
+    "bytes": 11822,
+    "sha256": "cec4860dbeaf89ca2b64ccb35fa76ff3c055c767ef1fdc649151b62c58e9e23e"
+  },
+  "07-专项问题调查/2026-09-14_上游与市场兼容审计/01_upstream_and_market_audit.md": {
+    "bytes": 1082,
+    "sha256": "76d044f280ca98888e9e25d9458b912791ac02d79890fe5fed57ec238287a69a"
+  },
+  "07-专项问题调查/2026-12-15_开发工具链前两轮留存/01_第一轮_留存节选.md": {
+    "bytes": 9426,
+    "sha256": "5b1f1261428acb465088dcee6e0b00a160e39a85b63d728a8f548b4182885443"
+  },
+  "07-专项问题调查/2026-12-15_开发工具链前两轮留存/02_第二轮_正文恢复件.md": {
+    "bytes": 11616,
+    "sha256": "691cd62935936ca4cf8923aa37845c7280bc571b1048a5d54649507d19177472"
+  },
+  "07-专项问题调查/2026-12-15_开发工具链第三轮黑盒测试/Kiyori工具链缺陷修复报告_第3轮_2026-12-15.md": {
+    "bytes": 33786,
+    "sha256": "3ee7c428729d1dd683733f182e60bfb97201c18b91eea5889b38d53dc9481193"
+  },
+  "08-测试与验收/2026-07-24_品牌与设备路径验收/03_validation.md": {
+    "bytes": 3722,
+    "sha256": "8973352a891fd1ce8c19eedf3e780cdac48b12c3dec791bfa547f834d515e39c"
+  },
+  "08-测试与验收/2026-08-16_原生库16KB对齐审计/02_native_16kb_dependencies.md": {
+    "bytes": 12507,
+    "sha256": "e43f712ffa0d146bec2f4fdf39588cb7e9d8628f0ca68258f7d75be5cd64f6e8"
+  },
+  "08-测试与验收/2026-08-17_FFmpeg双环境功能测试/01-双环境/pasted-text.txt": {
+    "bytes": 9663,
+    "sha256": "3bcbe80aa06b7c4150479a1cefd33715e828a3c63eca71be71103608cd1ee7f5"
+  },
+  "08-测试与验收/2026-08-17_FFmpeg双环境功能测试/02-工具复测/pasted-text.txt": {
+    "bytes": 19506,
+    "sha256": "5751164e6074aa8a43bb6e8ae5f7edca2e47da9b61f8a3fcdcb98896be4517f6"
+  },
+  "08-测试与验收/2026-08-17_FFmpeg闪退记录节选/原测试段落.txt": {
+    "bytes": 1882,
+    "sha256": "4506778325edfdafec93fd2ec00b9ee847c65496e034664e5e5b7c34b8b0ac33"
+  },
+  "08-测试与验收/2026-09-04_终端与代码运行器测评节选/原测试段落.txt": {
+    "bytes": 3220,
+    "sha256": "a34f99806643bdc0d61af57915ee769c3c3d8547bdce6cf44eeb2dd45fe760c7"
+  },
+  "08-测试与验收/2026-09-05_B站工具包测试/pasted-text.txt": {
+    "bytes": 8244,
+    "sha256": "727c7e93fbff64cdccf9408fcab325a3111773e14f153997d2a2c014bcccfc1e"
+  },
+  "08-测试与验收/2026-09-11_办公套件测评与回归/01-工具自测/pasted-text.txt": {
+    "bytes": 9203,
+    "sha256": "8355a45ded806cbc9b4173967c42d3b860273b2d7708f065a919ee5feb5d5607"
+  },
+  "08-测试与验收/2026-09-11_办公套件测评与回归/02-整体验证/pasted-text.txt": {
+    "bytes": 9075,
+    "sha256": "bb504f4ac15350c5a1498ef6c6b647a57d80a6c531006140aadb1a3c9330e8cb"
+  },
+  "08-测试与验收/2026-09-11_办公套件测评与回归/03-复测/pasted-text.txt": {
+    "bytes": 26116,
+    "sha256": "3a0b25e78df10991ccb6af1f9f82878729e366a83cf2c56fbd29f5e3fcf98d91"
+  },
+  "08-测试与验收/2026-09-14_API密钥引导静态审查/03_static_review_and_delivery.md": {
+    "bytes": 720,
+    "sha256": "40828e7f83d7d68362a2784cd71e64c131ab86fe8f98cc21ab7dc71f4b5c63bb"
+  },
+  "08-测试与验收/2026-12-15_工具链第三轮修复核验/index.md": {
+    "bytes": 11467,
+    "sha256": "be103ca038f519b54d7422369701412ddeed09a4b9fad00803d070c10324eea4"
+  },
+  "08-测试与验收/2026-12-17_子智能体三轮黑盒验收/R1/已粘贴的文本.txt": {
+    "bytes": 9087,
+    "sha256": "adbe65ce7b71879bed72047cfc26f455b3f532a73d08c57685cbad5155132f93"
+  },
+  "08-测试与验收/2026-12-17_子智能体三轮黑盒验收/R2/已粘贴的文本.txt": {
+    "bytes": 9565,
+    "sha256": "7a3db3fb218f1001823c8fd8ea10dcc95f11eea678e2479376820acce72b791c"
+  },
+  "08-测试与验收/2026-12-17_子智能体三轮黑盒验收/R3/已粘贴的文本.txt": {
+    "bytes": 9924,
+    "sha256": "cfbc4a0ff1c763a8fa10671d971f3f7905c1d1d7d2a38092d4634a3386f68f2f"
+  },
+  "09-技术调研与竞品分析/2026-03-17_MNN工具调用研究/mnn_toolcall_research.md": {
+    "bytes": 6622,
+    "sha256": "472c0e16fa34b33b5725564b2769c533e2e96e325234bd7c275e5d9d324e100d"
+  },
+  "09-技术调研与竞品分析/2026-09-19_上游版本适配对照/02_plus6_delivery.md": {
+    "bytes": 7008,
+    "sha256": "0e2a61c3416deeb283b592d78cfa89341672eef39ad11187ddba376f04f2071d"
+  },
+  "09-技术调研与竞品分析/2026-09-19_上游版本适配对照/03_v1_12_2_integration.md": {
+    "bytes": 14658,
+    "sha256": "3bab0a6125e4b5a3838182696ff9f28350d0ba749f9978002dfdaf91dfe3a0aa"
+  },
+  "09-技术调研与竞品分析/2026-10-27_本地图片生成参考研究/reference_research.md": {
+    "bytes": 8768,
+    "sha256": "b1f7e416877fa66b876f825a0db3142f3c17bb990dbc6435e8a9667923cf73d1"
+  },
+  "09-技术调研与竞品分析/2026-11-12_Nightmare源码研究/01_source_and_architecture.md": {
+    "bytes": 5385,
+    "sha256": "92362049217f74ce7921cf56e1226379621f240dc75b9f4aa1074e88d7350f84"
+  },
+  "09-技术调研与竞品分析/2026-11-16_近三版与后续提交对照/04_recent_versions_integration.md": {
+    "bytes": 12419,
+    "sha256": "31b47d3dc15b0dc8618600eb28b4df9937ea8d0135b82d43b13c2f01315fa034"
+  },
+  "09-技术调研与竞品分析/2026-11-16_近三版与后续提交对照/05_versions_and_commit_decisions.md": {
+    "bytes": 35446,
+    "sha256": "5f5f44949449ca38c5d4cd2514cf1ea3b3e18330c47a3ce3ddd63abb6525f05c"
+  },
+  "09-技术调研与竞品分析/2026-12-16_DeepSeek账号登录调研/index.md": {
+    "bytes": 21340,
+    "sha256": "c88d2f998d3728901fb2c87341eec15c3d7f169de20693603b3b35df46855328"
+  },
+  "09-技术调研与竞品分析/2026-12-17_联网搜索工具质量评估/OpenAI搜索测试报告_2026-12-17.md": {
+    "bytes": 5504,
+    "sha256": "0959718b1b29edc7c2a59ab0808119c34345694b989c34f86d46a9355dfa1a53"
+  },
+  "09-技术调研与竞品分析/2026-12-17_联网搜索工具质量评估/搜索工具质量评估_2026-12-17.md": {
+    "bytes": 6928,
+    "sha256": "e481934bcf3a9a2f476f7d402c8e94fcdbbb209ea2c8fecd34da474cd40cce55"
+  },
+  "10-重构与演进方案/2026-12-11_网页打包重构评估/01_kiyori_refactor_analysis.md": {
+    "bytes": 67261,
+    "sha256": "c4fcecf9cc1e83f96bd61a7584dfb4b44f31674dd91ee9eaff22f37fb753feed"
+  },
+  "AGENTS.md": {
+    "bytes": 2434,
+    "sha256": "e0ee1a5f1fc47ddcb89eeb46ec024a7843813dc58c2d90a3a235055aa82cf6f9"
+  },
+  "catalog.json": {
+    "bytes": 78020,
+    "sha256": "06b1ca29b239080402a295542b8aeea5b9b7582101417c717725358e696343aa"
+  },
+  "CONTEXT.md": {
+    "bytes": 3997,
+    "sha256": "3e5e812ca73f38be32d492d7131dbe5b92f49c31c4cbf51b1121231946a40e21"
+  },
+  "docs/architecture.md": {
+    "bytes": 8078,
+    "sha256": "bb22b919562e1c58a7a773e1fd04c39f7d639fe9450750ffcf3498e642b4335a"
+  },
+  "docs/initial-import.md": {
+    "bytes": 7415,
+    "sha256": "c758582f65ee7856fe2c8df429230c0f56c17cc59f1d0327cc4f270f934feab6"
+  },
+  "docs/maintenance.md": {
+    "bytes": 8554,
+    "sha256": "d6f20a9da5eb3d15d510ab072c1a560f4c35a2c7093c55eecbe7f7179eaed5bb"
+  },
+  "docs/STATUS.md": {
+    "bytes": 2172,
+    "sha256": "345febd9b058c0752a0a6a5c1e5e4ae24c32e910cb824d360488f5d634a657bf"
+  },
+  "GEMINI.md": {
+    "bytes": 466,
+    "sha256": "0057cccb8625264760d5db4d6ab5c96fc8c6d2d4abe72987f5df495f50f96090"
+  },
+  "index.html": {
+    "bytes": 3123452,
+    "sha256": "f7946d0a6c06b241374c3bcce39383a6a116ffeb5e62cf973b732845365a96cf"
+  },
+  "INDEX.md": {
+    "bytes": 38480,
+    "sha256": "f1b2f5d172c666092c9b0b96ee7aeb08c71feacd9d5cad900848dbe77f922f13"
+  },
+  "read/20260317-mnn-01.html": {
+    "bytes": 12118,
+    "sha256": "4a2a376382c9f72dd330599ac51abb340300acea8e341811a258fc3153c65844"
+  },
+  "read/20260707-player-logs-01.html": {
+    "bytes": 14497,
+    "sha256": "171e6af7a7f9c0cba1d48741f6082d6002dbc06987135ac9508cc57b0024211e"
+  },
+  "read/20260724-branding-01.html": {
+    "bytes": 6907,
+    "sha256": "5d334df3f84f3fb98068208e2ef7d11355db7a50f00ae3b2ab1beb4f72d0b2a2"
+  },
+  "read/20260729-ui-audit-01.html": {
+    "bytes": 9856,
+    "sha256": "c4997aef52c632ac725d02fa760d82d53704844174609162122f7b11ef8b1adb"
+  },
+  "read/20260729-ui-audit-02.html": {
+    "bytes": 13817,
+    "sha256": "fb98a844b4397477060d8a56e1cb4f80bb5938e4712b89a44f2f947fd31d66d2"
+  },
+  "read/20260729-ui-audit-03.html": {
+    "bytes": 11857,
+    "sha256": "35fd997cb729da7eadf1c6c3c4d49c598b7cd7b3d9b916468dd895f5775c51a0"
+  },
+  "read/20260729-ui-audit-04.html": {
+    "bytes": 10161,
+    "sha256": "e17b890ab1379bd53ca50192740090018e0cdd223daa25b78514b2686b6ee562"
+  },
+  "read/20260813-web-search-01.html": {
+    "bytes": 25232,
+    "sha256": "0f14fedb8953eb8b9f956b5f6c6fa12c97fea7ce972264cdc8c3313cfe885742"
+  },
+  "read/20260813-web-search-02.html": {
+    "bytes": 29073,
+    "sha256": "fb3f6fe262150feec0129b1c0f9ce4052ac0cb4addf278b90719010a2bbb8083"
+  },
+  "read/20260813-web-search-03.html": {
+    "bytes": 61115,
+    "sha256": "c24b0c087174b9e35bddaf1c8a51922307f5382ec2ec7834b95a0515ef566d33"
+  },
+  "read/20260813-web-search-04.html": {
+    "bytes": 55360,
+    "sha256": "a704ac00e60e77a7e2fa083c8f2fe5d86d609bf363ea42dc7f6b1133bb51f895"
+  },
+  "read/20260816-native-01.html": {
+    "bytes": 18540,
+    "sha256": "05c93246097364593c34f3961bee5294428f9fcd4882ac06412f9b14db6b8a61"
+  },
+  "read/20260817-ffmpeg-01.html": {
+    "bytes": 16693,
+    "sha256": "b34cbfd9f9c02f00c7b250dc808d65967abb4b72d5a9ea9cba33666057c9ab55"
+  },
+  "read/20260817-ffmpeg-02.html": {
+    "bytes": 31004,
+    "sha256": "f9b1ae954ea1978a6ffe8f98de53b5a3ceea6b9107b074211661c66ac2a35099"
+  },
+  "read/20260817-ffmpeg-incident-01.html": {
+    "bytes": 4712,
+    "sha256": "80b1ca55eefcd67325ad2350be3053608d1e30ec8fd545c9537bae24ca726a5b"
+  },
+  "read/20260828-browser-logs-01.html": {
+    "bytes": 20787,
+    "sha256": "775fd6ee599536df10d3672e317fabb90bcd0811a37e291328cd3f6b2db6815d"
+  },
+  "read/20260828-browser-logs-02.html": {
+    "bytes": 25917,
+    "sha256": "cbfacb29b6b7ae973b501a45ba17ac339b336b6679c6c97471fee32334fbad68"
+  },
+  "read/20260828-browser-logs-03.html": {
+    "bytes": 6383,
+    "sha256": "9da33ee30605d5fad15fddf0eb67107e9c403843f50bdd3d8d19bb44813f4a21"
+  },
+  "read/20260828-browser-logs-04.html": {
+    "bytes": 9132,
+    "sha256": "7aa8eb01b6268c9c8e0fbe74633b8602263483f8e006667680ce37397e326c36"
+  },
+  "read/20260830-ui-inventory-01.html": {
+    "bytes": 11650,
+    "sha256": "b7b4d23608477745974302f99425da710f79e5681292b0364a165ab68a206d32"
+  },
+  "read/20260904-terminal-test-01.html": {
+    "bytes": 7471,
+    "sha256": "8b99c7d48d9ec0cb1e6719a46c94879ec84453c1411b3caea5940c0fb0422e97"
+  },
+  "read/20260905-bili-01.html": {
+    "bytes": 13781,
+    "sha256": "dba29524769368b19f74b3aad62b8fee77dec0d134142bae7a1c4f2769faa023"
+  },
+  "read/20260905-browser-gestures-01.html": {
+    "bytes": 9396,
+    "sha256": "74fc54fc48fae36047c3ebecae9fb011ac49247cf1253e7ebc98910c18022b01"
+  },
+  "read/20260911-office-01.html": {
+    "bytes": 17893,
+    "sha256": "beca1feafd3cc5aedb8736dd2305ebd5786f8ed3ebf8fb45cb60d9d63dec2900"
+  },
+  "read/20260911-office-02.html": {
+    "bytes": 14668,
+    "sha256": "99cf997ba6746ebb3e3ff3ebe3b5d424836c4bc3206399c584e8dc3ac9428d74"
+  },
+  "read/20260911-office-03.html": {
+    "bytes": 45454,
+    "sha256": "ddf30154818e5f1fc3ad71e7d6c87536b0205942b558778c25a63114f8ba9f51"
+  },
+  "read/20260911-operit-sep-01.html": {
+    "bytes": 17633,
+    "sha256": "8242c3b709afb9f0bc6271be43018e9390e8b67cde70dc8d9c0605b4d9bf44b5"
+  },
+  "read/20260914-api-onboarding-01.html": {
+    "bytes": 3106,
+    "sha256": "ab8471a753e2f9f1cb26dfbaca59f24f18bbbe2a5d8da5f2f0a2605a403c2df3"
+  },
+  "read/20260914-market-01.html": {
+    "bytes": 3540,
+    "sha256": "42c7d82c5f4b9da2f88b075f3fa3b34039e1f3b748842dde45bf850be03e3502"
+  },
+  "read/20260919-operit-compare-01.html": {
+    "bytes": 11303,
+    "sha256": "0a4fd1f28de6f3e9771ae2497d12715b6754d690839f6e9d7cdc4c97441c7f27"
+  },
+  "read/20260919-operit-compare-02.html": {
+    "bytes": 20719,
+    "sha256": "7b20107ac7a67829e470184bad5f09e8cfbab9102ff2fe6e868892b6d5db530e"
+  },
+  "read/20261009-layout-01.html": {
+    "bytes": 28982,
+    "sha256": "24f3f31c31329e374d435f18ccdd8f2ea94a814e99f717300e967fc00461c601"
+  },
+  "read/20261009-layout-02.html": {
+    "bytes": 23866,
+    "sha256": "604c2505ed6040a496d8055c4f8c98e8dfb6d80d62cbd0d4724ec24688f11b59"
+  },
+  "read/20261010-onboarding-01.html": {
+    "bytes": 13552,
+    "sha256": "44c154031049d7399f5728d5ae7286d787db64c1d02b207cb48c992e70d00100"
+  },
+  "read/20261018-player-01.html": {
+    "bytes": 38313,
+    "sha256": "df986524dc0b5bf1317c2cd7ad87a19f5762cab09fcd464a92602617a2f4a4d0"
+  },
+  "read/20261018-player-02.html": {
+    "bytes": 34820,
+    "sha256": "e536af7a29f51bef79eea3df187a679a70531032ca82d346ee535f4990c7dfb7"
+  },
+  "read/20261027-anima-01.html": {
+    "bytes": 14165,
+    "sha256": "641c69bae316f76b99f8738672f88f68a9a552ab0429fff792e3a3ccd216bab6"
+  },
+  "read/20261103-quality-01.html": {
+    "bytes": 38168,
+    "sha256": "6b66a3517a66f91a605672aa09d39abe0c25f53ba795717bd7936f9407aa967f"
+  },
+  "read/20261112-nightmare-01.html": {
+    "bytes": 8654,
+    "sha256": "af1f57a5470d9c6d1349d73610e4f07e7961eabb53628a69b91bd56f6a751b99"
+  },
+  "read/20261116-operit-decisions-01.html": {
+    "bytes": 17758,
+    "sha256": "b8b114be425b7c33ce0ec8a9f86096b65c05e29fd01a9a98fdb82c5d29c2d1b6"
+  },
+  "read/20261116-operit-decisions-02.html": {
+    "bytes": 52522,
+    "sha256": "21243628083977f66cd6a655628ba106a132cca8a530b5808e53ab076de41e6c"
+  },
+  "read/20261122-ui-matrix-01.html": {
+    "bytes": 38609,
+    "sha256": "9008abb3f0dfe5d03e8bcbca6c430b30dabfa7e0f1e39af3d28d6a6c539c21d6"
+  },
+  "read/20261122-ui-matrix-02.html": {
+    "bytes": 27041,
+    "sha256": "7b8d6a64bfbe6c0e6f5156a7ec631717051d236e013eadf5ceabbd43272dca95"
+  },
+  "read/20261122-ui-plan-01.html": {
+    "bytes": 34011,
+    "sha256": "43be3862592355385521c20616cd54b3ddc6410ff3b4b33c4c3a2c1a114ab290"
+  },
+  "read/20261211-enterprise-01.html": {
+    "bytes": 39281,
+    "sha256": "d1b913d8ab34c48f59da9a312752a309448ea6531ac919720e30ccce243c2d75"
+  },
+  "read/20261211-enterprise-02.html": {
+    "bytes": 107827,
+    "sha256": "b566a9869072089f820802f4d5df29e3cfa4b9404abdfda98e08cb5296b7d6c3"
+  },
+  "read/20261211-enterprise-03.html": {
+    "bytes": 126914,
+    "sha256": "7fc6d09d3ec54fdbfc579458818178373898f01b193cdee384d07bf041943a69"
+  },
+  "read/20261211-enterprise-04.html": {
+    "bytes": 121108,
+    "sha256": "70ce1155cf67048a663ed39f095a894496135d8578fbf1a9942f44c7cb97ea47"
+  },
+  "read/20261211-perf-01.html": {
+    "bytes": 116057,
+    "sha256": "d7ec53e84a21c1e9f86274fc3b95060d0bf641185d7b0e359d5a238c348563a4"
+  },
+  "read/20261211-webtoapp-01.html": {
+    "bytes": 94281,
+    "sha256": "212fdc8806025d5193055d2c303742bc9f3d95c3dd5c3a0ce6ac11198949153c"
+  },
+  "read/20261213-comparison-01.html": {
+    "bytes": 32026,
+    "sha256": "0aa4545437faa259ccb4427af46f218a6c64481f07f5fc5357c86be6230b441b"
+  },
+  "read/20261214-ai-reviews-01.html": {
+    "bytes": 33602,
+    "sha256": "1fe59bece50a8047d2ba3938b84250fc80a2d9038ffa8524fde0ed0ba40ed74c"
+  },
+  "read/20261214-ai-reviews-02.html": {
+    "bytes": 41546,
+    "sha256": "59bea164d5a14c5a67e2e9270247728c68c88f178a693a5db49ea272858702f1"
+  },
+  "read/20261214-ai-reviews-03.html": {
+    "bytes": 37194,
+    "sha256": "50bc5e47bb4166d8b81c7149f0d17c9a4c85665be04d411eaa72fc3504594995"
+  },
+  "read/20261215-tools-early-01.html": {
+    "bytes": 17073,
+    "sha256": "932651f43416e54df4cfb805cfa820b0e36fc96cef832f9a55dfaee6a0d40ffa"
+  },
+  "read/20261215-tools-early-02.html": {
+    "bytes": 21808,
+    "sha256": "329ee28885c19081c7c5f21b5dc4d9f5901ead242fe0a2a65980f1369b7c248b"
+  },
+  "read/20261215-tools-review-01.html": {
+    "bytes": 16102,
+    "sha256": "0d51429830158141f63dba6a9ff41f0b37791e2c3ba7abf7041103228c136cb4"
+  },
+  "read/20261215-tools-third-01.html": {
+    "bytes": 55552,
+    "sha256": "5ebe33038a2692cf475ae216297cf77ff194ec30e3102dcb520fa51bf9b85d11"
+  },
+  "read/20261216-agent-handoff-01.html": {
+    "bytes": 12367,
+    "sha256": "17fbdf881ad4e188ad7b8c8dce85c788ca93ce7e659033a2f18b4af1e6579514"
+  },
+  "read/20261216-agent-observations-01.html": {
+    "bytes": 11768,
+    "sha256": "a6b17c8811df825ea924d2929b0bdb1459d289b3e6f13beb7e47a04f73f68d68"
+  },
+  "read/20261216-agent-observations-02.html": {
+    "bytes": 10806,
+    "sha256": "1bf4ed9c3880fe600b7132710198ad3f9585ad0e898fed02b406c4882f8e6ae8"
+  },
+  "read/20261216-deepseek-01.html": {
+    "bytes": 29438,
+    "sha256": "474694f837858214f2f8eae5152c12fb88343e5c633d071b94b46ae7b9cb6bb4"
+  },
+  "read/20261217-agent-handoffs-01.html": {
+    "bytes": 18455,
+    "sha256": "54cde2b66b0c9bbb2fd6b22001a22702142321caf4082116d91c7769eb75d19b"
+  },
+  "read/20261217-agent-handoffs-02.html": {
+    "bytes": 12268,
+    "sha256": "3d05a1845313d24939ccd06d20e59f31c60a37d61f14d6434d07398b940c980e"
+  },
+  "read/20261217-search-tools-01.html": {
+    "bytes": 12523,
+    "sha256": "0b197902dc6ddfcef1942d94b4c68d02e4451368783b4476c48afd30fb141800"
+  },
+  "read/20261217-search-tools-02.html": {
+    "bytes": 10807,
+    "sha256": "b9ab1eecc542717d9d3e3e1eb85fa205cc7e3abc6e0602c0a1f097be9154de93"
+  },
+  "read/20261217-subagent-system-01.html": {
+    "bytes": 33510,
+    "sha256": "17224ead2b420028775c9f8282eb1169c53261f691de531ec122aa26f16b2eae"
+  },
+  "read/20261217-subagent-tests-01.html": {
+    "bytes": 15384,
+    "sha256": "5eff78b5f4ded11626d581a64f6841d3b9c8df50ee657589fcea6ab2820f5322"
+  },
+  "read/20261217-subagent-tests-02.html": {
+    "bytes": 14536,
+    "sha256": "e09852077c245253131a1bec2dbc324e9039264d781cabd9e46b01a06e438b79"
+  },
+  "read/20261217-subagent-tests-03.html": {
+    "bytes": 15527,
+    "sha256": "10ea8024de9b45fe72dd2319bf292c3629269c388f7cb149174a0dba33ab4674"
+  },
+  "read/20261217-subagents-01.html": {
+    "bytes": 63103,
+    "sha256": "73a00d255cc56e0b404560b8dbdacb362aef1d63ea417219a6a88effc8d00757"
+  },
+  "read/20261217-virtual-screen-01.html": {
+    "bytes": 11497,
+    "sha256": "4ae8708c4fa2e12c03818b8123ed84caa3b6dd7b49387ed186cf2cbf94ea72b4"
+  },
+  "read/20261218-full-01.html": {
+    "bytes": 23159,
+    "sha256": "c45ef2257805e8e11f445e33ec4ebf6b4f3aea84004c5f6ea24643bd7dc27fad"
+  },
+  "read/20261218-full-02.html": {
+    "bytes": 25567,
+    "sha256": "a81cbfcf397c0a2aafc26406fbcab50e089d0f3ec2588ec9f83eec1c11fd90c8"
+  },
+  "read/20261218-full-03.html": {
+    "bytes": 28425,
+    "sha256": "373943f7fdb5d8bd42616cb1726882e415f73279491008fa80df07a0fdf2262d"
+  },
+  "read/20261218-full-04.html": {
+    "bytes": 34035,
+    "sha256": "0a8494a6a60be3d9e1457e1db424fa29da7824fb2ba084ec2335618f5fd3561a"
+  },
+  "read/20261218-full-05.html": {
+    "bytes": 29210,
+    "sha256": "130b3ef06834bee6b90b50a3c25d22e53290a31cc973e085f88e8636949e63e8"
+  },
+  "read/20261218-full-06.html": {
+    "bytes": 30003,
+    "sha256": "cfafe78f10e21bc590564f7294e56e087c64f57cdc497e4b2eb9c60579b9d766"
+  },
+  "read/20261218-full-07.html": {
+    "bytes": 33420,
+    "sha256": "9f96f5017b6ea9fda443ed4148af45f16fa3eb30e4337079a025a9d474068dff"
+  },
+  "read/20261218-full-08.html": {
+    "bytes": 29041,
+    "sha256": "0f3aed0672da379aa9bd6475375bc2dcd1023a7b74ccbf92469a5bfa6cdbe933"
+  },
+  "read/20261218-full-09.html": {
+    "bytes": 31092,
+    "sha256": "94baef45b130877ded921a87101386a7e656365502ea88845c5dc66d3bd9b666"
+  },
+  "read/20261218-full-10.html": {
+    "bytes": 32689,
+    "sha256": "5c4b38307ded8abeb6ad9b92658278fc7838874bc4f794c7a5f0e52d03fc9fe1"
+  },
+  "read/20261218-full-11.html": {
+    "bytes": 35575,
+    "sha256": "5cf37042b57d7b2a1de40cad0f14bdf819e934a3c07002ecf2f279f447d9000d"
+  },
+  "read/20261218-full-12.html": {
+    "bytes": 32653,
+    "sha256": "20251c01b4fb33e18e9dd96a2ce099fa0bb6eb3584ac58d00eb7d43e279b61cd"
+  },
+  "read/20261218-full-13.html": {
+    "bytes": 32942,
+    "sha256": "2e7a78c5ae75fcf57622380118c2ae11ace1bb708d218a01852b27bfd3ecb28d"
+  },
+  "read/20261218-full-14.html": {
+    "bytes": 31561,
+    "sha256": "38e51985b0233ddb2978016b9c2f661691e65e4e7c7c888cc4ee1cc6ab84d415"
+  },
+  "read/20261218-full-15.html": {
+    "bytes": 44335,
+    "sha256": "b34fec0d6554e3bcfe905b65367ba77b11b59bf6088280ebe73418527ad51fb5"
+  },
+  "read/agent-guide.html": {
+    "bytes": 7177,
+    "sha256": "576e25b958f954a8aa498f9d06f04b4fdd26675ed496a0c76521b60aa4d51e37"
+  },
+  "read/analysis.html": {
+    "bytes": 7614,
+    "sha256": "d993483db1c219c5cfe46c36eaf350adb056e30743ca577916ce222d4def2333"
+  },
+  "read/architecture.html": {
+    "bytes": 14073,
+    "sha256": "711b6efdb99b879c7f39c84612c1880543ab987c741453f6d17c57fce12a430f"
+  },
+  "read/evidence.html": {
+    "bytes": 9297,
+    "sha256": "d785766105d41d8637780c251b9e9aff95139b510c900628f8160cbc12f5153a"
+  },
+  "read/findings.html": {
+    "bytes": 9375,
+    "sha256": "acaa9c0e12f262a9c13501f7c6da1e06f25e6450a6fc7bb5b4830b1b03c41a63"
+  },
+  "read/guide.html": {
+    "bytes": 9573,
+    "sha256": "c0bacb4b3ccc7ae98f15a7b963d5e8e71061567371f23d9aef55d4ff9b5dc52b"
+  },
+  "read/implementation.html": {
+    "bytes": 8126,
+    "sha256": "71464eaefe833177628cf1ba81111fd172fabb4d595d10af45aed968d5b943f8"
+  },
+  "read/locations.html": {
+    "bytes": 10591,
+    "sha256": "4c799526a2c8561b200a0a3990a5a9efab8208c5a8226a178891f13bebc76547"
+  },
+  "read/maintenance.html": {
+    "bytes": 14508,
+    "sha256": "9d35cb0beba671371e050b3c42e19640537864f57ae9bcfa74ccf029247829fb"
+  },
+  "read/mcp.html": {
+    "bytes": 12265,
+    "sha256": "74fa93d45180fe48c9667b964ae7dab4cc8a6dacf2bddc207e4919e261f052b6"
+  },
+  "read/reader.css": {
+    "bytes": 5766,
+    "sha256": "e679947b2b825806519c19db691fce8e86ef26076b56d8bedcc9ca304c1f4668"
+  },
+  "read/reports.html": {
+    "bytes": 11772,
+    "sha256": "122956cfe82420b8bfcea7d70f7610c2954c0d4d43d06543b21e36c5d13254b5"
+  },
+  "read/reviews.html": {
+    "bytes": 9183,
+    "sha256": "68e0f5ea99bf11a92d42befec3f4d51c69e17262d08dc5fdcfab84f7e9730725"
+  },
+  "read/sources.html": {
+    "bytes": 14493,
+    "sha256": "fa724e7eb873455445d754902cf9e38ce486b6538f9c688f54098704dac561bf"
+  },
+  "read/start.html": {
+    "bytes": 8523,
+    "sha256": "1a82730a34756ffbc6a1db854eaf2866268132b6b5374221ff0b9a704d209c5c"
+  },
+  "read/status.html": {
+    "bytes": 6869,
+    "sha256": "2cacc38cd44ba1d4b7079ac5fbe5a83339d09dae2fdef3a808b93b14c73329d6"
+  },
+  "read/submission.html": {
+    "bytes": 8286,
+    "sha256": "236285394b83dd79b35067feb2e68d1b66898b67f6991da7c7b81fee41a001dc"
+  },
+  "read/terms.html": {
+    "bytes": 9381,
+    "sha256": "37af1526fe45f55c4c0e8a6023e2598c54528a5dc46655c01bcd1d8b710606a0"
+  },
+  "read/verification.html": {
+    "bytes": 7148,
+    "sha256": "b2c74454fd3f085ac2856a42813b102fc871a4ef2c3ba49208b1bd1fb7005731"
+  },
+  "README.md": {
+    "bytes": 4245,
+    "sha256": "0bde42331d6102c2ad451edc3a531bdc23a6d8ff926ea603d1504be9ae5b7fd4"
+  },
+  "requirements.txt": {
+    "bytes": 211,
+    "sha256": "2f9b9ac98a3f9b023de80c394affd6c432f3d9e533a4cec957b8a1af7a8e5eb5"
+  },
+  "tools/archive_store.py": {
+    "bytes": 13245,
+    "sha256": "3b5ad30311545c6d304abf50184e8673deea4480ffd43c779e8ac32d2e93cb80"
+  },
+  "tools/check_ui.cjs": {
+    "bytes": 14499,
+    "sha256": "8efc4f44364e3b44c8e527a47eabef0bfb88860c52db4e0e617e046ef9ee608f"
+  },
+  "tools/curation.py": {
+    "bytes": 18043,
+    "sha256": "f5535e1dfff7425c58cc52cf60e329b597ca2142f4db9bd91039942aabf765f1"
+  },
+  "tools/diagnostics.py": {
+    "bytes": 6439,
+    "sha256": "96204f931c5db7d5b9c898258b0a27f08c552c27ffa36a5be87d10740ed5e50a"
+  },
+  "tools/findings.py": {
+    "bytes": 18201,
+    "sha256": "f5b7c91f315c88941de0b6bdba4adefdb9d58728061c25817c7551dc2f36dfb8"
+  },
+  "tools/forms.py": {
+    "bytes": 15509,
+    "sha256": "5cb4384e1b052c39c492d27d63a2ac36459c695add929097f630ad970eb0eaa6"
+  },
+  "tools/handoff.py": {
+    "bytes": 10480,
+    "sha256": "798e8097075695600d7b344750196c392a638b7b654dce7513e959754d0e248f"
+  },
+  "tools/indexing.py": {
+    "bytes": 8171,
+    "sha256": "2ef3d80712535667564a06a7605e0779c547687bfe7dd9fdc855fd0cb8b8c67c"
+  },
+  "tools/legacy_paths.py": {
+    "bytes": 8692,
+    "sha256": "2a45d36b9580051e49268532b55e41045e0bbdae2210e56992e386107052cbd6"
+  },
+  "tools/library.py": {
+    "bytes": 9270,
+    "sha256": "9502c937c82a84987b77c2c8cf514c1fd655d55748a2af17ba257605080c273c"
+  },
+  "tools/locations.py": {
+    "bytes": 25076,
+    "sha256": "7140f6e78d4a0cb81d80cd81d03c81cbe859cefa91f6c58170fd00052f4d5a39"
+  },
+  "tools/mcp_server.py": {
+    "bytes": 8340,
+    "sha256": "d2aaad94b7def3f14d2a29b9b35135f6d44cba9aba6b57845c56f5df5f27f76e"
+  },
+  "tools/publish.py": {
+    "bytes": 18979,
+    "sha256": "987b672d754265535ee014f2d15faff3c3e4b83a2ad82ccc0f377ce48a43df6e"
+  },
+  "tools/query.py": {
+    "bytes": 15554,
+    "sha256": "64efe90c7d3375cd1b965b8e849ea32591cfe7db6016852d287fe4dd71160e00"
+  },
+  "tools/readers.py": {
+    "bytes": 13843,
+    "sha256": "2c64340400faec3cd910d49b4601508c700bf10e41c1b009eff99cb0610aa7d3"
+  },
+  "tools/review.py": {
+    "bytes": 9938,
+    "sha256": "9d754e62ad707dc76de7fcc22b48866e18dbfec15c5038c3672580d8a28d334c"
+  },
+  "tools/service.py": {
+    "bytes": 15702,
+    "sha256": "4054a4c9c7a99584b1ebf7cf9201f8b5563d961f5eff4ba4ce10a2dc1b3573b5"
+  },
+  "tools/standard.py": {
+    "bytes": 18317,
+    "sha256": "8e966ef0a292cbf6d7764839b35f8243a9410944035cff3a5187f19788fc2365"
+  },
+  "tools/test_library.py": {
+    "bytes": 13994,
+    "sha256": "7f816a7a31c6e8694435f5743d8d4cdb5f8efde3e8235e2c5b6708ea6b7e0df3"
+  },
+  "tools/test_workflow.py": {
+    "bytes": 28061,
+    "sha256": "59279231bce95c7173265acd9276946b67e9441dcfd0a2e519e6ffb30ff1b2d9"
+  },
+  "tools/ui/home.html": {
+    "bytes": 8554,
+    "sha256": "e379961d7096a3b265cdabd91ad14a7194fbd1522d1c135fe0d447540dbcaa4a"
+  },
+  "tools/ui/library.css": {
+    "bytes": 25547,
+    "sha256": "9d1171e1daa213cfb19403fcf5ec96bf03ad824429ef319ec1e5ee470c425aea"
+  },
+  "tools/ui/library.js": {
+    "bytes": 32888,
+    "sha256": "fde027c667bf615093197f4a80aa9dc0382f0b15425bff030f6fad5ce53c8ff6"
+  },
+  "tools/ui/read.html": {
+    "bytes": 1667,
+    "sha256": "d867ae14e998adf3f00256110ae6f255d6838f3e98af206f23672c969cfebbdd"
+  },
+  "tools/ui/reader.css": {
+    "bytes": 5766,
+    "sha256": "e679947b2b825806519c19db691fce8e86ef26076b56d8bedcc9ca304c1f4668"
+  },
+  "_agents/implementation.md": {
+    "bytes": 3209,
+    "sha256": "e28159c3c3f0be3c722e4756ee20d830f8220e7261d9243c4e8a9cd45687e753"
+  },
+  "_agents/mcp-usage.md": {
+    "bytes": 6235,
+    "sha256": "05e0d6e518cb0ffc8e281b4d7219539bfdb8073a968b8f3ee0c143df94dd2586"
+  },
+  "_agents/readonly-review.md": {
+    "bytes": 2835,
+    "sha256": "4642ae15b92c86c24f5912e89d24f2e0bf261e9475ccefa6bba79e9fec4a8f21"
+  },
+  "_agents/report-submission.md": {
+    "bytes": 3342,
+    "sha256": "be90b2f23a871bd47d7ce2748b7c4d38283267d6aa0d93f49fe1aa3796e66de9"
+  },
+  "_agents/START_HERE.md": {
+    "bytes": 3261,
+    "sha256": "6ea20ccca76a7f63788adccc3cad5475cf075044e73ce7c3c7acc5cfff8edcde"
+  },
+  "_agents/verification.md": {
+    "bytes": 2304,
+    "sha256": "9791984d57a5df9a40ce8a20c0d8a8d66e033448e7617caf729487e66e44bd89"
+  },
+  "_catalog/20260317-mnn.json": {
+    "bytes": 873,
+    "sha256": "7f516d17895bc4bdca0760813f906a2323ebdd2f2a80c8b2764025148a08c346"
+  },
+  "_catalog/20260707-player-logs.json": {
+    "bytes": 976,
+    "sha256": "99d0886f2aae70cae5f556881686ffc4087ec26987bfdaad1e822e2223de16a3"
+  },
+  "_catalog/20260724-branding.json": {
+    "bytes": 981,
+    "sha256": "e4340ee1b0d515031f7af0ba326fc60ddd0ab6b4cb29f5f196510603fcb7c6fd"
+  },
+  "_catalog/20260729-ui-audit.json": {
+    "bytes": 1717,
+    "sha256": "eeb351828e0398f45ae1e961728f0263631ea3eb52a190099d1accdc35ebcff6"
+  },
+  "_catalog/20260813-web-search.json": {
+    "bytes": 2016,
+    "sha256": "b3795be31e11fe2fe3031a667650b9c5a4f352eea803fc05894553a73786d568"
+  },
+  "_catalog/20260816-native.json": {
+    "bytes": 965,
+    "sha256": "8df89e5e240f774711018161ac373ab006196f52e8e55b2720abcadb89eb6930"
+  },
+  "_catalog/20260817-ffmpeg-incident.json": {
+    "bytes": 1245,
+    "sha256": "b81983141c2108c67fe30ac51f9beddb100e7bb00fbe7812c63f68e5629815e2"
+  },
+  "_catalog/20260817-ffmpeg.json": {
+    "bytes": 1288,
+    "sha256": "67ada1f757b68e469df5212ee2d6fa517df13beebfe14f528a6d5839852437cd"
+  },
+  "_catalog/20260828-browser-logs.json": {
+    "bytes": 2236,
+    "sha256": "aa56e1595125e55615118b25af9b5b5020d3f11a5140aa21f32d7775fc5c2ef9"
+  },
+  "_catalog/20260830-ui-inventory.json": {
+    "bytes": 977,
+    "sha256": "e99249ce374aeb9d814f3c2d985008127e767340d6b2c7986069fa5a433fd4bb"
+  },
+  "_catalog/20260904-terminal-test.json": {
+    "bytes": 1292,
+    "sha256": "492bb8debb5bbf8b66ee2d383efc3854f7b9a249c05c0cfd8b386f464a033f5f"
+  },
+  "_catalog/20260905-bili.json": {
+    "bytes": 901,
+    "sha256": "74ff42bd75ab2c5644c579f011f52ac3e19a04562ff902f933409e675ffa6c01"
+  },
+  "_catalog/20260905-browser-gestures.json": {
+    "bytes": 1014,
+    "sha256": "1890cc9d7b08e2bd30c0678f89075e133cec1e59547d0dd54ed08dff88999833"
+  },
+  "_catalog/20260911-office.json": {
+    "bytes": 1693,
+    "sha256": "0814580c089540c29dec8a1fcf1bee0a1a7cb85a54f56b70ead8f86e9f7600d9"
+  },
+  "_catalog/20260911-operit-sep.json": {
+    "bytes": 932,
+    "sha256": "714441cf5ef48128c513ede6f34e420167bc436ca8b87473995b7ecdfae0e56d"
+  },
+  "_catalog/20260914-api-onboarding.json": {
+    "bytes": 990,
+    "sha256": "654bd8fff7d9f8457c67eb5929c91c4e9e7054970b64b00c2f318cd7a2ea4cbf"
+  },
+  "_catalog/20260914-market.json": {
+    "bytes": 1030,
+    "sha256": "6565c68a55f6b090d392b92fa862e842d1d8d815f3599930045082405e410603"
+  },
+  "_catalog/20260919-operit-compare.json": {
+    "bytes": 1367,
+    "sha256": "e10f4a4b3110bd862fa67d33486bf82f437fcb8208bed0a020011652de99660b"
+  },
+  "_catalog/20261009-layout.json": {
+    "bytes": 1393,
+    "sha256": "b5755c2a98e1e77389c8ad944166619e48d4cda9c2678a7072756b3438b12a22"
+  },
+  "_catalog/20261010-onboarding.json": {
+    "bytes": 1049,
+    "sha256": "9c17fd2200128753ccd73b6301f472625e00c65633a0c46044d7207500ebbd1a"
+  },
+  "_catalog/20261018-player.json": {
+    "bytes": 1437,
+    "sha256": "b15869d08fe74b60fade3ffa6c9f774bc628320a1f463dfc8f51c4e6ba3147d9"
+  },
+  "_catalog/20261027-anima.json": {
+    "bytes": 891,
+    "sha256": "aec568de5cd95f85581c23141a84ca756b7243d5866150c57d3fc16c057bc352"
+  },
+  "_catalog/20261103-quality.json": {
+    "bytes": 985,
+    "sha256": "95caa30c653462a396a6a9b1c698c257db6fc73b92da6334881c09af3da3a7ff"
+  },
+  "_catalog/20261112-nightmare.json": {
+    "bytes": 1004,
+    "sha256": "67331b81a1db87de16e7ca2f2b69eac7337cea5b6455960f49daf0654438de95"
+  },
+  "_catalog/20261116-operit-decisions.json": {
+    "bytes": 1278,
+    "sha256": "334d49cae88f8a6ba49b20f0b0f2772d0ba5d43c0f558a277011c413ce0e74ed"
+  },
+  "_catalog/20261122-ui-matrix.json": {
+    "bytes": 1754,
+    "sha256": "d12991b52d952917ddca1d3cbacccec5db54d10b9073025ba7e3c963dbeeb802"
+  },
+  "_catalog/20261122-ui-plan.json": {
+    "bytes": 960,
+    "sha256": "6a3417533cdf4f69c6fc59a16fc7898bf47f664fc2c96d17f6ec416e6b123ab2"
+  },
+  "_catalog/20261211-enterprise.json": {
+    "bytes": 2021,
+    "sha256": "2093a963e4a8b32db86ecb82044ba1376cf5d5ae9dfa99f3abe102d155258d12"
+  },
+  "_catalog/20261211-perf.json": {
+    "bytes": 4227,
+    "sha256": "c30fa0d4314a32ba916762395e85e601f87a7f5811fcb2705452e385a9446014"
+  },
+  "_catalog/20261211-webtoapp.json": {
+    "bytes": 1102,
+    "sha256": "85a9ac5712b49e4a241237edf01495a311a79d741308cfe3928917695bb29742"
+  },
+  "_catalog/20261213-comparison.json": {
+    "bytes": 1065,
+    "sha256": "f6736c91c56209654ab9d8777a0f55b2b89000d11e196550d7f032c885498302"
+  },
+  "_catalog/20261214-ai-reviews.json": {
+    "bytes": 1835,
+    "sha256": "3710ed2b75df9a20814bfa29ad2a9513c48fb46403cad7a94563de0d330827eb"
+  },
+  "_catalog/20261215-tools-early.json": {
+    "bytes": 1856,
+    "sha256": "eb72e94e5731ba7f37e8281f59eecb6eecd7ac0e512fe6727c06ae26abeeebb4"
+  },
+  "_catalog/20261215-tools-review.json": {
+    "bytes": 1055,
+    "sha256": "eeb869cab1949e95b30f5f2966a574640a71fecf8962dc2146dbae7d76cce9c7"
+  },
+  "_catalog/20261215-tools-third.json": {
+    "bytes": 1162,
+    "sha256": "e610067bae22396be67a0098536e320ca4e0b91fbc0b93fa38af8eebf44252ea"
+  },
+  "_catalog/20261216-agent-handoff.json": {
+    "bytes": 1072,
+    "sha256": "ae4f220b40542424103f44471ba77f97e7d1facd2ae75ab15d446e520ff6c87e"
+  },
+  "_catalog/20261216-agent-observations.json": {
+    "bytes": 1335,
+    "sha256": "ecbfc8e53f21e4d8eb8eab64dd4d2886f481674969c8b3bac2bd0bdf6e0c30bb"
+  },
+  "_catalog/20261216-deepseek.json": {
+    "bytes": 926,
+    "sha256": "e375fae296fffd21d0098b3d9d5152379d444b7cee895a0ef371b373b8fb422d"
+  },
+  "_catalog/20261217-agent-handoffs.json": {
+    "bytes": 1458,
+    "sha256": "9085f38e3da16b5e79f48ce5250f86c5b145cd56658fb2fbbecd8e96c0d4e041"
+  },
+  "_catalog/20261217-search-tools.json": {
+    "bytes": 1354,
+    "sha256": "c9b92a963e5d6ce21b081ee62fe766c004bfd7c2e6f795edbb45e3006dd977e5"
+  },
+  "_catalog/20261217-subagent-system.json": {
+    "bytes": 1092,
+    "sha256": "ba34cd4116cbb5c5f63e707aac9383289053f163a5fec18ae76a71ad340c72b8"
+  },
+  "_catalog/20261217-subagent-tests.json": {
+    "bytes": 1668,
+    "sha256": "490e4060f6076b49ea0a194d313a6a70853e5e4524b7eabf5d919337010913f9"
+  },
+  "_catalog/20261217-subagents.json": {
+    "bytes": 1026,
+    "sha256": "893e4a92025ea382b8e08a71205565ab355522edcd650b2440276251ce9060a2"
+  },
+  "_catalog/20261217-virtual-screen.json": {
+    "bytes": 1036,
+    "sha256": "ee24b7661bbf96032709367f3534ad64f7c43aaee9752399d7f5e152eb1d6e55"
+  },
+  "_catalog/20261218-full.json": {
+    "bytes": 8316,
+    "sha256": "40bd81ca50aedc0876812b9981eb2974d75a467f1d1aaefbe664a0bafa04066e"
+  },
+  "_indexes/lookup.json": {
+    "bytes": 287014,
+    "sha256": "3f9170cefc4d77c1fdb896fe20bedcd32935191bfb508b27b29f223dd564f740"
+  },
+  "_specs/evidence-standard.md": {
+    "bytes": 3672,
+    "sha256": "3ac193030e5e5d020f49783a42633b2aef35c70bb14dc2ce4ed836e585cb4551"
+  },
+  "_specs/finding-standard.md": {
+    "bytes": 3695,
+    "sha256": "c86c676f7ccc1840458f57f34f7e3afb8d70d2bafd7b391b3c34360ce7def159"
+  },
+  "_specs/location-standard.md": {
+    "bytes": 4802,
+    "sha256": "a7ad110c13772a0e645c775b8c8b87f23fb211680919ab3e0237f1ee97f9aebc"
+  },
+  "_specs/report-standard.md": {
+    "bytes": 5331,
+    "sha256": "a62175a1d9aec09c745702167ddbe0d1ca9d5d92e058ab6aac5835f3fccbd901"
+  },
+  "_specs/review-standard.md": {
+    "bytes": 3393,
+    "sha256": "4c89fe07bd14cce48716c67f0e942a2ae690852109f9f4999db11b130be632c0"
+  },
+  "_specs/schemas/evidence-v1.schema.json": {
+    "bytes": 3232,
+    "sha256": "727eab1c587d29040c4511b59217f97d7e868fdc19f612e1e3d508d8226a7e22"
+  },
+  "_specs/schemas/finding-v1.schema.json": {
+    "bytes": 16835,
+    "sha256": "34badbf752c9b82eb98bddd90e76e874c84c002aa7ebb4a9ee0e141e10c7f43e"
+  },
+  "_specs/schemas/location-v1.schema.json": {
+    "bytes": 2702,
+    "sha256": "d5c248dc832a7c3c12bdcd5caf9281dc2a8816651852f8bd1b9200daf352a53f"
+  },
+  "_specs/schemas/relation-v1.schema.json": {
+    "bytes": 802,
+    "sha256": "e34dda1e47f3ab537e1ce11fe5474d8adee3270aa8465caa956327a49a7fdf73"
+  },
+  "_specs/schemas/report-v1.schema.json": {
+    "bytes": 24371,
+    "sha256": "33c4d22da1a561fb40f061f09046e9ef2f170400091600048c1ed583f6482998"
+  },
+  "_specs/schemas/review-v1.schema.json": {
+    "bytes": 4832,
+    "sha256": "801b3d61d33082a10e616c4f0c437f125896183dd229379bc5d3ee91bcdd2db8"
+  },
+  "_specs/tools-v1.json": {
+    "bytes": 49200,
+    "sha256": "12c28979ec27fffffc3d20a0fb7fc61f192173cfe9e15ce68e6196dd48c0095a"
+  },
+  "_templates/acceptance/report.json": {
+    "bytes": 2288,
+    "sha256": "8cece36f93c1958c255093778fec758e0cc090dfeab57e0567bc18d5c8b5e1ac"
+  },
+  "_templates/architecture/report.json": {
+    "bytes": 2479,
+    "sha256": "74e223d2df274d3a1b128c4cf7361de3d2bad163082ed856e459afbd11a5b97d"
+  },
+  "_templates/black-box/report.json": {
+    "bytes": 2293,
+    "sha256": "831c128bf28a972007a48f2929172a975441349e4103e0794cfea4981dda527b"
+  },
+  "_templates/code-review/report.json": {
+    "bytes": 2488,
+    "sha256": "07ff0f54ce9de0e5e379dd79f027865e6a72c33c63535e27445e1c164501940c"
+  },
+  "_templates/comprehensive/report.json": {
+    "bytes": 2508,
+    "sha256": "65904c530ce640b089f67a1e1ab6dbcaa91187f03b8fb92b802c626f2ff8a271"
+  },
+  "_templates/findings.json": {
+    "bytes": 283,
+    "sha256": "83eafb56ad322d0d73bfe624b6258c75e821e6b3b3b9d6c1651a9d3b1bd969cb"
+  },
+  "_templates/intake.json": {
+    "bytes": 509,
+    "sha256": "47e486bb8e5c100539d34967b14db0318f8406dc5988a1d23a2618c01f11161d"
+  },
+  "_templates/investigation/report.json": {
+    "bytes": 2293,
+    "sha256": "717364757f12af6ee5bc23203b01439e602c067c3b432094688e83778cc602f9"
+  },
+  "_templates/performance/report.json": {
+    "bytes": 2795,
+    "sha256": "055bc011266bb698febefe5ba448dbb1dff46c3a0f5424a180695f10867be39c"
+  },
+  "_templates/report.md": {
+    "bytes": 773,
+    "sha256": "1a4b64cc296b0673d8540162c63cf9b99fc6c359c292591734ea4e8a79c960b7"
+  },
+  "_templates/research/report.json": {
+    "bytes": 2303,
+    "sha256": "574e72e4cfff50755daa9cb98872dec0f2d27d30b86216fffc30c42a80d55795"
+  },
+  "_templates/ui-ux/report.json": {
+    "bytes": 2690,
+    "sha256": "e74a7d79cb5e818683af99cc19b7101839d8f6530fd23e95bcef83fbd3465126"
+  },
+  "_templates/verification/report.json": {
+    "bytes": 2278,
+    "sha256": "fbb18a74c2d03f79dcc4f2c1429a225f1a84d279db73f5d2c6b4802527b0e280"
+  },
+  "_tracking/events.json": {
+    "bytes": 34,
+    "sha256": "0d7dfa78d6df7ea80c354e353b7255483e2b92d49d058b6984fd31302a6ea4fe"
+  },
+  "_tracking/issues.csv": {
+    "bytes": 403464,
+    "sha256": "34b5c1008cd350922c6d002eae241822b7fbc10dcbb91800f589cf14d471c610"
+  },
+  "_tracking/issues.json": {
+    "bytes": 1446849,
+    "sha256": "3059befbf6780696f9422c96b08860bae80de3a3bdecc75537e5dd68d839ea1f"
+  },
+  "_tracking/relations.json": {
+    "bytes": 37,
+    "sha256": "3fa4c5e5def012f3c70f0fef0d497d23d0170b82dd2e96b5a3cc3745156aea49"
+  },
+  "_tracking/review-log.json": {
+    "bytes": 35,
+    "sha256": "0ed419d99887f7fdda46ca679d71c606bbaf90dc332535497e42ee3ff620ef4b"
+  },
+  "_tracking/source-snapshot.json": {
+    "bytes": 1250806,
+    "sha256": "7e043ef7fe2f5df881fa08e4d88c0dbd0df5067e1cf5b450ca1c4ffa3b804429"
+  },
+  "_views/generated.json": {
+    "bytes": 20236,
+    "sha256": "6e97af22412221171093fa5181aa81aa57d934e7e2ae27f95f69517487b00d9c"
+  },
+  "_views/library.css": {
+    "bytes": 25547,
+    "sha256": "9d1171e1daa213cfb19403fcf5ec96bf03ad824429ef319ec1e5ee470c425aea"
+  },
+  "_views/library.js": {
+    "bytes": 32888,
+    "sha256": "fde027c667bf615093197f4a80aa9dc0382f0b15425bff030f6fad5ce53c8ff6"
+  }
+}

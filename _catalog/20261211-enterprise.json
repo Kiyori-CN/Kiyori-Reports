@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "20261211-enterprise",
+  "date": "2026-12-11",
+  "category": "01",
+  "folder": "企业级产品三轮审计",
+  "title": "企业级产品审计与两轮整改复核",
+  "summary": "从第一轮发现追到第二、三轮复核。包含交付记录、恢复协议与资源生命周期分析。",
+  "tags": [
+    "恢复",
+    "并发",
+    "审计",
+    "工程质量"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/enterprise_product_audit",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "第一、二轮有后续复核。第三轮基于当时未提交的工作区，不能只按 HEAD 还原。",
+  "links": [],
+  "documents": [
+    {
+      "path": "index.md",
+      "title": "三轮交付记录与复核范围"
+    },
+    {
+      "path": "01_audit_report.md",
+      "title": "第一轮 · 产品全面审计",
+      "base": "298b3a20c34b390bcba98b07616c50de0a6d1018"
+    },
+    {
+      "path": "02_post_remediation_audit.md",
+      "title": "第二轮 · 整改复核与回归分析",
+      "base": "97b6c0005543c8a43988a7fa2e1207ce8495489b"
+    },
+    {
+      "path": "03_third_round_audit.md",
+      "title": "第三轮 · 恢复协议、交付语义与资源生命周期",
+      "base": "97b6c0005543c8a43988a7fa2e1207ce8495489b + 当时未提交的改动"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "enterprise-20261211",
+  "expected": 74,
+  "files": {
+    "01_audit_report.md": {
+      "bytes": 81544,
+      "sha256": "8abb0ee9f3a9e7bc3916dee263867417cda96d72dff44e97da6fff7664cf2c09"
+    },
+    "02_post_remediation_audit.md": {
+      "bytes": 101162,
+      "sha256": "dfabd55008ba7d1d60e021050a9f185edcce697711b818eb0e3c217b3e05d568"
+    },
+    "03_third_round_audit.md": {
+      "bytes": 95522,
+      "sha256": "c39c057dcfe7a8a2655c74ef953425b569ee94d243da32b33ac3d07aaa2f1507"
+    },
+    "index.md": {
+      "bytes": 29058,
+      "sha256": "46d8d833229d28f3f25dafc1225568b9ee870abb6a48b193a5e70273c37b1ef6"
+    }
+  }
+}

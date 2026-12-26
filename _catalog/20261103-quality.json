@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "20261103-quality",
+  "date": "2026-11-03",
+  "category": "04",
+  "folder": "全项目架构与质量审阅",
+  "title": "全项目架构与质量审阅",
+  "summary": "工程所有权、工具箱完整性、清理与构建检查。原记录跨至 11 月 4 日。",
+  "tags": [
+    "架构",
+    "工具箱",
+    "质量门禁"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/kiyori_architecture_refactor",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "c0ec15bb53d3e384ea853b84e324f532b6e11ab0",
+  "note": "",
+  "links": [
+    "20261009-layout"
+  ],
+  "documents": [
+    {
+      "path": "26_project_quality_20261103.md",
+      "title": "全项目架构与质量审阅"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "26_project_quality_20261103.md": {
+      "bytes": 29479,
+      "sha256": "d03708fff3a0c6bbadd9d7ceb35965181084ee5404ae4654bc7a4af3b9a08426"
+    }
+  }
+}

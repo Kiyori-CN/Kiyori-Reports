@@ -1,0 +1,1902 @@
+{
+  "base": "4ea5240df17ce0beffa384f9dd7a6cbbdc6aee17",
+  "paths": {
+    "CONTEXT.md": {
+      "blob": "de1af65e0a278b91f0996924d133b9a97f072b6c",
+      "lines": 170,
+      "ranges": [
+        "83"
+      ],
+      "segments": 1
+    },
+    "apps/android/build.gradle.kts": {
+      "blob": "e9102424a9fe4d36c32a794db261fb43cac6fdf9",
+      "lines": 1748,
+      "ranges": [
+        "1115-1121",
+        "424-430,1311-1322",
+        "547-549,573-585,1563",
+        "622-640,1141-1148"
+      ],
+      "segments": 8
+    },
+    "apps/android/proguard-rules.pro": {
+      "blob": "9c07deec598239d2d6be2e479d9335d13397b811",
+      "lines": 128,
+      "ranges": [
+        "118-120"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt": {
+      "blob": "a57fa15fcbd7421a529b5a7742f55843a1fd5bd9",
+      "lines": 3982,
+      "ranges": [
+        "1401-1410",
+        "223-229,727-749,3531-3549",
+        "2710-2728,2748-2770,2936-2959"
+      ],
+      "segments": 7
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/standard/NativeNoReplaceCommit.kt": {
+      "blob": "a54bd2c20ffb1f47302865a6c12af1df5137187c",
+      "lines": 36,
+      "ranges": [
+        "15-34"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt": {
+      "blob": "c0ba9c4c93ac42c9a10126836882ab51ccf8fd5c",
+      "lines": 994,
+      "ranges": [
+        "114-124,304-325,394-499",
+        "133-149,180-190,269-288",
+        "133-164,213-273,671-700",
+        "291-305,321-333,503-519,599-630,865-902",
+        "342-351,394-418",
+        "342-351,411-418,449-464,819-861",
+        "394-409",
+        "411-464,662-678,865-902,931-942",
+        "54-57,133-165,180-190,214-220,654-700,733-778",
+        "61-67,180-215,233-286,297-325,520-540,692-700,782-811,904-931",
+        "838-861,904-941,945-970",
+        "84-95,165-177,324-343,411-465,528-545,627-651,873-881"
+      ],
+      "segments": 49
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ChatContentDao.kt": {
+      "blob": "f0f79f0cffcd77ce0195299eb345090b22eca041",
+      "lines": 536,
+      "ranges": [
+        "143-168,337-357",
+        "412-421"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt": {
+      "blob": "8a1027938abd3f68e4ff1d6def44b14d5e651bee",
+      "lines": 1239,
+      "ranges": [
+        "1162-1195",
+        "1200-1225",
+        "1229-1235"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ChatMessage.kt": {
+      "blob": "33bf42bf5c83d29dfec46d743f4791290cc7a834",
+      "lines": 147,
+      "ranges": [
+        "10-45"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ModelConfigData.kt": {
+      "blob": "e948e292841a04253ae89ae773ef4033430ab6dd",
+      "lines": 410,
+      "ranges": [
+        "105-121"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/integrations/externalchat/ExternalChatModels.kt": {
+      "blob": "70775876ab5d46c60267aae6c34ffe5cf93bfd7c",
+      "lines": 158,
+      "ranges": [
+        "16-25,63-72",
+        "75-80,100-114"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/integrations/http/WebChatModels.kt": {
+      "blob": "99cda4568b15fecb413606e88df1eebf85b62bd8",
+      "lines": 732,
+      "ranges": [
+        "397-406,681-688"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/services/FloatingChatService.kt": {
+      "blob": "36949583b2b32002a31d5a85f807d05773b6d612",
+      "lines": 811,
+      "ranges": [
+        "171-190,623,673-676",
+        "231,680-703"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/toolbox/screens/filemanager/models/FileManagerHistory.kt": {
+      "blob": "74f99e10dbc771d75f6ac2cb3420d91565e2ccdc",
+      "lines": 41,
+      "ranges": [
+        "19-40",
+        "34-40"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt": {
+      "blob": "49b4638cbc54fb5b98e14bad3d085098e1c90b46",
+      "lines": 759,
+      "ranges": [
+        "174-185,201-206",
+        "300-304",
+        "451-457"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/app/ai/PendingChatDraftHandler.kt": {
+      "blob": "1a96b05fa8a53bc033bde601c5a03d197ae9ba5c",
+      "lines": 17,
+      "ranges": [
+        "6-16"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/app/ai/screens/AiScreens.kt": {
+      "blob": "78fb39c458e57da08aca2a010083674efa4ccffc",
+      "lines": 2036,
+      "ranges": [
+        "242-245"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileSearchPage.kt": {
+      "blob": "14620e670343b37449c5c47cf1c35cb8e1f756d3",
+      "lines": 434,
+      "ranges": [
+        "328-337,351-369",
+        "335-349"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt": {
+      "blob": "ae82b282cde1921b5d8d54086a0a73bdc5b43b58",
+      "lines": 755,
+      "ranges": [
+        "154-170,351-360,410-418,435-487,623-653",
+        "27-31,609-621",
+        "363-386,392-414,443-449",
+        "585-596",
+        "602-653,692-714"
+      ],
+      "segments": 13
+    },
+    "apps/android/src/main/java/com/kiyori/data/agent/SubagentStore.kt": {
+      "blob": "e2285a01f2aa8b18e94f11cb61d6c539bb55b958",
+      "lines": 1051,
+      "ranges": [
+        "447-448,830-832",
+        "564-587,893-907,993-998",
+        "67-84",
+        "782-783",
+        "793-808,961-990",
+        "848-868",
+        "887-907",
+        "893-907"
+      ],
+      "segments": 12
+    },
+    "apps/android/src/main/java/com/kiyori/data/backup/BackupDirectoryStats.kt": {
+      "blob": "e3bfbd985ce4e9ceac193e91b407824cdedf05ae",
+      "lines": 66,
+      "ranges": [
+        "26-42",
+        "41-64",
+        "62-64"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt": {
+      "blob": "1bbfda6dacdc677f9762197f90d7eca228df2dcb",
+      "lines": 881,
+      "ranges": [
+        "117-153,293-330",
+        "156-188",
+        "167-173",
+        "191-233,267-292",
+        "236-250,290-333,425-455,534-586",
+        "242-304",
+        "355-364,672-679",
+        "72-93,552-558,600-606,639-670",
+        "866-877"
+      ],
+      "segments": 18
+    },
+    "apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupManager.kt": {
+      "blob": "2431e67b6448ad3511f2f8cd5b5be2826e9359a0",
+      "lines": 347,
+      "ranges": [
+        "101-117,268-282",
+        "285-315",
+        "41-46,285-311",
+        "49-56",
+        "49-61,77-87,105-114,268-282",
+        "49-73",
+        "49-74,77-87,301-315",
+        "95-117,121-162",
+        "95-117,238-266,318-343"
+      ],
+      "segments": 19
+    },
+    "apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupPreferences.kt": {
+      "blob": "2b2991ee59009b87ac9931bdc2920761b3f31a60",
+      "lines": 103,
+      "ranges": [
+        "35-42,60-61,97-102",
+        "51-58,85-94",
+        "65-83",
+        "85-94"
+      ],
+      "segments": 7
+    },
+    "apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupScheduler.kt": {
+      "blob": "faadacdbd4866765d7b1675f3617ce410d195bd2",
+      "lines": 73,
+      "ranges": [
+        "22-45"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt": {
+      "blob": "abf8132c7f0a48e79c166c2ca6acc434d4d4f6d9",
+      "lines": 575,
+      "ranges": [
+        "100-152,186-237,414-435",
+        "186-224",
+        "244-246,347-375,404-412,439-533",
+        "251-277",
+        "251-287",
+        "267-287",
+        "290-322,414-433",
+        "414-433"
+      ],
+      "segments": 14
+    },
+    "apps/android/src/main/java/com/kiyori/data/preferences/ActivePromptManager.kt": {
+      "blob": "ff286e005ee4e3f0d1c492f12f953832c8906988",
+      "lines": 87,
+      "ranges": [
+        "53-68"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/data/preferences/ArchivePasswordVault.kt": {
+      "blob": "6ef47be6c4d7c1d2bb93747b7a1ce05c1f8f0b35",
+      "lines": 316,
+      "ranges": [
+        "134-145,179-184",
+        "150-158,169-183",
+        "65-81"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/data/preferences/ModelConfigManager.kt": {
+      "blob": "e3232c8e71e44f8d72d62dd66503604aae800e9f",
+      "lines": 1077,
+      "ranges": [
+        "65-93,417-423,459-461",
+        "992-1009"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt": {
+      "blob": "5877cd3e81515a2b46a03edd618b4ce33cf106bb",
+      "lines": 4625,
+      "ranges": [
+        "1801-1807,4056-4092",
+        "1801-1816",
+        "255-286,3150-3162,3165-3199",
+        "2667-2684,2981-3008",
+        "2707-2768",
+        "2716-2778",
+        "2722-2768",
+        "2785-2792,2887-2930",
+        "2938-2953",
+        "3150-3161",
+        "3165-3223",
+        "3202-3219",
+        "4221-4262,4296-4318"
+      ],
+      "segments": 19
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/ExportDialogs.kt": {
+      "blob": "434954dc67e34f72f420453a3820e9024a183181",
+      "lines": 938,
+      "ranges": [
+        "749-765,806-817"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/SimpleLinearProgressIndicator.kt": {
+      "blob": "5b18211f8d581e63745da27a9916269496f5159c",
+      "lines": 60,
+      "ranges": [
+        "20-60"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/SubagentSettingsSheet.kt": {
+      "blob": "efb9ec8f5383686493b860cc53e85198d33565d8",
+      "lines": 1048,
+      "ranges": [
+        "738-766",
+        "861-909"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/SubagentUiComponents.kt": {
+      "blob": "7f59b35ff7ff0873b0078df6a8f92654c5094d3f",
+      "lines": 1429,
+      "ranges": [
+        "1018-1051,1070-1097,1140-1165",
+        "351-366,426-437",
+        "427-437,601-636",
+        "427-437,601-715",
+        "557-561,891-901",
+        "601-636,668-713,891-894,1018-1019",
+        "891-894"
+      ],
+      "segments": 16
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/part/CustomXmlRenderer.kt": {
+      "blob": "c1ca024e2946d2a18d0bcb94cd10f2128968d9cc",
+      "lines": 1714,
+      "ranges": [
+        "168-177"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/agent/AgentChatInputSection.kt": {
+      "blob": "308cacf9abf4155f03cfece680a209b8548a257a",
+      "lines": 2473,
+      "ranges": [
+        "2447",
+        "394,644-699",
+        "456-460,1203-1204",
+        "644-701,1232-1239"
+      ],
+      "segments": 7
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/classic/ClassicChatInputSection.kt": {
+      "blob": "757f82ce348d9672d41fa2052ca0db86afa047f7",
+      "lines": 855,
+      "ranges": [
+        "189,443-476",
+        "205-214,740-741",
+        "443-476"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/classic/ClassicChatSettingsBar.kt": {
+      "blob": "90c0d32e574ccbfeb17d949a04b1ff37f622e0ac",
+      "lines": 1910,
+      "ranges": [
+        "1001"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/InputMenuTogglePluginRegistry.kt": {
+      "blob": "44552f2766ba8f532cc4823d39e932ad662fea95",
+      "lines": 185,
+      "ranges": [
+        "82-90,119-126,152-181"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/PendingMessageQueuePanel.kt": {
+      "blob": "89ed0a7d39bac77390ede9264b169eb48d11cf55",
+      "lines": 174,
+      "ranges": [
+        "97-145,156-173"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/PendingQueueSubmission.kt": {
+      "blob": "7df90523cc1a1bbe2c94f8241984a6f1978c9f7c",
+      "lines": 32,
+      "ranges": [
+        "9-31"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt": {
+      "blob": "f69976d1c642ac3b0d7b0def672e174aafbe58b8",
+      "lines": 2401,
+      "ranges": [
+        "188-197,305-327"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt": {
+      "blob": "b7d8905255f45c604287e19210a12bb292d0658a",
+      "lines": 2736,
+      "ranges": [
+        "2071-2082,2154-2204,2389-2404",
+        "2084-2107,2233-2244,2272-2288,2309-2321",
+        "2217-2231,2247-2292,2295-2305,2522-2527",
+        "2295-2307",
+        "2323-2363,2378-2414",
+        "2508-2528,2586-2606",
+        "564-572"
+      ],
+      "segments": 17
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt": {
+      "blob": "b835ddb4546d691a02860ce29bb398da0dbc9775",
+      "lines": 3980,
+      "ranges": [
+        "1660-1667",
+        "1681-1693",
+        "1681-1694",
+        "1722-1758",
+        "191-192,583-610,2419-2423,3958-3966",
+        "1942-1971,1990-2006",
+        "1990-2015",
+        "583-610",
+        "783-800"
+      ],
+      "segments": 13
+    },
+    "apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/PendingMessageQueueStore.kt": {
+      "blob": "69b60d722481ff9465a9bf8a8ca77038f6cb4e54",
+      "lines": 111,
+      "ranges": [
+        "24-34",
+        "71-93"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/feature/documents/DocumentSettingsScreen.kt": {
+      "blob": "fc4a0320532fe31a42c471b882ba5ce73caea07b",
+      "lines": 160,
+      "ranges": [
+        "145-159"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkbenchHost.kt": {
+      "blob": "20fc5e20a5c8f3b0d1cb4ea1de420dd658d3a718",
+      "lines": 278,
+      "ranges": [
+        "258-264"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt": {
+      "blob": "5d00b5965243cb5183529daf02c5e49d958e3566",
+      "lines": 2224,
+      "ranges": [
+        "32-40,598-613,666-673,2032-2056,2088-2115"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/FileManagerCategoryScreen.kt": {
+      "blob": "6f5504fadfad81ba57c7711f114cae557ffe72e8",
+      "lines": 524,
+      "ranges": [
+        "297-310",
+        "315-320"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/FileManagerContentHost.kt": {
+      "blob": "d9532138df1e814f946c52c2963557dcabdbaf0b",
+      "lines": 183,
+      "ranges": [
+        "111-120,157-166"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/FileManagerScreen.kt": {
+      "blob": "e575985f4e1b2fea10bc1ba2f6afff913a893a4e",
+      "lines": 1552,
+      "ranges": [
+        "655-662"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/components/FileManagerActionsUi.kt": {
+      "blob": "421d3aa5b7981d691a22e7275f81d30538f5d453",
+      "lines": 309,
+      "ranges": [
+        "107-113,261-278",
+        "192-199",
+        "245-255",
+        "79-88,148-174,259",
+        "88-96,213-229,261-279"
+      ],
+      "segments": 10
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/components/FileManagerArchivePasswordVaultUi.kt": {
+      "blob": "ee6411a0d24ff7a43656d1f6ca4a3ce0e3c53dc0",
+      "lines": 1493,
+      "ranges": [
+        "1182-1190"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/components/FileManagerArchiveUi.kt": {
+      "blob": "bf07126de60cdad25b12b8bfed539fc9d556da7a",
+      "lines": 129,
+      "ranges": [
+        "47-66",
+        "47-88",
+        "67-74",
+        "97-118"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/components/FileManagerCopyUi.kt": {
+      "blob": "094ff6c7b79ad3e97f97414185d14d9c2c569b76",
+      "lines": 221,
+      "ranges": [
+        "186-211",
+        "197-210",
+        "60-85,91-143,154-159"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/components/FileManagerHistoryDrawer.kt": {
+      "blob": "8492e3d38c3a94a4ef64b99c58b21a0da6cc0f7b",
+      "lines": 128,
+      "ranges": [
+        "124-127",
+        "84-89",
+        "85-110",
+        "96-110"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/models/FileManagerArchiveLocation.kt": {
+      "blob": "2d63c6a9252fa29faa027ce5de5b03946e77f858",
+      "lines": 17,
+      "ranges": [
+        "3-16"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/models/FileManagerBatchRenamePolicy.kt": {
+      "blob": "00b24676441324063358a1c6191a5802f441ccf2",
+      "lines": 26,
+      "ranges": [
+        "5-25"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/models/FileManagerSourceSelection.kt": {
+      "blob": "640d692b662712efaed9442f98e0f25eaca53df8",
+      "lines": 20,
+      "ranges": [
+        "8-19"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/models/FileManagerTransferState.kt": {
+      "blob": "4c75d62825263cbdd98b3d6bb42c65106c4b9aac",
+      "lines": 109,
+      "ranges": [
+        "53-79",
+        "7-13",
+        "90-102"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/viewmodel/FileManagerArchiveSession.kt": {
+      "blob": "b79a325bf80454b3d877c9abe8768cee17e51f58",
+      "lines": 165,
+      "ranges": [
+        "116-133",
+        "118-132",
+        "46-52,110-133",
+        "46-52,99-144",
+        "55-83,90-99,101-137",
+        "65-89,110-119",
+        "90-97"
+      ],
+      "segments": 12
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/viewmodel/FileManagerHistoryStore.kt": {
+      "blob": "a85559400dd73ac9340f291d1e4ad004b45fbdeb",
+      "lines": 105,
+      "ranges": [
+        "32-60,91-96",
+        "51-59,72-89",
+        "63-70"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/feature/files/viewmodel/FileManagerViewModel.kt": {
+      "blob": "666a77811582f53b07c259fa3b8c83f1114256ec",
+      "lines": 2438,
+      "ranges": [
+        "156-167,238-243,2116-2145,2172-2183,2251-2258,2266-2285",
+        "184-194,677-681,702-710",
+        "2198-2217",
+        "2207-2217,2300-2305",
+        "2234-2239,2255-2258,2266-2275",
+        "238-260,2134-2169",
+        "356-376,565-568,637-653,681-687",
+        "498-517,592-596,645-664",
+        "533-544,554-563,611-618,657-664",
+        "533-544,600-606,672-676",
+        "597-599,634-657",
+        "618-664",
+        "619-635,691-705,963-977,2122-2136,2289-2300",
+        "677-694,702-710",
+        "677-695,1852-1883,2198-2217,2356-2398",
+        "758-763,780-782",
+        "955-985",
+        "968-977"
+      ],
+      "segments": 49
+    },
+    "apps/android/src/main/java/com/kiyori/feature/settings/components/BackupDialogs.kt": {
+      "blob": "bbdbe13c40044d6b673d5d88a6263058f195a32e",
+      "lines": 821,
+      "ranges": [
+        "673-689,704-726,752-795"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/feature/settings/components/RoomDbBackupComponents.kt": {
+      "blob": "5473761148b2be1569ba1571e413cc5298ccdd51",
+      "lines": 117,
+      "ranges": [
+        "41-63",
+        "41-67,87-107"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/feature/settings/screens/ChatBackupSettingsScreen.kt": {
+      "blob": "c90e7b5ca7d460f3165351b0645e7edce4e8109f",
+      "lines": 1300,
+      "ranges": [
+        "108-120,147-176,195-202,1104-1140,1246-1296",
+        "1162-1177",
+        "1189-1218",
+        "1216-1219",
+        "124,170-177,644-658",
+        "204-216,285-287",
+        "581-589,701-711,1076-1084",
+        "581-595,1076-1089",
+        "620-625,1246-1270",
+        "628-642",
+        "660-680"
+      ],
+      "segments": 22
+    },
+    "apps/android/src/main/java/com/kiyori/feature/settings/screens/backup/BackupSettingsHelpers.kt": {
+      "blob": "8fc3dda7e3ef4a330f1670a2b67b1a16d29bda73",
+      "lines": 98,
+      "ranges": [
+        "40-47"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/settings/screens/backup/BackupSettingsTabs.kt": {
+      "blob": "f5fd71792720df5406600c99aa3911ccf9c18e8b",
+      "lines": 657,
+      "ranges": [
+        "361-366,516-532,558-568",
+        "378-386,396-445",
+        "498-511",
+        "613-639"
+      ],
+      "segments": 7
+    },
+    "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt": {
+      "blob": "0fd4adade0fa0abcae2f34f6aad62f4f0d281d96",
+      "lines": 4680,
+      "ranges": [
+        "1459-1468,1558-1580,1610-1636,1672-1697,1715-1747,1792-1811,4665-4673",
+        "1472-1502,1684-1696,1734-1749,1828-1868,3625-3638",
+        "1610-1662",
+        "214-223,2970-3017,3900-3905,4008-4026",
+        "214-230,3939-3975,3983-3992,4008-4026,4075-4091",
+        "24-36,48-76,116-125,2180-2196",
+        "2551-2575,2610-2633,2668-2685,2820-2835",
+        "2610-2624",
+        "2643-2656,2760-2776,2867-2936",
+        "28-35,65-76,116-125",
+        "28-36,343-372,1993-2022,2087-2114,2144-2199,2211-2238,2380-2403,3198-3223",
+        "28-40,3814-3856",
+        "3803-3808,4422-4435",
+        "3824-3850,4417-4437",
+        "3827-3848",
+        "539-607,2144-2176",
+        "65-77,249-271,3803-3818,3842-3859,4422-4449",
+        "936-939,1073-1076,1293-1341,2036-2051"
+      ],
+      "segments": 63
+    },
+    "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankNormalizer.kt": {
+      "blob": "ac7ac13ee9b8e8477d458b294f199a9b995eae1c",
+      "lines": 455,
+      "ranges": [
+        "148-180"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankParsers.kt": {
+      "blob": "70de28d6fca7625edb9819c1425033ab8e84b211",
+      "lines": 1262,
+      "ranges": [
+        "191-250",
+        "201-216,237-250,679-702",
+        "68-120"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt": {
+      "blob": "e2e233f4150823508322e5dd77b14373dd3d7d77",
+      "lines": 965,
+      "ranges": [
+        "177-188,849-859",
+        "215-256",
+        "430-438,849-859"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt": {
+      "blob": "02ce33968c1e1141f16e3ff678724404607a1456",
+      "lines": 2222,
+      "ranges": [
+        "1004-1014,1927-1957,2154-2166,2203-2217",
+        "123-132,1577-1617,1647-1686,1713-1745",
+        "1581-1620,1647-1664",
+        "1651-1684,1713-1755",
+        "1694-1712",
+        "1713-1756",
+        "1727-1753,1759-1777",
+        "1960-1978,1983-2017",
+        "2199-2217",
+        "222-246",
+        "740-749",
+        "809-822,1198-1214"
+      ],
+      "segments": 23
+    },
+    "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/ui/QuestionBankManageTab.kt": {
+      "blob": "5653b20d13f7a492f2e4772ec26f5484d7b4ea00",
+      "lines": 2503,
+      "ranges": [
+        "1023-1067,1927-1937,1952-1959,2083-2099",
+        "1304-1328,1353-1365",
+        "1743-1765",
+        "1939-1959,2079-2099",
+        "867-875,1039-1042"
+      ],
+      "segments": 11
+    },
+    "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/ui/QuestionBankPracticeScreen.kt": {
+      "blob": "5402bdb2e1b158e4f193072b1136d31de087fd61",
+      "lines": 1602,
+      "ranges": [
+        "145-152,161-169"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/ui/QuestionBankScreen.kt": {
+      "blob": "d4d8fa924ee0871809c0219fbbd4495e82ed7786",
+      "lines": 437,
+      "ranges": [
+        "346-359"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/integration/externalchat/ExternalChatRequestExecutor.kt": {
+      "blob": "398d0881a04dd585ae285d95b468f62208b49910",
+      "lines": 279,
+      "ranges": [
+        "132-152,179-191,221-239",
+        "139-162,179-206",
+        "165-179,205-219",
+        "217-219",
+        "243-254",
+        "27-32,46-70,73-115,139-177,185-206,221-239"
+      ],
+      "segments": 15
+    },
+    "apps/android/src/main/java/com/kiyori/integration/externalchat/ExternalChatResponseSanitizer.kt": {
+      "blob": "70cca1218ae52d1a2ff9533f0bf2a447f9f71390",
+      "lines": 111,
+      "ranges": [
+        "16-38,88-104"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/integration/http/ExternalChatHttpServer.kt": {
+      "blob": "78dcd737203bbc238a00d3eb875750ed89f7ba43",
+      "lines": 872,
+      "ranges": [
+        "397-456,485-509",
+        "423-455",
+        "443-481"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt": {
+      "blob": "abb61caa4bd16dfcd62f07b5f9d0995073800b7c",
+      "lines": 3186,
+      "ranges": [
+        "1106-1134,1145-1152,1274-1281,2933-2937",
+        "1195-1214,1221-1261,1451-1454",
+        "1196-1205,3136-3141",
+        "1216-1237,1264-1265,1422-1433,1457-1467",
+        "1236-1260",
+        "1301-1324,1370-1427,1457-1467,3131-3134",
+        "131-138,741-758,2608-2636",
+        "131-145,585-604",
+        "1330-1367,2120-2154,3133-3134",
+        "147-150,167-168,1499-1517,2671-2693,2855-2869,3140",
+        "152-164,825-894",
+        "1915-1948",
+        "3073-3085",
+        "522-547,741-758,2608-2636,3130",
+        "763-792",
+        "825-894,938-975"
+      ],
+      "segments": 43
+    },
+    "apps/android/src/main/java/com/kiyori/integration/http/WebChatUploadQuotaStore.kt": {
+      "blob": "10bc7439f882d8095751d8c3b4e774ee59261f4e",
+      "lines": 276,
+      "ranges": [
+        "147-179,186-196,198-225",
+        "192-196,241-256",
+        "46-52,112-139,155-161,198-225,241-256,263-274"
+      ],
+      "segments": 11
+    },
+    "apps/android/src/main/java/com/kiyori/integration/http/bridge/WebChatActionBridge.kt": {
+      "blob": "60f769981a952727726b1e7599f0cd072fdb7aa7",
+      "lines": 15,
+      "ranges": [
+        "5-15"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/platform/services/ChatServiceCore.kt": {
+      "blob": "457997f16e7c1c702a0ff1f228700597d0d4a012",
+      "lines": 704,
+      "ranges": [
+        "107-110,163,408-411,549-550",
+        "112-116,166-182,296-308",
+        "166-181",
+        "218-224",
+        "310-316,379-411",
+        "324-375",
+        "324-376",
+        "457-471"
+      ],
+      "segments": 14
+    },
+    "apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt": {
+      "blob": "38247506ddd343893ebb8fc6ea80b5eacf15526c",
+      "lines": 1220,
+      "ranges": [
+        "192-248,702-725",
+        "253-254,291-316,874-886",
+        "253-254,875-884",
+        "398-405,448-478,702-726"
+      ],
+      "segments": 10
+    },
+    "apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt": {
+      "blob": "49b7901fa10b29c958788c31d4a1c7fffb5cb2e1",
+      "lines": 1991,
+      "ranges": [
+        "1005-1025,1051-1104,1121-1167",
+        "1106-1155",
+        "1367-1386",
+        "370-379,1418-1433",
+        "413-417",
+        "413-417,441-444",
+        "419-429",
+        "984-1014,1103"
+      ],
+      "segments": 13
+    },
+    "apps/android/src/main/java/com/kiyori/platform/services/core/ChatTurnSubmission.kt": {
+      "blob": "72c83b8b6af479b87b895dc8a8bf7f3b191e45c2",
+      "lines": 163,
+      "ranges": [
+        "14-36",
+        "14-58",
+        "18-57",
+        "18-58",
+        "30-51",
+        "38-51",
+        "69-107",
+        "72-99"
+      ],
+      "segments": 8
+    },
+    "apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt": {
+      "blob": "965645cc44c453bc5a36d60af16cd2d7a5329156",
+      "lines": 2718,
+      "ranges": [
+        "1022-1036,1196-1228,1254-1281,1380-1391",
+        "1169-1178,1196-1228,1250-1254,1417-1426,1553-1564",
+        "1238-1244,1269-1282,1292-1302,1380-1391,1446-1451,1471-1524,1751-1758",
+        "1284-1304,1499-1546",
+        "1286-1387,1617-1635",
+        "1843-1856,1984-1999",
+        "420-434,777-806",
+        "420-477,481-505",
+        "434-449,529-568",
+        "459-477,571-585,993-1020",
+        "528-585",
+        "762-769,903-905",
+        "762-771,811-834,1122-1197,1584-1604",
+        "762-771,903-905",
+        "762-790,1039-1066,2258-2296,2303-2331,2410-2436",
+        "762-805,887-905,991-1036",
+        "777-806,991-1023,1097-1115",
+        "825-843,1183-1186,1292-1316,1408-1444",
+        "825-885,1132-1140,1162-1181,1228-1256,1380-1391"
+      ],
+      "segments": 60
+    },
+    "apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt": {
+      "blob": "57c1ed851b0bc52ea44f233b701befe7d778d9f9",
+      "lines": 3123,
+      "ranges": [
+        "1082-1098",
+        "1726-1757,1903-1926",
+        "187-201,1236-1257,1451-1474,2541,2614-2618,2709-2717",
+        "365",
+        "365,778-800,1085-1096,1685-1691",
+        "492-502",
+        "509-528",
+        "595-596,1971-1973,3091-3109",
+        "801-815,2541-2549,3056-3058,3076-3109",
+        "811-815,2541-2549",
+        "826-853,935-937,1085-1096",
+        "859-905",
+        "859-924",
+        "899-913"
+      ],
+      "segments": 31
+    },
+    "apps/android/src/main/java/com/kiyori/platform/storage/ArchiveExtractionBudget.kt": {
+      "blob": "f38b05667355628612e7f24ed7c320ddafa73fb1",
+      "lines": 245,
+      "ranges": [
+        "70-76,149-175"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/platform/storage/KiyoriBackupPaths.kt": {
+      "blob": "bb160ec3f59a346355870113b986440a8d6b5916",
+      "lines": 29,
+      "ranges": [
+        "10-28"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/platform/storage/KiyoriPaths.kt": {
+      "blob": "52fbc9a7714cf7a22f906c4e9ba2d1f270dc2e09",
+      "lines": 662,
+      "ranges": [
+        "117-123,534-557,569-605",
+        "39-40"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/api/chat/ChatRuntimeHolder.kt": {
+      "blob": "e769cdda0de5e72a1c85b1ff0312062b2d8a2d50",
+      "lines": 266,
+      "ranges": [
+        "36-55,156-169,225-237",
+        "36-56,156-186,208-238",
+        "45-55,208-237"
+      ],
+      "segments": 8
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt": {
+      "blob": "2e4bc580072da78d35b07f046143ecd8e9fb38bc",
+      "lines": 1787,
+      "ranges": [
+        "989-1018",
+        "989-1018,1216-1258"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt": {
+      "blob": "983e2f702c61a0ab1390f9ef9aff03ecf497c37e",
+      "lines": 1367,
+      "ranges": [
+        "405-417,684-718"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/chat/ConversationCompactionContract.kt": {
+      "blob": "ec54a6957d7492a7f00abd65e2c355b9e3bfb749",
+      "lines": 521,
+      "ranges": [
+        "161-186,201-242,248-271"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/config/FunctionalPrompts.kt": {
+      "blob": "e495f1bab41bb216edc7b35b3eaf025d028c2ac4",
+      "lines": 1047,
+      "ranges": [
+        "1007-1015",
+        "1018-1045",
+        "988-1016"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/config/SystemToolPrompts.kt": {
+      "blob": "892022ed1a4651c9baf35e8aaa52f3b79a67fa26",
+      "lines": 1073,
+      "ranges": [
+        "90-105"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt": {
+      "blob": "b18339aeaeea00b9b64e1dc2521349b96430f6bb",
+      "lines": 1030,
+      "ranges": [
+        "112-118,144-154,336-353,575-586,684-691,819-828",
+        "156-209,227-236",
+        "248-270,307-334,953-992",
+        "307-327,591-610,979-993,1019-1024",
+        "432-470,657-675,746-797",
+        "490-559,915-935",
+        "490-561,953-977",
+        "93-102,277-304"
+      ],
+      "segments": 24
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/NativeSubagentPlugin.kt": {
+      "blob": "66e77b3cb9fd52ef833c54ae2171ae96eeaa4804",
+      "lines": 497,
+      "ranges": [
+        "121-163",
+        "53-61",
+        "74-82",
+        "78-82",
+        "83-91"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentForkProjector.kt": {
+      "blob": "1083cf0f0ab666c0259a15ba2f847d09a2499759",
+      "lines": 93,
+      "ranges": [
+        "19-41,43-89"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt": {
+      "blob": "b156ab7f4a3db22bdc3d1cc11735234d9757b6f2",
+      "lines": 2495,
+      "ranges": [
+        "116-136,1445-1485,1538-1558,2064-2071",
+        "1181-1195,1209-1228",
+        "141-151,1405-1437,1490-1527,1975-2006,2218-2229",
+        "1423-1436,2125-2133",
+        "1541-1555,1706-1739,1844-1849,1958-1968,2280-2323",
+        "1587-1640,1947-1975,2009-2030",
+        "1717-1719,2405-2434",
+        "1731-1748,2234-2247,2445-2458",
+        "2033-2095,2441",
+        "2038-2073,2098-2114",
+        "2139-2191",
+        "352-425,1177,1230-1238,1331-1337,1370-1385",
+        "378-395,1643-1653,1971-2005,2203-2207,2280-2287,2315-2323",
+        "413-425,2098-2114",
+        "428-467,1541-1556,1731-1737,2438-2443",
+        "428-467,748-755,1715-1719,1835-1841,2315-2323,2397-2418,2442-2443,2488-2493",
+        "528-543,696-723",
+        "617-644,806-877,1423-1459",
+        "685-692,905-920,2439",
+        "726-772,1191-1210,1338-1357,1405-1428",
+        "885-928,934-971,2439",
+        "902-922,934-971",
+        "974-1045,1222-1224,1444-1457,2231-2233,2346-2352"
+      ],
+      "segments": 78
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentToolPolicy.kt": {
+      "blob": "0ebe40e83ff022b9d46c8921f8f7ee853b714777",
+      "lines": 630,
+      "ranges": [
+        "196-205",
+        "445-473",
+        "476-487,529-555"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentToolSchemas.kt": {
+      "blob": "21b6556d66f6e784171863d38dd1560798821d64",
+      "lines": 264,
+      "ranges": [
+        "191-195",
+        "216-233",
+        "92-95,117-120,169-172,207-209"
+      ],
+      "segments": 6
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentTools.kt": {
+      "blob": "ec5d00ae28efddc51328ce1ac4fdccd45111f05e",
+      "lines": 298,
+      "ranges": [
+        "185-199",
+        "46-53,100-108",
+        "84-89,121-126"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/SettingsAndAiToolRegistrations.kt": {
+      "blob": "8923950e265a29feba63d4414ecea5b8d95e558d",
+      "lines": 784,
+      "ranges": [
+        "668-700"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/ToolExecutionLimits.kt": {
+      "blob": "15879e1948099d893a921da02f41f5b70b1d974f",
+      "lines": 12,
+      "ranges": [
+        "6-7"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/ToolProgressBus.kt": {
+      "blob": "686d8bcd2de7efc422a1fde0edfa2b20b2cc013d",
+      "lines": 60,
+      "ranges": [
+        "7-59"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/ToolResponseBudget.kt": {
+      "blob": "f78276327428744828eb7d4a0831a2d111522840",
+      "lines": 47,
+      "ranges": [
+        "12-44"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/ConversationPlanTools.kt": {
+      "blob": "668b060ad7befc19ef41239be4454839d006423f",
+      "lines": 213,
+      "ranges": [
+        "47-84,133-164"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LocalConfirmedReplace.kt": {
+      "blob": "704cd2d6353f9a938def6023b0c283da973d74b1",
+      "lines": 88,
+      "ranges": [
+        "18-30",
+        "36-62",
+        "38-62",
+        "53-62",
+        "53-69"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LocalFileRecycleBin.kt": {
+      "blob": "78b5a5043f9a2f29dda9e5c1e010f693ddd5a43c",
+      "lines": 175,
+      "ranges": [
+        "23-53",
+        "57-88,106-123"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LocalManagedFileActions.kt": {
+      "blob": "5f108cef3f9e2ed51a1225910a9ab81aea0055f8",
+      "lines": 387,
+      "ranges": [
+        "135-172",
+        "209-225,341-370",
+        "33-56,135-172,379-386",
+        "341-355,366-374",
+        "344-350",
+        "345-364",
+        "349-364"
+      ],
+      "segments": 11
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LocalNoReplaceCopy.kt": {
+      "blob": "4d4013fd7f8993924cc7c104efab8a898424383b",
+      "lines": 186,
+      "ranges": [
+        "39-52,69-101,126-155",
+        "85-101"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/ManagedArchive.kt": {
+      "blob": "9a516fa6c84c52a9d41621fb06087d1f3882c7b8",
+      "lines": 273,
+      "ranges": [
+        "149-172,217-245,265-272",
+        "217-229,251-272",
+        "220-224,252-255",
+        "56-71,206-214",
+        "65-92"
+      ],
+      "segments": 10
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/ManagedLocalFileBridge.kt": {
+      "blob": "99297bda6aae7d5ef84c4d77b11f4f850721bacd",
+      "lines": 130,
+      "ranges": [
+        "101-114",
+        "49-65",
+        "66-70",
+        "90-128"
+      ],
+      "segments": 4
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/NoReplaceCopyTool.kt": {
+      "blob": "f414f9521df1b16be99031ae1b8ca7480fe45d18",
+      "lines": 60,
+      "ranges": [
+        "26-31,48-55"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/NoReplaceCreateTool.kt": {
+      "blob": "da02e83973bb0985304896f4726966273a20b092",
+      "lines": 48,
+      "ranges": [
+        "27-38"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/NoReplaceRenameTool.kt": {
+      "blob": "4b773e6fd4e646085ba28448a4ea16d04d51e0f7",
+      "lines": 65,
+      "ranges": [
+        "18-31"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardChatManagerTool.kt": {
+      "blob": "533c4c0a7759768d0005a0046b532bf45e66dcd9",
+      "lines": 1994,
+      "ranges": [
+        "103-106,1658-1696,1723-1736",
+        "1036-1062",
+        "1447,1613-1632",
+        "1539-1556,1691-1697,1737-1749,1898-1906",
+        "165-171,1190-1196,1447,1585-1646",
+        "1691-1705,1737-1780,1867-1903,1921-1940",
+        "208-231,259-293,352-400",
+        "273-302,373-410",
+        "75-106,1585-1706",
+        "752-773,849-906,1036-1052",
+        "798-820,1069-1085,1125-1166,1447"
+      ],
+      "segments": 32
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt": {
+      "blob": "6ee2958671a82e90019a7be4d8c15a71dcbace01",
+      "lines": 4310,
+      "ranges": [
+        "3092,3183-3188",
+        "3092,3183-3214,3609,3703"
+      ],
+      "segments": 6
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardQuestionBankTools.kt": {
+      "blob": "1f1689ad028a09d557b4f34784430f1eb8821d3f",
+      "lines": 1104,
+      "ranges": [
+        "275-303",
+        "311-375,430-445,727-756,1037-1059",
+        "462-477",
+        "462-483"
+      ],
+      "segments": 7
+    },
+    "apps/android/src/main/java/com/kiyori/runtime/tools/javascript/JsTools.kt": {
+      "blob": "994ccfafff6bc35477133b9a8e17122a229f6ff3",
+      "lines": 1888,
+      "ranges": [
+        "1698-1706",
+        "1736-1752"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/main/java/com/kiyori/ui/common/composedsl/ToolPkgComposeDslScreen.kt": {
+      "blob": "807ca288d4f0676343fcad1a837a62d7c1221109",
+      "lines": 4626,
+      "ranges": [
+        "4603"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/ui/common/icons/MaterialIconNameResolver.kt": {
+      "blob": "1d302ea803ca90a3d39271bb3dd7a7ebabbd4c0b",
+      "lines": 52,
+      "ranges": [
+        "12-42"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/main/java/com/kiyori/ui/common/markdown/XmlRenderPluginRegistry.kt": {
+      "blob": "3245cbe50065b293a50893e3ea981e6ccdc104a8",
+      "lines": 598,
+      "ranges": [
+        "46-74,154-166,180-183"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/main/res/values/strings.xml": {
+      "blob": "7e1176174c7f25ed321f595bb634c3e6ada6464b",
+      "lines": 6821,
+      "ranges": [
+        "1850-1851",
+        "3699-3704,3725-3726",
+        "3706,3721-3724",
+        "3730-3733",
+        "3730-3733,3752-3754",
+        "3744-3751",
+        "3773,4033-4042"
+      ],
+      "segments": 11
+    },
+    "apps/android/src/main/res/values/strings_agent.xml": {
+      "blob": "06e84173df609a4c132e7217ed973e25ca5ff5a5",
+      "lines": 472,
+      "ranges": [
+        "469"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/test/java/com/kiyori/data/agent/AgentProjectTest.kt": {
+      "blob": "9cbdd1bf96651d50ed68edaa2f2b3af00a5a458c",
+      "lines": 592,
+      "ranges": [
+        "357-379",
+        "381-389"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/test/java/com/kiyori/data/backup/BackupCompatibilityAndAtomicityTest.kt": {
+      "blob": "0d73c1285e775add040345638027ea6fc1abe259",
+      "lines": 74,
+      "ranges": [
+        "19-29"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/test/java/com/kiyori/data/preferences/ArchivePasswordVaultTest.kt": {
+      "blob": "d559c0b1becb791c6c63f005725c209f9d41a015",
+      "lines": 106,
+      "ranges": [
+        "29-41"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/test/java/com/kiyori/feature/chat/components/style/input/common/PendingQueueSubmissionTest.kt": {
+      "blob": "5932b944fc6eb42903781c2902d428b11ad75358",
+      "lines": 77,
+      "ranges": [
+        "14-75"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/test/java/com/kiyori/feature/chat/details/NativePlanModeAndChangesTest.kt": {
+      "blob": "b6df4bc2b655aa4dfa43f37b017a824f9be5f3ed",
+      "lines": 426,
+      "ranges": [
+        "121-159",
+        "194-210",
+        "51-69,121-159",
+        "71-112"
+      ],
+      "segments": 5
+    },
+    "apps/android/src/test/java/com/kiyori/feature/chat/viewmodel/PendingMessageQueueStoreTest.kt": {
+      "blob": "c9a6a09d4251058c8ce26929a69e76d58617cf20",
+      "lines": 55,
+      "ranges": [
+        "32-54"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/test/java/com/kiyori/feature/files/FileManagerActionLifecycleTest.kt": {
+      "blob": "cd29eb7bd38a3914d93142af769667b3cc5ae97d",
+      "lines": 371,
+      "ranges": [
+        "118-123,268-273,284-291"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/test/java/com/kiyori/feature/files/FileManagerArchivePaneTest.kt": {
+      "blob": "56f436cbe36a5df60749884dc22ed29cc60cb08f",
+      "lines": 255,
+      "ranges": [
+        "155-180",
+        "236-253"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/test/java/com/kiyori/feature/files/FileManagerCategoryActionsTest.kt": {
+      "blob": "b276f55bfb0be821857253a4f079a14ca988d55c",
+      "lines": 445,
+      "ranges": [
+        "224-247",
+        "97-108"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/test/java/com/kiyori/feature/files/FileManagerHistoryStoreTest.kt": {
+      "blob": "9af0906ec0536300d62a34524ba0d24de1668213",
+      "lines": 111,
+      "ranges": [
+        "41-49",
+        "61-66"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/test/java/com/kiyori/feature/files/FileManagerRecyclePaneTest.kt": {
+      "blob": "d74b7c8e24c8e2388cba762541a7b1920010aa51",
+      "lines": 131,
+      "ranges": [
+        "92-108"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/test/java/com/kiyori/feature/files/FileManagerWorkLifecycleTest.kt": {
+      "blob": "aa15e305023964d18c1a68c85f6dfb2f74f92126",
+      "lines": 814,
+      "ranges": [
+        "140-149,755-769",
+        "623-641"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/test/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankCoreAndToolsTest.kt": {
+      "blob": "06b240c4e71ad9e81c7a1a0e591e6b8950d93fe3",
+      "lines": 1555,
+      "ranges": [
+        "1100-1131",
+        "156-200",
+        "431-488",
+        "431-488,820-840",
+        "762-781",
+        "841-874"
+      ],
+      "segments": 7
+    },
+    "apps/android/src/test/java/com/kiyori/integration/http/Round3AuditVerificationTest.kt": {
+      "blob": "9cc89413fe91adc307c02eb4f0cf9c99d1926c56",
+      "lines": 704,
+      "ranges": [
+        "561-594"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentCoordinatorTest.kt": {
+      "blob": "3c6434e69d594b16699e4a8ffc1da446e6118464",
+      "lines": 645,
+      "ranges": [
+        "318-336,368-379",
+        "318-340",
+        "382-403",
+        "427-459",
+        "546-605"
+      ],
+      "segments": 6
+    },
+    "apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentCoreTest.kt": {
+      "blob": "ce8dfdb3b23067ba82e140e9fb76ed85459a11e4",
+      "lines": 929,
+      "ranges": [
+        "50-62",
+        "903-912",
+        "923-927"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/LocalArchiveExtractionTest.kt": {
+      "blob": "cb3ae3fba38e85a61a02b483001897065d0a4cb7",
+      "lines": 182,
+      "ranges": [
+        "81-101,159-171"
+      ],
+      "segments": 2
+    },
+    "apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/LocalConfirmedReplaceTest.kt": {
+      "blob": "daf3fe4cc12d9080fa08246252771f8dde39c8ff",
+      "lines": 173,
+      "ranges": [
+        "159-169"
+      ],
+      "segments": 1
+    },
+    "apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/LocalFileRecycleBinTest.kt": {
+      "blob": "6dee4d74215229988816b0e289eab13f93dc1435",
+      "lines": 294,
+      "ranges": [
+        "183-210,243-252",
+        "223-242"
+      ],
+      "segments": 3
+    },
+    "apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/LocalVerifiedMoveTest.kt": {
+      "blob": "56bd4390bfced566e67eb640562a21951e30fa82",
+      "lines": 177,
+      "ranges": [
+        "71-80,135-165"
+      ],
+      "segments": 2
+    },
+    "apps/web-chat/src/ui/features/chat/components/AttachmentSelector.tsx": {
+      "blob": "90e7c59961417c0cdc6f19572bc2fdac7c261748",
+      "lines": 143,
+      "ranges": [
+        "29-39,61-102,108-133",
+        "61-68,85-101"
+      ],
+      "segments": 5
+    },
+    "apps/web-chat/src/ui/features/chat/components/ChatArea.tsx": {
+      "blob": "4a028e22ef040c68b166698464ef63d353aeb430",
+      "lines": 346,
+      "ranges": [
+        "104-116,301-340",
+        "229-242,277-289"
+      ],
+      "segments": 4
+    },
+    "apps/web-chat/src/ui/features/chat/components/ChatHistorySelector.tsx": {
+      "blob": "3aac9da40846630d4dca3a4218b844644f5d6571",
+      "lines": 1733,
+      "ranges": [
+        "1037-1054,1134-1153",
+        "1382-1405"
+      ],
+      "segments": 3
+    },
+    "apps/web-chat/src/ui/features/chat/components/ChatScreenContent.tsx": {
+      "blob": "965098f3b941720c0bfaaa50a344c8ee99c94099",
+      "lines": 317,
+      "ranges": [
+        "123-150,157-176",
+        "123-150,157-176,198",
+        "130-149,160-175",
+        "144,284-285",
+        "197-220",
+        "312"
+      ],
+      "segments": 11
+    },
+    "apps/web-chat/src/ui/features/chat/components/part/CustomXmlRenderer.tsx": {
+      "blob": "04f4054c12a004d98dd6f1674d43e473c1f2da67",
+      "lines": 475,
+      "ranges": [
+        "410-445"
+      ],
+      "segments": 1
+    },
+    "apps/web-chat/src/ui/features/chat/components/style/bubble/BubbleAiMessageComposable.tsx": {
+      "blob": "85086ed151dbecf183ab3319495bd5864ada49fc",
+      "lines": 176,
+      "ranges": [
+        "98-102,150-154"
+      ],
+      "segments": 2
+    },
+    "apps/web-chat/src/ui/features/chat/components/style/cursor/AiMessageComposable.tsx": {
+      "blob": "f8942980dd56968205df6cca2bd0df99ce71ef3d",
+      "lines": 51,
+      "ranges": [
+        "29-33"
+      ],
+      "segments": 1
+    },
+    "apps/web-chat/src/ui/features/chat/components/style/input/agent/AgentChatInputSection.tsx": {
+      "blob": "6deba9b3cbd4c665bb3e87295cb5fdcb61f6c393",
+      "lines": 1086,
+      "ranges": [
+        "741-744,794-805",
+        "741-746,794-805,840-855,917-933",
+        "741-756",
+        "810-819",
+        "917-933"
+      ],
+      "segments": 9
+    },
+    "apps/web-chat/src/ui/features/chat/components/style/input/classic/ClassicChatInputSection.tsx": {
+      "blob": "5483e46ab8fe4ef40b9a9e8b9389e271063e8eea",
+      "lines": 201,
+      "ranges": [
+        "104-113",
+        "166-179",
+        "72-75,88-99",
+        "72-77,115-119",
+        "72-77,88-99,135-151,166-179"
+      ],
+      "segments": 10
+    },
+    "apps/web-chat/src/ui/features/chat/components/style/input/common/PendingMessageQueuePanel.tsx": {
+      "blob": "652eeba47d584307514c68b845117d341ae86d97",
+      "lines": 56,
+      "ranges": [
+        "23-48",
+        "23-49",
+        "35-48"
+      ],
+      "segments": 3
+    },
+    "apps/web-chat/src/ui/features/chat/util/chatApi.ts": {
+      "blob": "f6178575b7fadced8e8305c62997c283031e2ee5",
+      "lines": 542,
+      "ranges": [
+        "209-213",
+        "30-34,537-541",
+        "356-362",
+        "37-39,422-493,496-541",
+        "376-387",
+        "478-485,521-541"
+      ],
+      "segments": 10
+    },
+    "apps/web-chat/src/ui/features/chat/util/chatIcons.tsx": {
+      "blob": "f58a7e6edbb7e30e71fd7c91d778db33e36e2f1a",
+      "lines": 440,
+      "ranges": [
+        "7-26"
+      ],
+      "segments": 1
+    },
+    "apps/web-chat/src/ui/features/chat/util/chatTypes.ts": {
+      "blob": "deaa644ac2a5576a7eed5355e81a7a7ef933e244",
+      "lines": 347,
+      "ranges": [
+        "226-231",
+        "226-231,315-318"
+      ],
+      "segments": 3
+    },
+    "apps/web-chat/src/ui/features/chat/util/styles/chat-composer.css": {
+      "blob": "22f4306b5de5e1433fbfe160c6934199e5f3e3b9",
+      "lines": 1707,
+      "ranges": [
+        "159-184",
+        "166-184,346-383"
+      ],
+      "segments": 3
+    },
+    "apps/web-chat/src/ui/features/chat/viewmodel/ChatViewModel.ts": {
+      "blob": "12f9059c75e174c8b80c135ffd57cd7240213c94",
+      "lines": 2027,
+      "ranges": [
+        "1041-1055,1906-1908",
+        "1109-1118,1543-1557,1574-1585",
+        "1120-1135,1267-1299",
+        "1460-1468",
+        "1793-1821",
+        "277-320,1171-1176,1438-1440",
+        "323-336,437-467,865-872,1143-1165,1186-1249,1460-1469",
+        "375-414",
+        "612-614,652-701,1120-1175,1388-1408,1543-1585",
+        "624-625,682-700,913-916,955-1029,1840-1865",
+        "64,323-336,845-872,955-1039,1840-1865",
+        "640-655,682-701,1109-1141,1165-1185,1229-1245,1471-1475",
+        "673-679,1564-1571",
+        "682-700,1411-1468",
+        "822-845,1057-1075,1388-1408",
+        "865-872,982-990,1021-1029"
+      ],
+      "segments": 50
+    },
+    "apps/web-chat/src/ui/features/chat/viewmodel/UiStateDelegate.ts": {
+      "blob": "4689a7d2725d1c31831232ac2d5d6899b28734fb",
+      "lines": 61,
+      "ranges": [
+        "9,31-52"
+      ],
+      "segments": 2
+    },
+    "buildSrc/src/main/kotlin/com/kiyori/buildlogic/NightlyOptimization.kt": {
+      "blob": "06c2a9c81e3ebf2e11a510f29e2f26aac02eec86",
+      "lines": 18,
+      "ranges": [
+        "4-15"
+      ],
+      "segments": 1
+    },
+    "buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateBundledToolPkgAssetsTask.kt": {
+      "blob": "410c77208fc62f2f1cae74a766c349438a3ca9e0",
+      "lines": 337,
+      "ranges": [
+        "143-174,190-206"
+      ],
+      "segments": 2
+    },
+    "ci/script/check_ubuntu_apk_packaging.py": {
+      "blob": "7b16ada0c3c9e3b2149628ef4a3c988a88883065",
+      "lines": 96,
+      "ranges": [
+        "52-91",
+        "63-84"
+      ],
+      "segments": 2
+    },
+    "ci/script/check_ubuntu_rootfs_asset.py": {
+      "blob": "6c0556a543a757de49c88d70e57e7474a8142037",
+      "lines": 101,
+      "ranges": [
+        "27-45"
+      ],
+      "segments": 1
+    },
+    "ci/test/test_android_export.py": {
+      "blob": "854bbc08a441a7f1bdc7d9d65c8a0c27eac774d9",
+      "lines": 158,
+      "ranges": [
+        "97-115,144-154"
+      ],
+      "segments": 2
+    },
+    "docs/doc-src/architecture/kiyori_file_manager.md": {
+      "blob": "b979988bcd881447ebdbc14a9d022542f7c49268",
+      "lines": 844,
+      "ranges": [
+        "483-495,519-524",
+        "497-500",
+        "535-541,555-561",
+        "677-682",
+        "692-698",
+        "699-702"
+      ],
+      "segments": 8
+    },
+    "docs/doc-src/architecture/material_design_system.md": {
+      "blob": "3928af365683aaa690d59ae1b67dfd55c66b64d3",
+      "lines": 145,
+      "ranges": [
+        "57-71"
+      ],
+      "segments": 1
+    },
+    "docs/doc-src/contracts/ai_execution.md": {
+      "blob": "f6fb5facbdc2df897e85b9fa504ac0427d0d6cb9",
+      "lines": 643,
+      "ranges": [
+        "555",
+        "559-567",
+        "567,580",
+        "579,592",
+        "585",
+        "586,590",
+        "587",
+        "589",
+        "589-591",
+        "594",
+        "595"
+      ],
+      "segments": 14
+    },
+    "docs/doc-src/contracts/ai_interaction.md": {
+      "blob": "db06c5a86d57e0d7423c197ab612b928809fc18e",
+      "lines": 148,
+      "ranges": [
+        "7-9"
+      ],
+      "segments": 1
+    },
+    "docs/doc-src/contracts/platform_storage.md": {
+      "blob": "0334a05ad81da42f6da62e61755b853c17fa7bef",
+      "lines": 275,
+      "ranges": [
+        "17-23",
+        "179-183"
+      ],
+      "segments": 2
+    },
+    "docs/doc-src/dev-core/BUILDING.md": {
+      "blob": "02d10671ee646ea2ad263441c0d3eb0aba2fef87",
+      "lines": 611,
+      "ranges": [
+        "86-91,547-555"
+      ],
+      "segments": 2
+    },
+    "docs/doc-src/dev-core/android_validation.md": {
+      "blob": "7b760132c93d4c0230cfe03cea0d32f04b66b88c",
+      "lines": 95,
+      "ranges": [
+        "13-18",
+        "51-68"
+      ],
+      "segments": 2
+    },
+    "docs/doc-src/feature-protocol/external_http_chat.md": {
+      "blob": "13a75b5cb8089560a44abe56ea9fd026cec77ec7",
+      "lines": 228,
+      "ranges": [
+        "215-224",
+        "217-224",
+        "54-83",
+        "78-79,224"
+      ],
+      "segments": 5
+    },
+    "docs/doc-src/feature-protocol/external_intent_chat.md": {
+      "blob": "63b82cd8e6c7d6fbaefa102f6c6b4983d653d25b",
+      "lines": 243,
+      "ranges": [
+        "74-82"
+      ],
+      "segments": 1
+    },
+    "libraries/webtoapp/build.gradle.kts": {
+      "blob": "e78870331e52c3275f3acab223c37b05a1488311",
+      "lines": 235,
+      "ranges": [
+        "72"
+      ],
+      "segments": 1
+    },
+    "tools/android/audit_android.py": {
+      "blob": "48292e3656d820ecdc313d845327eed409e3c3a4",
+      "lines": 544,
+      "ranges": [
+        "458-463,481"
+      ],
+      "segments": 2
+    },
+    "tools/android/check_android_mode.py": {
+      "blob": "f305b19caad0525d71c6677dd72b7fd5892b36f5",
+      "lines": 35,
+      "ranges": [
+        "8-23"
+      ],
+      "segments": 1
+    },
+    "tools/android/export_android.py": {
+      "blob": "fb7f7e4e2bd7f861b77e93e613ae44089d7ff65c",
+      "lines": 150,
+      "ranges": [
+        "79-90,110-135"
+      ],
+      "segments": 2
+    },
+    "tools/example_packages/packages_whitelist.txt": {
+      "blob": "3631fbccd82c2370140aa516d8358f3d40428faf",
+      "lines": 55,
+      "ranges": [
+        "38-45"
+      ],
+      "segments": 1
+    }
+  }
+}

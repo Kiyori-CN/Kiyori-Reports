@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "20260911-office",
+  "date": "2026-09-11",
+  "category": "08",
+  "folder": "办公套件测评与回归",
+  "title": "办公套件测评与修复回归",
+  "summary": "办公主包、文档、表格、幻灯片与 PDF 的测试、能力边界、修复复测与遗留观察。",
+  "tags": [
+    "办公",
+    "文档",
+    "Word",
+    "Excel",
+    "PDF",
+    "PPTX",
+    "预览",
+    "ToolPkg"
+  ],
+  "kind": "验收记录",
+  "source": "Codex/历史附件/2026-09-11",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "三份不同文稿。复测中的 D 编号沿用其引用的首轮清单，没有假设同批其他两篇就是该基线。N4 记录未覆盖范围。",
+  "links": [],
+  "documents": [
+    {
+      "path": "01-工具自测/pasted-text.txt",
+      "title": "9 月 10 日 · 办公工具逐包自测",
+      "date": "2026-09-10",
+      "format": "plain"
+    },
+    {
+      "path": "02-整体验证/pasted-text.txt",
+      "title": "9 月 11 日 · Kiyori 办公套件全面测评"
+    },
+    {
+      "path": "03-复测/pasted-text.txt",
+      "title": "9 月 11 日 · 办公套件修复回归"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "office-tests",
+  "expected": 15,
+  "files": {
+    "01-工具自测/pasted-text.txt": {
+      "bytes": 9203,
+      "sha256": "8355a45ded806cbc9b4173967c42d3b860273b2d7708f065a919ee5feb5d5607"
+    },
+    "02-整体验证/pasted-text.txt": {
+      "bytes": 9075,
+      "sha256": "bb504f4ac15350c5a1498ef6c6b647a57d80a6c531006140aadb1a3c9330e8cb"
+    },
+    "03-复测/pasted-text.txt": {
+      "bytes": 26116,
+      "sha256": "3a0b25e78df10991ccb6af1f9f82878729e366a83cf2c56fbd29f5e3fcf98d91"
+    }
+  }
+}

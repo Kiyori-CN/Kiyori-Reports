@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "20261226-wave0-dsh-ui-gaps",
+  "date": "2026-12-26",
+  "category": "03",
+  "folder": "wave0-dsh-ui-gaps",
+  "title": "Route 3 · Kiyori 全仓 UI 遗漏与跨进程玻璃审计",
+  "summary": "静态审计共 92 条，按 40 个工单分配。主底栏短名、预览宽度、阅读与聊天的玻璃参数、工坊采样层及共享行反馈存在差异。初稿记录 20 域守卫命中玻璃设置 Slider。已补查 RTL、外部入口标签和深层表单，设备观感待验。",
+  "kind": "审查报告",
+  "source": "Agent/Codex",
+  "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+  "note": "界面和交互评审 · Codex · 结论以观察时的基线和证据为准。",
+  "tags": [
+    "界面和交互评审",
+    "Route 3",
+    "Compose",
+    "LiquidGlass",
+    "无障碍",
+    "dsh-Go"
+  ],
+  "links": [],
+  "parser": "review-v1",
+  "expected": 92,
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "Route 3 · Kiyori 全仓 UI 遗漏与跨进程玻璃审计",
+      "origin": "generated",
+      "source": "report.json"
+    }
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 434692,
+      "sha256": "0c75780dbe98d57abdadd56b29886c4223b3ba714eee955573ed1f30a96c0d5c"
+    },
+    "report.md": {
+      "bytes": 252888,
+      "sha256": "7affd5b574e32e42050d856626bfd34124203f3cd0675d235ecb027375f798dc"
+    }
+  }
+}

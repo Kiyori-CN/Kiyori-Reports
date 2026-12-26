@@ -1,0 +1,1452 @@
+{
+  "schemaVersion": "kiyori.review/1",
+  "batch": "20261226-wave0-deadcode-arch-docs",
+  "title": "Route 4｜Kiyori 依赖边界、代码清理与 Markdown 治理审计",
+  "project": "Kiyori",
+  "profile": "architecture",
+  "category": "04",
+  "createdAt": "2026-12-26T14:15:00+08:00",
+  "agent": {
+    "client": "Codex",
+    "model": "gpt-6.3-astra",
+    "access": "local"
+  },
+  "baseline": {
+    "branch": "main",
+    "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+    "worktree": "clean"
+  },
+  "summary": "同一干净提交实测架构检查失败 728 条，任务对照数 642 少计 86 条，缺少旧明细，不能推断新增回归。618 条直接依赖中天气、设置组件、聊天组件、app.ai 目标合计 478 条。另有 44 条旧边计数和 66 条其他契约诊断。识别 3 个可单独移除的私有函数与 1 个空占位，保护动态入口。8,508 份 Kotlin/Java 中 389 份超过千行。文档门禁仅报完整目录缺一行，另有 Room、模块表与脚本指引漂移。优先隔离日志暴露风险，按 Wave 3/4 分批验证。",
+  "scope": [
+    "主仓 Git 索引 13,584 项及本机 Markdown、源码区空叶目录。复核 Manifest、资源、Java/Kotlin、JS/TS、XML、Gradle、CI、工具与字符串引用。",
+    "架构脚本、123 条 ownership、16 条 exception、根 settings、终端 gitlink 和上游边界。",
+    "文档结构、链接、命名、目录差异、关键类名与命令漂移。业务健壮性以 apps/android/src/main/java/com/kiyori 下 2,440 个 Kotlin/Java 文件为分母。"
+  ],
+  "exclusions": [
+    "子模块正文、私有配置、二进制反编译、设备、真实服务、安装、构建、提交和投稿。work 与 .cxx 的文档只做本地聚合，不摘录恢复内容。",
+    "磁盘 Markdown 排除 .git、.venv、build、node_modules 和 libraries/terminal。代码和巨石以父仓受控源码为准，不把下载缓存或构建副本重复计入。"
+  ],
+  "scenarios": [
+    "维护者收紧 CI 边界并识别可拆文件",
+    "开发者筛除失效界面和资产",
+    "工具作者依文档配置脚本",
+    "用户在令牌配置页加载第三方页面"
+  ],
+  "tags": [
+    "Route 4",
+    "Wave 0",
+    "Wave 3",
+    "Wave 4",
+    "architecture",
+    "deadcode",
+    "documentation",
+    "Kotlin"
+  ],
+  "sections": [
+    {
+      "heading": "观察基线与复核方法",
+      "text": "按父仓相对路径定位，K/ 代表 apps/android/src/main/java/com/kiyori/。所有数量仅适用于 2026-12-26 指定提交。主仓 main 与 origin/main 本地跟踪一致。父仓 gitlink 和终端 checkout 均为 5bbe6bd5ecf55c0101cbfd595a78ae1ea6579dcb。未核实远端。\n实际执行 .venv/Scripts/python.exe -B 加以下参数\n1. ci/script/check_architecture_boundaries.py 退出 1，Architecture boundaries: FAIL。默认解析 m03，逐条读取错误输出。\n2. ci/script/check_documentation.py --repository . 退出 1，文档检查 816 个文件，1 个问题。docs/CATALOG.md:1 目录已过期。\n3. ci/script/check_formal_readiness.py --repository . --require-main 退出 0，Formal development readiness: PASS。此结果不能覆盖其他门禁。\n无写入模式、无构建、无工作树清理。所有后续实施均须独立获准。单批以实施前 SHA 和原配置为回滚点，若出现新依赖边、API 变化或数据语义差异，撤回该批补丁。不得为退出码改宽规则。"
+    },
+    {
+      "heading": "清理方法和保护边界",
+      "text": "用 git ls-files -z 枚举索引，rg --files --hidden --no-ignore 配合排除规则统计 Markdown，rg -n 复核候选。5,997 份 apps 和 libraries 非测试 Kotlin/Java 文件中按行首匹配类型、页面名及邻接 Composable 的函数，共 15,663 次声明命中。词法分类含 Activity 85、Screen 336、Page 179、ViewModel 153、其他 Compose 候选 5,058，余为 class、object 和 interface。多行声明、嵌套类、字符串示例及重载可漏报或误报。\n对跟踪文本做区分大小写的标识符计数，交叉 8,328 kt、180 java、649 xml、39 kts、29 aidl、360 js、274 ts、427 py 及清单、配置、路由、文档。126 个声明在本文件至多一次、外部无命中或仅见测试及文档。额外按文件作用域补入 2 个私有候选并按生产符号补入 3 个适配案例。未发现可稳删的 Activity、Screen 或 ViewModel。保留命令执行器、默认助手、原番剧和视频、办公内部交接等历史路由。\n资源按 R.type.name 和 XML 引用初筛 drawable 281、layout 46、raw 10、xml 29，另按文件名复核 assets 784。173 项缺常规资源引用，其中 171 项在阅读库，另有 140 项资产无明确生产文件名命中。模板、上游、枚举目录与 native 动态拼接全部保护。不同模块重名可能掩盖漏用。457 个脚本按文件名和 stem 过滤，190 项进入复核，含 49 项 ci/test/test_*.py 自动发现。其他 JS/TS 入口检查公开 URL、tsconfig、bundle 与命令行。空目录仅统计源码区空叶，不穿越重解析点，排除工具缓存、构建、work、办公输入与子模块。\n清单单位为对象或路径，合计 709 项，不代表文件总数。S = SAFE_DELETE 稳删 4，V = VERIFY_FIRST 待核 174，K = KEEP_COMPAT 保留 531。零表示本轮静态未见其他匹配，文档或测试表示未发现普通生产命中。白名单按所在文件保守扩大，优先于任何推断。"
+    },
+    {
+      "heading": "实测规则分布与杠杆",
+      "text": "ARCH002 ×460，ARCH001 ×90，ARCH005 ×48，ARCH013 ×44，ARCH004 ×17，ARCH042 ×11，ARCH009/ARCH010 ×10，ARCH009 ×9，ARCH027 ×9，ARCH040 ×5，ARCH050 ×4，ARCH003 ×3，ARCH041 ×3，ARCH046 ×3，ARCH024 ×2，ARCH028 ×2，ARCH043 ×2，ARCH008 ×1，ARCH018 ×1，ARCH020 ×1，ARCH021 ×1，ARCH022 ×1，ARCH026 ×1\n直接依赖 618 条，涉及 29 个源规则、135 个文件、281 个目标标识。另有 ARCH013 44 条和其他 66 条。ARCH009/ARCH010 是共用输出标签。按目标互斥切分 A1 天气 206、A2 设置组件 95、A3 聊天组件 81、A4 app.ai 96、A5 其余 140。前三类中 191、84、75 条分别来自本域，先验证 owner 细分是否能消除合计 350 条同域误拦，禁止直接将这些条目视为误报。\n单文件首位 WeatherRepository.kt 27，其后 AiScreens.kt 25、QWeatherProvider.kt 24、EnvironmentVariablesScreen.kt 23、WeatherCacheStore.kt 21。共享组件 AssistantSections 20、AssistantInlineBanner 19、AssistantStatusPill 17。\noperit-ui--com-kiyori-feature-toolbox ×208，operit-ui--com-kiyori-feature-settings ×143，operit-ui--com-kiyori-feature-chat ×85，operit-ui--com-kiyori-app-ai ×65，operit-core--com-kiyori-runtime-tools ×17，kiyori-integration-operit ×16，operit-ui--com-kiyori-ui ×12，kiyori-data-engines ×7，kiyori-anime ×7，kiyori-platform-engines ×7，kiyori-reader-chrome-integration ×6，kiyori-webtoapp-integration ×6，operit-ui--com-kiyori-feature-files ×5，operit-ui--com-kiyori-feature-knowledge ×5，operit-ui--com-kiyori-feature-extensions ×4，operit-ui--com-kiyori-feature-github ×4，kiyori-data-cleanup-page ×3，kiyori-capability-engines ×3，kiyori-runtime-engines ×3，kiyori-personal-data-projection ×2，kiyori-reader-host-ai-chat ×2，operit-data--com-ai-assistance-operit-data ×1，kiyori-app ×1，operit-ui--com-kiyori-feature-assistant ×1，kiyori-photo-camera-chrome ×1，kiyori-code-scanner ×1，kiyori-nightmare-integration ×1，kiyori-reader-launch-integration ×1，kiyori-platform ×1"
+    },
+    {
+      "heading": "目标按包名前五段聚类",
+      "text": "com.kiyori.feature.toolbox.weather ×206，com.kiyori.feature.settings.components ×95，com.kiyori.feature.chat.components ×81，com.kiyori.app.ai.shell ×43，com.kiyori.app.ai.navigation ×28，com.kiyori.feature.settings.screens ×22，com.kiyori.app.ai.components ×21，com.kiyori.feature.extensions.screens ×20，com.kiyori.engine.ipc.antigravity ×12，com.kiyori.feature.toolbox.screens ×8，com.kiyori.runtime.engines.codex ×8，com.ai.assistance.operit.core ×5，com.kiyori.feature.knowledge.screens ×5，com.kiyori.design.theme.LocalLiquidGlassBackdrop ×3，com.kiyori.integration.ai.accounts ×3，com.kiyori.feature.files.components ×2，com.kiyori.platform.accounts.secure ×2，com.kiyori.design.theme.KiyoriSurfaceTokens ×2，com.kiyori.app.ai.PendingChatDraftRequest ×2，com.kiyori.app.ai.PendingChatDraftHandler ×2，com.kiyori.feature.browser.chrome ×2，com.kiyori.engine.ipc.SandboxStorageContract ×2，com.kiyori.feature.knowledge.viewmodel ×2，com.kiyori.engine.ipc.SandboxFilesystemContract ×2，com.kiyori.feature.browser.appshell ×1，com.kiyori.feature.permissions.PermissionLevel ×1，com.kiyori.feature.permissions.ToolPermissionSystem ×1，com.kiyori.feature.toolbox.ToolboxLayoutPreview ×1，com.kiyori.feature.toolbox.ToolboxLibrary ×1，com.kiyori.ui.common.gestures ×1，com.kiyori.runtime.api.chat ×1，com.kiyori.platform.accounts.deepseek ×1，com.kiyori.platform.engines.CompanionRuntimeProbeResult ×1，com.ai.assistance.operit.data ×1，com.kiyori.design.theme.rememberShouldRenderRealtimeLiquidGlass ×1，com.kiyori.design.theme.rememberKiyoriSolidLayerBackdrop ×1，com.kiyori.design.theme.kiyoriTopBarIconPrimary ×1，com.kiyori.feature.documents.DocumentKind ×1，com.kiyori.feature.documents.DocumentWorkspace ×1，com.kiyori.feature.files.openFileInOtherApp ×1，com.kiyori.engine.ipc.SandboxBucketSummary ×1，com.kiyori.engine.ipc.SandboxFileEntry ×1，com.kiyori.design.theme.kiyoriMistBackdrop ×1，com.kiyori.ui.components.KiyoriCapsuleChip ×1，com.kiyori.ui.components.KiyoriSlider ×1，com.kiyori.feature.permissions.ToolPolicySnapshot ×1，com.kiyori.engine.ipc.IAntigravityEvents ×1，com.kiyori.engine.ipc.IAntigravityRuntime ×1，com.kiyori.engine.ipc.SandboxCleanupResult ×1，com.kiyori.engine.ipc.SandboxDirListing ×1，com.kiyori.engine.ipc.SandboxFsOpResult ×1，com.kiyori.engine.ipc.SandboxPathStat ×1，com.kiyori.engine.ipc.SandboxStorageSnapshot ×1，com.ai.assistance.operit.R ×1，com.kiyori.design.theme.kiyoriMistBackdropColors ×1，com.kiyori.design.theme.resolveKiyoriMistBackdropColors ×1，com.kiyori.design.theme.KiyoriResolvedAppearance ×1，com.kiyori.design.theme.LocalKiyoriResolvedAppearance ×1，com.kiyori.integration.imagegeneration.KiyoriImageGenerationAppearance ×1，com.ai.assistance.operit.BuildConfig ×1，com.kiyori.data.engines.WorkspaceRootRepository ×1，com.kiyori.integration.http.ExternalChatRequestBodyReader ×1，com.kiyori.integration.ai.engines ×1，com.kiyori.feature.chat.details ×1"
+    },
+    {
+      "heading": "三维交叉统计，直接依赖部分",
+      "text": "191 ARCH002 operit-ui--com-kiyori-feature-toolbox → com.kiyori.feature.toolbox.weather\n84 ARCH002 operit-ui--com-kiyori-feature-settings → com.kiyori.feature.settings.components\n75 ARCH002 operit-ui--com-kiyori-feature-chat → com.kiyori.feature.chat.components\n21 ARCH001 operit-ui--com-kiyori-feature-settings → com.kiyori.app.ai.shell\n16 ARCH002 operit-ui--com-kiyori-feature-settings → com.kiyori.feature.extensions.screens\n15 ARCH001 operit-ui--com-kiyori-app-ai → com.kiyori.app.ai.navigation\n15 ARCH002 operit-core--com-kiyori-runtime-tools → com.kiyori.feature.toolbox.weather\n13 ARCH001 operit-ui--com-kiyori-app-ai → com.kiyori.app.ai.shell\n12 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.settings.screens\n9 ARCH001 operit-ui--com-kiyori-app-ai → com.kiyori.app.ai.components\n9 ARCH001 operit-ui--com-kiyori-feature-settings → com.kiyori.app.ai.components\n8 ARCH002 operit-ui--com-kiyori-feature-settings → com.kiyori.feature.settings.screens\n7 ARCH001 operit-ui--com-kiyori-feature-toolbox → com.kiyori.app.ai.shell\n7 ARCH002 operit-ui--com-kiyori-feature-toolbox → com.kiyori.feature.toolbox.screens\n7 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.antigravity\n5 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.settings.components\n5 ARCH002 operit-ui--com-kiyori-feature-knowledge → com.kiyori.feature.knowledge.screens\n4 ARCH005 kiyori-data-engines → com.kiyori.runtime.engines.codex\n4 ARCH001 operit-ui--com-kiyori-feature-github → com.kiyori.app.ai.navigation\n4 ARCH005 kiyori-platform-engines → com.kiyori.runtime.engines.codex\n3 ARCH005 kiyori-data-cleanup-page → com.ai.assistance.operit.core\n3 ARCH001 operit-ui--com-kiyori-feature-chat → com.kiyori.app.ai.navigation\n3 ARCH002 operit-ui--com-kiyori-feature-extensions → com.kiyori.feature.extensions.screens\n3 ARCH002 operit-ui--com-kiyori-feature-toolbox → com.kiyori.feature.settings.components\n3 ARCH002 operit-ui--com-kiyori-ui → com.kiyori.feature.chat.components\n3 ARCH002 operit-ui--com-kiyori-ui → com.kiyori.engine.ipc.antigravity\n3 ARCH001 operit-ui--com-kiyori-ui → com.kiyori.app.ai.navigation\n2 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.engine.ipc.antigravity\n2 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.files.components\n2 ARCH005 kiyori-personal-data-projection → com.ai.assistance.operit.core\n2 ARCH005 kiyori-data-engines → com.kiyori.platform.accounts.secure\n2 ARCH005 kiyori-anime → com.kiyori.app.ai.navigation\n2 ARCH005 kiyori-anime → com.kiyori.design.theme.LocalLiquidGlassBackdrop\n2 ARCH001 operit-ui--com-kiyori-feature-chat → com.kiyori.app.ai.PendingChatDraftRequest\n2 ARCH001 operit-ui--com-kiyori-feature-chat → com.kiyori.app.ai.PendingChatDraftHandler\n2 ARCH002 operit-ui--com-kiyori-feature-files → com.kiyori.feature.browser.chrome\n2 ARCH002 operit-ui--com-kiyori-feature-settings → com.kiyori.feature.knowledge.viewmodel\n2 ARCH002 operit-ui--com-kiyori-feature-settings → com.kiyori.feature.chat.components\n2 ARCH005 kiyori-webtoapp-integration → com.kiyori.app.ai.components\n2 ARCH005 kiyori-webtoapp-integration → com.kiyori.app.ai.shell\n2 ARCH005 kiyori-webtoapp-integration → com.kiyori.feature.settings.screens\n2 ARCH005 kiyori-platform-engines → com.kiyori.integration.ai.accounts\n2 ARCH002 operit-ui--com-kiyori-ui → com.kiyori.feature.settings.components\n1 ARCH002 operit-data--com-ai-assistance-operit-data → com.kiyori.feature.toolbox.screens\n1 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.browser.appshell\n1 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.extensions.screens\n1 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.permissions.PermissionLevel\n1 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.permissions.ToolPermissionSystem\n1 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.chat.components\n1 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.toolbox.ToolboxLayoutPreview\n1 ARCH002 operit-ui--com-kiyori-app-ai → com.kiyori.feature.toolbox.ToolboxLibrary\n1 ARCH004 kiyori-app → com.kiyori.ui.common.gestures\n1 ARCH003 kiyori-capability-engines → com.kiyori.runtime.api.chat\n1 ARCH003 kiyori-capability-engines → com.kiyori.platform.accounts.deepseek\n1 ARCH003 kiyori-capability-engines → com.kiyori.platform.engines.CompanionRuntimeProbeResult\n1 ARCH005 kiyori-data-engines → com.ai.assistance.operit.data\n1 ARCH005 kiyori-anime → com.kiyori.design.theme.rememberShouldRenderRealtimeLiquidGlass\n1 ARCH005 kiyori-anime → com.kiyori.design.theme.rememberKiyoriSolidLayerBackdrop\n1 ARCH005 kiyori-anime → com.kiyori.design.theme.kiyoriTopBarIconPrimary\n1 ARCH002 operit-ui--com-kiyori-feature-assistant → com.kiyori.feature.settings.components\n1 ARCH005 kiyori-photo-camera-chrome → com.kiyori.design.theme.KiyoriSurfaceTokens\n1 ARCH002 operit-ui--com-kiyori-feature-chat → com.kiyori.feature.documents.DocumentKind\n1 ARCH002 operit-ui--com-kiyori-feature-chat → com.kiyori.feature.documents.DocumentWorkspace\n1 ARCH002 operit-ui--com-kiyori-feature-chat → com.kiyori.feature.files.openFileInOtherApp\n1 ARCH001 operit-ui--com-kiyori-feature-extensions → com.kiyori.app.ai.components\n1 ARCH002 operit-ui--com-kiyori-feature-files → com.kiyori.engine.ipc.SandboxBucketSummary\n1 ARCH002 operit-ui--com-kiyori-feature-files → com.kiyori.engine.ipc.SandboxFileEntry\n1 ARCH002 operit-ui--com-kiyori-feature-files → com.kiyori.engine.ipc.SandboxStorageContract\n1 ARCH005 kiyori-reader-host-ai-chat → com.kiyori.design.theme.kiyoriMistBackdrop\n1 ARCH005 kiyori-reader-host-ai-chat → com.kiyori.ui.components.KiyoriCapsuleChip\n1 ARCH005 kiyori-code-scanner → com.kiyori.ui.components.KiyoriSlider\n1 ARCH002 operit-ui--com-kiyori-feature-settings → com.kiyori.feature.permissions.ToolPolicySnapshot\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.IAntigravityEvents\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.IAntigravityRuntime\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.SandboxCleanupResult\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.SandboxDirListing\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.SandboxFilesystemContract\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.SandboxFsOpResult\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.SandboxPathStat\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.SandboxStorageContract\n1 ARCH004 kiyori-integration-operit → com.kiyori.engine.ipc.SandboxStorageSnapshot\n1 ARCH005 kiyori-nightmare-integration → com.ai.assistance.operit.R\n1 ARCH005 kiyori-reader-chrome-integration → com.kiyori.design.theme.KiyoriSurfaceTokens\n1 ARCH005 kiyori-reader-chrome-integration → com.kiyori.design.theme.kiyoriMistBackdropColors\n1 ARCH005 kiyori-reader-chrome-integration → com.kiyori.design.theme.resolveKiyoriMistBackdropColors\n1 ARCH005 kiyori-reader-chrome-integration → com.kiyori.design.theme.KiyoriResolvedAppearance\n1 ARCH005 kiyori-reader-chrome-integration → com.kiyori.design.theme.LocalKiyoriResolvedAppearance\n1 ARCH005 kiyori-reader-chrome-integration → com.kiyori.design.theme.LocalLiquidGlassBackdrop\n1 ARCH005 kiyori-reader-launch-integration → com.kiyori.integration.imagegeneration.KiyoriImageGenerationAppearance\n1 ARCH005 kiyori-platform-engines → com.ai.assistance.operit.BuildConfig\n1 ARCH005 kiyori-platform → com.kiyori.data.engines.WorkspaceRootRepository\n1 ARCH005 kiyori-runtime-engines → com.kiyori.integration.http.ExternalChatRequestBodyReader\n1 ARCH005 kiyori-runtime-engines → com.kiyori.integration.ai.accounts\n1 ARCH005 kiyori-runtime-engines → com.kiyori.integration.ai.engines\n1 ARCH001 operit-core--com-kiyori-runtime-tools → com.kiyori.app.ai.navigation\n1 ARCH002 operit-core--com-kiyori-runtime-tools → com.kiyori.engine.ipc.SandboxFilesystemContract\n1 ARCH002 operit-ui--com-kiyori-ui → com.kiyori.feature.chat.details"
+    },
+    {
+      "heading": "模块和大型文件",
+      "text": "父仓 8,508 份 Kotlin/Java，按 UTF-8 解码后 splitlines 物理行数严格大于 1,000，共 389 份，Kotlin 382、Java 7。apps/android 242、webtoapp 61、reader 59、nightmare 23、tools/shower 4。Top 30 中上游与库文件仅作设计评估，来源锁、稳定绑定和 compatibility 冻结。保留门面、包、签名和生命周期，内部帮助文件按职责命名，纯数据与无状态处理先行。"
+    },
+    {
+      "heading": "同包拆分方案 1–10",
+      "text": "1. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/StringsE.kt [16423 行，来源复核后设计]\n   定位 1290 pythonProcessExited / 3874 whatsNewTitle / 5116 russianPlural / 5820 hostsMappingParsedCount / 10323 fileLibraryItemCount / 11216 playStoreAppCount / 12880 appModifierResultCount / 13439 depConfirmClearCache / 14613 downloadFailed / 15005 buildServiceRunning / 15565 pluginImportSuccess / 15929 pluginSelectedCount\n   拆分 WebViewExtStrings / PluginStrings / LibraryStrings；保留 StringsE 属性委托，锁定格式占位\n2. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/StringsA.kt [13599 行，来源复核后设计]\n   定位 2985 njsFrameworkTips / 3560 sourceBundleReadme / 4151 moduleImportFailed / 5218 depProjectCount / 7116 screenAwakeTimeoutValue / 9657 remainingDaysOnLaunchMessage / 11278 remoteActivationFetchCertFailed / 12181 batchImportResult\n   拆分 ProjectStrings / ModuleImportStrings / ActivationStrings；StringsA 保留旧键\n3. libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/HarnessViewModel.kt [9922 行，来源复核后设计]\n   定位 1487 refreshModels / 8882 runBatch / 9168 runCanvas\n   拆分 ModelRefresh / BatchExecution / CanvasExecution；ViewModel 持有 Job、队列和 StateFlow\n4. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/StringsD.kt [7670 行，来源复核后设计]\n   定位 1696 localMcpBindFailed / 4788 pyFrameworkTip / 5083 goFrameworkTip\n   拆分 LocalMcpStrings / FrameworkStrings / BuildTips；保持多语言顺序\n5. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/StringsC.kt [7040 行，来源复核后设计]\n   定位 279 builtinPluginDescription / 2977 chatEndpointDefaultHint\n   拆分 PluginDescriptionStrings / ChatEndpointStrings；按语言表做键集合对照\n6. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/StringsB.kt [6932 行，来源复核后设计]\n   定位 541 templateImported\n   拆分 TemplateImportStrings / TemplateMessages；按模板域拆，保留 StringsB 访问器\n7. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/webview/WebViewManager.kt [6455 行，来源复核后设计]\n   定位 1243 configureWebView / 1981 createWebViewClient / 3603 createWebChromeClient / 4759 injectCompatibilityScripts / 5980 NotificationPolyfillHolder / 6155 PrivateNetworkApiBridgeScriptHolder\n   拆分 WebViewConfiguration / ClientCallbacks / ChromeCallbacks / CompatibilityScripts；WebView 和释放权留原类\n8. libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/canvas/NodeInspector.kt [6105 行，来源复核后设计]\n   定位 164 nodeStripOrder / 240 NodeInspector / 1129 hiddenKnob / 1276 NodeInspectorBody / 3464 NodeActionsFooter / 4068 maskTileOver / 4451 DescribeToggle / 4651 BatchDialog / 5212 ImagePicker\n   拆分 InspectorBody / NodeActions / BatchDialogContent / ImagePickerContent；选择态与回调上提\n9. K/runtime/config/SystemToolPromptsInternal.kt [6057 行，自有]\n   定位 9 internalToolCategoriesEn / 3044 internalToolCategoriesCn\n   拆分 InternalCategoriesEn / InternalCategoriesCn 再按工具域拆列表；原 object 保持顺序与参数逐项一致\n10. libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/HarnessOps.kt [5636 行，来源复核后设计]\n   定位 149 run / 428 inpaint / 680 diagnoseBlank / 894 loraNode / 1058 swapOp / 1274 ditEdit / 1830 wanVideo / 2681 runRolled / 4158 parseProbe / 4761 jsSmoke / 4886 pluginGraph / 5055 pluginsFromDisk / 5222 aspectProbe\n   拆分 InpaintOps / VideoOps / ProbeOps / PluginGraphOps；保留请求分发与取消"
+    },
+    {
+      "heading": "同包拆分方案 11–20",
+      "text": "11. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/apkbuilder/ApkBuilder.kt [5495 行，来源复核后设计]\n   定位 379 buildApkInternal / 1416 modifyApk / 2705 injectNodeJsNativeLibs / 2882 addPythonAppFilesToAssets / 3401 addHtmlFilesToAssets / 4465 buildWebViewBehaviorBlock\n   拆分 ApkModification / NativeInjection / WebAssetWriter；签名、临时目录和提交顺序在 builder\n12. K/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt [5097 行，自有]\n   定位 128 initCatalogSchema / 275 initStateSchema / 566 browseSavedLibrary / 726 getCollectionOutline / 856 getOccurrenceQuestions / 998 getQuestionsByIds / 1137 searchKeyword / 1566 getPracticeSession / 1958 applyAnswerInsideTransaction / 2817 addQuestionsToCollection / 3106 updateOccurrenceQuestion / 3684 mergeCollections / 3774 createMockExamSession / 3942 getWeakPointsAnalysis / 4091 importExternalMedicalCatalogSqlite / 4549 stepBuildFts4IndexBatch\n   拆分 CatalogSchema / StudySchema / PracticeQueries / FtsBatch / CatalogImport；原类持两库连接、ATTACH 和事务\n13. K/data/repository/ChatHistoryManager.kt [4827 行，自有]\n   定位 114 ChatExportProgress / 386 consumeImportedChat / 477 importOperitChatHistoriesStream / 594 importConversationAuditPackageStream / 1121 resolveAnchoredMessageLocked / 1292 deleteChatGroup / 1406 deleteGroup / 1559 deleteMessageVariant / 1691 updateMessage / 1795 repairAssistantReplayHistory / 2041 commitConversationCompaction / 2431 deleteMessagesFrom / 2806 createSubagentChat / 2929 createNewChat / 3402 createBranch / 3712 exportChatHistoriesToDownloadsInternal / 3875 exportLongTextHistories / 3967 importChatHistoriesFromUri\n   拆分 HistoryImport / VariantMutations / ReplayRepair / HistoryExport；锁、Room 写入、分支提交继续归原类\n14. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppWebViewCards.kt [4825 行，来源复核后设计]\n   定位 211 LongPressMenuStylePreview / 445 AdBlockCard / 674 AdBlockSubscriptionSelectorDialog / 850 CustomRulesSection / 942 BrowserAdvancedConfigCard / 1933 ViewportModeSelector / 2083 selectFlavor / 2231 BrowserToolbarCard / 2315 FullscreenModeCard / 2553 ShareReceiveRows / 2725 LandscapeModeCard / 2938 AwakeModeOption / 3213 ErrorPageConfigCard / 3409 SpecialSettingsCard / 4436 FailoverAdvancedRow / 4588 CustomHtmlEditorRow\n   拆分 AdBlockCards / ViewportCards / ToolbarCards / ErrorPageCards；共用表单草稿与保存事件\n15. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/webview/WebViewActivity.kt [4773 行，来源复核后设计]\n   定位 134 isOwnInjectionMarker / 163 onUserInteraction / 535 launchFileChooserIntent / 1009 showPreview / 1687 WebViewScreen / 1862 usesPageEdgeColor\n   拆分 FileChooserCoordinator / PreviewContent / WebViewContent；Activity 保持系统注册、结果及生命周期\n16. apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt [4741 行，KEEP_COMPAT 冻结]\n   定位 123 OpenAIChatRequestFeatureCompiler / 601 tryHandleOpenAiImageResponse / 888 createChatRequestObject / 1151 buildMessagesAndCountTokens / 1666 StreamEmitter / 2013 parseXmlToolCalls / 2742 processResponsesStreamingEvent / 3233 processStreamingResponse / 3420 executeResumableResponsesStream / 4073 sendMessage\n   拆分 ChatRequestMapping / XmlToolParsing / ResponsesEventDecoding；只供后续独立兼容评审，流会话、取消及 JNI 均不动\n17. K/runtime/browser/browser/BrowserPageExecutionSupport.kt [4676 行，自有]\n   定位 290 injectBrowserElementInteractionHelper / 1389 browserTextSelectionScript / 2538 playwrightLikeInputRuntimeJs / 3999 resolveElementRect / 4140 runPlaywrightLikeCode\n   拆分 InteractionScripts / SelectionScripts / PlaywrightRuntime / RectMapping；原入口注入脚本和校验 WebSession 代际\n18. K/ui/common/composedsl/ToolPkgComposeDslScreen.kt [4636 行，自有]\n   定位 227 ComposeDslFilePickerMode / 294 parseComposeDslFilePickerRequest / 784 ToolPkgComposeDslPage / 1143 dispatchActionInternal / 1333 render / 1803 dispatchActionInternal / 1922 render / 2258 renderComposeDslAlertDialogNode / 2633 RenderCanvasNode / 3332 applySingleModifierOp / 3595 applyTapGesturesModifierOp / 3679 applyDragGesturesModifierOp\n   拆分 DslPickerParsing / DialogNodes / CanvasNodes / ModifierOps；动作分发与权限仍归宿主\n19. K/runtime/browser/browser/BrowserWebViewSupport.kt [4485 行，自有]\n   定位 256 configureWebView / 1366 createBrowserHostCallbacks / 2764 navigateSessionBackOnMain / 3063 buildBrowserState / 3243 requestSessionThumbnailOnMain / 3544 applyBrowserAdBlockElementRulesOnMain / 3824 resolveTarget / 3927 handleNavigationOverrideOnMain / 4376 closeSession\n   拆分 BrowserViewSetup / HostCallbacks / ThumbnailRequests / NavigationOverrides；原会话唯一持有 WebView、关闭和返回\n20. K/data/repository/MemoryRepository.kt [4367 行，自有]\n   定位 1801 runSearchMemoriesWithDebug / 2393 searchChunksInDocument / 2676 rebuildVectorIndices / 3087 createMemory / 3275 updateMemory / 3490 mergeMemoriesByUuids / 3843 exportMemoriesToJson / 3938 importMemoriesFromJson / 4151 approveProposal\n   拆分 MemorySearch / VectorRebuild / MemoryTransfer / ProposalProjection；ObjectBox、索引代际与写序留原仓储"
+    },
+    {
+      "heading": "同包拆分方案 21–30",
+      "text": "21. libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/Strings.kt [4350 行，来源复核后设计]\n   定位 337 moduleImportFailed / 421 depProjectCount / 572 screenAwakeTimeoutValue / 776 remainingDaysOnLaunchMessage / 983 batchImportResult / 1142 templateImported / 1725 builtinPluginDescription / 1951 chatEndpointDefaultHint / 2404 localMcpBindFailed / 2713 goFrameworkTip / 3037 pythonProcessExited / 3243 whatsNewTitle / 3402 hostsMappingParsedCount / 3854 fileLibraryItemCount / 3929 playStoreAppCount\n   拆分 Strings 保留语言选择与 Context，提取 ModuleLabels / PluginLabels / LibraryLabels 代理；校验与 A–E 键一致\n22. K/feature/chat/viewmodel/ChatViewModel.kt [4349 行，自有]\n   定位 122 ChatHistoryDisplayMode / 159 logSpeechState / 457 setAutoSwitchChatOnCharacterSelect / 1283 shareMessages / 3283 executeCommandInWorkspace / 3685 startConversationAuditPaging / 4088 speakMessage\n   拆分 ChatSharing / WorkspaceCommands / AuditPaging / ChatSpeech；ViewModel 保留 scope 和状态发布\n23. K/runtime/extensions/toolpkg/PackageManager.kt [4311 行，自有]\n   定位 1185 mergePackageScanCandidateResults / 2335 parseJsPackage / 2597 installOrUpdateStandaloneArtifact / 2740 installOrUpdateToolPkgArtifact / 2914 installDebugToolPkg / 3113 refreshExternalPackagesForDebug / 3323 enablePackage / 3479 validatePackageEnvironment\n   拆分 PackageScanMerge / JsMetadataParsing / ArtifactInstall / PackageEnvironment；注册、授权与回滚单点提交\n24. K/runtime/tools/builtin/standard/StandardFileSystemTools.kt [4225 行，自有]\n   定位 373 handleSpecialFileRead / 756 readFileFull / 883 readFileBinary / 965 readFile / 1079 readFilePart / 1162 writeFile / 1306 writeFileBinary / 1422 deleteFile / 1620 moveFile / 1792 copyFileCrossEnvironment / 1986 copyDirectoryCrossEnvironment / 2111 copyFile / 2327 makeDirectory / 2452 findFiles / 2636 findMatchingFiles / 2742 fileInfo / 2881 zipFiles\n   拆分 FileReads / FileWrites / CrossEnvironmentCopy / ArchiveOps；保留路径校验与权限分发\n25. apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt [4023 行，KEEP_COMPAT 冻结]\n   定位 120 PromptHookToolSchemaCodec / 193 TurnTokenSnapshot / 1209 estimateRequestWindowFromMemory / 1352 sendMessage / 1935 enhanceToolDetection / 2093 buildTruncatedToolRepairSuffix / 2301 processStreamCompletion / 2633 finalizeAssistantResponse / 2709 handleToolInvocation / 2871 processToolResults / 3658 getAvailableToolsForFunction\n   拆分 PromptSchemaCodec / RequestBudget / StreamFinalization / ToolResults；仅作独立兼容设计，持久化与终态留在原类\n26. libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt [3931 行，来源复核后设计]\n   定位 201 ReaderCanvasSurface / 320 canTurn / 543 settlePageTurn / 720 tapScrollPage / 812 showComposeAccessibilityMenu / 2040 ScrollPageStack / 2167 drawScrollPageContent / 2285 SimulationPageStack / 2644 drawCurlFrontShadows / 2813 ReaderPageCanvas / 3059 drawSelectionStylePreview / 3268 drawTextBackground / 3447 drawRoleCast / 3755 drawVisualTip\n   拆分 ScrollPages / CurlDrawing / SelectionDrawing / RoleDrawing；翻页手势和无障碍状态留宿主\n27. K/runtime/browser/browser/BrowserDownloadSupport.kt [3844 行，自有]\n   定位 297 toJson / 811 startHttpDownload / 891 startInlineDownload / 1262 renameDownloadedFile / 1430 mergeM3u8PackageToMp4 / 1923 runHttpTask / 2051 downloadSegment / 2122 runM3u8Task / 2292 configureTaskSegments / 2404 mergeCompletedTask\n   拆分 HttpTransfers / SegmentScheduling / M3u8Merge / DownloadNaming；下载任务、重试和完成通知不分叉\n28. K/integration/ai/engines/ConversationTools.kt [3684 行，自有]\n   定位 205 invoke / 375 handleFsList / 458 handleFsRead / 527 handleFsSearch / 626 handleFsViewImage / 778 handleArtifactView / 850 handleArtifactExport / 1057 handleFsEdit / 1152 handleFsWrite / 1239 commitWorkspaceFileWrite / 1501 handleFsWriteBegin / 1659 handleFsWriteCommit / 1765 handleFsDelete / 1907 executeTerminalCommand / 2234 handleMemorySearch / 2377 handlePlanUpdate / 2484 handleImageGenerate\n   拆分 WorkspaceReads / StagedWrites / TerminalCommands / MemoryQueries；保留授权代际、提交锁与审计\n29. libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt [3468 行，来源复核后设计]\n   定位 127 ReadBookController / 362 previewBrightness / 903 directReaderWindow / 1293 publishDirectReaderPageWindow / 1646 startReaderChapterPagination / 1790 applyDirectReaderPaginationBatch / 1851 onAppThemeChanged / 2123 onMenuItemSelected / 2257 getActionMenuItems / 2467 handleEffect / 2808 onKeyDown / 2935 completeComposePageTurn / 3027 crossComposeChapterBoundary / 3161 centeredReaderMessagePage\n   拆分 PageWindow / ChapterPagination / MenuActions / PageTurnEffects；控制器唯一发布窗口和翻页\n30. K/platform/services/core/MessageProcessingDelegate.kt [3446 行，自有]\n   定位 213 MessageProcessingDelegate / 389 launchConversationTitleGeneration / 496 SendUserMessageTurnState / 795 detachStreamingAiMessage / 899 cancelMessageInternal / 1138 sendUserMessage / 1196 submitUserMessage / 1298 submitExternalEngineTurn / 1444 executeSendUserMessageTurn / 1683 finishSendUserMessageTurn / 1783 prepareSendUserMessageTurn / 1990 prepareAssistantRequest / 2208 submitAssistantResponse / 2382 collectAssistantResponseStream / 2701 completeAssistantResponse / 2870 handleAssistantTurnFailure / 3043 regenerateAiMessageVariant\n   拆分 TitleGeneration / SendPreparation / EngineSubmission / StreamCollection / TurnFailure；代际、取消和终态在原委托"
+    },
+    {
+      "heading": "Markdown 统计与边界",
+      "text": "严格按小写 .md 得 7,060 份，忽略大小写为 7,064 份，另 4 份在 .cxx。小写口径为 Git 跟踪 888、work 恢复区 4,249、.cxx 依赖 1,923。Git 中 docs 588。来源清单豁免 72 份，门禁读 816 份，再扣 132 份技能原文后 684 份参与目录生成输入，其中 16 份模板、许可或夹具不套用正文样式，668 份受管。完整目录跳过自身、专项目录和 123 份历史目录文件，按主题应收 559 行。专项目录核对 103/103。CONTEXT:65 附近题库算法及 84–91 附近对话细节宜下沉到已有契约，以索引保留状态所有者、兼容边界与迁移指针。\n668 份未见 BOM、CRLF、缺末尾换行、异常 H1、跳级、围栏、表格、本地链接和常见锚点问题。30 篇超过 400 行无常见导航标识，含生成目录。文件名 3 个大小写混用，中文英文混用 0，162 个含连字符、459 个含下划线、122 个两者兼有，类别可重叠。历史日期、镜像、生态入口优先豁免。ADR 不补号，保留浏览器专项缺号 20，UI 专项 01 冲突按完整名称引用。103 个 index 中 89 个含 verification_pending，按文字命中统计，不等同 89 项均未交付。257 份 TODO 文档含该标记。\n全盘小写口径 BOM 0，CRLF 1,074，缺末尾换行 535。对受管范围外只做聚合测量，应用相同语法可能误判上游格式，禁止据此整理缓存、原文或恢复区。长文和路径复核清单见方案。"
+    },
+    {
+      "heading": "长文导航复核",
+      "text": "563 apps/android/src/main/java/com/kiyori/platform/util/stream/README.md\n1236 apps/android/src/main/java/com/kiyori/runtime/tools/javascript/README.md\n510 config/architecture/README.md\n1400 docs/CATALOG.md\n547 docs/TODO/agent_task_and_project_workspace/index.md\n1108 docs/TODO/ai_chat_experience_refinement/index.md\n578 docs/TODO/api_provider_configuration_redesign/index.md\n626 docs/TODO/document_workbench/02_professional_workbench.md\n942 docs/TODO/document_workbench/index.md\n608 docs/TODO/documentation_system_refinement/index.md\n651 docs/TODO/kazumi_anime/index.md\n1194 docs/TODO/kiyori_architecture_refactor/14_validation_command_catalog.md\n567 docs/TODO/kiyori_browser_product_completion/05_download_center_and_settings.md\n2222 docs/TODO/kiyori_browser_product_completion/13_player_online_playback_reliability_and_compatibility.md\n507 docs/TODO/memory_knowledge_refinement/index.md\n1901 docs/TODO/mt_file_manager_replica/index.md\n747 docs/TODO/music_player_migration/index.md\n736 docs/TODO/toolbox_refinement/index.md\n1196 docs/TODO/ui_style_unification/index.md\n525 docs/TODO/unified_accounts_and_engines/index.md\n842 docs/TODO/unified_model_capability_and_resumable_execution/index.md\n1124 docs/doc-src/architecture/anima_local_generation.md\n445 docs/doc-src/architecture/anima_qnn_flexible_canvas.md\n2022 docs/doc-src/architecture/browser_plugin_platform.md\n530 docs/doc-src/architecture/document_workbench.md\n649 docs/doc-src/architecture/music_player.md\n671 docs/doc-src/contracts/ai_execution.md\n434 docs/doc-src/contracts/extensions_workspace.md\n660 tools/adb/JS_ADB_README.md\n574 tools/adb/JS_ADB_README_zh.md"
+    },
+    {
+      "heading": "健壮性分母与反例",
+      "text": "主业务 2,440 文件。原文双叹号 382 处、精确 getOrThrow 调用 88 处、仅空白的 Exception catch 49 处。屏蔽注释、字符串和字符字面量后，双叹号 308、getOrThrow 88、空 Exception 82，后者含只有注释的清理块。词法筛选不含插值内代码，不能等价为崩溃数。日志另扫 apps 主与兼容源码，52 行同时匹配日志、敏感关键词及变量特征。MCPStarter:286 输出键名与配置状态，HttpLogSanitizer:38–45 忽略值，不能按关键词定性泄密。风险优先按 LOG-01/02 核实。"
+    },
+    {
+      "heading": "清理分级明细 1",
+      "text": "S Page K/app/ai/shell/KiyoriApplicationSettingsPages.kt:405 KiyoriNavigationSettingsPage · 私有顶层函数，仅声明，未见字符串或反射入口\nS Composable K/feature/chat/components/ChatArea.kt:1918 MessageActionMenuDivider · 私有顶层函数，仅声明，未见字符串或反射入口\nS Composable K/feature/demo/components/PermissionLevelCard.kt:1255 getPermissionLevelDescription · 私有顶层函数，仅声明，未见字符串或反射入口\nS 占位或备份 docs/.META/Legacy/TODO/.gitkeep · 0 字节，单一占位，无路径消费者\nV Composable K/app/ai/shell/KiyoriAccountSheets.kt:129 KiyoriConnectedServicesSectionHeader · 文档或测试，核对 API、动态注册与测试契约\nV Composable K/app/ai/shell/KiyoriBilibiliAccountSection.kt:119 KiyoriBilibiliAccountSummaryCard · 零，核对 API、动态注册与测试契约\nV Composable K/app/ai/shell/KiyoriDoubaoAccountSection.kt:76 KiyoriDoubaoAccountSummaryCard · 零，核对 API、动态注册与测试契约\nV class K/capability/engines/ConversationRoute.kt:11 SelectionTimepoint · 零，核对 API、动态注册与测试契约\nV class K/capability/engines/ConversationRoute.kt:57 PlanModelStepId · 零，核对 API、动态注册与测试契约\nV class K/capability/engines/DelegatedTask.kt:8 DelegatedTaskState · 零，核对 API、动态注册与测试契约\nV class K/capability/engines/DelegatedTask.kt:287 GuardedCrossRuntimeCollaborationPort · 文档或测试，核对 API、动态注册与测试契约\nV class K/capability/engines/EffectiveFeatures.kt:69 EffectiveFeatures · 文档或测试，核对 API、动态注册与测试契约\nV object K/capability/engines/ToolFailure.kt:71 BraveLlmContextValidator · 文档或测试，核对 API、动态注册与测试契约\nV object K/data/anima/AnimaGenerationRequest.kt:31 AnimaNoise · 测试，核对 API、动态注册与测试契约\nV object K/data/anima/AnimaImageExport.kt:19 AnimaImageExport · 文档或测试，核对 API、动态注册与测试契约\nV class K/data/anima/AnimaResultStore.kt:17 AnimaResultStore · 文档或测试，核对 API、动态注册与测试契约\nV class K/data/anima/AnimaWorkspacePreset.kt:9 AnimaWorkspacePresets · 文档或测试，核对 API、动态注册与测试契约\nV class K/data/engines/ConversationChoiceWriter.kt:68 ConversationChoiceWriter · 文档或测试，核对 API、动态注册与测试契约\nV object K/data/imagegeneration/LocalImageExports.kt:13 LocalImageExports · 测试，核对 API、动态注册与测试契约\nV class K/data/imagegeneration/LocalImageLogSummary.kt:6 LocalImageLogSummary · 测试，核对 API、动态注册与测试契约\nV class K/data/imagegeneration/LocalPromptLibrary.kt:16 LocalPromptLibraryStore · 零，核对 API、动态注册与测试契约\nV Composable K/design/theme/KiyoriPressable.kt:269 KiyoriSeparatedFeedbackTarget · 零，核对 API、动态注册与测试契约\nV Composable K/design/theme/KiyoriSettingsIconColors.kt:13 resolveSettingsIconColors · 文档或测试，核对 API、动态注册与测试契约\nV Composable K/feature/chat/components/ChatArea.kt:1871 CompactMessageActionMenuItem · 测试，核对 API、动态注册与测试契约\nV Composable K/feature/chat/components/ChatStatisticsLedgerComponents.kt:80 StatisticsCompactRow · 零，核对 API、动态注册与测试契约\nV Composable K/feature/chat/components/engine/EngineActivityPanel.kt:53 EngineActivityPanel · 文档或测试，核对 API、动态注册与测试契约\nV Composable K/feature/chat/details/WorkspaceComponents.kt:122 WorkspaceHeading · 零，核对 API、动态注册与测试契约\nV Composable K/feature/chat/details/WorkspaceComponents.kt:202 WorkspaceMetricTile · 零，核对 API、动态注册与测试契约\nV Composable K/feature/chat/details/WorkspaceComponents.kt:278 WorkspaceDisclosureCard · 零，核对 API、动态注册与测试契约\nV Composable K/feature/chat/details/WorkspaceComponents.kt:559 WorkspaceFilters · 零，核对 API、动态注册与测试契约\nV Composable K/feature/chat/details/WorkspaceComponents.kt:707 WorkspaceRow · 零，核对 API、动态注册与测试契约\nV Composable K/feature/settings/screens/ContextSummarySettingsScreen.kt:969 ChatRequestLimitSection · 文档或测试，仅同文件声明，复核历史描述\nV Composable K/feature/settings/screens/ContextSummarySettingsScreen.kt:1025 SubagentEngineSettingsEntrySection · 文档或测试，仅同文件声明，复核历史描述\nV Composable K/feature/settings/screens/TokenUsageStatisticsComponents.kt:88 UsageSegmentedBar · 零，核对 API、动态注册与测试契约\nV Composable K/feature/toolbox/ToolboxPage.kt:935 ToolboxMenuAction · 零，核对 API、动态注册与测试契约\nV Composable K/integration/ai/KiyoriBangumiAccountSection.kt:60 KiyoriBangumiAccountSummaryCard · 零，核对 API、动态注册与测试契约\nV Composable K/integration/ai/KiyoriGitHubAccountSection.kt:73 KiyoriGitHubAccountSummaryCard · 零，核对 API、动态注册与测试契约\nV object K/integration/ai/accounts/UsagePresentation.kt:72 UsagePresentationBuilder · 文档或测试，核对 API、动态注册与测试契约\nV object K/integration/ai/engines/ModelDirectory.kt:71 ModelDirectoryBuilder · 文档或测试，核对 API、动态注册与测试契约\nV object K/platform/browser/KiyoriBrowserNavigationPolicy.kt:6 KiyoriBrowserNavigationPolicy · 测试，核对 API、动态注册与测试契约\nV class K/platform/engines/dsh/DshGatewayTransport.kt:12 DshMuxSubscribeFrame · 文档或测试，核对 API、动态注册与测试契约\nV class K/platform/engines/market/ExternalEcosystemMarkets.kt:13 MarketEcosystem · 零，核对 API、动态注册与测试契约\nV object K/platform/engines/market/ExternalEcosystemMarkets.kt:79 CodexPluginMarketClient · 文档或测试，核对 API、动态注册与测试契约\nV object K/platform/engines/market/ExternalEcosystemMarkets.kt:234 DshPublicMarketClient · 文档或测试，核对 API、动态注册与测试契约\nV class K/platform/files/KiyoriFilePickerRequests.kt:6 KiyoriFilePickerRequests · 测试，核对 API、动态注册与测试契约\nV class K/platform/util/stream/StreamOperators.kt:493 TakeCompletedException · 零，核对 API、动态注册与测试契约\nV class K/runtime/engines/acp/AcpEngineAdapter.kt:67 AcpEngineAdapter · 文档或测试，核对 API、动态注册与测试契约\nV class K/runtime/engines/dsh/DshProtocolProfile.kt:45 DshConnectionEpochGuard · 测试，核对 API、动态注册与测试契约\nV object K/runtime/engines/dsh/DshProtocolProfile.kt:64 DshProtocolProfile · 文档或测试，核对 API、动态注册与测试契约\nV object K/runtime/tools/system/BundledApkIdentity.kt:7 BundledApkIdentity · 测试，核对 API、动态注册与测试契约\nV Composable K/ui/common/markdown/CanvasMarkdownNodeRenderer.kt:84 drawOnlyWhenVisible · 零，核对 API、动态注册与测试契约\nV Composable K/ui/components/KiyoriBottomBar.kt:280 KiyoriActionBarAction · 测试，核对 API、动态注册与测试契约\nV Composable K/ui/components/KiyoriDshControls.kt:456 KiyoriFloatingTopBar · 文档或测试，核对 API、动态注册与测试契约\nV Composable K/ui/components/KiyoriDshControls.kt:533 KiyoriSectionHeader · 文档或测试，核对 API、动态注册与测试契约\nV Composable K/ui/components/KiyoriDshLayoutKit.kt:1347 KiyoriBentoMetricTile · 文档或测试，核对 API、动态注册与测试契约\nV Composable K/ui/components/KiyoriModalSideDrawer.kt:435 rememberSeparatingVerticalFoldLeftPx · 零，核对 API、动态注册与测试契约\nV Composable K/ui/engines/RuntimeModelSheet.kt:174 RuntimeContextSummaryBar · 零，核对 API、动态注册与测试契约\nV Composable K/feature/chat/components/part/ToolResultDisplay.kt:158 ToolResultDetailDialog · 本文件单现，核对其他同名、文档或跨端实现\nV Composable K/feature/settings/screens/ChatHistorySettingsScreen.kt:2084 SectionHeader · 本文件单现，核对其他同名、文档或跨端实现\nV drawable apps/android/src/main/res/drawable-nodpi/ic_kiyori_settings_header_top_refresh.png · 仅见盘点记录，验证变体与打包\nV drawable apps/android/src/main/res/drawable-nodpi/ic_kiyori_settings_header_top_search.png · 仅见盘点记录，验证变体与打包\nV assets apps/android/src/main/assets/desktop.apk · 测试，需审包和动态加载\nV assets apps/android/src/main/assets/desktop_version.txt · 测试，需审包和动态加载\nV assets apps/android/src/main/assets/dragonbones/models/.keep · 零，需审包和动态加载\nV assets apps/android/src/main/assets/web/echarts_template.html · 零，需审包和动态加载\nV 脚本 ci/script/build_ffmpegkit_native_closure.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 ci/script/build_player_native_closure.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 ci/script/check_android_r8.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 ci/script/check_ubuntu_apk_packaging.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 ci/script/check_ubuntu_install_contract.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/adb/execute_js.bat · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/adb/execute_js.sh · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/adb/run_sandbox_script.bat · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/adb/run_sandbox_script.sh · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/android/prune_android_history.ps1 · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/android/test/codex/smoke_local_app_server.py · 文档或测试，检查人工 CLI、模块导入与工作流"
+    },
+    {
+      "heading": "清理分级明细 2",
+      "text": "V 脚本 tools/anima/build_harem_android_assets.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/build_harem_extra_steps_manifest.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/export_adapter_onnx.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/export_qwen_onnx.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/native_attention_verification.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/native_dit_verification.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/native_engine_verification.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/native_flow_verification.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/native_runtime_verification.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_cpu_pipeline.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_execute_probe.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_generation_package.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_dla.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_generation_pipeline.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_graph_metadata.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_high_resolution.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_host.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_modulations.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_sampling.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_text_encoder.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_text_mnn.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_text_weights.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_tiled_decode.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_harem_vae_pipeline.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_host_optimization.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_mnn_adapter.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_mnn_qwen.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_mnn_vae.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_neuron_compiled_source.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_onnx_exact_nearest.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_text_storage.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/anima/verify_upstream_dit.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/browser/console.fixture.mjs · 测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/browser/text_selection.fixture.mjs · 测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/browser/translation_document.fixture.mjs · 测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/browser/viewport_override.fixture.mjs · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/compose_dsl/dump_current_compose_dsl_ui.bat · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/compose_dsl/host_runtime_support.mjs · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/design/color_inventory.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/environment/repository_inventory.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/environment/sync_submodule_symlinks.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/example_packages/bilibili_toolkit.live.mjs · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/example_packages/browser_extension_runtime.fixture.mjs · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/example_packages/code_runner_pty_fixture.py · 测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/example_packages/railway.live.mjs · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/example_packages/railway_test_support.mjs · 测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/example_packages/windows_agent_fixture.mjs · 测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/ffmpegkit_native_build/run_host_openh264_sanitizer_matrix.sh · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/ffmpegkit_native_build/run_host_scheduler_sanitizer.sh · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/github/commit_ai.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/legado_md3/vendor_library.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/native/build_flexible_probe.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/native/verify_context_policy.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/native/verify_flexible_chain_device.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/native/verify_flexible_engine.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/native/verify_flexible_hmx_client.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/native/verify_flexible_text.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/build_graphs.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/compile_attention_probe.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/export_attention_probe.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/export_flexible_text_reference.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/vae_spatial_reference.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/verify_explicit_fp16.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/verify_flexible_block.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/verify_flexible_text_accumulation.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/verify_fp16.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/local_image_generation/qnn/verify_outer.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/localization/add_string.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/localization/check_strings.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/localization/count_ui_strings.py · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/localization/search_string.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/realsr_runtime/generate_catalog.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/search_packages/live_verify.mjs · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/shell_identity_launcher/push_android.bat · 零，检查人工 CLI、模块导入与工作流\nV 脚本 tools/shower/build_server.bat · 文档或测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/shower/kill_shower_server.bat · 测试，检查人工 CLI、模块导入与工作流\nV 脚本 tools/webtoapp/configure_build.py · 文档或测试，检查人工 CLI、模块导入与工作流\nV 空叶目录 apps/android/src/flutterFoundation/java/com/kiyori/embedding · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/main/java/com/ai/assistance/operit/core/tools/javascript · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/main/java/com/ai/assistance/operit/ui/features/chat/components/lazy · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/main/java/com/ai/assistance/operit/util/stream · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/main/java/com/kiyori/app/ai/engines · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/main/java/com/kiyori/app/ai/weather · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/main/java/com/kiyori/platform/accounts/google · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/main/java/com/kiyori/platform/accounts/web · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/ai/assistance/operit/core/tools/javascript · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/ai/assistance/operit/data/mcp · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/ai/assistance/operit/integrations/http · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/ai/assistance/operit/util · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/kiyori/app/ai/engines · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/kiyori/app/ai/weather · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/kiyori/feature/chat/util · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/kiyori/feature/toolbox/screens/anima · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/kiyori/integration/anima · 本机现场，核对 sourceSets 和使用者"
+    },
+    {
+      "heading": "清理分级明细 3",
+      "text": "V 空叶目录 apps/android/src/test/java/com/kiyori/platform/accounts/github · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/kiyori/platform/accounts/google · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/kiyori/platform/util/ripgrep · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/android/src/test/java/com/kiyori/ui/markdown · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 apps/antigravity-runtime/src/main/res/drawable · 本机现场，核对 sourceSets 和使用者\nV 空叶目录 tools/hotbuild · 本机现场，核对 sourceSets 和使用者\nV 模型夹具 test/internal-cuda-add.onnx · 101 B，rg 未见直接消费者，核对根路径及测试发现\nV 脚本工厂 K/feature/token/webview/JsScripts.kt:45 · 无显式调用，架构台账跟踪，先处置日志与固定凭据风险\nK class K/runtime/engines/codex/ManagedCodexLogin.kt:57 CodexManagedLoginChallenge · 白名单\nK object libraries/mmd/src/main/java/com/ai/assistance/mmd/MmdInspector.kt:33 MmdInspector · 库公开接口与绑定边界\nK object libraries/mnn/src/main/java/com/ai/assistance/mnn/MNNImageProcess.kt:10 MNNImageProcess · 库公开接口与绑定边界\nK Composable libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/MainActivity.kt:1559 PreviewUp · 来源锁\nK Composable libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/MainActivity.kt:1578 PreviewDown · 来源锁\nK Composable libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/MainActivity.kt:1602 PreviewEmpty · 来源锁\nK Composable libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/MainActivity.kt:1617 PreviewSampling · 来源锁\nK object libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/npu/VideoSplitNodes.kt:141 VideoClipEncodeNode · 来源锁\nK object libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/npu/VideoSplitNodes.kt:220 VideoFirstFrameNode · 来源锁\nK object libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/npu/VideoSplitNodes.kt:315 VideoSampleSplitNode · 来源锁\nK object libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/npu/VideoSplitNodes.kt:386 VideoVaeDecodeNode · 来源锁\nK Composable libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/ui/Studio.kt:78 ScreenTitle · 来源锁\nK Composable libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/ui/StudioControls.kt:112 StudioTonalButton · 来源锁\nK Composable libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/ui/StudioControls.kt:146 dangerTextColors · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/core/ui/morph/BookMorphState.kt:303 rememberBookMorphState · 来源锁\nK class libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/engine/UnavailableMangaModelGateways.kt:37 UnavailableMangaInpaintModelGateway · 来源锁\nK class libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/engine/UnavailableMangaModelGateways.kt:51 UnavailableMangaVisionModelGateway · 来源锁\nK object libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/selection/ReaderSelectionCoordinates.kt:13 ReaderSelectionCoordinateMapper · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/ai/chat/AiChatScreen.kt:1200 AiChatEffectHandler · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/book/info/BookInfoMetadataSections.kt:844 BookInfoKnowledge · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/book/info/BookInfoMetadataSections.kt:924 BookInfoEvents · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/book/read/sheet/SystemMenuPage.kt:651 TinyColorSwatch · 来源锁\nK interface libraries/reader/app/src/main/java/io/legado/app/ui/book/readRecord/ReadRecordOverviewViewModel.kt:109 ReadRecordOverviewEffect · 来源锁\nK class libraries/reader/app/src/main/java/io/legado/app/ui/book/toc/rule/TxtTocRuleContract.kt:62 TxtTocRuleRenderState · 来源锁\nK interface libraries/reader/app/src/main/java/io/legado/app/ui/config/downloadCacheConfig/DownloadCacheConfigContract.kt:35 DownloadCacheConfigEffect · 来源锁\nK class libraries/reader/app/src/main/java/io/legado/app/ui/dict/rule/DictRuleContract.kt:70 DictRuleRenderState · 来源锁\nK class libraries/reader/app/src/main/java/io/legado/app/ui/highlightTagRule/HighlightTagRuleContract.kt:65 HighlightTagRuleRenderState · 来源锁\nK interface libraries/reader/app/src/main/java/io/legado/app/ui/tagGroupRule/TagGroupRuleContract.kt:59 TagGroupRuleEffect · 来源锁\nK class libraries/reader/app/src/main/java/io/legado/app/ui/tagGroupRule/TagGroupRuleContract.kt:61 TagGroupRuleRenderState · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/theme/AdaptivePadding.kt:36 adaptiveVerticalPadding · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/theme/ThemeColorSchemeOverride.kt:181 animateColorSchemeAsState · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/util/MiuixUtils.kt:101 AdaptiveTopAppBar · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/util/MiuixUtils.kt:150 BlurredBar · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/checkBox/AppCheckbox.kt:48 AppTriStateCheckbox · 来源锁\nK class libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/filePicker/FilePickerSheet.kt:16 FilePickerSheetMode · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/lazylist/LazyList.kt:27 ScrollbarLazyColumn · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/menuItem/RoundDropdownMenu.kt:124 RoundDropdownMenuLazy · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/privacy/PrivateLockedContent.kt:234 PrivateMaskTextLines · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/reader/ReaderMenuPrimitives.kt:84 DefaultReaderMenuTopSurface · 来源锁\nK Composable libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/reader/ReaderMenuPrimitives.kt:92 DefaultReaderMenuBottomSurface · 来源锁\nK class libraries/reader/app/src/main/java/io/legado/app/utils/ActivityResultContracts.kt:58 StartActivityContract · 来源锁\nK class libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/crypto/SecureMemory.kt:211 SensitiveData · 来源锁\nK class libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/plugin/PluginModels.kt:575 PluginPayload · 白名单\nK class libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/model/AiConfig.kt:393 AiSettings · 白名单\nK class libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/model/AiConfig.kt:406 LrcTask · 白名单\nK class libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/model/WebApp.kt:137 AnnouncementTriggerMode · 白名单\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/agent/components/MaterialIconRef.kt:40 MaterialIconBadge · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/agent/components/MaterialIconRef.kt:54 MaterialIconBadgeRound · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/agent/components/MaterialIconRef.kt:93 MaterialIconGlyph · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/agent/components/PreviewPane.kt:132 PreviewTab · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/animation/AnimationUtils.kt:42 StaggeredAnimatedItem · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/animation/AnimationUtils.kt:72 breathingFloat · 来源锁"
+    },
+    {
+      "heading": "清理分级明细 4",
+      "text": "K Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/animation/AnimationUtils.kt:93 AnimatedDialogContent · 来源锁\nK class libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/animation/AnimationUtils.kt:184 RippleAnimState · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/animation/AnimationUtils.kt:189 rememberRippleAnimatable · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/BgmSelector.kt:620 SelectedBgmItem · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/CommonUIComponents.kt:180 EmptyStatePlaceholder · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/CommonUIComponents.kt:197 LoadingPlaceholder · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/CommonUIComponents.kt:205 ErrorPlaceholder · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/CommonUIComponents.kt:220 CardContent · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/CommonUIComponents.kt:231 CardContentWithSpacing · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/CommonUIComponents.kt:326 WarningCard · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/LanguageSelector.kt:509 LanguageSettingsCard · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/Shimmer.kt:104 PostCardSkeletonList · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/VirtualNavigationBar.kt:158 FloatingVirtualNavigationBar · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/design/WtaControls.kt:265 WtaCheckbox · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/design/WtaPreviews.kt:39 WtaSettingsPreview · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/AboutScreen.kt:2413 otherProjectsLoading · 来源锁\nK class libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/create/common/CreateScreenState.kt:3 CreateScreenSection · 来源锁\nK Composable libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/webview/WebViewSplashOverlay.kt:228 ActivationDialog · 来源锁\nK 适配 libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogScreen.kt:61 GenerationLogScreen · tools/nightmare_mobile/ui_adaptation.py:659 注入日志页\nK 适配 libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppRuntime.kt:63 WebToAppCompatActivity · tools/webtoapp/integration.py:132 注入别名\nK 适配 libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/PermissionConfigScreen.kt:214 PermissionConfigScreen · 上游镜像，保持原文\nK drawable libraries/reader/app/src/main/res/drawable/bg_chapter_item_divider.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_edit.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_find_book_group.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_gradient_black.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_gradient_mask.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_gradient_mask_land.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_img_border.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_item_focused_on_tv.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_pause_anim.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_play_anim.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_prefs_color.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_searchview.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_shadow_bottom.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_shadow_bottom_night.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_shadow_top.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_shadow_top_night.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_surface_variant.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/bg_textfield_search.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/font_bold.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/font_style.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_add_online.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_align_center.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_align_left.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_arrange.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_arrow_back.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_arrow_down.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_arrow_drop_down.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_arrow_drop_up.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_arrow_right.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_arrow_up.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_auto_page.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_backup.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_baseline_close.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_baseline_sort_24.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_book_last.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_bottom_books.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_bottom_explore.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_bottom_person.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_bottom_rss_feed.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_brightness_auto.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_bubble_chart.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_bug_report.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_cfg_donate.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_cfg_replace_enable.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_change_source.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_chapter.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_chapter_list.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_check_source.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_cn_convert.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_code.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_create_folder_outline.xml · 阅读来源与动态资源，保留"
+    },
+    {
+      "heading": "清理分级明细 5",
+      "text": "K drawable libraries/reader/app/src/main/res/drawable/ic_cursor_left.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_cursor_right.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_custom_text.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_daytime.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_dottedline.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_drag_handle.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_exchange.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_exchange_order.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_expand_more.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_fast_forward.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_fast_rewind.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_file.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_fill_colors.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_filter.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_find_replace.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_folder.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_folder_open.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_format_italic.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_fullscreen.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_github.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_groups_fill.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_header.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_help.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_image.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_import.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_interface_setting.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_locate.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_lock_outline.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_menu.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_menu_open.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_more_vert.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_next.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_outline_cloud_24.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_padding.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_palette.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_praise_filled.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_previous.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_read_aloud.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_refresh.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_restore.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_return.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_scan.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_scoring.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_screen.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_search.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_segment.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_select_all.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_select_from.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_select_invert.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_shadow.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_share.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_share_layout.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_shortcut_books.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_shortcut_read_aloud.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_shortcut_recent.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_sort.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_speed.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_star.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_star_border.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_star_fill.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_storage_black_24dp.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_swap_horiz.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_text_weight_0.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_text_weight_1.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_text_weight_2.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_timer_black_24dp.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_title_font.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_underline.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_update.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_view_quilt.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_visibility_off.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/ic_visibility_on.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/image_legado.png · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/image_rss.jpg · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/left_fade.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/legado_md3_ic_brightness.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/recyclerview_divider_horizontal.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/recyclerview_divider_vertical.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/rounded_rect.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/rounded_top_corners.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/selector_common_bg.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/selector_fillet_btn_bg.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/selector_tv_black.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/shape_card_view.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/shape_circle.xml · 阅读来源与动态资源，保留"
+    },
+    {
+      "heading": "清理分级明细 6",
+      "text": "K drawable libraries/reader/app/src/main/res/drawable/shape_fillet_btn_press.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/shape_pop_checkaddshelf_bg.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/shape_radius_10dp.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/shape_radius_1dp.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/shape_space_divider.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/shape_text_cursor.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/shape_translucent_card.xml · 阅读来源与动态资源，保留\nK drawable libraries/reader/app/src/main/res/drawable/tab_right_fade.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/activity_file_manage.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/activity_qrcode_capture.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/activity_translucence.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/dialog_custom_group.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/dialog_wait.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/item_1line_text.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/item_change_source.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/item_file.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/item_icon_preference.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/item_path_picker.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/item_source_import.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/item_text.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/popup_action.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/view_detail_seek_bar.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/view_load_more.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/view_navigation_badge.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/view_simple_counter.xml · 阅读来源与动态资源，保留\nK layout libraries/reader/app/src/main/res/layout/view_toast.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/about.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/legado_md3_network_security_config.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/pref_config_aloud.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/pref_config_backup.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/pref_config_cover.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/pref_config_other.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/pref_config_read.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/pref_config_theme.xml · 阅读来源与动态资源，保留\nK xml libraries/reader/app/src/main/res/xml/pref_main.xml · 阅读来源与动态资源，保留\nK assets apps/android/src/main/assets/emoji/angry/angry_1.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/angry/angry_2.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/angry/angry_3.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/angry/angry_4.gif · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/angry/angry_5.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/angry/angry_6.gif · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/confused/confused_1.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/confused/confused_2.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/confused/confused_3.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/confused/confused_4.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/confused/confused_5.png · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/confused/confused_6.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/confused/confused_7.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/crying/crying_1.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/crying/crying_2.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/crying/crying_3.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/crying/crying_4.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/crying/crying_5.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/crying/crying_6.png · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/happy/happy_1.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/happy/happy_2.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/happy/happy_3.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/happy/happy_4.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/happy/happy_5.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/like_you/like_you_1.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/like_you/like_you_2.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/like_you/like_you_3.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/like_you/like_you_4.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/like_you/like_you_5.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/like_you/like_you_6.gif · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/miss_you/miss_you_1.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/miss_you/miss_you_2.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/miss_you/miss_you_3.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/miss_you/miss_you_4.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/miss_you/miss_you_5.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/miss_you/miss_you_6.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/sad/sad_1.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/sad/sad_2.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/sad/sad_3.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/sad/sad_4.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/sad/sad_5.gif · CustomEmojiRepository.kt:299,309,324 枚举"
+    },
+    {
+      "heading": "清理分级明细 7",
+      "text": "K assets apps/android/src/main/assets/emoji/sad/sad_6.gif · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/speechless/speechless_1.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/speechless/speechless_2.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/speechless/speechless_3.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/speechless/speechless_4.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/speechless/speechless_5.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/speechless/speechless_6.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/surprised/surprised_1.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/surprised/surprised_2.webp · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/surprised/surprised_3.gif · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/surprised/surprised_4.jpg · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/emoji/surprised/surprised_5.gif · CustomEmojiRepository.kt:299,309,324 枚举\nK assets apps/android/src/main/assets/js/katex.LICENSE.txt · 许可原文\nK assets apps/android/src/main/assets/js/terser.LICENSE · 许可原文\nK assets apps/android/src/main/assets/licenses/commonmark.LICENSE.txt · 许可原文\nK assets apps/android/src/main/assets/licenses/libreofficekit.MPL-2.0.txt · 许可原文\nK assets apps/android/src/main/assets/templates/android/app/.gitignore · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/android/app/src/main/res/xml/backup_rules.xml · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/android/app/src/main/res/xml/data_extraction_rules.xml · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/android/.gitignore · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/.gitignore · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner.xcodeproj/project.pbxproj · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner.xcworkspace/contents.xcworkspacedata · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/lib/main.dart · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/linux/.gitignore · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/macos/.gitignore · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/macos/Runner.xcodeproj/project.pbxproj · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/macos/Runner.xcworkspace/contents.xcworkspacedata · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/macos/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json · WorkspaceUtils.kt:758 模板目录"
+    },
+    {
+      "heading": "清理分级明细 8",
+      "text": "K assets apps/android/src/main/assets/templates/flutter/test/widget_test.dart · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/flutter/windows/.gitignore · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/java/src/main/java/com/kiyori/app/Calculator.java · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/java/src/main/java/com/kiyori/app/Main.java · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/java/src/main/resources/application.properties · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/java/src/test/java/com/kiyori/app/CalculatorTest.java · WorkspaceUtils.kt:758 模板目录\nK assets apps/android/src/main/assets/templates/shared/android-tools/aapt2-arm64-v8a · WorkspaceUtils.kt:758 模板目录\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon01.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon02.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon03.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon04.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon05.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon06.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon07.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon08.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon09.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/mmd/toon10.bmp · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/grid.frag · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/grid.vert · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/mmd.frag · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/mmd.vert · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/mmd_edge.frag · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/mmd_edge.vert · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/mmd_ground_shadow.frag · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/mmd_ground_shadow.vert · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/shadow_shader.frag · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/Saba/Viewer/resource/shader/shadow_shader.vert · Saba 原版 native 资源\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon01.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon02.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon03.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon04.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon05.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon06.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon07.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon08.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon09.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/mmd/src/main/assets/mmd_common_toon/toon10.bmp · AndroidAssetSupport.cpp:127 动态拼名\nK assets libraries/webtoapp/src/main/assets/licenses/musl.COPYRIGHT.txt · 许可原文\nK 脚本 ci/script/check_ubuntu_rootfs_asset.py · 独立终端制品校验入口\nK 脚本 ci/test/music_source_bridge.test.cjs · 测试发现或单独执行\nK 脚本 ci/test/test_accessibility_apk_audit.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_android_coexistence.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_android_dependencies.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_android_history.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_android_r8.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_android_toolchains.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_anima_sdk_cache.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_anima_toolchain.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_architecture_layout.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_browser_page_diagnostics.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_browser_runtime_ownership.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_builtin_accessibility.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_cmake_git_source.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_compose_dsl_shapes.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_conversation_audit_deletion.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_conversation_audit_queries.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_cross_environment_copy_binary_safety.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_data_capability_ownership.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_design_inventory_paths.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_design_theme_contracts.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_documentation.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_ffmpeg_runtime.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_formal_readiness.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_github_forge_publish_asset_preservation.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_gradle_jdk_selection.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_image_link_xml.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_localizations.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_markdown_links.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_message_processing_dex.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_nightmare_adaptation.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_normalize_lint_baseline.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_office_native_bridge.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_office_native_build.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_office_native_package.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_office_resources.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_office_samples.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_player_assets.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_pr_check.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_qnn_sdk_converter.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_quickjs_header.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_realsr_runtime.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_repo_hygiene.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_repository_inventory.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_shell_presentation_contracts.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_shower_build_server.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_status_bar_appearance.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_toolpkg_debug_paths.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_toolpkg_sync.py · pr-check.yml:82 自动发现\nK 脚本 ci/test/test_ubuntu_apk_packaging.py · pr-check.yml:82 自动发现\nK 脚本 tools/anima/test_adapter_reference.py · 测试发现或单独执行\nK 脚本 tools/anima/test_aggregate_quality.py · 测试发现或单独执行\nK 脚本 tools/anima/test_block_reference.py · 测试发现或单独执行\nK 脚本 tools/anima/test_calibrate_dit.py · 测试发现或单独执行\nK 脚本 tools/anima/test_compare_generation.py · 测试发现或单独执行"
+    },
+    {
+      "heading": "清理分级明细 9",
+      "text": "K 脚本 tools/anima/test_compilation_cache.py · 测试发现或单独执行\nK 脚本 tools/anima/test_dit_reference.py · 测试发现或单独执行\nK 脚本 tools/anima/test_export_calibrated_dit.py · 测试发现或单独执行\nK 脚本 tools/anima/test_export_graph_fixtures.py · 测试发现或单独执行\nK 脚本 tools/anima/test_harem_text_reference.py · 测试发现或单独执行\nK 脚本 tools/anima/test_hybrid_block.py · 测试发现或单独执行\nK 脚本 tools/anima/test_model_recipe.py · 测试发现或单独执行\nK 脚本 tools/anima/test_onnx_vae_output.py · 测试发现或单独执行\nK 脚本 tools/anima/test_output_layout_repair.py · 测试发现或单独执行\nK 脚本 tools/anima/test_package_contract.py · 测试发现或单独执行\nK 脚本 tools/anima/test_quantization_ablation.py · 测试发现或单独执行\nK 脚本 tools/anima/test_quantized_sampling.py · 测试发现或单独执行\nK 脚本 tools/anima/test_sampling_reference.py · 测试发现或单独执行\nK 脚本 tools/anima/test_split_attention.py · 测试发现或单独执行\nK 脚本 tools/anima/test_turbo_source.py · 测试发现或单独执行\nK 脚本 tools/anima/test_verify_calibrated_dit.py · 测试发现或单独执行\nK 脚本 tools/compose_dsl/java-suspend-lifecycle.test.mjs · 测试发现或单独执行\nK 脚本 tools/compose_dsl/toolpkg_api_runtime.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/bilibili_target.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/browser_development.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/builtin_reliability.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/code_runner_runners.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/http_bridge.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/linux_ssh.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/office_console.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/office_suite.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/qweather.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/railway.test.mjs · 测试发现或单独执行\nK 脚本 tools/example_packages/test_audit_packages.py · 测试发现或单独执行\nK 脚本 tools/example_packages/windows_agent_launcher.test.ps1 · 测试发现或单独执行\nK 脚本 tools/local_image_generation/native/test_build_native.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/native/test_flexible_runtime_build.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_constant_free_model.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_device_attention_probe.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_export_global_block.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_flexible_canvas.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_flexible_package_contract.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_fp16_math.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_grouped_query_reindex.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_half_bmm_reference.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_hexagon_inputs.py · 测试发现或单独执行\nK 脚本 tools/local_image_generation/qnn/test_vae_local_boundary.py · 测试发现或单独执行\nK 脚本 tools/mihomo_runtime/test_tun_handoff.py · 测试发现或单独执行\nK 脚本 tools/nightmare_mobile/test_audit_apk.py · 测试发现或单独执行\nK 脚本 tools/nightmare_mobile/test_native_build.py · 测试发现或单独执行\nK 脚本 tools/nightmare_mobile/test_package_anima.py · 测试发现或单独执行\nK 空叶目录 apps/android/src/compatibility/aidl/android/view/accessibility · 稳定来源集\nK 空叶目录 apps/android/src/compatibility/aidl/com/ai/assistance/operit/provider · 稳定来源集\nK 空叶目录 apps/android/src/compatibility/java/com/ai/assistance/operit/core/subpack · 稳定来源集\nK 空叶目录 apps/android/src/compatibility/java/com/ai/assistance/operit/util/ripgrep · 稳定来源集\nK 占位或备份 apps/android/objectbox-models/default.json.bak · UID 备份\nK 占位或备份 apps/android/src/main/assets/templates/flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/web/icons/Icon-maskable-192.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/web/icons/Icon-maskable-512.png · 上游、模板或模块构建输入\nK 占位或备份 apps/android/src/main/assets/templates/flutter/windows/runner/resources/app_icon.ico · 上游、模板或模块构建输入\nK 占位或备份 extensions/windows_control/resources/pc_agent/kiyori-pc-agent/data/.gitkeep · 发布包数据或日志目录\nK 占位或备份 extensions/windows_control/resources/pc_agent/kiyori-pc-agent/logs/.gitkeep · 发布包数据或日志目录\nK 占位或备份 libraries/llama/consumer-rules.pro · 上游、模板或模块构建输入\nK 占位或备份 libraries/mmd/consumer-rules.pro · 上游、模板或模块构建输入\nK 占位或备份 libraries/reader/app/src/main/java/io/legado/app/ui/config/labConfig/LabConfig.kt · 上游、模板或模块构建输入\nK 占位或备份 libraries/reader/modules/book/consumer-rules.pro · 上游、模板或模块构建输入\nK 占位或备份 libraries/webtoapp/upstream/app/src/main/assets/sample_projects/python-django-ar/mysite/__init__.py · 上游、模板或模块构建输入\nK 占位或备份 libraries/webtoapp/upstream/app/src/main/assets/sample_projects/python-django-en/mysite/__init__.py · 上游、模板或模块构建输入\nK 占位或备份 libraries/webtoapp/upstream/app/src/main/assets/sample_projects/python-django/mysite/__init__.py · 上游、模板或模块构建输入\nK 同字节配置1 apps/android/objectbox-models/default.json · 模型与历史夹具\nK 同字节配置1 apps/android/src/test/resources/objectbox/model-before-build-layout-move.json · 模型与历史夹具\nK 同字节配置2 extensions/apktool/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/context_limiter_c/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/custom_ai_provider/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/debug_msg_dump/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/deepsearching/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/desktop_widget_demo/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/dino_runner/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/github/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/linux_ssh/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/message_insert/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/qqbot/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/remote_kiyori/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/sidebar_account_book/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/sidebar_bing_action/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/sidebar_model_sites/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/sidebar_opencode/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/sidebar_sillytavern/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/subagent/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/template_try/tsconfig.json · 各包独立编译入口\nK 同字节配置2 extensions/windows_control/tsconfig.json · 各包独立编译入口\nK 同字节配置3 extensions/deepseek_web_search/tsconfig.json · 独立搜索包编译入口\nK 同字节配置3 extensions/openai_web_search/tsconfig.json · 独立搜索包编译入口"
+    }
+  ],
+  "findings": [
+    {
+      "id": "LOG-01",
+      "title": "控制台回调将整条消息、来源与提示框默认值交给日志器",
+      "module": "令牌页与 WebView 日志",
+      "kind": "risk",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "conditional",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "medium",
+      "regressionRisk": "high",
+      "scenario": "在令牌配置页加载能产生控制台消息或提示框的网页。",
+      "actual": "TokenConfigWebViewScreen:139 创建 WebViewConfig。其 148–152 传递消息与来源，183、194、206 还记录弹窗文本及默认值。AppLogger.d 转交 KiyoriLogger.d，后者在 160 行执行统一脱敏。",
+      "expected": "使用无效哨兵覆盖 console、alert、confirm、prompt 与 URL，内存、文件及导出均不含哨兵，交互回调仍正常。",
+      "impact": "未标注的自由文本可能不匹配脱敏规则。无法据此断定凭据已落盘。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "在令牌配置页加载能产生控制台消息或提示框的网页。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "TokenConfigWebViewScreen:139 创建 WebViewConfig。其 148–152 传递消息与来源，183、194、206 还记录弹窗文本及默认值。AppLogger.d 转交 KiyoriLogger.d，后者在 160 行执行统一脱敏。",
+          "reference": "apps/android/src/main/java/com/kiyori/feature/token/webview/WebViewConfig.kt:148",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "在回调处只保留事件类别、等级与行号，卸下消息、URL 和默认值。沿用现有日志所有者。",
+      "acceptance": [
+        "使用无效哨兵覆盖 console、alert、confirm、prompt 与 URL，内存、文件及导出均不含哨兵，交互回调仍正常。"
+      ],
+      "pending": [
+        "受控 WebView 与日志导出验证待执行。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/token/webview/WebViewConfig.kt",
+          "repository": "Kiyori",
+          "startLine": 148,
+          "endLine": 152,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "36b1dc5966fc0c82510262b6790e1a120b29d6c283f8edf4d246251d9f1fcb77",
+          "snippetSha256": "61fbc01cef8009d024b31e3bc13783e12975f8867c1d89e7f7977a601e1ab0f9",
+          "contextSha256": "7e3fa4b92ba03ce7120697de1f68f944ff0d659178e26d2261fa79c20573c2c4",
+          "leadSha256": "94a103b5fecd4791b47f3249a3935bf8a8cb7ce179835806b4d1be65531c9090"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/token/webview/WebViewConfig.kt",
+          "repository": "Kiyori",
+          "startLine": 183,
+          "endLine": 206,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "36b1dc5966fc0c82510262b6790e1a120b29d6c283f8edf4d246251d9f1fcb77",
+          "snippetSha256": "ba49aea669bb44ba3cca0bc33d15585a2c81cbb3b62e5fd4f3fb54858e96877d",
+          "contextSha256": "5a96997f16ca4be5e8c261fb83795a46095256abc29a71c39265829f35c48c8d",
+          "leadSha256": "016a0cadb97f8bda11f5244b2320b20b7e813da34d12e3ed8433a12845eccb7e"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/token/TokenConfigWebViewScreen.kt",
+          "repository": "Kiyori",
+          "startLine": 139,
+          "endLine": 139,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "633e2622e367486da5b04140fafb72611fc9629757a15b7e3cbd06d4d0bdc21e",
+          "snippetSha256": "16943a45f55a17e2ace714853632e356a12d82d1ff619fca81ebb52c0042a224",
+          "contextSha256": "4a1618cfd975cfe125947d43218b44620caa667ba91133cd4d79fa635fb6d75b",
+          "leadSha256": "16943a45f55a17e2ace714853632e356a12d82d1ff619fca81ebb52c0042a224"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/platform/logging/KiyoriLogger.kt",
+          "repository": "Kiyori",
+          "startLine": 159,
+          "endLine": 161,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c0254c97a339e192d6f377535ad68992613ce67e08ebfac43e9e7ed2e633cbe2",
+          "snippetSha256": "cafd4ef19e48d7ab9a7b4d17e46bb910a0fc3cbdff4f71ce49aaf2cda2b5088e",
+          "contextSha256": "85638ffcf148992d938f66f3eb6b386cc5de51232da87cdedb13eaf13e0c39c0",
+          "leadSha256": "551e8e66e93f5b80c39eed350926cde705b2f091ac843a0ae4e5196edd2fd4c1"
+        }
+      ]
+    },
+    {
+      "id": "LOG-02",
+      "title": "旧脚本保留固定令牌样式常量及响应头、正文预览输出",
+      "module": "令牌页脚本工厂",
+      "kind": "risk",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "conditional",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "medium",
+      "regressionRisk": "high",
+      "scenario": "复查旧脚本被重新接线时的输出与存储边界。",
+      "actual": "JsScripts.kt:75–87 有固定值及本地存储分支，100、104 输出响应头集合及正文前 100 字符，170、208 输出跟踪标识和删除响应。脚本方法只找到声明，未证实被活跃页面注入。",
+      "expected": "用合成回包检查脚本不包含固定凭据、不默认写入令牌，控制台不出现哨兵。",
+      "impact": "重新接线可能暴露响应内容，固定值来源和有效性未知。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "复查旧脚本被重新接线时的输出与存储边界。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "JsScripts.kt:75–87 有固定值及本地存储分支，100、104 输出响应头集合及正文前 100 字符，170、208 输出跟踪标识和删除响应。脚本方法只找到声明，未证实被活跃页面注入。",
+          "reference": "apps/android/src/main/java/com/kiyori/feature/token/webview/JsScripts.kt:75",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "停止输出完整头、正文和标识。由凭据所有者离线核对来源，确认有效则依授权处置。移除固定值分支前复核兼容和生成调用，缺少授权要显式失败。",
+      "acceptance": [
+        "用合成回包检查脚本不包含固定凭据、不默认写入令牌，控制台不出现哨兵。"
+      ],
+      "pending": [
+        "尚缺注入调用证据，禁止使用实际值试连。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/token/webview/JsScripts.kt",
+          "repository": "Kiyori",
+          "startLine": 75,
+          "endLine": 104,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "7cbd3d8634d2a0361acd80693925f0647a4d84d4aa1915c543815df18986d2de",
+          "snippetSha256": "4ddd32cd2af677c392c47005348d00b37ad9914f9b90dda399b85b291e59415a",
+          "contextSha256": "bfd0cd0ba545e0c778d5267f9fbc04c9d868ad8b60b46935ec86d14cbea980a4",
+          "leadSha256": "8c81d61c7ed9865388cbae6d95552897911867d5f210f0070eefbc5e9d71ce92"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/token/webview/JsScripts.kt",
+          "repository": "Kiyori",
+          "startLine": 167,
+          "endLine": 208,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "7cbd3d8634d2a0361acd80693925f0647a4d84d4aa1915c543815df18986d2de",
+          "snippetSha256": "4bf70c4a91d601a4b85163d18e6528a500330a27d04ece7e14f44503ef46d8df",
+          "contextSha256": "b17684e0696878af2edeefc4bf26b6e66aaa61e1ccda10bb4e74aa3affef5f00",
+          "leadSha256": "49d47a2b4bf17dec52d01241ee928b8b084f5e461f369a776b395041dbf47332"
+        },
+        {
+          "path": "config/architecture/inherited-runtime-sources.txt",
+          "repository": "Kiyori",
+          "startLine": 753,
+          "endLine": 753,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "66c99fd689cb015da4541e775c358a57bcd8c3dd00c49fd40eed201a431ce3cf",
+          "snippetSha256": "83ffa2907e5b20793e0b9a26b09e9e203f55040e89422a0eb270a93c8ad77674",
+          "contextSha256": "47c6ab73ec340999b2e5f7c697bd084ad76796166c95a162064f771bf9cb7c1b",
+          "leadSha256": "83ffa2907e5b20793e0b9a26b09e9e203f55040e89422a0eb270a93c8ad77674"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-01",
+      "title": "天气、设置和聊天的同域边被宽泛禁止根拦截",
+      "module": "Android 包所有权",
+      "kind": "risk",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "medium",
+      "regressionRisk": "high",
+      "scenario": "按源 owner 与目标前缀分组 ARCH001 至 ARCH005。",
+      "actual": "天气 206 条中 191 条来自工具箱，设置组件 95 条中 84 条来自设置，聊天组件 81 条中 75 条来自聊天。检查器在 2209 行附近先匹配 forbidden，再考虑 allowed。WeatherRepository:5–9 导入本域 provider 和 domain。",
+      "expected": "每条保留的内部依赖有可核实方向。反向依赖、全限定名绕行与未登记文件仍使测试失败。",
+      "impact": "内部合法性待审的导入与运行时反向依赖同时报错，直接扩大允许根无法区分。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "按源 owner 与目标前缀分组 ARCH001 至 ARCH005。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "天气 206 条中 191 条来自工具箱，设置组件 95 条中 84 条来自设置，聊天组件 81 条中 75 条来自聊天。检查器在 2209 行附近先匹配 forbidden，再考虑 allowed。WeatherRepository:5–9 导入本域 provider 和 domain。",
+          "reference": "ci/script/check_architecture_boundaries.py:2206",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "先以负例固定跨层禁线，细分同包职责和依赖方向，再处理跨域入口。保持现有包名，不全局翻转优先级。",
+      "acceptance": [
+        "每条保留的内部依赖有可核实方向。反向依赖、全限定名绕行与未登记文件仍使测试失败。"
+      ],
+      "locations": [
+        {
+          "path": "ci/script/check_architecture_boundaries.py",
+          "repository": "Kiyori",
+          "startLine": 2206,
+          "endLine": 2249,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "60ca747381e9e38669aa913f0f915255e9495843c320dcbe62abac1571c50808",
+          "snippetSha256": "d69ae33c2099c2288bf3f22cee63846c9c899340015a7c9aacba80a6c77cf08f",
+          "contextSha256": "25faecf3fb12182839837fc0ab8176018cff7c55a21a1b330f9ccf60704a9476",
+          "leadSha256": "aaabe5aa942152cfa8cd517423f84d9a6d322566c3e6bb4154df9884de86b0cf"
+        },
+        {
+          "path": "config/architecture/package-ownership.toml",
+          "repository": "Kiyori",
+          "startLine": 2281,
+          "endLine": 2300,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c1cd219c7c6666550c5d88f94727f46519b0a17228ac6036cac761ea496c0f96",
+          "snippetSha256": "5f0a3c9d39c8f937154ba214a22e0fba7b7cb82fc0727c07fdf43627411aa625",
+          "contextSha256": "965fede35fe9a0585b08ba3bed7aea72c69843174c13aea40ac4e010490aea56",
+          "leadSha256": "822b4107591ec91f3b36c0d32bc965ca3f10741d09b2e9e86204c349f83dab3c"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/toolbox/weather/data/WeatherRepository.kt",
+          "repository": "Kiyori",
+          "startLine": 1,
+          "endLine": 10,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "ed78fa10a09c61a0c6111933d8bd9050c70fa005fa22fb783bb42802a7b664b3",
+          "snippetSha256": "70afaf72a736396550452b167527dc5c9a62c2ed7f39d347e6bcaae661f0eff1",
+          "contextSha256": "840e76eaddad1ee0acc76830e77863684b21ed0fda4be5618d43615843dbf2fc",
+          "leadSha256": "8ec127b9b1b492b4d763c9bdbb6555fb4b3a965ad74ff5802eb7cd25dfdbbfed"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-02",
+      "title": "标准天气工具直接引用 feature 天气实现 15 次",
+      "module": "天气能力与工具执行器",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "跟踪 AI 工具查询与城市管理。",
+      "actual": "StandardWeatherTools.kt 的 15 条直接依赖指向 feature.toolbox.weather。buildStatus 接收 WeatherRepository。",
+      "expected": "15 条归零，人工入口与 AI 工具共享同一仓储、缓存与权限。",
+      "impact": "工具执行层依赖具体实现，后续 UI 拆分容易重复维护缓存、城市或凭据。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "跟踪 AI 工具查询与城市管理。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "StandardWeatherTools.kt 的 15 条直接依赖指向 feature.toolbox.weather。buildStatus 接收 WeatherRepository。",
+          "reference": "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardWeatherTools.kt:40",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "在 capability 定义查询与管理接口，由 integration 装配并委托原 WeatherRepository。按原语义返回失败和授权结果。",
+      "acceptance": [
+        "15 条归零，人工入口与 AI 工具共享同一仓储、缓存与权限。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardWeatherTools.kt",
+          "repository": "Kiyori",
+          "startLine": 40,
+          "endLine": 82,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c1b19e084e455154c5436ae73d4deab8453fb8ce4757ebc0fde861c0fcf17e37",
+          "snippetSha256": "bb6ff7480e0ebfb681f179c6842134912b55c6c3bf05f62833cbf58d4ba4f3dd",
+          "contextSha256": "5913f4ec2ac12d32c84b4aaf4805e8d0cf280c843bdcfc00236a9babb736e629",
+          "leadSha256": "25ec9235cfd87bbb0d59ad7b105f3fd4792ec39671bb343ac1b84236dd38f00c"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardWeatherTools.kt",
+          "repository": "Kiyori",
+          "startLine": 235,
+          "endLine": 256,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c1b19e084e455154c5436ae73d4deab8453fb8ce4757ebc0fde861c0fcf17e37",
+          "snippetSha256": "53864a8e70b219dcbaf1fa8964886cb34e05a8221785de5c1df7e466737a2153",
+          "contextSha256": "9106f753490381f7055070fd6be6cc22266e2aee487843d287db8cb5bba95507",
+          "leadSha256": "1775f441d959c7a0f087dd182914c945f279085a2cf1e8083a8c0a4331f40b3e"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-03",
+      "title": "44 条继承边全部由预期 1 次变成 0 次",
+      "module": "依赖继承台账",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "比较继承账本和本轮命中计数。",
+      "actual": "ARCH013 的 44 项均为 expected 1, found 0。脚本仅在禁用或超出允许根时消耗继承边。",
+      "expected": "每条注销有替代或删除证据，ARCH013 为零且无新增豁免。",
+      "impact": "旧路径、移动符号或规则变化可共同造成失配，不能据此判断源代码已删除。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "比较继承账本和本轮命中计数。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "ARCH013 的 44 项均为 expected 1, found 0。脚本仅在禁用或超出允许根时消耗继承边。",
+          "reference": "ci/script/check_architecture_boundaries.py:2215",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "逐行核对文件、import、全限定引用及改名前后所有者。仅注销已失效记录，不补录新增越界。",
+      "acceptance": [
+        "每条注销有替代或删除证据，ARCH013 为零且无新增豁免。"
+      ],
+      "locations": [
+        {
+          "path": "ci/script/check_architecture_boundaries.py",
+          "repository": "Kiyori",
+          "startLine": 2215,
+          "endLine": 2249,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "60ca747381e9e38669aa913f0f915255e9495843c320dcbe62abac1571c50808",
+          "snippetSha256": "547ae98c9b9f437f3d47a4b7f8c65c505559724043bc66ed83e88825d303511c",
+          "contextSha256": "02bcc99e3ea19c177865860840776735cfe86d6e334fb35dd3a75240ca9fe6d9",
+          "leadSha256": "5d9d330bd9e396cd898c3517798e1e3e7b4be1d8a798159dcf0b0eb1017f2bfb"
+        },
+        {
+          "path": "config/architecture/inherited-dependency-edges.json",
+          "repository": "Kiyori",
+          "startLine": 1,
+          "endLine": 1,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "86a62bef0f0d2c753e397ed97f75e4bb3e6cb500afa2f73be7b74196705407a1",
+          "snippetSha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+          "contextSha256": "33d2b66ca856fa7c379522ee050ee1949f58b9efc8f156b3f01cf80b9662fc72",
+          "leadSha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-04",
+      "title": "Room 实现为 37，机器快照为 34，执行契约仍写当前 33",
+      "module": "Room、备份和文档",
+      "kind": "risk",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "medium",
+      "regressionRisk": "high",
+      "scenario": "对照数据库迁移注册、恢复契约与架构基线。",
+      "actual": "AppDatabase.kt:1402 定义 37，1438–1440 注册 34→35→36→37。stable-identifiers.txt:8 预期 34，ai_execution.md:630 写当前 33，unified_accounts_and_engines.md:41 已记 37。",
+      "expected": "当前描述指向同一版本。旧库样本经迁移、备份还原、失败回滚后数据一致，未验证现场单独列出。",
+      "impact": "恢复和备份审阅容易误选迁移上限，旧快照掩盖需要单独判断的文件变化。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "对照数据库迁移注册、恢复契约与架构基线。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "AppDatabase.kt:1402 定义 37，1438–1440 注册 34→35→36→37。stable-identifiers.txt:8 预期 34，ai_execution.md:630 写当前 33，unified_accounts_and_engines.md:41 已记 37。",
+          "reference": "apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1402",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "纠正现行文档，保留历史版本叙述。核验跨版本升级和备份恢复后再审阅字面量与哈希差异，禁止倒改 schema 或批量重录。",
+      "acceptance": [
+        "当前描述指向同一版本。旧库样本经迁移、备份还原、失败回滚后数据一致，未验证现场单独列出。"
+      ],
+      "pending": [
+        "覆盖升级、真机恢复与失败注入仍为 verification_pending。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt",
+          "repository": "Kiyori",
+          "startLine": 1402,
+          "endLine": 1440,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "8a46994c912a37c3ab689fd64aa1398d290527b327c8d0306ed7bcd55d10f08d",
+          "snippetSha256": "b020ad4caba44ece011f22cb412f82918041390714eae62f8842f95960bd022f",
+          "contextSha256": "bdcee0b808456c72a55fc914c7ead88cfea1e24ba25528ea562b23d5edc0a98b",
+          "leadSha256": "1cceca002d8e9b934dab6aa5d8aef62e3017409dc89a98bab5a7155ae7490a86"
+        },
+        {
+          "path": "config/architecture/stable-identifiers.txt",
+          "repository": "Kiyori",
+          "startLine": 8,
+          "endLine": 8,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c4224e1434b6c6f5224aee99984ff0934030d9d88606713a29edbcdf09139e6a",
+          "snippetSha256": "d5d131ea3b60638a13d8bffcd6300499890e8235a624c220cb1963ec550aa766",
+          "contextSha256": "89ec819d160094aa608dd58e9a91e69ff7043c7e0a4327bcaef53e7e7b6e62b9",
+          "leadSha256": "d5d131ea3b60638a13d8bffcd6300499890e8235a624c220cb1963ec550aa766"
+        },
+        {
+          "path": "docs/doc-src/contracts/ai_execution.md",
+          "repository": "Kiyori",
+          "startLine": 630,
+          "endLine": 630,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "306e33575ec4830a9c84323216f8ef54dacf0a3b80f1fa32823494c6d4bb50cf",
+          "snippetSha256": "2dfced4c49fadece9fd7401d65937ad0e8d3760834eea09f6075029cd10fcffe",
+          "contextSha256": "353b9746a7a45552f31c4c6461a2dbe6c017260a32850db1c0bbdf68f92bd4b7",
+          "leadSha256": "2dfced4c49fadece9fd7401d65937ad0e8d3760834eea09f6075029cd10fcffe"
+        },
+        {
+          "path": "docs/doc-src/contracts/unified_accounts_and_engines.md",
+          "repository": "Kiyori",
+          "startLine": 41,
+          "endLine": 44,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "732e3c8c71501c16cf82b2610f6abf19d5cbb4df86a8ce522911a85b882f0140",
+          "snippetSha256": "314822b779798a625a628cf391bb95d5fe703625721128123d37c347c992b50f",
+          "contextSha256": "023589c81a734a242b60c2347c5813310b337bcd21d67cd8f1ac07515cf9b866",
+          "leadSha256": "be17b31ca6da6ef44129acbffa10ee59bea965d8113c2a2f0c70cc104b3e5968"
+        }
+      ]
+    },
+    {
+      "id": "ARCH-05",
+      "title": "ARCH050 报缺少 content，但实现已通过具名参数传递",
+      "module": "浏览器主题与结构检查",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "复核 4 条浏览器主题诊断。",
+      "actual": "KiyoriBrowserTheme.kt:13–18 调用 MaterialTheme 并传入 content = content、宿主字体及解析后的颜色和形状。检查仍要求独立中性调色板。",
+      "expected": "正常委托通过，丢弃 content 或绕开主题失败，深浅色与多窗口另行验收。",
+      "impact": "按旧文本恢复实现可能与统一主题设计冲突。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "复核 4 条浏览器主题诊断。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "KiyoriBrowserTheme.kt:13–18 调用 MaterialTheme 并传入 content = content、宿主字体及解析后的颜色和形状。检查仍要求独立中性调色板。",
+          "reference": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriBrowserTheme.kt:7",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "核准现行主题决策，补齐具名参数和错误内容的正反例，按语义修订过时断言。",
+      "acceptance": [
+        "正常委托通过，丢弃 content 或绕开主题失败，深浅色与多窗口另行验收。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriBrowserTheme.kt",
+          "repository": "Kiyori",
+          "startLine": 7,
+          "endLine": 18,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "dbb28f949ab1d4eab00ee4ad16c8cb5d6a921cf402798c84cfb2345b564767cc",
+          "snippetSha256": "98303f4553a9f62f4b073dfc6e40a23eb7e71a2c55e7b7da75411972b3a7f11a",
+          "contextSha256": "4a4140eecf3455edb00199ebaf9a1fe08bd3c242ade0b4b88e0c0fcc6fc34f9f",
+          "leadSha256": "32661b6bc25925b1637502de61977ff9d0043eec1f585afb9293d13ff8ce3b99"
+        },
+        {
+          "path": "ci/script/check_architecture_boundaries.py",
+          "repository": "Kiyori",
+          "startLine": 1443,
+          "endLine": 1463,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "60ca747381e9e38669aa913f0f915255e9495843c320dcbe62abac1571c50808",
+          "snippetSha256": "83761868056ed012aa12f1d3f7954411bbfd4dd718570162e60534fb7ac5517a",
+          "contextSha256": "80546b0e7e0d1b0a6d381e2f63cfb80c2bb446053ddb008b6e38009eeb1f51e9",
+          "leadSha256": "ca34ab2fcfba82c8068c181391c28969bc61a675fe09ad99d2b028ed6f4ad6ea"
+        }
+      ]
+    },
+    {
+      "id": "CLEAN-01",
+      "title": "三个顶层私有 Compose 函数无引用",
+      "module": "设置、聊天与权限 UI",
+      "kind": "improvement",
+      "priority": "P3",
+      "severity": "minor",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "按名称在声明文件与全仓复查，再排除系统注册及反射。",
+      "actual": "KiyoriNavigationSettingsPage、MessageActionMenuDivider、getPermissionLevelDescription 全仓各仅一处声明，均为 private。相邻页面、菜单和权限视觉说明另有实现。",
+      "expected": "三个标识无残留，调用侧 API 不变，设置导航、聊天菜单与权限说明通过回归。",
+      "impact": "维护者可能继续修改无法进入的呈现逻辑。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "按名称在声明文件与全仓复查，再排除系统注册及反射。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "KiyoriNavigationSettingsPage、MessageActionMenuDivider、getPermissionLevelDescription 全仓各仅一处声明，均为 private。相邻页面、菜单和权限视觉说明另有实现。",
+          "reference": "apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriApplicationSettingsPages.kt:404",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "只删除对应注解和函数体，重算引用后移除其独占 import。保留同文件其他成员、历史路由和字符串资源。",
+      "acceptance": [
+        "三个标识无残留，调用侧 API 不变，设置导航、聊天菜单与权限说明通过回归。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriApplicationSettingsPages.kt",
+          "repository": "Kiyori",
+          "startLine": 404,
+          "endLine": 441,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "e82be73d052f5a06ec61cadeaab16a64e5971d2e76cb9f6328843ea14de1d6ba",
+          "snippetSha256": "da0c0f4b2bf20c7677d4231c950338548152ce9365740e973de7aa269ff8aec7",
+          "contextSha256": "2b7062459847a5ac01c0b830f285b18505bfaa04c7bd5d68a21157f546b1ff4a",
+          "leadSha256": "bd08f0b46b9dc309c1a3bd54d47724030b941e9f9ac5d14b6724e6910a3a392a"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/chat/components/ChatArea.kt",
+          "repository": "Kiyori",
+          "startLine": 1917,
+          "endLine": 1923,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d4311d54e8658bcc4a33fb5152a81d968be64cde7faf1d07cdcda3e07882470b",
+          "snippetSha256": "d4c403e8b572c2758608b38eb3ff6d9031d42d1e35b9ffd7bb6565f6502e5aea",
+          "contextSha256": "8a4c9557b6a6b85a8031bc97fff271ae8d6ea78f445a26b802e1e749b0cc78dc",
+          "leadSha256": "bd08f0b46b9dc309c1a3bd54d47724030b941e9f9ac5d14b6724e6910a3a392a"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/demo/components/PermissionLevelCard.kt",
+          "repository": "Kiyori",
+          "startLine": 1254,
+          "endLine": 1267,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4a1cdf44838da906e593374729d1f9a14ae1acb4b742d758b8f18bf8cf916f08",
+          "snippetSha256": "0793f66dce1f6bfaa087e13b8ebf25edb1edbf525c7331bee60c365223cc3e71",
+          "contextSha256": "93a1b509c39963cf500be5b8bb1b62f828ae0985498b2a8157cb5ba05096de4f",
+          "leadSha256": "bd08f0b46b9dc309c1a3bd54d47724030b941e9f9ac5d14b6724e6910a3a392a"
+        }
+      ]
+    },
+    {
+      "id": "CLEAN-02",
+      "title": "按文件名计数会误报枚举资源与构建期注入",
+      "module": "资源和源码适配器",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "交叉搜索资产文件名和生成器中的符号。",
+      "actual": "53 个表情文件无逐名引用。CustomEmojiRepository 两次枚举后打开。MMD 通过 basename 拼接路径。Nightmare 适配脚本注入 GenerationLogScreen，WebToApp 通过别名注入兼容 Activity。",
+      "expected": "动态资源、两个适配符号、上游锁与模板保留，变体审计能找到调用和输入。",
+      "impact": "机械删除会破坏默认表情、渲染或生成代码编译。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "交叉搜索资产文件名和生成器中的符号。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "53 个表情文件无逐名引用。CustomEmojiRepository 两次枚举后打开。MMD 通过 basename 拼接路径。Nightmare 适配脚本注入 GenerationLogScreen，WebToApp 通过别名注入兼容 Activity。",
+          "reference": "apps/android/src/main/java/com/kiyori/data/repository/CustomEmojiRepository.kt:296",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "为每类资产登记加载器。构建期注入与源码镜像按 KEEP_COMPAT 处理。",
+      "acceptance": [
+        "动态资源、两个适配符号、上游锁与模板保留，变体审计能找到调用和输入。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/data/repository/CustomEmojiRepository.kt",
+          "repository": "Kiyori",
+          "startLine": 296,
+          "endLine": 324,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4eb8192d220ad4f6b01c69e212fa0c41a6e0d155b100e126073b3450ead4572a",
+          "snippetSha256": "cf5c18ddf7959b3e62e8402e3e20446c9d09da07fbecce66a8f8a37b69ce6b2c",
+          "contextSha256": "49cdc528128e8dd493c8e87d28406ac4ccf6de779637f6fcb795565ca315c76c",
+          "leadSha256": "1f93d7b2cbd2a820cfb2fc82476e7896e9c000083d98a420c36895d8268cf9bc"
+        },
+        {
+          "path": "libraries/mmd/src/main/cpp/android/AndroidAssetSupport.cpp",
+          "repository": "Kiyori",
+          "startLine": 127,
+          "endLine": 127,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "0d5f9d0e6bf7a3eb71413cdff1ca65e1f8d8d95b6bdf36088723f2a1f90e97dc",
+          "snippetSha256": "955cb2db9bebe1fb65c4038db51aa869f4cf1d9ec128896852b5ca0b420c5d3a",
+          "contextSha256": "cd6334b2c12e861fe709ae35f450fc8c173fd3d4ade1934fe02d64213b37f60f",
+          "leadSha256": "955cb2db9bebe1fb65c4038db51aa869f4cf1d9ec128896852b5ca0b420c5d3a"
+        },
+        {
+          "path": "tools/nightmare_mobile/ui_adaptation.py",
+          "repository": "Kiyori",
+          "startLine": 659,
+          "endLine": 659,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "e986431c1830a7c49c39833fa94041c01ff8b0896f96b3075ac9f6df57b78d0f",
+          "snippetSha256": "1b5abbd910383eef3901acffa77c2af06450ecc77b942d74027c7a1eb5cf30d1",
+          "contextSha256": "3355fdb3a91eef743489f28678a40abae3f059a7b4e81ad32cc5e7fd0d539905",
+          "leadSha256": "1b5abbd910383eef3901acffa77c2af06450ecc77b942d74027c7a1eb5cf30d1"
+        },
+        {
+          "path": "tools/webtoapp/integration.py",
+          "repository": "Kiyori",
+          "startLine": 132,
+          "endLine": 132,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d2b5276dc42575291783bd3dc5803e6fc358a3b0049f70b09e4c090feedcb18a",
+          "snippetSha256": "42cb109af9ebb538a7ef070e3b3db77879d1be068a87ab898567a03a57cd481f",
+          "contextSha256": "0a8a67ce479a466fa6fecee4615820a63ebaf6a02abd5646029225289f14e60d",
+          "leadSha256": "42cb109af9ebb538a7ef070e3b3db77879d1be068a87ab898567a03a57cd481f"
+        }
+      ]
+    },
+    {
+      "id": "LAYOUT-01",
+      "title": "模块清单和 reader 映射落后于 settings",
+      "module": "构建与仓库布局",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "逐个解析根 include 和 projectDir。",
+      "actual": "根声明 18 个 ID。REPOSITORY_LAYOUT 列出 13 个，缺 webtoapp、webtoapp:shell、agent-runtime-contract、codex-runtime、antigravity-runtime。reader 实际映射到 app 及 modules 子目录。CONTEXT 和 ci/README 亦保留旧数量。",
+      "expected": "18 个 ID 与路径双向核对，子模块 gitlink 无变化。",
+      "impact": "可能漏审伴生应用或混淆逻辑模块与物理目录。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "逐个解析根 include 和 projectDir。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "根声明 18 个 ID。REPOSITORY_LAYOUT 列出 13 个，缺 webtoapp、webtoapp:shell、agent-runtime-contract、codex-runtime、antigravity-runtime。reader 实际映射到 app 及 modules 子目录。CONTEXT 和 ci/README 亦保留旧数量。",
+          "reference": "settings.gradle.kts:26",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "用 settings 为唯一来源，布局列精确映射，其他文档链接布局或质量矩阵。区分 Gradle ID 和进程名。",
+      "acceptance": [
+        "18 个 ID 与路径双向核对，子模块 gitlink 无变化。"
+      ],
+      "locations": [
+        {
+          "path": "settings.gradle.kts",
+          "repository": "Kiyori",
+          "startLine": 26,
+          "endLine": 60,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "797a2c5508cca47913f75e277835156de07170cd03f6071b969b9815bb5b4b74",
+          "snippetSha256": "f75f3588c547634a50d9d479302978ff27f03447d2cc5c91ea03a113daa72ccb",
+          "contextSha256": "d2c87f04069289d02748febc4aec1e78350e089328b1dc8c7446c1aaa185c3d2",
+          "leadSha256": "ed1dc21005e184b5417cab476d15a8128b31b422989f4975f2a3569c1ec16124"
+        },
+        {
+          "path": "docs/doc-src/dev-core/REPOSITORY_LAYOUT.md",
+          "repository": "Kiyori",
+          "startLine": 47,
+          "endLine": 72,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "9ea0b385beefbae390363d28fe0908a714b2718510b014add52c5e726c3d4aba",
+          "snippetSha256": "6a3aa04cc0746405de66f80a4b5f768e968a0c310f0bb271633f91acdeb908ed",
+          "contextSha256": "a7b7b58cd45e685c9ad5da093c9788a513e8a2ee9086a2d13037052a12724e43",
+          "leadSha256": "f8fc37652158a9a80e54546663645a1b2b13b867e3806f4578f9feadb665c316"
+        },
+        {
+          "path": "CONTEXT.md",
+          "repository": "Kiyori",
+          "startLine": 156,
+          "endLine": 156,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "87ecac086b1d5465a93cc6e46d0f6db5c1f174dd18f7eac972219d776aa2fc86",
+          "snippetSha256": "e10b7b8329e438b50e20813bcb7ae52af8d68b8ad89c10b690bad625b65b1639",
+          "contextSha256": "201a045f9f054f7232fa6c9f60afbf5d1f589d1037b2f959e87a35ee5aaa228a",
+          "leadSha256": "e10b7b8329e438b50e20813bcb7ae52af8d68b8ad89c10b690bad625b65b1639"
+        },
+        {
+          "path": "ci/README.md",
+          "repository": "Kiyori",
+          "startLine": 30,
+          "endLine": 30,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "92770f798fb29c226be264b468df847ecc46b1a8d0a2a5a6f291af5de1bf5645",
+          "snippetSha256": "d8b48dfc0051b2f2d3db7d32a4064bd61afa068a8bcb159ae36275def1d0596a",
+          "contextSha256": "10c88c31edb9f48e131929320f11c0ca7850d851ed7d2dc64f3b035b9c585542",
+          "leadSha256": "d8b48dfc0051b2f2d3db7d32a4064bd61afa068a8bcb159ae36275def1d0596a"
+        }
+      ]
+    },
+    {
+      "id": "DOC-01",
+      "title": "完整目录缺一条受控项目记忆链接",
+      "module": "文档生成器",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "运行 check_documentation.py 并在内存调用 catalog_content 比对。",
+      "actual": "816 文件报 1 项。docs/CATALOG.md 第 45 行后缺 2026-12-25-test-parallelism-and-dsh-controls-kit.md。docs/TODO/catalog.md 匹配 103 个专项。 缺项源为 .agents/project-memory/2026-12-25-test-parallelism-and-dsh-controls-kit.md。",
+      "expected": "两份目录均与内存生成相同，文档检查退出 0。",
+      "impact": "生成器校验失败，按目录浏览时漏项。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "运行 check_documentation.py 并在内存调用 catalog_content 比对。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "816 文件报 1 项。docs/CATALOG.md 第 45 行后缺 2026-12-25-test-parallelism-and-dsh-controls-kit.md。docs/TODO/catalog.md 匹配 103 个专项。 缺项源为 .agents/project-memory/2026-12-25-test-parallelism-and-dsh-controls-kit.md。",
+          "reference": "docs/CATALOG.md:44",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "在获准写主仓的后续批次同步派生目录，仅审阅应有的一行新增。",
+      "acceptance": [
+        "两份目录均与内存生成相同，文档检查退出 0。"
+      ],
+      "locations": [
+        {
+          "path": "docs/CATALOG.md",
+          "repository": "Kiyori",
+          "startLine": 44,
+          "endLine": 47,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "ee83b255a6ad825e65c1cc5cdc392db472bb9daa9d219c270c1873a64beca077",
+          "snippetSha256": "dd2ef1f36e1469f06108be246aba8fa6e458457bccf42c94adb4cb8e76ab49d6",
+          "contextSha256": "d5b8c6eaa25104875aa46d04471c07086aeaf362b09000a50efe448941e98172",
+          "leadSha256": "223fb9afec9a4f21df17cceee61dfa865c14afdd3638de4942fb286fac924ab7"
+        },
+        {
+          "path": "ci/script/check_documentation.py",
+          "repository": "Kiyori",
+          "startLine": 309,
+          "endLine": 317,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "cacbb56ba6bf64eedb66c7994af786a881865f7276939aad28fffac1fffffe5d",
+          "snippetSha256": "821bc84e5af884f91594c935a167632eb2bcb70a4e5712d37d7c86ca4158fdcb",
+          "contextSha256": "21adf3570ff981056fd0c9287b7e652fc2733fe75d1b0182bcde9bffff9fa13b",
+          "leadSha256": "16ce1ce54dcb8c03d302f9ec59be110dfcd4e85b49f0a80d4d54eb0a7447e0fd"
+        }
+      ]
+    },
+    {
+      "id": "DOC-02",
+      "title": "Windows 示例路径和旧脚本样例不再对应仓库",
+      "module": "脚本开发指南",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "从指南第 84 行的 extensions 目录顺序执行到 Windows 示例。",
+      "actual": "166、175、896 行仍指向 examples，168、177 指向 extensions。799 行将不存在的 extensions/various_output.ts 作为实物样例。",
+      "expected": "按平台检查示例输入和脚本入口存在，路径静态校验分开处理生成文件。",
+      "impact": "按文档生成文件后，读者可能在错误目录查找。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "从指南第 84 行的 extensions 目录顺序执行到 Windows 示例。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "166、175、896 行仍指向 examples，168、177 指向 extensions。799 行将不存在的 extensions/various_output.ts 作为实物样例。",
+          "reference": "docs/SCRIPT_DEV_GUIDE.md:84",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "统一示例输入目录，标记由读者创建的文件，替换 5.4 为已验证示例或明确是历史说明。",
+      "acceptance": [
+        "按平台检查示例输入和脚本入口存在，路径静态校验分开处理生成文件。"
+      ],
+      "locations": [
+        {
+          "path": "docs/SCRIPT_DEV_GUIDE.md",
+          "repository": "Kiyori",
+          "startLine": 84,
+          "endLine": 84,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "b4f7c51cce81e8512f51069f9d0cf29b2261a8c65f41cedcf6d45168eda6776f",
+          "snippetSha256": "89a41eee8a92a4e2e08fd5a65dea49aeb1592eaf6bd2210e507724a8476b9b64",
+          "contextSha256": "ea8ed77061a7d8ca2483b833b4f002326ad0aedf55dc74d7684001d5d298188a",
+          "leadSha256": "89a41eee8a92a4e2e08fd5a65dea49aeb1592eaf6bd2210e507724a8476b9b64"
+        },
+        {
+          "path": "docs/SCRIPT_DEV_GUIDE.md",
+          "repository": "Kiyori",
+          "startLine": 166,
+          "endLine": 177,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "b4f7c51cce81e8512f51069f9d0cf29b2261a8c65f41cedcf6d45168eda6776f",
+          "snippetSha256": "e354d759af2ece450621f299d13f57a8be74f89e88205ada896fe23113f65e82",
+          "contextSha256": "439a12a15b95b10562f23442a1c5cf966ad83ca37bdfe1a1c5ceef631eb028c7",
+          "leadSha256": "5c70f73a483b40528a5869f7824db83aff8dcbaca849263288c486440ec29106"
+        },
+        {
+          "path": "docs/SCRIPT_DEV_GUIDE.md",
+          "repository": "Kiyori",
+          "startLine": 799,
+          "endLine": 799,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "b4f7c51cce81e8512f51069f9d0cf29b2261a8c65f41cedcf6d45168eda6776f",
+          "snippetSha256": "92feda6485ea47e2caa709ba94b44ccc59dda33871154898d53a4ba374ae8318",
+          "contextSha256": "c8ef112ceddc29e0938bb92213bb6348c056db90481f8632ac44932759698f52",
+          "leadSha256": "92feda6485ea47e2caa709ba94b44ccc59dda33871154898d53a4ba374ae8318"
+        },
+        {
+          "path": "docs/SCRIPT_DEV_GUIDE.md",
+          "repository": "Kiyori",
+          "startLine": 896,
+          "endLine": 896,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "b4f7c51cce81e8512f51069f9d0cf29b2261a8c65f41cedcf6d45168eda6776f",
+          "snippetSha256": "1db6af4c80b3ae3069a8e002896910d55929a9448f40eca001b952874a3f3c19",
+          "contextSha256": "5196ca6723c5084a272dc24da3729ea42fece1725f487ea516ea29454071b947",
+          "leadSha256": "1db6af4c80b3ae3069a8e002896910d55929a9448f40eca001b952874a3f3c19"
+        }
+      ]
+    },
+    {
+      "id": "DOC-03",
+      "title": "同专项重复 01，长文导航存在覆盖缺口",
+      "module": "专项命名与导航",
+      "kind": "improvement",
+      "priority": "P3",
+      "severity": "minor",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "复核专项目录中编号和页内导航标记。",
+      "actual": "ui_style_unification 同时有 01_full_inventory 和 01_material_design_plan。浏览器专项缺 20。30 篇超过 400 行的维护文档未匹配常见页内导航，其中含派生目录。",
+      "expected": "新增同号、未闭合标记有负例，历史编号和生成目录不被机械重排。",
+      "impact": "编号无法单独定位，长文查找成本升高。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "复核专项目录中编号和页内导航标记。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "ui_style_unification 同时有 01_full_inventory 和 01_material_design_plan。浏览器专项缺 20。30 篇超过 400 行的维护文档未匹配常见页内导航，其中含派生目录。",
+          "reference": "docs/TODO/ui_style_unification/01_full_inventory.md:1",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "保留旧编号，用完整文件名明确顺序。新增编号查重，历史缺号不填。先比对长文主题和手工目录，再标记可生成区。",
+      "acceptance": [
+        "新增同号、未闭合标记有负例，历史编号和生成目录不被机械重排。"
+      ],
+      "locations": [
+        {
+          "path": "docs/TODO/ui_style_unification/01_full_inventory.md",
+          "repository": "Kiyori",
+          "startLine": 1,
+          "endLine": 1,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "dc81d8f2a77e80577cd4aefc009238cbe8bc64d9b409fd2f41667b80f8b1d318",
+          "snippetSha256": "62ab35d7a4b1ad19867097bded47ac46cdd916d0c14a1d6455253a3eb709cee0",
+          "contextSha256": "df7efc29235e95b8149e90676d701608ef7962869a7d592f2eef04b8ecc047f3",
+          "leadSha256": "62ab35d7a4b1ad19867097bded47ac46cdd916d0c14a1d6455253a3eb709cee0"
+        },
+        {
+          "path": "docs/TODO/ui_style_unification/01_material_design_plan.md",
+          "repository": "Kiyori",
+          "startLine": 1,
+          "endLine": 1,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "21f92d251a75478a17ab076968b2756cb24680b32732598d148f733adcb571e5",
+          "snippetSha256": "a708c81c5dda9bd117bcc6de49897bbab343f0d104c5f5003454752669f133bb",
+          "contextSha256": "c1268f2544f6aa466523d858d079e1ea392dd418ec373857ba1f647e5f75543b",
+          "leadSha256": "a708c81c5dda9bd117bcc6de49897bbab343f0d104c5f5003454752669f133bb"
+        },
+        {
+          "path": "ci/script/check_documentation.py",
+          "repository": "Kiyori",
+          "startLine": 97,
+          "endLine": 115,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "cacbb56ba6bf64eedb66c7994af786a881865f7276939aad28fffac1fffffe5d",
+          "snippetSha256": "36c373715605de22f73e1c82f4fe1c5e41ebcb2b566508c5a1858e0f804061c3",
+          "contextSha256": "40e4308ce29d9fd51efd77cf041b105beb655562426a5d4ed0a4afc73daff2e9",
+          "leadSha256": "91b6c2a9b04a58119adbd7ce1f256afae5c1a25d4924af31ac725e26b8c19ef6"
+        }
+      ]
+    },
+    {
+      "id": "DOC-04",
+      "title": "完成态元数据与待现场验收同时存在",
+      "module": "专项归档",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "confirmed",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "筛选 complete 或 completed 后检查正文及分项。",
+      "actual": "enterprise_product_audit/index.md:2 写 completed，第 57 行仍列真机、断电、多进程、实网、云备份及 Release/R8 待验收。89 个专项 index 含 verification_pending 字样。",
+      "expected": "历史原件、日期和哈希不变，所有未验证项保留可定位责任入口。",
+      "impact": "按头部状态批量归档将隐藏未覆盖场景。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "筛选 complete 或 completed 后检查正文及分项。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "enterprise_product_audit/index.md:2 写 completed，第 57 行仍列真机、断电、多进程、实网、云备份及 Release/R8 待验收。89 个专项 index 含 verification_pending 字样。",
+          "reference": "docs/TODO/enterprise_product_audit/index.md:2",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "拆清审计完成与产品验收状态。只归档已验证阶段证据，活跃入口保留待验收项。",
+      "acceptance": [
+        "历史原件、日期和哈希不变，所有未验证项保留可定位责任入口。"
+      ],
+      "locations": [
+        {
+          "path": "docs/TODO/enterprise_product_audit/index.md",
+          "repository": "Kiyori",
+          "startLine": 2,
+          "endLine": 6,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "46d8d833229d28f3f25dafc1225568b9ee870abb6a48b193a5e70273c37b1ef6",
+          "snippetSha256": "eb2e6e4bf379512ecb2e0a5a44d9edae7799ee380ebcc1ab2e228e58d86a1cda",
+          "contextSha256": "ba4636e49c008eb233a76760783b414301caf55f85a29c8b1a372bb04b6b0686",
+          "leadSha256": "0e0feeca4ff4e2e856268dcfb72b25c754e05e43fb3aa14e637d2d5d7c379927"
+        },
+        {
+          "path": "docs/TODO/enterprise_product_audit/index.md",
+          "repository": "Kiyori",
+          "startLine": 55,
+          "endLine": 57,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "46d8d833229d28f3f25dafc1225568b9ee870abb6a48b193a5e70273c37b1ef6",
+          "snippetSha256": "da41883ac224942df4e7474f8a29bac4ddbdccf9ccd43be3c4844e84d236d93c",
+          "contextSha256": "8f0187f6e988be382045b6364f40646aac7210d574a53c8983bbaefb275e2528",
+          "leadSha256": "527e5556cf3d8ec8f1c1bfc31e64b98a6e8ce2b59a82ba7018a514642c217e02"
+        },
+        {
+          "path": "docs/TODO/agreement_version_confirmation/index.md",
+          "repository": "Kiyori",
+          "startLine": 8,
+          "endLine": 12,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "5c86fc8ad93b3fa91f658dd62f293e377d70355f5cb2fd40db83bc110a9b4009",
+          "snippetSha256": "1115a8bd3e81bad95a07512d48dbfc2e34a72157fda480bbb84097d52f734a74",
+          "contextSha256": "f7dd7aab82718d83e0a010df58cf312641efcfd5a6fc4e59a3a90c4a400b7a3c",
+          "leadSha256": "857cdbfa90345a66e422c58d6b6922d56ec386a8d68482480f924a76b1bf20ab"
+        }
+      ]
+    },
+    {
+      "id": "SIZE-01",
+      "title": "长文件拆分要保留连接、锁和提交的唯一所有者",
+      "module": "题库数据库与聊天仓储",
+      "kind": "improvement",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "在超过千行的文件中先分离纯映射和无状态查询。",
+      "actual": "QuestionBankDatabase 有 5,097 行，包含建表、练习、导入和 FTS；ChatHistoryManager 有 4,827 行，同时负责导入导出、修复和分支。",
+      "expected": "公开及 JVM 调用面不变，事务、失败回滚、历史导入导出和搜索回归相同。",
+      "impact": "跨文件移动时若新增连接、scope 或 writer，会改变事务与恢复时序。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "在超过千行的文件中先分离纯映射和无状态查询。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "QuestionBankDatabase 有 5,097 行，包含建表、练习、导入和 FTS；ChatHistoryManager 有 4,827 行，同时负责导入导出、修复和分支。",
+          "reference": "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:24",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "保留同包门面和外部签名，用显式参数传递现有连接或冻结输入。先独立迁出纯函数。",
+      "acceptance": [
+        "公开及 JVM 调用面不变，事务、失败回滚、历史导入导出和搜索回归相同。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt",
+          "repository": "Kiyori",
+          "startLine": 24,
+          "endLine": 81,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "3b2331025634b58ec4829bd9d8e3b544200cd42f6435ea6c3f84d2ff09fd339c",
+          "snippetSha256": "5dceda1ee5281051a2f67787ae98eb08448843018c023cd914540c3905fff9c7",
+          "contextSha256": "9455775947cbf374bfa741f305e9f743782a468c6454204103a0edf60f87fce6",
+          "leadSha256": "011798a84ef77e2cb77855d63c99d60bf11193e5fa7f539c2cd68da0256a627b"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt",
+          "repository": "Kiyori",
+          "startLine": 477,
+          "endLine": 477,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "db76dd8433c250cb924685aea9e621ccb4aa9f724185c7214b4466aaad589442",
+          "snippetSha256": "67a55a40269425ba5d9a9f329b7478f3c9c1efd4e21c473dde6d1a33e9ec6f6b",
+          "contextSha256": "08a304c3d8115526693b85bf97b37e2f83c4d8fe1c692288a2aed54a1ec5d703",
+          "leadSha256": "67a55a40269425ba5d9a9f329b7478f3c9c1efd4e21c473dde6d1a33e9ec6f6b"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt",
+          "repository": "Kiyori",
+          "startLine": 3402,
+          "endLine": 3402,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "db76dd8433c250cb924685aea9e621ccb4aa9f724185c7214b4466aaad589442",
+          "snippetSha256": "2589e2a1cad3b5c4ba80fe7a6530e7eab15c06ea63abc084187c4170df0099b2",
+          "contextSha256": "6ecefd12f6537d96e5564b97e13ef0e8d5271dc764cafb44f21ff49a9f216bba",
+          "leadSha256": "2589e2a1cad3b5c4ba80fe7a6530e7eab15c06ea63abc084187c4170df0099b2"
+        }
+      ]
+    },
+    {
+      "id": "ROB-01",
+      "title": "环境非空约束和跨环境异常集中在同一实现",
+      "module": "沙箱文件工具",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "conditional",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "检查非法环境、空值与跨引擎复制中途失败。",
+      "actual": "SandboxFileSystemTools 命中 29 处双叹号和 10 处 getOrThrow。list_files 与 file_exists 先分派引擎，复制路径递归读取和建目录。已有环境判断可排除部分空值。",
+      "expected": "空环境、未知引擎、中途取消与复制失败均有确定结果，不能把部分复制报为成功。",
+      "impact": "未来分派变动若破坏非空约束，错误结果构造也可能抛错。计数不证明崩溃。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "检查非法环境、空值与跨引擎复制中途失败。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "SandboxFileSystemTools 命中 29 处双叹号和 10 处 getOrThrow。list_files 与 file_exists 先分派引擎，复制路径递归读取和建目录。已有环境判断可排除部分空值。",
+          "reference": "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/SandboxFileSystemTools.kt:124",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "在参数解析边界形成成对的非空环境和引擎标识，沿原错误结果传播并保留取消。",
+      "acceptance": [
+        "空环境、未知引擎、中途取消与复制失败均有确定结果，不能把部分复制报为成功。"
+      ],
+      "pending": [
+        "需要定向故障注入。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/SandboxFileSystemTools.kt",
+          "repository": "Kiyori",
+          "startLine": 124,
+          "endLine": 158,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "68a16c1e1154bf6fca04a518747a7335273d7e81f6b0bdbd711830038a72a472",
+          "snippetSha256": "56eb44716b66e99ae13341384964478b4b757e170a74f788a3526beeb9fb55c3",
+          "contextSha256": "93f4a94e504734af8c52609e48930ffba2f66feb71086aa03bef498f9a58e7f2",
+          "leadSha256": "5b1e76e96b4cf726364e5dae88dfeb781b1ef7ed6c4d26cdaaf3e2c0aade95ab"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/SandboxFileSystemTools.kt",
+          "repository": "Kiyori",
+          "startLine": 539,
+          "endLine": 574,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "68a16c1e1154bf6fca04a518747a7335273d7e81f6b0bdbd711830038a72a472",
+          "snippetSha256": "b9bddde1686f4f371946fada70beccc283a29bb7f72bd092acd7490bb0859b0f",
+          "contextSha256": "77436f99b0a948c65d7ff58826813fc4a27667ab5478ec1d882fe0fad915101e",
+          "leadSha256": "4f257b71baf6bd2c4b8d3901b51a8e7438a4c52e2f380dbde0a2ee9f4847508f"
+        }
+      ]
+    },
+    {
+      "id": "ROB-02",
+      "title": "两个录音提供方各有六处空 Exception 捕获",
+      "module": "语音转录清理",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "conditional",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "low",
+      "regressionRisk": "medium",
+      "scenario": "检查关闭、停止录音和文件收尾。",
+      "actual": "DeepgramSttProvider 与 OpenAISttProvider 各 6 处。Deepgram 的 stopRecordingInternal 在 444–466 行分段清理。",
+      "expected": "注入 stop、close、写入失败后其余资源仍释放，损坏音频不作为正常结果，日志无音频或密钥。",
+      "impact": "单个资源释放失败可能不可诊断，独立清理仍需继续执行。",
+      "steps": [
+        "在指定提交定位下列文件和行号，按正文的对应扫描口径复查。",
+        "检查关闭、停止录音和文件收尾。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "DeepgramSttProvider 与 OpenAISttProvider 各 6 处。Deepgram 的 stopRecordingInternal 在 444–466 行分段清理。",
+          "reference": "apps/android/src/main/java/com/kiyori/runtime/api/speech/DeepgramSttProvider.kt:436",
+          "environment": "本地 main 68fc7760，静态只读"
+        }
+      ],
+      "recommendation": "区分可重复关闭和写入失败。保留原始失败，记录脱敏操作类型与结果，协程取消继续传播。",
+      "acceptance": [
+        "注入 stop、close、写入失败后其余资源仍释放，损坏音频不作为正常结果，日志无音频或密钥。"
+      ],
+      "pending": [
+        "尚未执行录音或资源释放故障注入。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/runtime/api/speech/DeepgramSttProvider.kt",
+          "repository": "Kiyori",
+          "startLine": 436,
+          "endLine": 467,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "2fcf7d370fcb88d4501e2759e0116433e86549aa3ebb418a92d698e1578dc59b",
+          "snippetSha256": "5ee6eab549ae6642cc0fb5ac84956063fcb38d5f1df80d4925af032a07c81d91",
+          "contextSha256": "84c9cc4a7834fc3b6db3f41364e7f1eba810c1d2fb6739134a48b3bb24184314",
+          "leadSha256": "365b808aa9b7d6122223f4253b761a56a9d9c0caeebab9983a29ba41bbcb674b"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/runtime/api/speech/OpenAISttProvider.kt",
+          "repository": "Kiyori",
+          "startLine": 370,
+          "endLine": 490,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "36ca1748782723fb96a4f20cd627e92ad36bc9a0c13e1c1dc4fd251408a11c48",
+          "snippetSha256": "4aaee343c3099e50edb1b21a9aee0cc326ff637c5dc7b520b7ddd2433313ae38",
+          "contextSha256": "07b078491f057e0ec633f1f55153ae1736723bc65f321e54f309febf6a6c0054",
+          "leadSha256": "740cbca44afbdbd63c3e935c3e161a827be682de908ca8341d0b0a1436a0b066"
+        }
+      ]
+    }
+  ],
+  "order": [
+    "LOG-01",
+    "LOG-02",
+    "ARCH-01",
+    "ARCH-02",
+    "ARCH-03",
+    "ARCH-04",
+    "ARCH-05",
+    "CLEAN-01",
+    "CLEAN-02",
+    "LAYOUT-01",
+    "DOC-01",
+    "DOC-02",
+    "DOC-03",
+    "DOC-04",
+    "SIZE-01",
+    "ROB-01",
+    "ROB-02"
+  ],
+  "limits": [
+    "静态扫描依赖文件词法和已知注册点，无法证明所有运行时拼接、反射、外部消费及生成变体。保留项优先于任何候选。",
+    "基线诊断数按脚本逐项统计。多规则共用诊断计一次，单条巨大集合按一条计。未获得 642 条的源提交和差异集。",
+    "未运行设备、迁移、网络、Release、Gradle 或远端 CI。所有现场结论保留 verification_pending。未核实固定令牌样式常量的有效性，未使用、导出或尝试认证。",
+    "同目录 plan.md 是本次独立交接文件，含三张工单表、728 行编号台账、清理明细与漂移复核队列。投稿需总控另行操作。"
+  ]
+}

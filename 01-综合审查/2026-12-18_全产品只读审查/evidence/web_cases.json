@@ -1,0 +1,119 @@
+{
+  "status": "analytical model. No app or repository script executed.",
+  "commit": "4ea5240df17ce0beffa384f9dd7a6cbbdc6aee17",
+  "EXT-09": [
+    {
+      "before": "if enabled:\n    save_draft()",
+      "derived": "if enabled:\nsave_draft()"
+    },
+    {
+      "before": "父项\n  - 子项",
+      "derived": "父项\n- 子项"
+    },
+    {
+      "before": "第一行  \n第二行",
+      "derived": "第一行\n第二行"
+    },
+    {
+      "before": "name:\n  title: 示例",
+      "derived": "name:\ntitle: 示例"
+    }
+  ],
+  "page_merge": {
+    "messages": 48,
+    "visible_ranges": [
+      [
+        1,
+        24
+      ],
+      [
+        77,
+        100
+      ]
+    ],
+    "missing": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76
+    ],
+    "before_cursor": 1,
+    "after_cursor": 100
+  },
+  "paging_guard_after_switch": {
+    "old_request_generation": 1,
+    "active_generation": 2,
+    "still_loading": true
+  },
+  "sse_scan_by_chunk_size_for_one_8MiB_unclosed_ascii_frame": {
+    "1024": {
+      "pieces": 8192,
+      "chars_revisited_including_first_pass": 34363932672
+    },
+    "4096": {
+      "pieces": 2048,
+      "chars_revisited_including_first_pass": 8594128896
+    },
+    "16384": {
+      "pieces": 512,
+      "chars_revisited_including_first_pass": 2151677952
+    },
+    "65536": {
+      "pieces": 128,
+      "chars_revisited_including_first_pass": 541065216
+    }
+  },
+  "cache_illustration_only": {
+    "identical_rejected_turns": 5,
+    "source_MiB": 10,
+    "copies_MiB_before_reconciliation": 50
+  }
+}

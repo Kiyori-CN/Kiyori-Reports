@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Bilibili 工具包深度测试报告 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260905-bili">资料目录</a><a href="../index.html#issues?batch=20260905-bili">本批清单 ↗</a><a href="../08-测试与验收/2026-09-05_B站工具包测试/pasted-text.txt" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260905-bili" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L10">一、测试矩阵总览</a><a href="#L33">二、设计亮点（优化时勿破坏）</a><a href="#L44">三、P0 缺陷：bilibili_download 对新视频/番剧稳定 403</a><a href="#L88">四、P1/P2 问题清单</a><a href="#L108">五、测试产物清单（用户侧留存，可清理）</a><a href="#L123">六、回归验证建议（Codex 修复后）</a><h3>原文编号</h3><div class="pills"><a href="#L90">P1-1</a><a href="#L94">P2-1</a><a href="#L98">P2-2</a><a href="#L102">P2-3</a></div></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-09-05</time><span>Bilibili 工具包深度测试</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L10">一、测试矩阵总览</a><a href="#L33">二、设计亮点（优化时勿破坏）</a><a href="#L44">三、P0 缺陷：bilibili_download 对新视频/番剧稳定 403</a><a href="#L88">四、P1/P2 问题清单</a><a href="#L108">五、测试产物清单（用户侧留存，可清理）</a><a href="#L123">六、回归验证建议（Codex 修复后）</a><h3>原文编号</h3><div class="pills"><a href="#L90">P1-1</a><a href="#L94">P2-1</a><a href="#L98">P2-2</a><a href="#L102">P2-3</a></div></nav></details>
+<div class="note">独立编号从原文提取。单列的 P0 是优先级，保留在正文第三节。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">Bilibili 工具包深度测试报告（供 Codex 源码优化）</h1>
+<ul>
+<li id="L3">测试日期：2026-09-05</li>
+<li id="L4">插件：com.kiyori.bilibili_toolkit（bilibili 脚本）</li>
+<li id="L5">账号：倾璃Kiyori（UID 206122078，Lv6 大会员，Cookie 有效）</li>
+<li id="L6">覆盖：16/16 个公开工具，含两种网络环境（开启/关闭代理）对比复测</li>
+</ul>
+<hr />
+<h2 id="L10">一、测试矩阵总览</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L12">
+<th>#</th>
+<th>工具</th>
+<th>结果</th>
+<th>关键证据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L14">
+<td>1</td>
+<td>bilibili_doctor</td>
+<td>⚠️ 偶发失败</td>
+<td>代理下 4 次调用 3 次 SSLHandshakeException，1 次成功；关代理后正常</td>
+</tr>
+<tr id="L15">
+<td>2</td>
+<td>bilibili_resolve</td>
+<td>✅</td>
+<td>BV/EP/SS/MD 四类标识本地解析正确</td>
+</tr>
+<tr id="L16">
+<td>3</td>
+<td>bilibili_search</td>
+<td>✅</td>
+<td>分页/排序元数据完整（total=1000, total_pages=334）</td>
+</tr>
+<tr id="L17">
+<td>4</td>
+<td>bilibili_info</td>
+<td>✅</td>
+<td>29P 分P结构、统计字段齐全</td>
+</tr>
+<tr id="L18">
+<td>5</td>
+<td>bilibili_season</td>
+<td>✅</td>
+<td>ss105212 返回 45 分集（限免/会员/预告徽标正确）</td>
+</tr>
+<tr id="L19">
+<td>6</td>
+<td>bilibili_subtitles</td>
+<td>✅</td>
+<td>AI 中文字幕轨 1032 条；json/srt/vtt/txt/ass 5 格式导出</td>
+</tr>
+<tr id="L20">
+<td>7</td>
+<td>bilibili_danmaku</td>
+<td>✅</td>
+<td>protobuf segments 协议；xml/json/txt/ass 4 格式导出；截断有明确标记</td>
+</tr>
+<tr id="L21">
+<td>8</td>
+<td>bilibili_comments</td>
+<td>✅</td>
+<td>hot/time 排序；include_replies + reply_pages 楼中楼正常</td>
+</tr>
+<tr id="L22">
+<td>9</td>
+<td>bilibili_user</td>
+<td>⚠️ 疑义</td>
+<td>full=true 与默认返回一致，未见扩展字段</td>
+</tr>
+<tr id="L23">
+<td>10</td>
+<td>bilibili_account</td>
+<td>✅</td>
+<td>history/favorites/favorite_items/submissions/followed_bangumi 5 类实测通过（游标分页正常）</td>
+</tr>
+<tr id="L24">
+<td>11</td>
+<td>bilibili_interactive</td>
+<td>✅</td>
+<td>互动视频图 15/25 节点、条件变量分支完整解析，truncated 标记正确</td>
+</tr>
+<tr id="L25">
+<td>12</td>
+<td>bilibili_summary</td>
+<td>✅</td>
+<td>站内 AI 摘要含大纲（时间戳）+ 全量字幕</td>
+</tr>
+<tr id="L26">
+<td>13</td>
+<td>bilibili_formats</td>
+<td>✅</td>
+<td>6 档清晰度 × 3 编码 + 3 路音频；progressive/drm 字段正确</td>
+</tr>
+<tr id="L27">
+<td>14</td>
+<td>bilibili_download</td>
+<td>❌ 主要缺陷</td>
+<td>见第三节专项分析</td>
+</tr>
+<tr id="L28">
+<td>15</td>
+<td>bilibili_frames</td>
+<td>✅</td>
+<td>本地抽帧 4/4 成功，间隔均匀，内置 FFmpeg</td>
+</tr>
+<tr id="L29">
+<td>16</td>
+<td>bilibili_capture</td>
+<td>✅</td>
+<td>5/5 步骤全成功，manifest.json 汇总正确</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="L33">二、设计亮点（优化时勿破坏）</h2>
+<ol>
+<li id="L35"><strong>导出目录规范</strong>：<code>&lt;root&gt;/library/&lt;BV&gt;/p&lt;NN&gt;/{metadata,subtitles,danmaku,comments,summary,media}/</code></li>
+<li id="L36"><strong>覆盖保护</strong>：overwrite=false 默认不覆盖已有产物</li>
+<li id="L37"><strong>截断显式化</strong>：danmaku 达 50 段/条数上限时返回 <code>truncated:true</code> 并附 completeness_note，历史完整性与当前可播放段边界交代清晰</li>
+<li id="L38"><strong>capture 分步事务</strong>：返回 step_count/succeeded_steps/failed_steps 及每步独立结果，失败不中断其余步骤</li>
+<li id="L39"><strong>内联/导出双通道</strong>：inline_limit 控制内联条数防止响应过大</li>
+<li id="L40"><strong>clip 透明化</strong>：keyframe_aligned_stream_copy 模式会注明实际区间可能与请求不同</li>
+</ol>
+<hr />
+<h2 id="L44">三、P0 缺陷：bilibili_download 对新视频/番剧稳定 403</h2>
+<h3 id="L46">复现矩阵（两种网络环境）</h3>
+<p id="L48"><strong>环境 A：开启代理</strong> → 所有下载均失败（连老视频也失败）：</p>
+<ul>
+<li id="L49">BV1dS421Q7mS 360p 完整 → <code>connection closed</code></li>
+<li id="L50">BV1dS421Q7mS 360p clip0-5 → <code>HTTP 403</code></li>
+<li id="L51">BV1dS421Q7mS audio_only(mp3) → <code>Multi-part download failed</code></li>
+<li id="L52">BV1GJ411x7h7（2019老视频）360p 完整 → <code>Multi-part download failed</code></li>
+</ul>
+<p id="L54"><strong>环境 B：关闭代理</strong> → 老视频全部成功，新视频/番剧全部失败：</p>
+<p id="L56">✅ 成功组（BV1GJ411x7h7，2019 年官方 MV，aid=80433022）：</p>
+<ul>
+<li id="L57">360p 完整：9,540,397 B / 212.31s，hevc360 + aac，✅</li>
+<li id="L58">720p 完整：14,994,787 B / 212.31s，hevc720 + aac，✅ FFprobe 验证容器/流完整</li>
+<li id="L59">360p clip 0-8s：342,296 B / 8.16s，<code>keyframe_aligned_stream_copy</code>，✅</li>
+<li id="L60">360p clip 10-18s：偶发一次 <code>Multi-part download failed</code>（随后 clip0-8 成功，判定为瞬时波动）</li>
+</ul>
+<p id="L62">❌ 失败组：</p>
+<ul>
+<li id="L63">BV1dS421Q7mS（2024）360p clip0-5 → <code>HTTP 403</code></li>
+<li id="L64">BV1dS421Q7mS（2024）audio_only(mp3) → <code>Multi-part download failed</code></li>
+<li id="L65">BV1dS421Q7mS（2024）480p + video_codec=avc → <code>Multi-part download failed</code></li>
+<li id="L66">BV1mfuV6kE4U（2026）360p 完整 → <code>HTTP 403</code></li>
+<li id="L67">ep5137672（2026 番剧限免集）480p 完整 → <code>HTTP 403</code></li>
+</ul>
+<h3 id="L69">关键分析（供 Codex 定位）</h3>
+<ol>
+<li id="L71"><strong>与流类型无关</strong>：成败视频的 formats 均返回 <code>progressive: []</code>（全部 DASH），排除仅支持 progressive 的猜测；avc/hevc 编码均失败，排除编码偏好问题。</li>
+<li id="L72"><strong>与清晰度/大小无关</strong>：360p/480p 短片段同样失败。</li>
+<li id="L73"><strong>分界线 = 上传时间/CDN 节点</strong>：2019 年老视频稳定成功，2024/2026 年新视频与 2026 年番剧稳定 403。</li>
+<li id="L74"><strong>错误语义</strong>：<code>HTTP 403</code> 应来自分段 CDN 请求（playurl 获取成功——formats/info 正常，说明 API 侧无问题）；<code>Multi-part download failed</code> 是分段下载聚合层失败。</li>
+<li id="L75"><strong>最可能根因</strong>：新视频 DASH 分段指向的 upos CDN 节点（含风控 C2 域名）执行防盗链校验，下载请求缺少 <code>Referer: https://www.bilibili.com</code>、浏览器 UA 或 buvid cookie 等头部 → CDN 直接 403；老视频节点校验宽松故可下载。</li>
+<li id="L76"><strong>代理影响独立存在</strong>：代理开启时连宽松的老视频节点也不可达（connection closed / multipart failed），关代理后老视频恢复 → 需区分&quot;网络不可达&quot;与&quot;CDN 拒绝&quot;两类失败并给出不同错误信息。</li>
+</ol>
+<h3 id="L78">建议修复方向</h3>
+<ul>
+<li id="L80">[ ] 为 DASH 分段请求补充 Referer/UA（可先手工验证：直接对 playurl 返回的分段 URL 发起带/不带 Referer 的请求对比状态码）</li>
+<li id="L81">[ ] 分段请求携带登录态 buvid3/SESSDATA（若当前未带）</li>
+<li id="L82">[ ] 实现 CDN 域名回退（如 upos-sz-mirror08c → upos-sz-mirror08 → 其他可用节点）</li>
+<li id="L83">[ ] 对 403/连接类错误区分报错并输出诊断信息（哪个域名、哪个分段、请求头是否携带）</li>
+<li id="L84">[ ] 分段下载增加指数退避重试（clip10-18s 单次失败即证明偶发波动会中断整个任务）</li>
+</ul>
+<hr />
+<h2 id="L88">四、P1/P2 问题清单</h2>
+<h3 id="L90">P1-1：bilibili_doctor SSLHandshakeException 偶发</h3>
+<ul>
+<li id="L91">现象：代理环境下 3/4 次失败，错误仅为 <code>Bilibili 网络请求失败：SSLHandshakeException</code>，无端点信息；第 4 次同环境成功，关代理后稳定成功。</li>
+<li id="L92">建议：健康检查应内建 1-2 次自动重试；失败时输出具体失败端点与 TLS 阶段，便于区分&quot;代理拦截&quot;&quot;证书过期&quot;&quot;临时抖动&quot;。</li>
+</ul>
+<h3 id="L94">P2-1：bilibili_user full 参数疑义</h3>
+<ul>
+<li id="L95">现象：full=true 与默认返回结构完全相同（官方认证/大会员/粉丝数等），未见扩展资料（如注册时间、等级信息等）。</li>
+<li id="L96">建议：核对 full 分支是否真的调用了不同接口（如 card 接口）；若为上游限制，请更新参数文档说明差异，避免误导调用方。</li>
+</ul>
+<h3 id="L98">P2-2：bilibili_danmaku 数据边界（疑似设计如此，建议文档化）</h3>
+<ul>
+<li id="L99">现象：4039 条平台累计弹幕，接口 snapshot_count=259，仅获取到&quot;当前可播放段&quot;（9 段中的 1 段），工具已通过 truncated + completeness_note 明确说明，行为合理。</li>
+<li id="L100">建议：确认 source=xml 是否可获取全量历史 XML；若可，在文档中给出两种来源的差异指引。</li>
+</ul>
+<h3 id="L102">P2-3：capture 的空 media 目录</h3>
+<ul>
+<li id="L103">现象：capture media=false 时仍创建了空的 <code>media/</code> 目录。</li>
+<li id="L104">建议：按需创建，或生成 .gitkeep 式说明文件。</li>
+</ul>
+<hr />
+<h2 id="L108">五、测试产物清单（用户侧留存，可清理）</h2>
+<pre><code id="L110">/sdcard/Download/Kiyori/Bilibili/
+├── bilibili_toolkit_test_report.md          ← 本报告
+├── test_src.mp4                             ← 抽帧测试用合成视频（6s，可删）
+├── frames_test/frame-00{1..4}.jpg           ← 抽帧产物（可删）
+└── library/
+    ├── BV1dS421Q7mS/p01/                    ← capture 全量产物（字幕5格式+弹幕4格式+评论+摘要+manifest）
+    ├── BV1AE4m1d7XT/p01/subtitles/          ← 字幕导出（首轮测试）
+    └── BV1GJ411x7h7/p01/media/              ← 下载成功样本 ×3（360p/720p/clip）
+</code></pre>
+<hr />
+<h2 id="L123">六、回归验证建议（Codex 修复后）</h2>
+<ol>
+<li id="L125">分别用 2019 老视频与 2024+ 新视频跑 download（360p 完整 + clip 0-8s + audio_only）</li>
+<li id="L126">番剧限免集 ep5137672 跑一次 480p</li>
+<li id="L127">同一视频连续下载两次验证 overwrite=false 防覆盖</li>
+<li id="L128">代理开关两种环境下跑 doctor，验证错误信息可读性</li>
+<li id="L129">新视频下载成功后跑 frames 验证 download→frames 联动链路</li>
+</ol>
+</article>
+<footer><a href="../index.html#library?open=20260905-bili">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

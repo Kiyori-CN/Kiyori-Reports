@@ -1,0 +1,144 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "path": {
+      "maxLength": 214,
+      "minLength": 1,
+      "title": "Path",
+      "type": "string"
+    },
+    "repository": {
+      "default": "Kiyori",
+      "enum": [
+        "Kiyori",
+        "libraries/terminal"
+      ],
+      "title": "Repository",
+      "type": "string"
+    },
+    "symbol": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\t]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Symbol"
+    },
+    "startLine": {
+      "maximum": 10000000,
+      "minimum": 1,
+      "title": "Startline",
+      "type": "integer"
+    },
+    "endLine": {
+      "maximum": 10000000,
+      "minimum": 1,
+      "title": "Endline",
+      "type": "integer"
+    },
+    "role": {
+      "default": "related_logic",
+      "enum": [
+        "cause",
+        "entry",
+        "related_logic",
+        "test",
+        "contract",
+        "resource"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "source": {
+      "default": "reported",
+      "enum": [
+        "commit",
+        "workspace",
+        "reported"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "commit": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Commit"
+    },
+    "fileSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Filesha256"
+    },
+    "snippetSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snippetsha256"
+    },
+    "contextSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Contextsha256"
+    },
+    "leadSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Leadsha256"
+    }
+  },
+  "required": [
+    "path",
+    "startLine",
+    "endLine"
+  ],
+  "title": "Location",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kiyori:location:1"
+}

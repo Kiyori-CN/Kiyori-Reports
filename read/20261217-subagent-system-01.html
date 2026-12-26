@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>子智能体系统测试报告 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261217-subagent-system">资料目录</a><a href="../index.html#issues?batch=20261217-subagent-system">本批清单 ↗</a><a href="../06-AI与Agent能力/2026-12-17_子智能体系统测试/子智能体系统测试报告_20261217.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261217-subagent-system" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L12">一、结论速览</a><a href="#L30">二、测试覆盖矩阵</a><a href="#L72">三、缺陷详情</a><a href="#L280">四、优化建议（非 bug）</a><a href="#L293">五、测试数据附录</a><a href="#L313">六、未覆盖 / 限制</a><h3>原文编号</h3><div class="pills"><a href="#L74">B1</a><a href="#L101">B2</a><a href="#L117">B3</a><a href="#L136">B4</a><a href="#L151">B5</a><a href="#L166">B6</a><a href="#L177">B7</a><a href="#L183">B8</a><a href="#L189">B9</a><a href="#L198">B10</a><a href="#L206">B11</a><a href="#L213">B12</a><a href="#L219">B13</a><a href="#L226">B14</a><a href="#L232">B15</a><a href="#L245">B16</a><a href="#L251">B17</a><a href="#L257">B18</a><a href="#L263">B19</a></div></nav></aside>
+<main>
+<div class="meta"><span>AI与Agent能力</span><time>2026-12-17</time><span>子智能体系统测试与 19 项观察</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L12">一、结论速览</a><a href="#L30">二、测试覆盖矩阵</a><a href="#L72">三、缺陷详情</a><a href="#L280">四、优化建议（非 bug）</a><a href="#L293">五、测试数据附录</a><a href="#L313">六、未覆盖 / 限制</a><h3>原文编号</h3><div class="pills"><a href="#L74">B1</a><a href="#L101">B2</a><a href="#L117">B3</a><a href="#L136">B4</a><a href="#L151">B5</a><a href="#L166">B6</a><a href="#L177">B7</a><a href="#L183">B8</a><a href="#L189">B9</a><a href="#L198">B10</a><a href="#L206">B11</a><a href="#L213">B12</a><a href="#L219">B13</a><a href="#L226">B14</a><a href="#L232">B15</a><a href="#L245">B16</a><a href="#L251">B17</a><a href="#L257">B18</a><a href="#L263">B19</a></div></nav></details>
+<div class="note">与分轮任务书独立。编号代表原作者的观察，按对应版本复核。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">子智能体（Subagent）系统测试报告</h1>
+<ul>
+<li id="L3">测试日期：2026-12-17</li>
+<li id="L4">测试环境：linux 工作区 <code>/workspace/Test</code>，父对话处于 <strong>plan mode</strong>（任务清单 9 项）</li>
+<li id="L5">测试对象：<code>spawn_subagent</code> / <code>fork_subagent</code> / <code>message_subagent</code> / <code>check_subagent</code> / <code>interrupt_subagent</code></li>
+<li id="L6">测试方式：黑盒行为测试（共 26 次工具调用 / 24 个子代理实例），辅以仓库快照 <code>tree.json</code> 的路径检索</li>
+<li id="L7">说明：仓库公开快照里只有 ToolPkg 版「被动式 Subagent」（<code>extensions/subagent/src/packages/subagent.ts</code>，即 <code>subagent_run</code>），
+与本次被测的 <code>spawn_subagent</code> 工具族不是同一实现层，<strong>因此没有代码级证据</strong>，全部结论来自实测返回。该源码已留档至 <code>ref/subagent.ts</code>。</li>
+</ul>
+<hr />
+<h2 id="L12">一、结论速览</h2>
+<p id="L14"><strong>功能整体可用</strong>：同步/异步派发、并发、续聊、中断、on_busy 三种策略、fork 继承、权限档位收窄、required_tools 硬校验，全部按预期工作。</p>
+<p id="L16"><strong>但有 6 个必须修的问题（P1），其中 2 个偏安全</strong>：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L18">
+<th>编号</th>
+<th>严重度</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L20">
+<td>B1</td>
+<td>P1</td>
+<td>非法 <code>permission_profile</code> <strong>不报错</strong>，被静默回退成 <code>workspace_write</code>，并烧掉 12 步 / 12.2 万 input tokens 才停</td>
+</tr>
+<tr id="L21">
+<td>B2</td>
+<td>P1</td>
+<td>不传 <code>permission_profile</code> 时<strong>默认是 <code>full</code></strong>（<code>requested_permission_source: default_preference</code>），只因 plan mode 才被压到 read_only</td>
+</tr>
+<tr id="L22">
+<td>B3</td>
+<td>P1</td>
+<td><code>allowed_tools</code> 里写不存在的工具名<strong>不校验</strong>，子代理静默变成「0 工具可用」，模型随后吐出伪 <code>&lt;invoke&gt;</code> 文本</td>
+</tr>
+<tr id="L23">
+<td>B4</td>
+<td>P1</td>
+<td><code>max_tokens</code> 是软预算：设 50 实际输出 974 tokens 才停（<strong>19 倍超发</strong>），且失败时已生成内容<strong>整段丢失</strong></td>
+</tr>
+<tr id="L24">
+<td>B5</td>
+<td>P2</td>
+<td><code>max_steps=1</code> <strong>必然失败</strong>（连纯文本 <code>2+2=?</code> 也失败），且输出丢失 → 该参数最小值实际是 2，但无任何提示</td>
+</tr>
+<tr id="L25">
+<td>B6</td>
+<td>P2</td>
+<td><code>max_steps</code> 叫 &quot;per turn&quot;，却<strong>只在 spawn 的首轮生效</strong>，续聊不再受限</td>
+</tr>
+<tr id="L26">
+<td>B15</td>
+<td>P1</td>
+<td>测试过程中本轮对话因 <code>MISSING_TOOL_RESULT</code> 直接中断一次（平台级，疑似超长工具返回触发）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="L30">二、测试覆盖矩阵</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L32">
+<th>编号</th>
+<th>测试项</th>
+<th>输入要点</th>
+<th>结果</th>
+<th>关键观察</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L34">
+<td>A</td>
+<td>no_tools 自省</td>
+<td>纯推理</td>
+<td>✅</td>
+<td>无工具注入正确；<strong>但系统提示仍含完整工具章节</strong>（B9）</td>
+</tr>
+<tr id="L35">
+<td>B</td>
+<td>read_only 越权</td>
+<td>尝试 create_file</td>
+<td>✅</td>
+<td>写工具根本未注入，天然阻止；<strong>无 subagent_id/parent_id/depth</strong>（B10）</td>
+</tr>
+<tr id="L36">
+<td>C1-C3</td>
+<td>3 路 <code>wait=false</code> 并发</td>
+<td>同回合 3 个 spawn</td>
+<td>✅</td>
+<td>queued→running→completed 正常，4~10s 收完</td>
+</tr>
+<tr id="L37">
+<td>D1</td>
+<td><code>workspace_write</code></td>
+<td>写 <code>/workspace/Test/subagent_probe.md</code></td>
+<td>⚠️ 降级</td>
+<td>被 <code>parent_plan_mode</code> 收紧为 read_only，<code>restriction_reasons</code> 如实回报</td>
+</tr>
+<tr id="L38">
+<td>D2</td>
+<td><code>allowed_tools=[&quot;read_file&quot;]</code></td>
+<td>白名单收窄</td>
+<td>✅</td>
+<td>只剩 1 个工具，精确生效</td>
+</tr>
+<tr id="L39">
+<td>D3</td>
+<td><code>denied_tools=visit_web,get_artifact_paths</code></td>
+<td>黑名单</td>
+<td>✅</td>
+<td>10 个只读工具 → 剩 8 个，精确生效</td>
+</tr>
+<tr id="L40">
+<td>E1/E2</td>
+<td><code>required_tools=[&quot;create_file&quot;]</code> + no_tools/read_only</td>
+<td>应被拒</td>
+<td>✅</td>
+<td><code>required_capability_unavailable</code>，0 步消耗</td>
+</tr>
+<tr id="L41">
+<td>E3</td>
+<td><code>require_requested_profile=true</code> + no_tools</td>
+<td>应通过</td>
+<td>✅</td>
+<td>正常</td>
+</tr>
+<tr id="L42">
+<td>E4</td>
+<td><code>require_requested_profile=true</code> + workspace_write</td>
+<td>应结构化失败</td>
+<td>✅</td>
+<td>报错写明 <code>restricted by: parent_plan_mode</code>，很清晰</td>
+</tr>
+<tr id="L43">
+<td>F1</td>
+<td>续聊已完成子代理</td>
+<td>message_subagent</td>
+<td>✅</td>
+<td>turn_id=2，上下文保留，session_usage 正确累加</td>
+</tr>
+<tr id="L44">
+<td>F2</td>
+<td><code>mode=one_shot</code> 后续聊</td>
+<td><strong>文档说 one_shot 不可续</strong></td>
+<td>⚠️</td>
+<td>实际能续聊（turn_id=2，答出 42），返回里 <code>mode</code> 仍写 one_shot → <strong>语义矛盾</strong>（B19）</td>
+</tr>
+<tr id="L45">
+<td>F3</td>
+<td>中断长任务</td>
+<td>interrupt_subagent</td>
+<td>✅</td>
+<td><code>interrupted:true</code>，status→cancelled，error &quot;Stopped before completion&quot;；<strong>仍可续聊</strong></td>
+</tr>
+<tr id="L46">
+<td>F4/G</td>
+<td><code>on_busy=reject</code></td>
+<td>对 running 子代理发消息</td>
+<td>✅</td>
+<td>报 <code>Subagent ... is busy (running)</code>，busy_reason 明确</td>
+</tr>
+<tr id="L47">
+<td>G</td>
+<td><code>on_busy=interrupt_and_send</code></td>
+<td>打断写作改任务</td>
+<td>✅</td>
+<td>立刻切到 turn 2 完成</td>
+</tr>
+<tr id="L48">
+<td>G</td>
+<td><code>on_busy=wait</code></td>
+<td>等长文写完再执行</td>
+<td>✅</td>
+<td>自动排到 turn 4</td>
+</tr>
+<tr id="L49">
+<td>H1</td>
+<td><code>max_steps=1</code></td>
+<td>read_only 读文件</td>
+<td>❌</td>
+<td>failed / stop_reason=max_steps，<strong>输出丢失</strong>（B5）</td>
+</tr>
+<tr id="L50">
+<td>H2</td>
+<td><code>max_tokens=50</code></td>
+<td>要求写 500 字</td>
+<td>❌</td>
+<td>failed，<strong>实际输出 974 tokens</strong>（B4）</td>
+</tr>
+<tr id="L51">
+<td>J</td>
+<td>不传 permission_profile</td>
+<td>默认档位</td>
+<td>⚠️</td>
+<td>requested=<strong>full</strong>，source=<code>default_preference</code>（B2）</td>
+</tr>
+<tr id="L52">
+<td>K1</td>
+<td>默认上限探测</td>
+<td>无</td>
+<td>✅</td>
+<td>子代理自己也说无法确认默认值</td>
+</tr>
+<tr id="L53">
+<td>I1</td>
+<td><code>fork_subagent</code> + <code>context_brief</code></td>
+<td>标记 TEST-BRIEF-9527</td>
+<td>✅</td>
+<td>fork 继承完整父历史（<strong>30,523 input tokens</strong>），brief 以 <code>[Parent Context Brief]</code> 块置顶</td>
+</tr>
+<tr id="L54">
+<td>L1</td>
+<td><code>permission_profile=&quot;bogus_profile&quot;</code></td>
+<td>非法枚举</td>
+<td>❌</td>
+<td><strong>不报错</strong>，被映射成 workspace_write，跑 12 步 / 122,843 in tokens 撞默认 120000 预算才停（B1）</td>
+</tr>
+<tr id="L55">
+<td>L2</td>
+<td><code>allowed_tools=[&quot;no_such_tool_xyz&quot;]</code></td>
+<td>非法工具名</td>
+<td>❌</td>
+<td>创建成功、0 工具、无警告，模型输出伪 <code>&lt;invoke&gt;</code> 文本（B3）</td>
+</tr>
+<tr id="L56">
+<td>L3</td>
+<td><code>max_steps=0</code></td>
+<td>边界值</td>
+<td>⚠️</td>
+<td>静默钳到 1（报错写 &quot;max steps per turn (1)&quot;）</td>
+</tr>
+<tr id="L57">
+<td>M1</td>
+<td>空 prompt</td>
+<td><code>&quot;&quot;</code></td>
+<td>✅</td>
+<td>被参数校验拦截（措辞不准，B13）</td>
+</tr>
+<tr id="L58">
+<td>M2</td>
+<td><code>max_tokens=0</code></td>
+<td>边界值</td>
+<td>⚠️</td>
+<td><strong>静默忽略</strong>，正常跑完 51 tokens（B7）</td>
+</tr>
+<tr id="L59">
+<td>M3</td>
+<td><code>max_steps=1</code> + no_tools 纯文本</td>
+<td><code>2+2=?</code></td>
+<td>❌</td>
+<td>仍然 failed（B5）</td>
+</tr>
+<tr id="L60">
+<td>M4</td>
+<td>超长 task 标题（~250 字）</td>
+<td></td>
+<td>⚠️</td>
+<td>静默截断到 ~120 字符，无提示（B14）</td>
+</tr>
+<tr id="L61">
+<td>M5</td>
+<td><code>model_id</code> 非法值</td>
+<td></td>
+<td>✅</td>
+<td><code>Subagent model selection is disabled in settings</code>，提示清晰</td>
+</tr>
+<tr id="L62">
+<td>—</td>
+<td>无效 id 的 check / interrupt / message</td>
+<td>deadbeef…</td>
+<td>✅</td>
+<td>统一 <code>Subagent not found: &lt;id&gt;</code>，很清晰</td>
+</tr>
+<tr id="L63">
+<td>—</td>
+<td>对已完成子代理 interrupt</td>
+<td></td>
+<td>✅</td>
+<td><code>interrupted:false, status:completed</code>，幂等无副作用</td>
+</tr>
+<tr id="L64">
+<td>—</td>
+<td>H1 失败后 <code>message_subagent</code> 续聊</td>
+<td></td>
+<td>⚠️</td>
+<td>能「救活」，但失败返回里没提示可续聊（B8）</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L66"><strong>另外测到两个默认值</strong>（由 L1 的报错反推）：</p>
+<ul>
+<li id="L67">默认 <code>max_tokens</code> = <strong>120000</strong>（&quot;Subagent exceeded token budget (120000 tokens)&quot;）</li>
+<li id="L68">默认 <code>max_steps</code> = 未触达，疑似无限制或很大</li>
+</ul>
+<hr />
+<h2 id="L72">三、缺陷详情</h2>
+<h3 id="L74">B1 · P1 · 非法 <code>permission_profile</code> 静默回退（可致权限意外扩大）</h3>
+<p id="L76"><strong>复现</strong></p>
+<pre><code id="L77">spawn_subagent(task=&quot;L1: 非法 permission_profile&quot;, prompt=&quot;…&quot;, permission_profile=&quot;bogus_profile&quot;)
+</code></pre>
+<p id="L80"><strong>实际返回</strong>（节选）</p>
+<pre><code id="L81" class="language-json">{&quot;requested_permission_profile&quot;:&quot;workspace_write&quot;,&quot;requested_permission_source&quot;:&quot;explicit&quot;,
+ &quot;permission_profile&quot;:&quot;read_only&quot;,&quot;restriction_reasons&quot;:[&quot;parent_plan_mode&quot;],
+ &quot;status&quot;:&quot;failed&quot;,&quot;stop_reason&quot;:&quot;max_tokens&quot;,&quot;consumed_steps&quot;:12,
+ &quot;usage&quot;:{&quot;input_tokens&quot;:122843,&quot;output_tokens&quot;:2686},
+ &quot;error&quot;:&quot;Subagent exceeded token budget (120000 tokens).&quot;}
+</code></pre>
+<p id="L88"><strong>问题</strong></p>
+<ol>
+<li id="L89">传了一个不存在的档位名 → 没有参数错误，被当成 <code>workspace_write</code>。</li>
+<li id="L90">子代理带着这个&quot;意外档位&quot;跑了 12 步、烧了 122,843 input tokens，直到撞 token 预算才停。</li>
+</ol>
+<p id="L92"><strong>影响</strong>：调用方拼写错误（或上游模型生成错值）不是失败而是<strong>换档</strong>，等于一次静默的权限漂移。
+本次之所以没出事，纯粹是因为父对话在 plan mode 里把它压回了 read_only。</p>
+<p id="L95"><strong>建议</strong></p>
+<ul>
+<li id="L96">枚举白名单校验：<code>no_tools|read_only|workspace_write|full</code>，非法值直接返回参数错误 + 合法值列表。</li>
+<li id="L97">上报时回填<strong>用户实际传的字符串</strong>，不要回填&quot;猜测后的档位&quot;，否则日志会骗人。</li>
+</ul>
+<hr />
+<h3 id="L101">B2 · P1 · 不传 <code>permission_profile</code> 时默认 <code>full</code></h3>
+<p id="L103"><strong>证据</strong>（J）</p>
+<pre><code id="L104" class="language-json">{&quot;requested_permission_profile&quot;:&quot;full&quot;,&quot;requested_permission_source&quot;:&quot;default_preference&quot;,
+ &quot;permission_profile&quot;:&quot;read_only&quot;,&quot;restriction_reasons&quot;:[&quot;parent_plan_mode&quot;]}
+</code></pre>
+<p id="L108"><strong>问题</strong>：默认值是 <code>full</code>。只有在 plan mode 下才被兜底压成 read_only。一旦父对话离开 plan mode 或用户解除限制，一个&quot;忘了传参数&quot;的子代理就会拿到全部工具（含终端、写文件、系统操作）。</p>
+<p id="L110"><strong>建议</strong></p>
+<ul>
+<li id="L111">默认改为 <code>read_only</code>，或&quot;继承父对话的 effective profile&quot;。</li>
+<li id="L112">需要 <code>full</code> 时必须显式传参。</li>
+<li id="L113">设成默认时也应在返回里用 <code>permission_source</code> 标明（现在有字段，很好，问题是默认值本身）。</li>
+</ul>
+<hr />
+<h3 id="L117">B3 · P1 · <code>allowed_tools</code> 含不存在工具名 → 静默 0 工具</h3>
+<p id="L119"><strong>复现</strong>：<code>allowed_tools=[&quot;no_such_tool_xyz&quot;]</code>, <code>permission_profile=read_only</code>
+<strong>实际</strong>：创建成功，无警告。子代理可用工具列表为空（连 <code>read_file</code> 都没有）。它的最终输出变成了模型幻觉：</p>
+<pre><code id="L122">&lt;invoke name=&quot;read_file&quot;&gt;
+&lt;parameter name=&quot;path&quot;&gt;/workspace/Test&lt;/parameter&gt;
+&lt;parameter name=&quot;environment&quot;&gt;linux&lt;/parameter&gt;
+&lt;/invoke&gt;
+</code></pre>
+<p id="L128"><strong>影响</strong>：静默失败 + 模型学着写伪工具调用，污染输出、浪费一个 turn。</p>
+<p id="L130"><strong>建议</strong></p>
+<ul>
+<li id="L131">创建前校验 <code>allowed_tools</code> 是否落在该档位实际可用的工具集内，未知名字直接拒绝（<code>unknown_tool: xxx</code>）。</li>
+<li id="L132">至少要返回 <code>effective_tools: [...]</code>，让调用方看得见实际生效什么。</li>
+</ul>
+<hr />
+<h3 id="L136">B4 · P1 · <code>max_tokens</code> 是&quot;软预算&quot;，且失败时丢弃已生成内容</h3>
+<p id="L138"><strong>证据</strong>（H2）：<code>max_tokens=50</code>，要求写 500 字 → <code>output_tokens: 974</code>，<code>stop_reason: &quot;max_tokens&quot;</code>，<code>status: &quot;failed&quot;</code>。
+返回的 error JSON 里<strong>没有 <code>output</code> / <code>summary</code> 字段</strong>。</p>
+<p id="L141"><strong>问题</strong></p>
+<ol>
+<li id="L142">预算在&quot;收到完整响应之后&quot;才判，所以超发量可以达到一整条回复（本次 19 倍）。</li>
+<li id="L143">超标即 failed，已经生成的内容被丢掉，调用方拿不到任何东西（对比：正常完成时是有 <code>summary</code>/<code>output</code> 的）。</li>
+</ol>
+<p id="L145"><strong>建议</strong></p>
+<ul>
+<li id="L146">按预算做流式截断，或至少返回超发前的内容（<code>partial_output</code>）。</li>
+<li id="L147">失败时保留 <code>output</code> 字段，并标注 <code>truncated: true</code>。</li>
+</ul>
+<hr />
+<h3 id="L151">B5 · P2 · <code>max_steps=1</code> 必然失败</h3>
+<p id="L153"><strong>证据</strong></p>
+<ul>
+<li id="L154">H1：<code>max_steps=1</code> + read_only → failed，<code>consumed_steps:1</code>，<code>stop_reason:&quot;max_steps&quot;</code>，错误 <code>Subagent reached max steps per turn (1).</code></li>
+<li id="L155">M3：<code>max_steps=1</code> + no_tools 纯文本 <code>2+2=?</code> → <strong>同样 failed</strong>（output 38 tokens 也没返回）</li>
+</ul>
+<p id="L157"><strong>问题</strong>：连&quot;一次模型回答就能完成&quot;的任务都过不了。用户看到&quot;max steps per turn (1)&quot;会以为是模型偷懒，实际是<strong>这个值本身就不合法</strong>。
+另外 <code>max_steps=0</code> 被静默钳成 1（L3），也不报参数错误。</p>
+<p id="L160"><strong>建议</strong></p>
+<ul>
+<li id="L161">校验 <code>max_steps &gt;= 2</code>（或把&quot;最终回答&quot;不计入 step）。</li>
+<li id="L162">报错文案补一句：&quot;至少需要 2 步：1 步工具/推理 + 1 步最终回答&quot;。</li>
+</ul>
+<hr />
+<h3 id="L166">B6 · P2 · <code>max_steps</code> 只在首轮生效，续聊不再受限</h3>
+<p id="L168"><strong>证据</strong>：H1（<code>max_steps=1</code>，首轮 failed）→ <code>message_subagent</code> 后 <strong>turn 2 跑了 2 步正常完成</strong>，没有被 max_steps 拦。
+<code>message_subagent</code> 没有 <code>max_steps</code> / <code>max_tokens</code> 参数，续聊时也无法补设限制。</p>
+<p id="L171"><strong>建议</strong></p>
+<ul>
+<li id="L172">要么改名/写清&quot;仅对 spawn 首轮生效&quot;，要么让 <code>message_subagent</code> 支持这组参数。</li>
+<li id="L173">否则用户&quot;限了步数&quot;，但一续聊就绕过，是一种隐性失控。</li>
+</ul>
+<hr />
+<h3 id="L177">B7 · P2 · <code>max_tokens=0</code> 被静默忽略</h3>
+<p id="L178">M2：<code>max_tokens=0</code> → 正常完成（51 output tokens），没有任何校正或警告。而 <code>max_tokens=50</code> 会触发上限。
+<strong>建议</strong>：<code>max_tokens &gt;= 1</code> 校验，非法报参数错误；不要静默当&quot;无限制&quot;。</p>
+<hr />
+<h3 id="L183">B8 · P2 · 失败子代理可&quot;续聊救活&quot;，但失败返回里没提示</h3>
+<p id="L184">H1（failed / max_steps）→ message_subagent → turn 2 completed。
+能力是好的，但用户拿到 failed 后很可能直接放弃。<strong>建议</strong>：失败 JSON 里加 <code>resumable: true</code> + 一句&quot;可用 message_subagent 继续&quot;。</p>
+<hr />
+<h3 id="L189">B9 · P2 · 子代理系统提示未按权限档位裁剪</h3>
+<p id="L190">A（no_tools）原话摘录：</p>
+<blockquote>
+<p id="L191">提示大篇幅列出工具名、操作规范（<code>environment=&quot;linux&quot;</code>、绝对路径、<code>use_package</code> 等），却同时声明 no_tools。这容易<strong>诱导模型幻觉出并不存在的工具调用</strong>；建议在 no_tools 档位下裁掉工具章节。
+行为规则空转：产物策略要求&quot;写入前说明绝对路径、写入后验证&quot;，<code>webapp_smoke</code> 要求&quot;交付前运行验证&quot;，记忆要求&quot;先查摘要再按 UUID 读取证据&quot;，这些在 no_tools 下都无法执行，属于自相矛盾。</p>
+</blockquote>
+<p id="L194"><strong>建议</strong>：按 <code>effective_permission_profile</code> 动态裁剪提示（去掉不可用工具的章节），或至少加一句显式标记&quot;以下能力在本文档中均不可用&quot;。</p>
+<hr />
+<h3 id="L198">B10 · P2 · 子代理缺少身份元数据</h3>
+<p id="L199">A / B / I1 三个子代理独立确认：系统提示里只有&quot;你是从父对话派出的专属子智能体，负责聚焦完成任务：&lt;标题&gt;&quot;，
+<strong>没有 <code>subagent_id</code>、<code>parent_chat_id</code>、<code>depth</code>、<code>mode</code>、<code>permission_profile</code> 的字面值</strong>。
+<strong>影响</strong>：子代理无法在结论里标明自己是谁（多代理汇总时无法归属）；排障时也拿不到 run id。
+<strong>建议</strong>：在子代理系统提示头部注入结构化身份块（JSON 或 yaml 一行）。</p>
+<hr />
+<h3 id="L206">B11 · P3 · <code>check_subagent</code> 无分页 / 无过滤，summary 硬截断</h3>
+<ul>
+<li id="L207">14 个子代理常驻时，不带参数调用 check_subagent 会把<strong>全部</strong>子代理连同 summary 一起返回（本次返回体很长）。</li>
+<li id="L208"><code>summary</code> 在 ~200 字符处被直接切断（例如 &quot;<strong>2) 观察：工具与身份</strong> - 可调用工具：本回合无。本轮消息未提供任何工具定义或函数列表；系统提示中提到的 …&quot;——断在省略号原样保留处），看不出被截。
+<strong>建议</strong>：支持 <code>status=running|failed</code>、<code>only_active=true</code>、分页；summary 用「…（已截断，共 N 字符）」标注。</li>
+</ul>
+<hr />
+<h3 id="L213">B12 · P3 · 运行中 <code>usage</code> 恒为 0、<code>summary</code> 缺失</h3>
+<p id="L214"><code>check_subagent</code> 返回的 running 条目是 <code>usage:{input_tokens:0,output_tokens:0}</code>，没有 summary。0 会被误读成&quot;真的没消耗&quot;。
+<strong>建议</strong>：运行中给 <code>null</code> / 用 live 字段（已有 <code>live_phase</code>）；可补 <code>current_step</code> 或&quot;已调用 N 次工具&quot;。</p>
+<hr />
+<h3 id="L219">B13 · P3 · 参数错误文案不准确</h3>
+<ul>
+<li id="L220">空 prompt：<code>Both 'task' and 'prompt' parameters are required.</code>（其实 task 给了，只是 prompt 为空）</li>
+<li id="L221"><code>message_subagent</code> 空 prompt：<code>Both 'subagent_id' and 'prompt' parameters are required.</code>（subagent_id 是有效的）
+<strong>建议</strong>：区分&quot;缺失&quot;与&quot;为空&quot;，直接写 <code>prompt must be a non-empty string</code>。</li>
+</ul>
+<hr />
+<h3 id="L226">B14 · P3 · 超长 task 标题静默截断</h3>
+<p id="L227">M4 传入 ~250 字，返回的 task 被切到约 120 字（断在&quot;一二三&quot;）。不报错、不提示截断。
+<strong>建议</strong>：截断处加 <code>…</code>，或返回 <code>task_truncated: true</code>。</p>
+<hr />
+<h3 id="L232">B15 · P1 · 平台级：本轮对话因 <code>MISSING_TOOL_RESULT</code> 中断一次</h3>
+<p id="L233"><strong>原文</strong></p>
+<pre><code id="L234">Assistant replay history is not closed at assistant_completion:
+reason=MISSING_TOOL_RESULT, pending=2, truncationIndex=118778
+本轮回答未正常完成，已保存可安全恢复的内容。
+</code></pre>
+<p id="L239"><strong>发生时机</strong>：L1（非法 profile）那一轮返回了超长 JSON（usage 122k tokens，整条工具返回非常长）之后。
+<strong>推测</strong>：工具返回体过大 → 历史被截断（truncationIndex=118778）→ 2 个待配对 tool_result 丢失 → 下一轮 replay 校验失败，整轮作废，用户需要重发消息。
+<strong>建议</strong>：harness 侧检查 truncation 与 tool_use/tool_result 配对的原子性——截断时不要把 tool_result 截掉一半，或把 pending 的 tool_use 一并丢弃。</p>
+<hr />
+<h3 id="L245">B16 · P3 · <code>find_files</code> 把目录当文件计数 / <code>list_files</code> 口径不一</h3>
+<p id="L246">B 的观察：<code>find_files(pattern=&quot;*&quot;)</code> 返回 &quot;Found 6 files&quot;，其中 <code>.backup</code>、<code>.backup/chats</code>、<code>.backup/objects</code> 实际是<strong>目录</strong>；<code>list_files</code> 里目录的&quot;大小&quot;列显示 <code>3452</code>，与文件字节数同一列，容易误读。
+<strong>建议</strong>：区分文件/目录类型字段；目录大小列留空或标 <code>&lt;dir&gt;</code>。</p>
+<hr />
+<h3 id="L251">B17 · P3 · <code>list_files</code> 报错里泄露内部路由</h3>
+<p id="L252">D1（read_only，误用默认 android 环境）拿到的报错里出现：<code>Shizuku Root (UID 0)</code>、<code>selectedRoute=DEBUGGER</code>、<code>shizukuPermissionGranted=true</code>。
+<strong>建议</strong>：面向模型的错误信息别拼内部路由细节，放日志里就好。</p>
+<hr />
+<h3 id="L257">B18 · P3 · 默认 <code>environment=android</code> 导致的困惑</h3>
+<p id="L258">在 linux 工作区里忘传 <code>environment=&quot;linux&quot;</code> 会得到 <code>ls: /workspace/Test/: No such file or directory</code>，而不是&quot;这个路径属于 linux 环境，请显式指定&quot;。
+<strong>建议</strong>：路径以 <code>/workspace</code> 开头且 android 环境不存在时，错误里追加一句提示。</p>
+<hr />
+<h3 id="L263">B19 · P2 · <code>mode=one_shot</code> 之后仍可续聊，语义矛盾</h3>
+<p id="L264">F2 用 <code>mode:&quot;one_shot&quot;</code> 创建，message_subagent 后 <code>turn_id:2</code>、正常回答 42，返回里 <code>mode</code> 仍显示 <code>&quot;one_shot&quot;</code>。
+工具说明里 one_shot 的定位是&quot;一次性&quot;。
+<strong>建议</strong>：要么 one_shot 拒绝续聊并给出明确错误，要么改说明/去掉这个字段的歧义。</p>
+<hr />
+<h3 id="L270">附：被验证为&quot;做得对&quot;的点（希望保留）</h3>
+<ul>
+<li id="L271"><code>restriction_reasons</code> / <code>effective_permission_profile</code> 字段设计极好：降级看得见、有据可查（D1、E4）。</li>
+<li id="L272"><code>required_tools</code> / <code>require_requested_profile</code> 的<strong>创建前</strong>拒绝非常干脆：0 步消耗、结构化 <code>missing_capability</code>（E1/E2/E4）。</li>
+<li id="L273"><code>on_busy</code> 三态（reject / wait / interrupt_and_send）行为都准确，错误信息也清楚。</li>
+<li id="L274"><code>interrupt_subagent</code> 对已完成子代理返回 <code>interrupted:false</code>（幂等），不会误伤。</li>
+<li id="L275">无效 id 统一报 <code>Subagent not found: &lt;id&gt;</code>。</li>
+<li id="L276"><code>model_id</code> 在未开启模型选择时报错说明得很清楚。</li>
+</ul>
+<hr />
+<h2 id="L280">四、优化建议（非 bug）</h2>
+<ol>
+<li id="L282"><strong>给 <code>spawn_subagent</code> 的返回加 <code>effective_tools</code></strong>：调用方能立刻看到子代理到底拿到了哪些工具，B3 这类问题一眼可见。</li>
+<li id="L283"><strong><code>check_subagent</code> 支持精简模式</strong>（<code>verbose=false</code> 只返回 id/task/status/progress），避免 14 个 summary 一起灌回来。</li>
+<li id="L284"><strong>给子代理输出一个 <code>evidence_path</code> 类似物</strong>：ToolPkg 版 <code>subagent_run</code> 有 <code>evidence_path</code>（超长摘要落盘），subagent 工具族目前只靠 <code>summary</code> 硬截断。</li>
+<li id="L285"><strong><code>message_subagent</code> 增加 <code>max_steps</code> / <code>max_tokens</code></strong>：目前续聊无法约束（B6）。</li>
+<li id="L286"><strong>给 <code>fork_subagent</code> 一个&quot;只带摘要不带全量历史&quot;的选项</strong>：本次 fork 一次就带了 30,523 input tokens 的父历史（含所有工具原始 JSON），成本偏高；可加 <code>history_mode: full|summary|none</code>。</li>
+<li id="L287"><strong><code>context_brief</code> 加个明确的分隔头/权威性标注</strong>（I1 反馈：brief 与父历史混在同一层，模型分不清新旧）。</li>
+<li id="L288"><strong>失败可续提示</strong>：failed 时在返回里注明 <code>resumable: true</code>（B8）。</li>
+<li id="L289"><strong>参数校验统一收口</strong>：把 <code>permission_profile</code>、<code>max_steps</code>、<code>max_tokens</code>、<code>allowed_tools</code> 的枚举/范围校验放在同一处，而不是各写各的（B1/B5/B7 都是校验缺失）。</li>
+</ol>
+<hr />
+<h2 id="L293">五、测试数据附录</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L295">
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L297">
+<td>派发子代理实例</td>
+<td>24</td>
+</tr>
+<tr id="L298">
+<td>其中失败</td>
+<td>5（H1、H2、L1、L3、M3）</td>
+</tr>
+<tr id="L299">
+<td>最大单次消耗</td>
+<td>L1：122,843 in / 2,686 out（非法 profile 导致，12 步）</td>
+</tr>
+<tr id="L300">
+<td>最小单次消耗</td>
+<td>E3：1,221 in / 41 out（1 步）</td>
+</tr>
+<tr id="L301">
+<td>最快完成</td>
+<td>M2 / E3 ≈ 2.3s</td>
+</tr>
+<tr id="L302">
+<td>最慢完成（非中断）</td>
+<td>L1 24.4s</td>
+</tr>
+<tr id="L303">
+<td>fork 首轮开销</td>
+<td>I1：30,523 input tokens（继承全量父历史）</td>
+</tr>
+<tr id="L304">
+<td>并发 3 路（wait=false）</td>
+<td>全部在 4.1~10.3s 内完成，无相互干扰</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L306">测试素材</h3>
+<ul>
+<li id="L307"><code>/workspace/Test/probe.txt</code>（4 行探针文件，含 token <code>KIYORI-PROBE-2024</code>）</li>
+<li id="L308"><code>/workspace/Test/ref/subagent.ts</code>（仓库里的 ToolPkg「被动式 Subagent」源码，仅作参考，非本次被测对象）</li>
+<li id="L309"><code>/workspace/Test/subagent_probe.md</code> —— <strong>未被创建</strong>（D1 被 plan mode 降级为 read_only，写入未发生；这本身就是正确行为）</li>
+</ul>
+<hr />
+<h2 id="L313">六、未覆盖 / 限制</h2>
+<ol>
+<li id="L315"><strong>没有代码级证据</strong>：仓库公开快照（<code>/workspace/ikun-source-debug/tree.json</code>，15,524 条路径）中不含 <code>spawn_subagent</code> 的实现文件；<code>extensions/subagent</code> 是另一套 ToolPkg 实现（<code>subagent_run</code>）。所有结论均为行为层。</li>
+<li id="L316"><strong>plan mode 屏蔽了部分路径</strong>：本次父对话始终处于 plan mode，<code>workspace_write</code> 无法真正执行写入；D1 的&quot;能否写入成功&quot;只能用降级前后的字段推断，没能验证真实落盘。</li>
+<li id="L317"><strong><code>full</code> 档位未测</strong>：因为 plan mode 会强制降级；<code>full</code> 下的真实工具集与危险操作面未验证（这也是 B2 的潜在风险点）。</li>
+<li id="L318"><strong>默认 <code>max_steps</code> 未探明</strong>：只从 L1 撞预算反推出默认 <code>max_tokens=120000</code>。</li>
+<li id="L319"><strong>嵌套委派（depth）未测</strong>：子代理系统提示固定写&quot;未开启向下委派或已达深度上限&quot;，看起来是硬关闭，无法从子代理侧验证 <code>allow_delegation=true</code> 的真实行为。</li>
+<li id="L320"><strong>跨对话 / 跨项目子代理归属未测</strong>。</li>
+</ol>
+</article>
+<footer><a href="../index.html#library?open=20261217-subagent-system">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

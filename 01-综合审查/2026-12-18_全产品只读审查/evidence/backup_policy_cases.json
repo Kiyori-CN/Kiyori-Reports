@@ -1,0 +1,137 @@
+{
+  "same_name": {
+    "before": [
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-11-28.zip",
+        "time": 1,
+        "contents": "A"
+      },
+      {
+        "home": "legacy",
+        "name": "room_db_backup_2026-11-28.zip",
+        "time": 2,
+        "contents": "B"
+      }
+    ],
+    "displayed_before": [
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-11-28.zip",
+        "time": 1,
+        "contents": "A"
+      }
+    ],
+    "limit": 10,
+    "kept": [
+      {
+        "home": "legacy",
+        "name": "room_db_backup_2026-11-28.zip",
+        "time": 2,
+        "contents": "B"
+      }
+    ],
+    "remove_candidates": [
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-11-28.zip",
+        "time": 1,
+        "contents": "A"
+      }
+    ]
+  },
+  "shared_limit": {
+    "before": [
+      {
+        "home": "new",
+        "name": "room_db_manual_backup_2026-12-13_08-00-00.zip",
+        "time": 2,
+        "contents": "manual"
+      },
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-12-14.zip",
+        "time": 3,
+        "contents": "daily"
+      }
+    ],
+    "displayed_before": [
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-12-14.zip",
+        "time": 3,
+        "contents": "daily"
+      },
+      {
+        "home": "new",
+        "name": "room_db_manual_backup_2026-12-13_08-00-00.zip",
+        "time": 2,
+        "contents": "manual"
+      }
+    ],
+    "limit": 1,
+    "kept": [
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-12-14.zip",
+        "time": 3,
+        "contents": "daily"
+      }
+    ],
+    "remove_candidates": [
+      {
+        "home": "new",
+        "name": "room_db_manual_backup_2026-12-13_08-00-00.zip",
+        "time": 2,
+        "contents": "manual"
+      }
+    ]
+  },
+  "future_timestamp": {
+    "before": [
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-11-28.zip",
+        "time": 10,
+        "contents": "just generated"
+      },
+      {
+        "home": "legacy",
+        "name": "room_db_backup_2026-11-27.zip",
+        "time": 20,
+        "contents": "modified later"
+      }
+    ],
+    "displayed_before": [
+      {
+        "home": "legacy",
+        "name": "room_db_backup_2026-11-27.zip",
+        "time": 20,
+        "contents": "modified later"
+      },
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-11-28.zip",
+        "time": 10,
+        "contents": "just generated"
+      }
+    ],
+    "limit": 1,
+    "kept": [
+      {
+        "home": "legacy",
+        "name": "room_db_backup_2026-11-27.zip",
+        "time": 20,
+        "contents": "modified later"
+      }
+    ],
+    "remove_candidates": [
+      {
+        "home": "new",
+        "name": "room_db_backup_2026-11-28.zip",
+        "time": 10,
+        "contents": "just generated"
+      }
+    ]
+  }
+}

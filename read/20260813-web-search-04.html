@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>现场矩阵深度分析与实施计划 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260813-web-search">资料目录</a><a href="../07-专项问题调查/2026-08-13_托管搜索日志分析与复核/10_20260813_field_matrix_deep_analysis_and_revision_7_plan.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260813-web-search" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L42">1. 任务边界与最终结论</a><a href="#L91">2. 日志不可变基线</a><a href="#L122">3. 版本证据</a><a href="#L161">4. 29 次现场调用时间线</a><a href="#L238">5. P0：域名过滤不是可声明的访问安全边界</a><a href="#L378">6. P1：URL 双重编码与来源身份错误</a><a href="#L516">7. P1：零证据结果被错误提升为硬失败</a><a href="#L589">8. P1：损坏的空引用进入用户可见答案</a><a href="#L629">9. P1：日志隐私修复未覆盖所有 owner</a><a href="#L686">10. P2：参数类型与错误合同</a><a href="#L791">11. P2：成功结果缺少性能、位置与策略遥测</a><a href="#L883">12. P2：ToolPkg 错误重复记录</a><a href="#L914">13. P2：搜索批次计时与递归工具链计时混淆</a><a href="#L928">14. P2/P3：启动阶段重复主线程延迟</a><a href="#L972">15. NO_ACTION 与噪声</a><a href="#L984">16. Revision 7 响应合同</a><a href="#L1039">17. 实施工作包</a><a href="#L1209">18. 现场验收矩阵</a><a href="#L1241">19. 禁止方案</a><a href="#L1256">20. 最短后续入口</a><h3>同批资料</h3><a href="../read/20260813-web-search-01.html">官方合同与可行性</a><a href="../read/20260813-web-search-02.html">日志深度分析</a><a href="../read/20260813-web-search-03.html">优化调查与证据基线</a><a href="../read/20260813-web-search-04.html" aria-current="page">现场矩阵深度分析与实施计划</a></nav></aside>
+<main>
+<div class="meta"><span>专项问题调查</span><time>2026-08-13</time><span>托管搜索的可行性与日志分析　/　04 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L42">1. 任务边界与最终结论</a><a href="#L91">2. 日志不可变基线</a><a href="#L122">3. 版本证据</a><a href="#L161">4. 29 次现场调用时间线</a><a href="#L238">5. P0：域名过滤不是可声明的访问安全边界</a><a href="#L378">6. P1：URL 双重编码与来源身份错误</a><a href="#L516">7. P1：零证据结果被错误提升为硬失败</a><a href="#L589">8. P1：损坏的空引用进入用户可见答案</a><a href="#L629">9. P1：日志隐私修复未覆盖所有 owner</a><a href="#L686">10. P2：参数类型与错误合同</a><a href="#L791">11. P2：成功结果缺少性能、位置与策略遥测</a><a href="#L883">12. P2：ToolPkg 错误重复记录</a><a href="#L914">13. P2：搜索批次计时与递归工具链计时混淆</a><a href="#L928">14. P2/P3：启动阶段重复主线程延迟</a><a href="#L972">15. NO_ACTION 与噪声</a><a href="#L984">16. Revision 7 响应合同</a><a href="#L1039">17. 实施工作包</a><a href="#L1209">18. 现场验收矩阵</a><a href="#L1241">19. 禁止方案</a><a href="#L1256">20. 最短后续入口</a><h3>同批资料</h3><a href="../read/20260813-web-search-01.html">官方合同与可行性</a><a href="../read/20260813-web-search-02.html">日志深度分析</a><a href="../read/20260813-web-search-03.html">优化调查与证据基线</a><a href="../read/20260813-web-search-04.html" aria-current="page">现场矩阵深度分析与实施计划</a></nav></details>
+<div class="note">8 月 11 日至 13 日四份分析。仅含成文材料，原始运行日志未入库。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L12">2026-08-13 现场矩阵深度分析与 revision 7 实施计划</h1>
+<ul>
+<li id="L18"><a href="#L42">1. 任务边界与最终结论</a></li>
+<li id="L19"><a href="#L91">2. 日志不可变基线</a></li>
+<li id="L20"><a href="#L122">3. 版本证据</a></li>
+<li id="L21"><a href="#L161">4. 29 次现场调用时间线</a></li>
+<li id="L22"><a href="#L238">5. P0：域名过滤不是可声明的访问安全边界</a></li>
+<li id="L23"><a href="#L378">6. P1：URL 双重编码与来源身份错误</a></li>
+<li id="L24"><a href="#L516">7. P1：零证据结果被错误提升为硬失败</a></li>
+<li id="L25"><a href="#L589">8. P1：损坏的空引用进入用户可见答案</a></li>
+<li id="L26"><a href="#L629">9. P1：日志隐私修复未覆盖所有 owner</a></li>
+<li id="L27"><a href="#L686">10. P2：参数类型与错误合同</a></li>
+<li id="L28"><a href="#L791">11. P2：成功结果缺少性能、位置与策略遥测</a></li>
+<li id="L29"><a href="#L883">12. P2：ToolPkg 错误重复记录</a></li>
+<li id="L30"><a href="#L914">13. P2：搜索批次计时与递归工具链计时混淆</a></li>
+<li id="L31"><a href="#L928">14. P2/P3：启动阶段重复主线程延迟</a></li>
+<li id="L32"><a href="#L972">15. NO_ACTION 与噪声</a></li>
+<li id="L33"><a href="#L984">16. Revision 7 响应合同</a></li>
+<li id="L34"><a href="#L1039">17. 实施工作包</a></li>
+<li id="L35"><a href="#L1209">18. 现场验收矩阵</a></li>
+<li id="L36"><a href="#L1241">19. 禁止方案</a></li>
+<li id="L37"><a href="#L1256">20. 最短后续入口</a></li>
+</ul>
+<h2 id="L42">1. 任务边界与最终结论</h2>
+<p id="L44">本报告分析以下最新日志和用户提供的现场测试摘要：</p>
+<pre><code id="L46" class="language-text">kiyori_log_20260813_193725.txt
+</code></pre>
+<p id="L50">本轮只执行日志读取、源码与测试合同审计、架构设计和文档写入。没有修改 Kotlin、TypeScript、
+ToolPkg、资源、测试实现或构建逻辑；没有调用真实 OpenAI、relay 或其他计费接口，没有安装 APK，
+没有操作真机、模拟器、ADB 或 MuMu，也没有提交或推送。</p>
+<p id="L54">现场矩阵与日志可以相互对齐：</p>
+<ul>
+<li id="L56">日志中出现四批 <code>5 + 8 + 8 + 8</code> 个 <code>openai_web_search:search</code>，合计恰好 <code>29</code> 次顶层调用</li>
+<li id="L57">用户报告 <code>23</code> 次结构化成功、<code>5</code> 次预期参数拒绝和 <code>1</code> 次非预期零证据失败</li>
+<li id="L58">日志中的六个失败终态与该分布一致</li>
+<li id="L59">第三批包含一个 <code>RELAY_RESPONSE_TEXT_ONLY</code> 和四个预期参数错误</li>
+<li id="L60">第四批包含一个预期的完整 URL 域名拒绝</li>
+</ul>
+<p id="L62">revision <code>6</code> 的本地生命周期、admission、唯一 <code>PACKAGE_ENV</code>、结果卡和 evidence parser 实现并未在
+这次现场测试中复发旧的超时误分类或取消竞态问题。现场暴露的是下一层生产问题：</p>
+<ol>
+<li id="L65">域名过滤被当作请求提示发送，但客户端没有验证 relay 是否遵守，<code>blocked_domains</code> 因而不构成
+可声明的安全边界</li>
+<li id="L67">URL 处理使用错误的 URI 重建方式，能够确定地产生百分号双重编码；来源身份又直接使用完整 URL
+字符串，造成 tracking query 差异被误报为跨通道缺失</li>
+<li id="L69">无 URL citation、action source 或 structured feed 的结果被无条件提升为硬失败，合法零结果
+无法结构化返回</li>
+<li id="L71">provider 返回的空 Markdown 链接没有在用户可见答案前清理</li>
+<li id="L72">ToolPkg 公开参数把原生 array 和 boolean 伪装成 string，制造二次 JSON 和裸 QuickJS
+<code>SyntaxError</code></li>
+<li id="L74">成功响应没有请求总耗时、阶段耗时、位置应用结果和域名策略执行证据</li>
+<li id="L75">同一个 ToolPkg 失败被三层完整记录，六次失败扩张为十八条 ERROR</li>
+<li id="L76">之前的日志隐私修复没有覆盖模型设置保存和语音/自动朗读 preview 日志</li>
+</ol>
+<p id="L78">当前状态应更新为：</p>
+<pre><code id="L80" class="language-text">REVISION_6_LOCAL_IMPLEMENTATION_COMPLETE
+REVISION_6_FIELD_MATRIX_EXECUTED
+FIELD_FUNCTIONAL_ACCEPTANCE_FAILED
+REVISION_7_ANALYSIS_COMPLETE
+REVISION_7_IMPLEMENTATION_PENDING
+DEVICE_UI_PENDING
+NO_COMMIT
+NO_PUSH
+</code></pre>
+<h2 id="L91">2. 日志不可变基线</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L93">
+<th>项目</th>
+<th>已确认值</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L95">
+<td>文件名</td>
+<td><code>kiyori_log_20260813_193725.txt</code></td>
+</tr>
+<tr id="L96">
+<td>文件大小</td>
+<td><code>170628</code> bytes</td>
+</tr>
+<tr id="L97">
+<td>SHA-256</td>
+<td><code>BB2F0124ADD4856CD84DEC34A6337EEA743FC48A8F2C4F23607F9D7CBA3396FF</code></td>
+</tr>
+<tr id="L98">
+<td>编码</td>
+<td>UTF-8，无解码错误</td>
+</tr>
+<tr id="L99">
+<td>换行</td>
+<td>LF</td>
+</tr>
+<tr id="L100">
+<td>NUL</td>
+<td><code>0</code></td>
+</tr>
+<tr id="L101">
+<td>物理行数</td>
+<td><code>1387</code></td>
+</tr>
+<tr id="L102">
+<td>日志头声明条数</td>
+<td><code>1382</code></td>
+</tr>
+<tr id="L103">
+<td>带时间戳行数</td>
+<td><code>1244</code></td>
+</tr>
+<tr id="L104">
+<td>时间范围</td>
+<td>2026-08-13 19:18:41.706 至 19:37:20.869</td>
+</tr>
+<tr id="L105">
+<td>覆盖时长</td>
+<td>18 分 39.163 秒</td>
+</tr>
+<tr id="L106">
+<td>级别分布</td>
+<td>DEBUG <code>1014</code>、INFO <code>202</code>、WARN <code>10</code>、ERROR <code>18</code></td>
+</tr>
+<tr id="L107">
+<td>完全重复的额外行</td>
+<td><code>123</code></td>
+</tr>
+<tr id="L108">
+<td>唯一物理行比例</td>
+<td><code>0.9113</code></td>
+</tr>
+</tbody>
+</table></div>
+<p id="L110">日志头声明条数不是物理行数。多行堆栈、文件头和空行会造成两者差异，本次没有证据说明日志正文
+被截断。末尾存在正常的会话完成和后续状态事件。</p>
+<p id="L113">隐私扫描结果：</p>
+<ul>
+<li id="L115">没有完整 OpenAI Key、Bearer credential、Authorization、Cookie、私钥块或完整请求正文</li>
+<li id="L116">没有 Web Search query、answer、sources 或完整 result JSON 的专用 parser-invalid 泄漏</li>
+<li id="L117">仍有四条模型设置保存日志记录 API Key 前缀片段和完整自定义 endpoint</li>
+<li id="L118">仍有两条会话完成日志记录用户可见回复的 50 字符 preview</li>
+</ul>
+<p id="L120">本报告不保存上述 Key 片段、endpoint、用户 query、回答正文、来源 URL 集合或完整 provider body。</p>
+<h2 id="L122">3. 版本证据</h2>
+<h3 id="L124">3.1 结论</h3>
+<p id="L126">本次现场版本分类为：</p>
+<pre><code id="L128" class="language-text">PROBABLE_REVISION_6
+</code></pre>
+<p id="L132">不是 <code>CONFIRMED_REVISION_6</code>，因为日志没有直接输出以下不可歧义的版本元数据：</p>
+<pre><code id="L134" class="language-text">ToolPkg version = 1.0.5
+response schema revision = 6
+environment variable count = 20
+ToolPkg artifact digest
+</code></pre>
+<h3 id="L141">3.2 支持 revision 6 的证据</h3>
+<ul>
+<li id="L143"><code>com.kiyori.openai_web_search</code> 设置 UI 能正常 dispatch package-bound action</li>
+<li id="L144"><code>openai_web_search</code> 插件注册并成功激活</li>
+<li id="L145">公开工具名为 <code>openai_web_search:search</code></li>
+<li id="L146">现场返回 <code>RELAY_RESPONSE_TEXT_ONLY</code> 和 revision 6 的结构化 host 错误</li>
+<li id="L147">日志没有出现 <code>MODEL_CONFIG</code>、<code>modelConfigId</code> 或旧模型配置错误码</li>
+<li id="L148">29 次调用、参数边界和结果行为与当前 revision 6 ToolPkg 源码完全吻合</li>
+<li id="L149">当前源码的 schema revision 是 <code>6</code>，ToolPkg 是 <code>1.0.5</code></li>
+</ul>
+<h3 id="L151">3.3 仍不能证明的内容</h3>
+<ul>
+<li id="L153">日志没有证明设备加载的 ToolPkg 字节与当前本地生成制品一致</li>
+<li id="L154">日志没有记录成功结果中的 <code>schema_version</code></li>
+<li id="L155">日志没有记录 <code>ows_*</code> request ID、response ID 或 lifecycle snapshot</li>
+<li id="L156">用户提供的 provider request ID 没有进入这份 Kiyori 日志</li>
+</ul>
+<p id="L158">revision 7 应把 package version、schema revision、manifest digest 和 artifact source 作为脱敏注册
+元数据记录，避免后续现场分析继续依赖行为推断。</p>
+<h2 id="L161">4. 29 次现场调用时间线</h2>
+<h3 id="L163">4.1 第一批：5 次</h3>
+<pre><code id="L165" class="language-text">工具发现：19:23:03.020
+结果收集：19:25:29.289
+调用数量：5
+批次结果：全部成功
+发现到收集：146269ms
+</code></pre>
+<p id="L173">这批包含基础和核心成功场景。日志没有为每个搜索输出 request ID 或阶段耗时，因此不能进一步拆分
+为排队、HTTP、provider 搜索和 parser 时间。</p>
+<h3 id="L176">4.2 第二批：8 次</h3>
+<pre><code id="L178" class="language-text">工具发现：19:26:14.066
+结果收集：19:27:52.131
+调用数量：8
+批次结果：全部成功
+发现到收集：98065ms
+</code></pre>
+<p id="L186">这批同样不能从日志拆出单请求耗时。批次等待可能同时包含 ToolPkg 调度、共享 admission、远端执行
+和 callback 投递。</p>
+<h3 id="L189">4.3 第三批：8 次</h3>
+<pre><code id="L191" class="language-text">工具发现：19:28:31.734
+结果收集：19:28:56.549
+调用数量：8
+批次结果：3 成功、5 失败
+发现到收集：24815ms
+</code></pre>
+<p id="L199">五个失败分别是：</p>
+<ol>
+<li id="L201">非预期：relay 返回 answer text，但没有 URL citation、URL action source 或已识别 structured
+feed，当前 parser 返回 <code>RELAY_RESPONSE_TEXT_ONLY</code></li>
+<li id="L203">预期：allowed 与 blocked 域名重叠</li>
+<li id="L204">预期：域名数组输入不是合法 JSON</li>
+<li id="L205">预期：<code>context_size</code> 不在允许集合</li>
+<li id="L206">预期：query 为空</li>
+</ol>
+<h3 id="L208">4.4 第四批：8 次</h3>
+<pre><code id="L210" class="language-text">工具发现：19:29:27.750
+结果收集：19:30:19.202
+调用数量：8
+批次结果：7 成功、1 失败
+发现到收集：51452ms
+</code></pre>
+<p id="L218">失败项是预期的“域名参数包含完整 URL 和 path”。宿主按当前纯域名合同正确拒绝。</p>
+<h3 id="L220">4.5 不能作为搜索耗时的日志</h3>
+<p id="L222">四个 <code>enhanced.processToolResults.complete</code> 在 19:35:18.892 至 19:35:18.895 几乎同时输出：</p>
+<pre><code id="L224" class="language-text">第一批 subtree：589602ms
+第二批 subtree：446762ms
+第三批 subtree：382344ms
+第四批 subtree：299692ms
+</code></pre>
+<p id="L231">这些数字不是对应搜索批次的远端执行耗时。<code>processToolResults()</code> 会继续调用主模型，再递归进入下一轮
+工具执行；外层 finally 只有整棵后续工具链返回后才结束。因此这些值表示“从当前工具结果开始到其
+所有后代回合结束”的 subtree 时间。</p>
+<p id="L235">revision 7 应保留这一链路总时间，但必须改名并增加 round、depth 和 invocation ID；每批搜索的
+真实耗时应由 Hosted Web Search lifecycle 单独返回。</p>
+<h2 id="L238">5. P0：域名过滤不是可声明的访问安全边界</h2>
+<h3 id="L240">5.1 现场证据</h3>
+<p id="L242">用户的 blocked-domain 场景中，最终 citation 没有使用被屏蔽域名，但 <code>search_actions</code> 仍出现面向
+该域名的限定搜索和直接 <code>open_page</code>。</p>
+<p id="L245">这说明当前现场 relay 至少在 action 审计通道中违反了 blocked-domain 意图。仅过滤最终 citation
+不能满足隐私、合规或安全场景的“不得访问”语义。</p>
+<h3 id="L248">5.2 已确认的客户端根因</h3>
+<p id="L250">当前请求链：</p>
+<pre><code id="L252" class="language-text">OpenAIHostedWebSearchPolicy.compileEffectiveRequest()
+	→ 生成 effective allowed_domains / blocked_domains
+OpenAIHostedWebSearchRequestCompiler.compile()
+	→ 把非空 filters 发送给 provider
+OpenAIHostedWebSearchResponseParser.parseWithDiagnostics()
+	→ 收集 action URL、action sources、open_page 和 citations
+	→ 不验证这些 URL 是否满足 effective domain policy
+	→ source_diagnostics 只返回 allowed_domains
+	→ 违反 blocked_domains 的响应仍可作为 success 返回
+</code></pre>
+<p id="L264">客户端当前没有：</p>
+<ul>
+<li id="L266"><code>requested_blocked_domains</code></li>
+<li id="L267"><code>effective_blocked_domains</code></li>
+<li id="L268"><code>requested_allowed_domains</code></li>
+<li id="L269"><code>effective_allowed_domains</code></li>
+<li id="L270">action/source/citation 的域名策略审计</li>
+<li id="L271">blocked-domain 违规错误码</li>
+<li id="L272">relay 域名过滤能力状态</li>
+</ul>
+<h3 id="L274">5.3 安全边界</h3>
+<p id="L276">客户端只能审计 provider 在响应中公开的 action、source 和 citation。它无法证明 provider 没有：</p>
+<ul>
+<li id="L278">访问后未上报某个 URL</li>
+<li id="L279">在远端跟随未上报的 redirect</li>
+<li id="L280">使用未进入 action trace 的缓存、索引或内部抓取数据</li>
+</ul>
+<p id="L282">因此“响应后未发现违规”只能称为：</p>
+<pre><code id="L284" class="language-text">REPORTED_ACTIONS_COMPLIANT
+</code></pre>
+<p id="L288">不能称为：</p>
+<pre><code id="L290" class="language-text">NO_BLOCKED_DOMAIN_WAS_ACCESSED
+</code></pre>
+<p id="L294">严格访问前保证必须来自可信 provider 合同或独立网络控制面，不能由 Android 客户端事后检查伪造。</p>
+<h3 id="L296">5.4 revision 7 最佳方案</h3>
+<h4 id="L298">官方 Hosted Web Search</h4>
+<p id="L300"><code>RESPONSES_HOSTED_OFFICIAL</code> 可以依赖官方参数合同发送 domain filters，同时执行客户端 fail-closed
+响应审计：</p>
+<ul>
+<li id="L303">任一 <code>open_page</code> URL 命中 blocked domain，结果失败并被扣留</li>
+<li id="L304">任一 action source 或 citation URL 命中 blocked domain，结果失败并被扣留</li>
+<li id="L305">allowed domain 非空时，任一 URL host 不在 allowlist 中，结果失败并被扣留</li>
+<li id="L306"><code>search</code> action 中明确的 <code>site:&lt;domain&gt;</code> 限定命中 blocked domain，结果失败</li>
+<li id="L307">错误码使用 <code>DOMAIN_POLICY_VIOLATION</code></li>
+<li id="L308">不自动修改 filters 后重新提交</li>
+<li id="L309">不返回可能由违规访问产生的 answer</li>
+</ul>
+<h4 id="L311">Responses-compatible relay</h4>
+<p id="L313">当前 <code>RESPONSES_RELAY_STRICT</code> 没有可验证的访问前安全保证。revision 7 不应继续把相同参数描述为
+硬安全能力。</p>
+<p id="L316">第一阶段采用 fail-closed：</p>
+<pre><code id="L318" class="language-text">relay + 任意 allowed_domains / blocked_domains
+	→ DOMAIN_FILTER_UNSUPPORTED_FOR_RELAY
+	→ submission_state=not_sent
+</code></pre>
+<p id="L324">未来若 relay 提供正式、可核实且可审计的过滤合同，应独立设计 relay capability profile。单次
+compatibility probe 只能提供行为样本，不能升级成访问前安全保证。</p>
+<p id="L327">不要增加“relay 可能支持所以继续发送”的兼容路径，也不要把 advisory filtering 混入现有硬过滤
+字段。</p>
+<h3 id="L330">5.5 域名匹配合同</h3>
+<p id="L332">统一 owner 应提供：</p>
+<pre><code id="L334" class="language-text">normalizeDomain()
+hostMatchesDomain()
+auditDomainPolicy()
+</code></pre>
+<p id="L340">规则：</p>
+<ul>
+<li id="L342">host 和 domain 使用 ASCII、lowercase 形式</li>
+<li id="L343">去除尾点</li>
+<li id="L344">默认端口不参与 host 身份</li>
+<li id="L345"><code>example.com</code> 匹配自身和 <code>*.example.com</code></li>
+<li id="L346"><code>notexample.com</code> 不匹配 <code>example.com</code></li>
+<li id="L347">大小写不影响结果</li>
+<li id="L348">URL userinfo 继续拒绝</li>
+<li id="L349">完整 URL 不能作为 domain 参数</li>
+<li id="L350">搜索 action 只解析明确的 <code>site:</code> 操作符，不扫描普通自然语言中的域名文本</li>
+</ul>
+<h3 id="L352">5.6 诊断</h3>
+<p id="L354">成功或失败都应返回：</p>
+<pre><code id="L356" class="language-text">requested_allowed_domains
+effective_allowed_domains
+requested_blocked_domains
+effective_blocked_domains
+domain_policy_contract
+domain_policy_status
+domain_policy_violations
+redirect_visibility
+</code></pre>
+<p id="L367">违规项只包含：</p>
+<pre><code id="L369" class="language-text">channel
+action_index
+action_type
+normalized_domain
+</code></pre>
+<p id="L376">不得把完整 query 或整组 URL 复制到普通日志。</p>
+<h2 id="L378">6. P1：URL 双重编码与来源身份错误</h2>
+<h3 id="L380">6.1 已确认的双重编码根因</h3>
+<p id="L382">当前 <code>normalizeOpenAIHostedWebSearchUrl()</code>：</p>
+<ol>
+<li id="L384">使用 <code>URI(rawUrl)</code> 解析</li>
+<li id="L385">读取 <code>uri.rawPath</code></li>
+<li id="L386">把 <code>rawPath</code> 传给多参数 <code>URI(...)</code> 构造器</li>
+<li id="L387">再调用 <code>toASCIIString()</code></li>
+</ol>
+<p id="L389">多参数构造器把传入 path 当作未编码文本。<code>rawPath</code> 中已有的 <code>%</code> 会再次被编码为 <code>%25</code>。</p>
+<p id="L391">本地只读 JShell 复核确认：</p>
+<pre><code id="L393" class="language-text">%28  → %2528
+%2B  → %252B
+UTF-8 percent bytes → 每个 % 都变为 %25
+</code></pre>
+<p id="L399">这与现场数字查询中的 <code>%2528</code> 完全一致，是客户端确定性缺陷，不是 relay 偶发输出。</p>
+<h3 id="L401">6.2 已确认的误报警告根因</h3>
+<p id="L403">当前 parser 使用 normalized URL 完整字符串作为：</p>
+<ul>
+<li id="L405">action source Map key</li>
+<li id="L406">citation Map key</li>
+<li id="L407">open-page Set key</li>
+<li id="L408">source ID 分配 key</li>
+<li id="L409"><code>CITATION_NOT_IN_ACTION_SOURCES</code> 差集 key</li>
+</ul>
+<p id="L411">当前 normalization：</p>
+<ul>
+<li id="L413">lowercases scheme 和 host</li>
+<li id="L414">移除默认端口</li>
+<li id="L415">移除 fragment</li>
+<li id="L416">保留全部 query</li>
+<li id="L417">没有 tracking parameter 规则</li>
+<li id="L418">没有独立 canonical identity</li>
+</ul>
+<p id="L420">因此同一页面的以下 URL 被视为两个不同来源：</p>
+<pre><code id="L422" class="language-text">page
+page?utm_source=...
+</code></pre>
+<p id="L427"><code>open_page_urls</code> 虽然被单独收集，但没有加入 citation/action source 等价判断。现场稳定出现
+<code>CITATION_NOT_IN_ACTION_SOURCES</code> 是当前 key 设计的直接结果。</p>
+<h3 id="L430">6.3 尾部标点</h3>
+<p id="L432">结构化 URL 字段末尾的句号可能是 provider 数据，也可能是中转层的文本抽取污染。客户端不能无条件
+删除所有 path 尾点，因为尾点在 URI path 中可以合法存在。</p>
+<p id="L435">revision 7 采用保守规则：</p>
+<ul>
+<li id="L437">若删除单个尾部 prose punctuation 后，能与另一个 action/source/citation 的 canonical identity
+精确相等，则复用另一通道的可信 URL</li>
+<li id="L439">若没有对应 URL，不静默改写，返回 <code>SUSPICIOUS_URL_TRAILING_PUNCTUATION</code></li>
+<li id="L440">可疑 URL 继续作为诊断显示，但默认不作为引用 canonical URL</li>
+<li id="L441">不通过联网探测 URL 有效性，避免额外请求污染搜索证据</li>
+</ul>
+<h3 id="L443">6.4 单一 URL owner</h3>
+<p id="L445">新增候选类型：</p>
+<pre><code id="L447" class="language-text">OpenAIHostedWebSearchUrlIdentity
+OpenAIHostedWebSearchNormalizedUrl
+</code></pre>
+<p id="L452">至少包含：</p>
+<pre><code id="L454" class="language-text">display_url
+identity_key
+normalized_host
+normalization_flags
+</code></pre>
+<p id="L461"><code>display_url</code> 与 <code>identity_key</code> 必须分离：</p>
+<ul>
+<li id="L463">display URL 用于点击和输出</li>
+<li id="L464">identity key 只用于去重、跨通道比较和 domain policy</li>
+</ul>
+<p id="L466">实现优先复用项目已有 OkHttp <code>HttpUrl</code>，不要再次用多参数 <code>URI</code> 重建 raw path。</p>
+<h3 id="L468">6.5 canonical identity 规则</h3>
+<ul>
+<li id="L470">scheme 和 host lowercase</li>
+<li id="L471">IDN host 使用稳定 ASCII 形式</li>
+<li id="L472">删除 fragment</li>
+<li id="L473">删除默认端口</li>
+<li id="L474">保留路径语义</li>
+<li id="L475">百分号十六进制使用统一大小写</li>
+<li id="L476">只解码 RFC 3986 unreserved 字符</li>
+<li id="L477">不解码 <code>%2F</code>、<code>%3F</code>、<code>%23</code> 等结构字符</li>
+<li id="L478">不把 query 中的 <code>+</code> 当作 path 空格</li>
+<li id="L479">移除明确的 tracking 参数，例如 <code>utm_*</code>、<code>gclid</code>、<code>fbclid</code></li>
+<li id="L480">不删除未知 query 参数</li>
+<li id="L481">不通过排序或解码改变重复参数语义</li>
+</ul>
+<p id="L483">同一 identity 存在多个 display URL 时，选择优先级：</p>
+<ol>
+<li id="L485">不含 tracking 参数的 open-page/action-source URL</li>
+<li id="L486">不含 tracking 参数的 citation URL</li>
+<li id="L487">其他有效 URL</li>
+</ol>
+<h3 id="L489">6.6 必须覆盖的 fidelity 测试</h3>
+<pre><code id="L491" class="language-text">%28
+%2B
+%2F
+UTF-8 / Unicode path
+query 中的 &amp;
+重复 query 参数
+默认端口
+fragment
+尾斜杠
+utm_source
+大小写 host
+尾点 host
+路径末尾句号
+路径末尾右括号
+</code></pre>
+<p id="L508">断言重点：</p>
+<ul>
+<li id="L510">输出中不出现非输入导致的 <code>%25</code></li>
+<li id="L511">canonical equality 不改变点击 URL 的语义</li>
+<li id="L512">citation 能复用已有 canonical source ID</li>
+<li id="L513">tracking-only 差异不再产生 <code>CITATION_NOT_IN_ACTION_SOURCES</code></li>
+<li id="L514"><code>open_page</code>、action source 和 citation 使用同一个 URL owner</li>
+</ul>
+<h2 id="L516">7. P1：零证据结果被错误提升为硬失败</h2>
+<h3 id="L518">7.1 根因</h3>
+<p id="L520">当前 relay parser 逻辑是：</p>
+<pre><code id="L522" class="language-text">answer text 非空
+且没有 URL citation
+且没有 URL action source
+且没有 structured feed
+	→ RELAY_RESPONSE_TEXT_ONLY
+</code></pre>
+<p id="L530">它无法区分：</p>
+<ul>
+<li id="L532">合法的零结果</li>
+<li id="L533">relay 丢失 citation/source</li>
+<li id="L534">provider 给出未引用回答</li>
+</ul>
+<p id="L536">当前行为选择直接丢弃 answer，因此现场“明确要求没有证据就说明没有”的场景无法返回模型实际说明。</p>
+<h3 id="L538">7.2 revision 7 结果模型</h3>
+<p id="L540">新增 evidence mode：</p>
+<pre><code id="L542" class="language-text">none
+</code></pre>
+<p id="L546">返回：</p>
+<pre><code id="L548" class="language-json">{
+  &quot;success&quot;: true,
+  &quot;evidence_mode&quot;: &quot;none&quot;,
+  &quot;answer&quot;: &quot;provider 返回的无证据说明&quot;,
+  &quot;answer_with_source_markers&quot;: &quot;与 answer 一致&quot;,
+  &quot;citations&quot;: [],
+  &quot;cited_sources&quot;: [],
+  &quot;all_sources&quot;: [],
+  &quot;warnings&quot;: [&quot;NO_WEB_EVIDENCE&quot;]
+}
+</code></pre>
+<p id="L561">成立条件：</p>
+<ul>
+<li id="L563">Responses status 为 completed</li>
+<li id="L564">至少存在一个 <code>web_search_call</code></li>
+<li id="L565">answer text 非空</li>
+<li id="L566">没有有效 URL citation、URL action source或 structured feed</li>
+</ul>
+<p id="L568">这不表示 answer 已被证据支持。结果卡和主模型 prompt projection 必须明确标记：</p>
+<pre><code id="L570" class="language-text">No verifiable web evidence was returned.
+</code></pre>
+<p id="L574">compatibility probe 继续要求真实 URL citation。<code>evidence_mode=none</code> 不能使 relay compatibility
+通过。</p>
+<h3 id="L577">7.3 为什么不继续硬失败</h3>
+<p id="L579">传输成功、搜索工具已调用和“没有可验证证据”是三个不同事实。用一个 hard failure 表示全部状态会：</p>
+<ul>
+<li id="L581">丢失有用的 no-result 说明</li>
+<li id="L582">让调用方无法区分无结果与网络失败</li>
+<li id="L583">诱导用户重复搜索</li>
+<li id="L584">无法表达 provider evidence omission</li>
+</ul>
+<p id="L586">revision 7 不猜测自然语言是否真的表示“无结果”。它只忠实表达“当前响应没有可验证 evidence”，
+由 warning 保留不确定性。</p>
+<h2 id="L589">8. P1：损坏的空引用进入用户可见答案</h2>
+<h3 id="L591">8.1 根因</h3>
+<p id="L593">当前 parser：</p>
+<ul>
+<li id="L595">原样拼接 provider <code>output_text</code></li>
+<li id="L596">只根据真实 citation annotation 插入 <code>[S*]</code></li>
+<li id="L597">不清理 provider answer 中已有的空 Markdown link</li>
+</ul>
+<p id="L599">因此没有 annotation 的 <code>[]()</code> 会原样进入 <code>answer</code>。<code>citations</code> 数组为空并不能自动清理正文。</p>
+<h3 id="L601">8.2 正确处理顺序</h3>
+<p id="L603">新增候选 owner：</p>
+<pre><code id="L605" class="language-text">OpenAIHostedWebSearchAnswerNormalizer
+</code></pre>
+<p id="L609">顺序：</p>
+<ol>
+<li id="L611">保留 provider 原始 answer 作为内部 citation span 审计基线</li>
+<li id="L612">验证所有 annotation offset</li>
+<li id="L613">对用户可见 answer 执行有界 Markdown 清理</li>
+<li id="L614">建立原始 UTF-16 index 到清理后 index 的映射</li>
+<li id="L615">重新映射 citation span</li>
+<li id="L616">从同一清理后 answer 生成 <code>answer_with_source_markers</code></li>
+</ol>
+<p id="L618">不直接对已经插入 source marker 的字符串做二次正则替换。</p>
+<h3 id="L620">8.3 清理不变量</h3>
+<ul>
+<li id="L622">用户可见 answer 不包含空 Markdown link 或空 Markdown image</li>
+<li id="L623">fenced code 和 inline code 中的字面量不被改写</li>
+<li id="L624">每个 <code>[S*]</code> 都能映射到 <code>cited_sources</code></li>
+<li id="L625"><code>answer</code> 与 <code>answer_with_source_markers</code> 使用同一个 normalized base</li>
+<li id="L626">清理不能改变 citation 所覆盖的实际文本</li>
+<li id="L627">无法安全映射时返回结构化 <code>CITATION_INVALID</code>，不显示损坏语法</li>
+</ul>
+<h2 id="L629">9. P1：日志隐私修复未覆盖所有 owner</h2>
+<h3 id="L631">9.1 已确认泄漏</h3>
+<p id="L633"><code>ModelApiSettingsSection.flushSettings()</code> 当前日志模板使用：</p>
+<pre><code id="L635" class="language-text">apiKey.take(5)
+完整 apiEndpoint
+</code></pre>
+<p id="L640">现场因此四次记录了 Key 前缀片段和完整自定义 endpoint。</p>
+<p id="L642"><code>MessageProcessingDelegate.finalizeMessageAndNotify()</code> 当前在自动朗读关闭时仍记录：</p>
+<pre><code id="L644" class="language-text">finalContent length
+speechPreview(finalContent)
+</code></pre>
+<p id="L649">现场记录了用户可见回答片段。</p>
+<h3 id="L651">9.2 与旧 W2 的关系</h3>
+<p id="L653">上一轮 W2 已修复：</p>
+<ul>
+<li id="L655"><code>ApiKeyProvider</code> 前后缀日志</li>
+<li id="L656">provider 请求正文</li>
+<li id="L657">provider error body</li>
+</ul>
+<p id="L659">但测试范围没有覆盖：</p>
+<ul>
+<li id="L661">模型设置保存 UI</li>
+<li id="L662">自动朗读 final preview</li>
+<li id="L663">其他 voice provider 的 speech preview</li>
+<li id="L664">ChatViewModel 的语音清理和 segment preview</li>
+</ul>
+<p id="L666">因此旧 W2 是已完成的局部修复，不是全应用日志隐私封板。</p>
+<h3 id="L668">9.3 revision 7 方案</h3>
+<ul>
+<li id="L670">设置保存日志只记录 provider type、model count、credential configured 和 endpoint kind</li>
+<li id="L671">不记录 Key 任何片段</li>
+<li id="L672">不记录完整 custom endpoint</li>
+<li id="L673">如确需关联同一 endpoint，使用不可逆、配置域内的短 revision</li>
+<li id="L674">自动朗读和 TTS 日志只记录长度、segment index、provider class 和状态</li>
+<li id="L675">删除正文 preview，不以 digest 替代正文</li>
+<li id="L676">ToolPkg parser-invalid 和 domain violation 日志继续禁止 query、answer、sources 和 URL 集合</li>
+</ul>
+<p id="L678">新增静态和行为测试：</p>
+<pre><code id="L680" class="language-text">ModelApiSettingsLogPrivacyTest
+SpeechLogPrivacyTest
+OpenAIWebSearchFieldLogPrivacyTest
+</code></pre>
+<h2 id="L686">10. P2：参数类型与错误合同</h2>
+<h3 id="L688">10.1 当前问题</h3>
+<p id="L690">ToolPkg 元数据当前声明：</p>
+<pre><code id="L692" class="language-text">allowed_domains          string
+blocked_domains          string
+use_configured_location  string
+</code></pre>
+<p id="L698">TypeScript 再执行：</p>
+<pre><code id="L700" class="language-text">JSON.parse(domain string)
+string → boolean
+</code></pre>
+<p id="L705">项目 ToolPkg runtime 本身已经支持：</p>
+<pre><code id="L707" class="language-text">array
+boolean
+number
+integer
+object
+string
+</code></pre>
+<p id="L716">因此当前二次 JSON 不是运行时限制，而是插件公开合同选择错误。</p>
+<p id="L718">非法域名 JSON 在 QuickJS 中直接抛出原生 <code>SyntaxError</code>，绕过宿主的结构化
+<code>OpenAIHostedWebSearchException</code>。</p>
+<h3 id="L721">10.2 revision 7 参数合同</h3>
+<pre><code id="L723" class="language-text">query                    string, required
+context_size             string enum, optional
+allowed_domains          array&lt;string&gt;, optional
+blocked_domains          array&lt;string&gt;, optional
+use_configured_location  boolean, optional
+</code></pre>
+<p id="L731">TypeScript：</p>
+<ul>
+<li id="L733">删除 <code>parseDomainArray()</code></li>
+<li id="L734">删除 <code>parseBoolean()</code></li>
+<li id="L735">使用精确 <code>string[]</code> 和 <code>boolean</code></li>
+<li id="L736">不保留旧 string 输入分支</li>
+<li id="L737">删除只为记录并重新抛出的 <code>catch</code></li>
+<li id="L738">service callback 成为错误终态唯一 owner</li>
+</ul>
+<h3 id="L740">10.3 ToolPkg 字符串传输边界</h3>
+<p id="L742">当前 <code>ToolParameter.value</code> 是字符串，ToolPkg runtime 根据 metadata type 做严格转换。对于 array 和
+boolean，它能拒绝非法文本。对于声明为 string 的 query，原始数字 <code>123</code> 和字符串 <code>&quot;123&quot;</code> 在进入
+插件前可能都已成为文本。</p>
+<p id="L746">搜索 query 本身允许是纯数字文本，因此 revision 7 不应通过“内容看起来像数字”拒绝合法搜索。</p>
+<p id="L748">若未来必须区分 provider 原始 JSON number 与 string，需要在 <code>AITool</code> / <code>ToolParameter</code> 层保留 typed
+argument provenance。这是全局 ToolPkg ABI 变更，不能在 Web Search JavaScript 内伪造严格类型。</p>
+<h3 id="L751">10.4 统一错误结构</h3>
+<p id="L753">新增调用参数错误：</p>
+<pre><code id="L755" class="language-text">INVALID_ARGUMENT
+</code></pre>
+<p id="L759">字段：</p>
+<pre><code id="L761" class="language-text">field
+reason
+message
+submission_state=not_sent
+request_id
+</code></pre>
+<p id="L769"><code>reason</code> 使用稳定枚举：</p>
+<pre><code id="L771" class="language-text">MISSING
+INVALID_TYPE
+INVALID_VALUE
+CONFLICT
+TOO_LARGE
+</code></pre>
+<p id="L779">不重新加入 <code>retryable</code>。revision 6 删除该字段是为了避免把未知提交状态误导为自动重试许可。</p>
+<p id="L781">环境变量错误继续使用配置类错误；调用参数错误不能再复用 <code>CONFIG_SOURCE_INVALID</code>。</p>
+<h3 id="L783">10.5 Runtime 转换错误</h3>
+<p id="L785"><code>JsToolManager</code> 在 JavaScript 执行前发生的类型转换失败，应返回通用结构化 ToolPkg invocation
+error，至少包含 tool name、field、expected type 和 stable code。不得把 raw JSON parser message
+直接暴露给用户。</p>
+<p id="L789">这是一个窄的共享 runtime 改动，不改变其他 ToolPkg 参数的成功语义。</p>
+<h2 id="L791">11. P2：成功结果缺少性能、位置与策略遥测</h2>
+<h3 id="L793">11.1 当前已有但没有输出的状态</h3>
+<p id="L795"><code>OpenAIHostedWebSearchRequestLifecycle</code> 已拥有：</p>
+<ul>
+<li id="L797">phase</li>
+<li id="L798">submission state</li>
+<li id="L799">cancellation owner</li>
+<li id="L800">elapsed</li>
+<li id="L801">configured timeout</li>
+<li id="L802">queue wait</li>
+<li id="L803">provider request ID</li>
+</ul>
+<p id="L805">这些字段只进入失败 envelope。成功结果丢失相同诊断，因此现场无法比较：</p>
+<ul>
+<li id="L807">queue wait</li>
+<li id="L808">HTTP 总时间</li>
+<li id="L809">response header wait</li>
+<li id="L810">response body read</li>
+<li id="L811">parser 时间</li>
+<li id="L812">callback 投递</li>
+</ul>
+<h3 id="L814">11.2 revision 7 execution diagnostics</h3>
+<p id="L816">成功和失败统一返回：</p>
+<pre><code id="L818" class="language-text">total_elapsed_ms
+queue_wait_ms
+http_elapsed_ms
+response_header_wait_ms
+response_body_read_ms
+parse_ms
+callback_delivery_ms
+provider_request_id
+submission_state
+</code></pre>
+<p id="L830">Request lifecycle 记录单调时间点，不使用 wall clock 计算 duration。</p>
+<h3 id="L832">11.3 位置诊断</h3>
+<p id="L834">不返回精确 city、region、timezone 或完整 location JSON。只返回：</p>
+<pre><code id="L836" class="language-text">location_requested
+location_configured
+location_applied
+location_precision
+</code></pre>
+<p id="L843"><code>location_precision</code>：</p>
+<pre><code id="L845" class="language-text">none
+country
+region
+city
+timezone
+mixed
+</code></pre>
+<p id="L854">该诊断只能证明 Kiyori 是否把配置写入请求，不能证明 provider 实际用它改变了检索结果。</p>
+<h3 id="L856">11.4 来源规模与 token</h3>
+<p id="L858">现场简单查询也可能返回大量 sources，并产生很高的 provider input token usage。客户端 canonical
+去重可以减少重复来源和主模型后续上下文，但不能降低 provider 已经发生的内部搜索 token。</p>
+<p id="L861">revision 7 schema 分离：</p>
+<pre><code id="L863" class="language-text">cited_sources
+all_sources
+source_summary
+</code></pre>
+<ul>
+<li id="L869"><code>cited_sources</code> 只包含 citation 实际引用的 canonical source</li>
+<li id="L870"><code>all_sources</code> 保存完整去重后的 action/source/open-page 证据</li>
+<li id="L871">UI 使用完整 <code>all_sources</code></li>
+<li id="L872">发送给主聊天模型的 tool-result projection 默认只包含 answer、markers、cited sources、
+source counts、warnings 和必要 diagnostics</li>
+<li id="L874">完整 all sources 仍保存在 ToolResult 和专用结果卡，不因 prompt projection 丢失</li>
+</ul>
+<p id="L876">这不是截断 provider 原始结果，也不是失败降级。它是在已有完整结果上建立两个明确消费者投影：</p>
+<pre><code id="L878" class="language-text">UI evidence projection
+main-model context projection
+</code></pre>
+<h2 id="L883">12. P2：ToolPkg 错误重复记录</h2>
+<h3 id="L885">12.1 现场计数</h3>
+<p id="L887">六个失败产生：</p>
+<pre><code id="L889" class="language-text">6 × search failed
+6 × DETAILED JS ERROR
+6 × JS ERROR
+= 18 ERROR
+</code></pre>
+<p id="L896">这是日志中全部 ERROR。没有十八个独立失败。</p>
+<h3 id="L898">12.2 当前 owner</h3>
+<ul>
+<li id="L900">插件 <code>catch</code> 执行 <code>console.error(&quot;[openai_web_search] search failed&quot;, error)</code></li>
+<li id="L901">QuickJS runtime 调用 <code>reportErrorForCall()</code> 记录完整类型、message、line 和 stack</li>
+<li id="L902"><code>setCallError()</code> 再记录带代码上下文的 <code>JS ERROR</code></li>
+</ul>
+<h3 id="L904">12.3 revision 7 方案</h3>
+<ul>
+<li id="L906">删除插件只记录并重新抛出的 catch</li>
+<li id="L907"><code>setCallError()</code> 成为 call libraries/terminal error owner</li>
+<li id="L908"><code>reportErrorForCall()</code> 只向 call session 附加 detail，不重复写全局 ERROR</li>
+<li id="L909">按 <code>callId + stable error code + phase</code> 保证一次完整 cause</li>
+<li id="L910">预期 <code>INVALID_ARGUMENT</code> 记录为 INFO 或 WARN，不记录完整 stack</li>
+<li id="L911">runtime、bridge 或未知 JavaScript 错误保留一次 ERROR 和一次受限 stack</li>
+<li id="L912">不吞掉异常，不把失败改成成功 ToolResult</li>
+</ul>
+<h2 id="L914">13. P2：搜索批次计时与递归工具链计时混淆</h2>
+<p id="L916">当前 <code>enhanced.processToolResults.complete</code> 实际表示整棵后续递归工具链结束。revision 7 应：</p>
+<ul>
+<li id="L918">改名为 <code>enhanced.toolSubtree.complete</code></li>
+<li id="L919">增加 <code>round</code></li>
+<li id="L920">增加 <code>depth</code></li>
+<li id="L921">增加 <code>invocationId</code></li>
+<li id="L922">保留 <code>resultCount</code></li>
+<li id="L923">单独记录当前 follow-up provider 的 first chunk 和 completion</li>
+<li id="L924">由 Hosted Web Search result 自身提供单请求和批次时间</li>
+</ul>
+<p id="L926">不要把 299–590 秒 subtree 时间显示在 Web Search 卡片中。</p>
+<h2 id="L928">14. P2/P3：启动阶段重复主线程延迟</h2>
+<h3 id="L930">14.1 已确认事实</h3>
+<p id="L932">本次没有系统 ANR。<code>AnrMonitor</code> 在约 1.46 秒内记录五个连续启动延迟样本：</p>
+<pre><code id="L934" class="language-text">506ms
+607ms
+548ms
+657ms
+788ms
+</code></pre>
+<p id="L942">前两个发生在首帧前，后三个发生在首帧后。</p>
+<p id="L944">同一窗口内发生：</p>
+<ul>
+<li id="L946">ToolPkg 注册</li>
+<li id="L947">首帧后完整初始化提交</li>
+<li id="L948">ChatServiceCore / EnhancedAIService 初始化</li>
+<li id="L949">MCP 和 package 扫描</li>
+<li id="L950">UIHierarchy 预绑定</li>
+<li id="L951">图片、媒体和数据库预加载</li>
+</ul>
+<p id="L953">日志没有线程 CPU、主 Looper message owner 或每个 ToolPkg 注册耗时，不能把卡顿根因直接归到任一
+任务。TextSegmenter 在后台线程耗时 <code>5183ms</code>，当前没有证据证明它直接阻塞主线程。</p>
+<h3 id="L956">14.2 下一步</h3>
+<p id="L958">先补充：</p>
+<pre><code id="L960" class="language-text">main looper message owner
+ToolPkg registration duration
+registration thread
+package source
+first-frame relative timestamp
+startup phase CPU / wall distinction
+</code></pre>
+<p id="L969">采集多次冷启动样本后再决定是否调整 ToolPkg 注册、服务初始化或后台预热顺序。当前不因单份日志
+移动初始化 owner。</p>
+<h2 id="L972">15. NO_ACTION 与噪声</h2>
+<p id="L974">以下内容本轮不作为缺陷修复：</p>
+<ul>
+<li id="L976"><code>UIHierarchyManager</code> 的 <code>BIND_RETURNED_FALSE</code> 已使用明确状态记录，没有误报成功</li>
+<li id="L977">“chat 没有绑定 workspace”是当前会话状态 warning，不影响 Web Search</li>
+<li id="L978">回合末尾一个未完成 tool call 按 <code>user_boundary</code> 取消后，最终 turn 仍正常 completed；单次样本
+不足以证明 provider-native tool identity 回归</li>
+<li id="L980">structured <code>oai-weather</code> 没有 URL 是合法 evidence mode，不应伪造网页 citation</li>
+<li id="L981"><code>CITATION_NOT_IN_ACTION_SOURCES</code> 作为概念仍有价值；修复后只应表示 canonical identity 仍不一致
+的真实差集</li>
+</ul>
+<h2 id="L984">16. Revision 7 响应合同</h2>
+<p id="L986">revision 7 候选版本：</p>
+<pre><code id="L988" class="language-text">ToolPkg version = 1.0.6
+response schema revision = 7
+</code></pre>
+<p id="L993">成功 envelope：</p>
+<pre><code id="L995" class="language-json">{
+  &quot;success&quot;: true,
+  &quot;schema_version&quot;: 7,
+  &quot;request_id&quot;: &quot;opaque request id&quot;,
+  &quot;response_id&quot;: &quot;provider response id&quot;,
+  &quot;provider&quot;: &quot;openai&quot;,
+  &quot;backend&quot;: &quot;responses_web_search&quot;,
+  &quot;mode&quot;: &quot;live&quot;,
+  &quot;model&quot;: &quot;configured model&quot;,
+  &quot;evidence_mode&quot;: &quot;url_citations_and_action_sources&quot;,
+  &quot;answer&quot;: &quot;normalized answer&quot;,
+  &quot;answer_with_source_markers&quot;: &quot;normalized answer with source markers&quot;,
+  &quot;search_actions&quot;: [],
+  &quot;citations&quot;: [],
+  &quot;cited_sources&quot;: [],
+  &quot;all_sources&quot;: [],
+  &quot;source_summary&quot;: {},
+  &quot;usage&quot;: {},
+  &quot;warnings&quot;: [],
+  &quot;source_diagnostics&quot;: {},
+  &quot;execution_diagnostics&quot;: {}
+}
+</code></pre>
+<p id="L1020">错误 envelope：</p>
+<pre><code id="L1022" class="language-json">{
+  &quot;success&quot;: false,
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;INVALID_ARGUMENT&quot;,
+    &quot;field&quot;: &quot;allowed_domains&quot;,
+    &quot;reason&quot;: &quot;INVALID_TYPE&quot;,
+    &quot;message&quot;: &quot;sanitized message&quot;,
+    &quot;request_id&quot;: null,
+    &quot;submission_state&quot;: &quot;not_sent&quot;
+  }
+}
+</code></pre>
+<p id="L1036">不保留 revision 6 <code>sources</code> 字段的并行别名。Kiyori 尚未发布，schema revision 已提供明确版本边界；
+UI parser、ToolPkg types、tests 和文档应在同一修改中原子升级。</p>
+<h2 id="L1039">17. 实施工作包</h2>
+<h3 id="L1041">R7-M0：冻结合同和失败 fixture</h3>
+<ul>
+<li id="L1043">把本报告中的六个失败、URL 双重编码、tracking-only 差异和空引用建立为本地 fixture</li>
+<li id="L1044">fixture 使用脱敏 synthetic URL，不复制现场 endpoint、query 或 provider body</li>
+<li id="L1045">锁定当前 revision 6 失败行为，避免修复过程中误判</li>
+</ul>
+<p id="L1047">完成信号：</p>
+<pre><code id="L1049" class="language-text">fixture 能稳定复现每个客户端确定问题
+每个 fixture 不调用外网
+</code></pre>
+<h3 id="L1054">R7-M1：URL identity 与 domain policy</h3>
+<p id="L1056">候选文件：</p>
+<pre><code id="L1058" class="language-text">OpenAIHostedWebSearchModels.kt
+OpenAIHostedWebSearchPolicy.kt
+OpenAIHostedWebSearchRequestCompiler.kt
+OpenAIHostedWebSearchResponseParser.kt
+OpenAIHostedWebSearchUrlIdentity.kt
+</code></pre>
+<p id="L1066">顺序：</p>
+<ol>
+<li id="L1068">建立单一 URL owner</li>
+<li id="L1069">修复 percent fidelity</li>
+<li id="L1070">建立 canonical identity</li>
+<li id="L1071">建立 domain matcher</li>
+<li id="L1072">对官方响应执行 fail-closed audit</li>
+<li id="L1073">relay filters 在提交前拒绝</li>
+<li id="L1074">增加 requested/effective/violation diagnostics</li>
+</ol>
+<p id="L1076">完成信号：</p>
+<pre><code id="L1078" class="language-text">blocked-domain 违规不能返回 success
+relay filter request 不产生 HTTP call
+所有 fidelity 测试通过
+</code></pre>
+<h3 id="L1084">R7-M2：零证据与 answer normalization</h3>
+<p id="L1086">候选文件：</p>
+<pre><code id="L1088" class="language-text">OpenAIHostedWebSearchModels.kt
+OpenAIHostedWebSearchResponseParser.kt
+OpenAIHostedWebSearchAnswerNormalizer.kt
+OpenAIHostedWebSearchEvidence.kt
+OpenAIWebSearchToolResultDisplay.kt
+</code></pre>
+<p id="L1096">完成信号：</p>
+<pre><code id="L1098" class="language-text">合法零证据返回 evidence_mode=none
+compatibility probe 仍要求 URL citation
+空 Markdown 引用不再进入用户可见 answer
+citation offsets 在清理后仍正确
+</code></pre>
+<h3 id="L1105">R7-M3：ToolPkg 参数与错误合同</h3>
+<p id="L1107">候选文件：</p>
+<pre><code id="L1109" class="language-text">extensions/openai_web_search/src/packages/openai_web_search.ts
+extensions/types/toolpkg.d.ts
+JsToolManager.kt
+ToolPkgOpenAIWebSearchBridge.kt
+OpenAIHostedWebSearchModels.kt
+</code></pre>
+<p id="L1117">完成信号：</p>
+<pre><code id="L1119" class="language-text">domain 参数是 array
+location 开关是 boolean
+非法参数不再泄露 QuickJS SyntaxError
+INVALID_ARGUMENT 包含 field 和 reason
+</code></pre>
+<h3 id="L1126">R7-M4：来源投影、位置和性能遥测</h3>
+<p id="L1128">候选文件：</p>
+<pre><code id="L1130" class="language-text">OpenAIHostedWebSearchRequestLifecycle.kt
+OpenAIHostedWebSearchGateway.kt
+OpenAIHostedWebSearchModels.kt
+OpenAIHostedWebSearchEvidence.kt
+ConversationMarkupManager.kt
+OpenAIWebSearchToolResultDisplay.kt
+</code></pre>
+<p id="L1139">完成信号：</p>
+<pre><code id="L1141" class="language-text">成功与失败都有一致 timing
+UI 保留全部 canonical evidence
+主模型 projection 不重复发送全部 uncited sources
+location 只返回非敏感应用状态
+</code></pre>
+<h3 id="L1148">R7-M5：日志错误所有权与隐私</h3>
+<p id="L1150">候选文件：</p>
+<pre><code id="L1152" class="language-text">extensions/openai_web_search/src/packages/openai_web_search.ts
+JsEngine.kt
+ModelApiSettingsSection.kt
+MessageProcessingDelegate.kt
+语音 provider 与 ChatViewModel 的 speech preview owner
+</code></pre>
+<p id="L1160">完成信号：</p>
+<pre><code id="L1162" class="language-text">一次 ToolPkg 失败最多一条全局 ERROR
+预期参数错误没有完整 stack
+Key 前缀、完整 endpoint 和正文 preview 的日志扫描为 0
+</code></pre>
+<h3 id="L1168">R7-M6：版本与启动可观察性</h3>
+<p id="L1170">候选文件：</p>
+<pre><code id="L1172" class="language-text">PackageManager.kt
+ToolPkg registration owner
+AnrMonitor / startup observation owner
+</code></pre>
+<p id="L1178">完成信号：</p>
+<pre><code id="L1180" class="language-text">现场日志可直接证明 ToolPkg version、schema revision 和 artifact digest
+多次冷启动能够定位主线程延迟 owner
+</code></pre>
+<h3 id="L1185">R7-M7：文档、完整测试与 Debug APK</h3>
+<p id="L1187">同步：</p>
+<pre><code id="L1189" class="language-text">CONTEXT.md
+docs/TODO/README.md
+docs/TODO/openai_hosted_web_search/
+docs/doc-src/architecture/openai_hosted_web_search.md
+ToolPkg dist/
+</code></pre>
+<p id="L1197">本地门禁：</p>
+<ol>
+<li id="L1199">TypeScript deterministic generation 和 strict</li>
+<li id="L1200">URL/domain/zero-evidence/answer-normalizer fixture</li>
+<li id="L1201">Hosted Web Search 完整 JVM matrix</li>
+<li id="L1202">ToolPkg runtime parameter conversion tests</li>
+<li id="L1203">日志隐私与错误所有权 tests</li>
+<li id="L1204">Kotlin compile</li>
+<li id="L1205">formal readiness</li>
+<li id="L1206"><code>git diff --check</code></li>
+<li id="L1207">串行 Debug APK 构建与 ToolPkg/APK 一致性审计</li>
+</ol>
+<h2 id="L1209">18. 现场验收矩阵</h2>
+<p id="L1211">实现完成后，在用户明确授权真实 relay、可能计费请求和设备操作时执行。</p>
+<h3 id="L1213">18.1 官方合同</h3>
+<ul>
+<li id="L1215">blocked exact domain</li>
+<li id="L1216">blocked subdomain</li>
+<li id="L1217">allowed exact domain</li>
+<li id="L1218">allowed subdomain</li>
+<li id="L1219">tracking query canonicalization</li>
+<li id="L1220">percent-encoded path</li>
+<li id="L1221">zero result</li>
+<li id="L1222">structured feed</li>
+</ul>
+<h3 id="L1224">18.2 Relay</h3>
+<ul>
+<li id="L1226">不带 filters 的普通搜索</li>
+<li id="L1227">任何 filters 在本地 <code>not_sent</code> 拒绝</li>
+<li id="L1228">compatibility probe 继续验证真实 URL citation</li>
+<li id="L1229">不自动换 endpoint、模型、Key 或 backend</li>
+</ul>
+<h3 id="L1231">18.3 UI</h3>
+<ul>
+<li id="L1233"><code>evidence_mode=none</code></li>
+<li id="L1234">domain policy violation</li>
+<li id="L1235">大量 all sources 和少量 cited sources</li>
+<li id="L1236">空 citation 清理</li>
+<li id="L1237">320dp、字体放大、中英文和 TalkBack</li>
+</ul>
+<p id="L1239">每个真实请求只执行一次。发生 <code>submission_unknown</code> 时停止该 case，不进行第二次相同 POST。</p>
+<h2 id="L1241">19. 禁止方案</h2>
+<ul>
+<li id="L1243">不把 blocked-domain 违规响应过滤后继续标记 success</li>
+<li id="L1244">不把 response 后审计描述成访问前防火墙</li>
+<li id="L1245">不为 relay 保留“可能支持”的隐式 filters 路径</li>
+<li id="L1246">不通过自动重试、删字段重试、换 endpoint、换模型、换 Key 或换 Provider提高成功率</li>
+<li id="L1247">不用字符串替代 array/boolean 的正式类型</li>
+<li id="L1248">不用正则全局解码 URL</li>
+<li id="L1249">不无条件删除所有 URL 尾部标点</li>
+<li id="L1250">不从 answer 文本猜 URL、citation 或 no-result 状态</li>
+<li id="L1251">不把全部 all sources 直接丢弃</li>
+<li id="L1252">不重新加入通用 <code>retryable</code></li>
+<li id="L1253">不吞掉 QuickJS、parser 或 provider 异常</li>
+<li id="L1254">不用新增 suppress、Lint baseline 或跳过测试收口</li>
+</ul>
+<h2 id="L1256">20. 最短后续入口</h2>
+<p id="L1258">后续正式开发从 <code>R7-M0</code> 和 <code>R7-M1</code> 开始。第一批代码写入前应再次确认：</p>
+<ul>
+<li id="L1260"><code>main</code>、HEAD、origin/main 和 dirty worktree</li>
+<li id="L1261">revision 6 的用户现有改动仍完整保留</li>
+<li id="L1262">用户仍授权生产源码修改</li>
+<li id="L1263">不提交、不推送边界</li>
+<li id="L1264">真实 relay、设备、模拟器和 ADB 是否仍禁止</li>
+</ul>
+<p id="L1266">上文第 1 节至第 19 节保留本轮现场分析时的历史记录，包括“本轮只执行日志读取、源码与测试
+合同审计、架构设计和文档写入”的当时边界；该历史描述不覆盖后续正式实施段。后续 revision <code>7</code>
+代码、测试、ToolPkg 和文档收口已经完成，当前交付状态是：</p>
+<pre><code id="L1270" class="language-text">LOCAL_IMPLEMENTATION_COMPLETE
+REMOTE_RELAY_REVALIDATION_PENDING
+DEVICE_PENDING
+USER_ACCEPTANCE_PENDING
+NO_COMMIT
+NO_PUSH
+</code></pre>
+</article>
+<footer><a href="../index.html#library?open=20260813-web-search">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "20261211-webtoapp",
+  "date": "2026-12-11",
+  "category": "10",
+  "folder": "网页打包重构评估",
+  "title": "网页打包工具重构分析与设计交接",
+  "summary": "从项目入口、草稿恢复到构建与导出，保留迁移矩阵、页面设计和验收条件。",
+  "tags": [
+    "网页打包",
+    "WebToApp",
+    "交互",
+    "重构"
+  ],
+  "kind": "设计方案",
+  "source": "Kiyori/docs/TODO/webtoapp_integration",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "5778c180d0d5a9aacc831f682e16b74b45646d3c",
+  "note": "P-01 至 P-14 是原始编号。F、R、D 表示报告内部的证据类别。",
+  "links": [],
+  "documents": [
+    {
+      "path": "01_kiyori_refactor_analysis.md",
+      "title": "网页打包工具完整重构分析与设计交接报告"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "webtoapp-20261211",
+  "expected": 14,
+  "files": {
+    "01_kiyori_refactor_analysis.md": {
+      "bytes": 67261,
+      "sha256": "c4fcecf9cc1e83f96bd61a7584dfb4b44f31674dd91ee9eaff22f37fb753feed"
+    }
+  }
+}

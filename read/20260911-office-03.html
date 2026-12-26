@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>9 月 11 日 · 办公套件修复回归 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260911-office">资料目录</a><a href="../index.html#issues?batch=20260911-office">本批清单 ↗</a><a href="../08-测试与验收/2026-09-11_办公套件测评与回归/03-复测/pasted-text.txt" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260911-office" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L13">1. 修复验证总览</a><a href="#L33">2. 逐项复测详情</a><a href="#L269">3. 回归抽检（确认修复未破坏既有能力）</a><a href="#L310">4. 本轮新发现（均为低优先级，非回归）</a><a href="#L348">5. 建议的下一步</a><a href="#L361">6. 附录</a><h3>原文编号</h3><div class="pills"><a href="#L35">D1</a><a href="#L78">D2</a><a href="#L99">D3</a><a href="#L119">D4</a><a href="#L180">D5</a><a href="#L194">D6</a><a href="#L208">D7</a><a href="#L221">D8</a><a href="#L221">D9</a><a href="#L238">D10</a><a href="#L258">D11</a><a href="#L312">N1</a><a href="#L322">N2</a><a href="#L334">N3</a><a href="#L342">N4</a></div><h3>同批资料</h3><a href="../read/20260911-office-01.html">9 月 10 日 · 办公工具逐包自测</a><a href="../read/20260911-office-02.html">9 月 11 日 · Kiyori 办公套件全面测评</a><a href="../read/20260911-office-03.html" aria-current="page">9 月 11 日 · 办公套件修复回归</a></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-09-11</time><span>办公套件测评与修复回归　/　03 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L13">1. 修复验证总览</a><a href="#L33">2. 逐项复测详情</a><a href="#L269">3. 回归抽检（确认修复未破坏既有能力）</a><a href="#L310">4. 本轮新发现（均为低优先级，非回归）</a><a href="#L348">5. 建议的下一步</a><a href="#L361">6. 附录</a><h3>原文编号</h3><div class="pills"><a href="#L35">D1</a><a href="#L78">D2</a><a href="#L99">D3</a><a href="#L119">D4</a><a href="#L180">D5</a><a href="#L194">D6</a><a href="#L208">D7</a><a href="#L221">D8</a><a href="#L221">D9</a><a href="#L238">D10</a><a href="#L258">D11</a><a href="#L312">N1</a><a href="#L322">N2</a><a href="#L334">N3</a><a href="#L342">N4</a></div><h3>同批资料</h3><a href="../read/20260911-office-01.html">9 月 10 日 · 办公工具逐包自测</a><a href="../read/20260911-office-02.html">9 月 11 日 · Kiyori 办公套件全面测评</a><a href="../read/20260911-office-03.html" aria-current="page">9 月 11 日 · 办公套件修复回归</a></nav></details>
+<div class="note">三份不同文稿。复测中的 D 编号沿用其引用的首轮清单，没有假设同批其他两篇就是该基线。N4 记录未覆盖范围。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">办公套件修复回归验证报告</h1>
+<ul>
+<li id="L3"><strong>验证对象</strong>：Kiyori 办公套件（ToolPkg：<code>office</code> / <code>docx</code> / <code>xlsx</code> / <code>pptx</code> / <code>pdf</code>）</li>
+<li id="L4"><strong>验证日期</strong>：2026-09-11（第二轮，修复后复测）</li>
+<li id="L5"><strong>基线文档</strong>：<code>办公套件全面测试报告.md</code>（首轮，缺陷 D1–D11）</li>
+<li id="L6"><strong>验证环境</strong>：Android 端 App + 本机 Ubuntu 24 终端（proot）</li>
+<li id="L7"><strong>验证产物（Linux）</strong>：<code>/workspace/office-suite-test/output/regression/</code></li>
+<li id="L8"><strong>证据归档（Android）</strong>：<code>/storage/emulated/0/Download/Kiyori/workspace/办公套件测试报告/复现证据/回归验证/</code></li>
+<li id="L9"><strong>结论</strong>：首轮 11 项缺陷中 <strong>10 项已修复</strong>（D1–D10 全部通过复测），1 项（D11）属可选建议、行为未变更；核心链路回归抽检通过，未发现因修复引入的新缺陷。<strong>另外，weasyprint 已按用户要求实际安装（67.0），D4 的最后一环（出件 + 视觉验收）也已跑通。</strong> 首轮已提出但未采纳的改进仅剩 1 项（<code>E_ENGINE_FAILED</code> 缺底层 stderr）。</li>
+</ul>
+<hr />
+<h2 id="L13">1. 修复验证总览</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L15">
+<th>编号</th>
+<th>首轮严重程度</th>
+<th>缺陷摘要</th>
+<th>本轮结论</th>
+<th>关键证据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L17">
+<td><strong>D1</strong></td>
+<td>🔴 High</td>
+<td><code>pdf_form_fill</code> 复选框填写静默无效</td>
+<td>✅ <strong>已修复</strong>（并泛化到单选组/状态名解析）</td>
+<td><code>/V='/Yes'</code> + widget <code>/AS='/Yes'</code>；渲染图可见勾选</td>
+</tr>
+<tr id="L18">
+<td><strong>D2</strong></td>
+<td>🔴 High</td>
+<td><code>pdf_extract(tables)</code> 单元格全空</td>
+<td>✅ <strong>已修复</strong>（默认策略失效时自动回退 + 告警）</td>
+<td>单元格有文本 + <code>PDF_TABLE_STRATEGY_FALLBACK</code></td>
+</tr>
+<tr id="L19">
+<td><strong>D3</strong></td>
+<td>🟠 Med-High</td>
+<td><code>office_convert</code> PDF→DOCX 必然失败</td>
+<td>✅ <strong>已修复</strong>（docx/odt/html 均通；txt/rtf 改为参数层明确拒绝）</td>
+<td>27 KB docx，渲染验收通过</td>
+</tr>
+<tr id="L20">
+<td><strong>D4</strong></td>
+<td>🟠 Medium</td>
+<td>weasyprint remedy 指向装不到它的 Tier</td>
+<td>✅ <strong>已修复并端到端验证</strong>（已实际安装 67.0，<code>pdf_create(weasyprint)</code> 出件 + 视觉验收通过）</td>
+<td>Tier2 全绿；179 KB PDF</td>
+</tr>
+<tr id="L21">
+<td><strong>D5</strong></td>
+<td>🟡 Medium</td>
+<td>备注变量不填也不报缺失</td>
+<td>✅ <strong>已修复</strong>（备注参与替换与缺失检查，文档已声明）</td>
+<td><code>replacements=7</code> / <code>missing_variables=[&quot;note&quot;]</code></td>
+</tr>
+<tr id="L22">
+<td><strong>D6</strong></td>
+<td>🔵 Low</td>
+<td>错误码语义错配</td>
+<td>✅ <strong>已修复</strong>（新增独立错误码）</td>
+<td><code>E_TEMPLATE_VAR_MISSING</code>、<code>E_FORM_FIELD_NOT_FOUND</code></td>
+</tr>
+<tr id="L23">
+<td><strong>D7</strong></td>
+<td>🔵 Low</td>
+<td><code>pdf_create</code> 顶层 <code>engine</code> 回填错误</td>
+<td>✅ <strong>已修复</strong></td>
+<td>pandoc 路线返回 <code>&quot;engine&quot;:&quot;pandoc&quot;</code></td>
+</tr>
+<tr id="L24">
+<td><strong>D8</strong></td>
+<td>🔵 Low</td>
+<td>形状文字垂直贴顶</td>
+<td>✅ <strong>已修复</strong>（形状默认居中，文本框仍贴顶）</td>
+<td><code>vertical_anchor=MIDDLE</code> / <code>TOP</code></td>
+</tr>
+<tr id="L25">
+<td><strong>D9</strong></td>
+<td>🔵 Low</td>
+<td>表格行高被 <code>height_cm</code> 均匀拉伸</td>
+<td>✅ <strong>已修复</strong>（默认 0.8cm/行，不按 <code>height_cm</code> 均分）</td>
+<td>4 行均 <code>0.800 cm</code>，表体 3.2cm</td>
+</tr>
+<tr id="L26">
+<td><strong>D10</strong></td>
+<td>🔵 Low</td>
+<td>Schema 报错不回显可用字段</td>
+<td>✅ <strong>已修复</strong>（回显「该层级可用字段」列表）</td>
+<td>多处实测</td>
+</tr>
+<tr id="L27">
+<td><strong>D11</strong></td>
+<td>🔵 Low</td>
+<td>题注重复无提示</td>
+<td>➖ <strong>未变更</strong>（首轮即标注为「可选建议，不建议默认改行为」）</td>
+<td>行为与首轮一致</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L29"><strong>统计</strong>：已修复 10 / 可修复 10，行为符合预期率 <strong>100%</strong>；D11 为开放性建议，不视为缺陷未修复。</p>
+<hr />
+<h2 id="L33">2. 逐项复测详情</h2>
+<h3 id="L35">✅ D1｜<code>pdf_form_fill</code> 复选框（/Btn）——已修复</h3>
+<p id="L37"><strong>测试素材</strong>：<code>assets/standard-form.pdf</code>（标准 AcroForm，<code>/AP &lt;&lt; /N &lt;&lt; /Yes … /Off … &gt;&gt; &gt;&gt;</code>）、<code>assets/form.pdf</code>（ReportLab 生成）、新构造 <code>assets/radio-form2.pdf</code>（单选组，每 widget 只声明自身状态）。</p>
+<p id="L39"><strong>1) 字段状态解析新增能力</strong></p>
+<p id="L41"><code>pdf_form_list</code> 现在返回 <code>available_states</code>，且能跨 widget 合并单选组的全部状态：</p>
+<pre><code id="L43" class="language-json">{&quot;name&quot;:&quot;agree&quot;,&quot;type&quot;:&quot;/Btn&quot;,&quot;value&quot;:&quot;/Off&quot;,&quot;available_states&quot;:[&quot;/Yes&quot;,&quot;/Off&quot;]}
+{&quot;name&quot;:&quot;choice&quot;,&quot;type&quot;:&quot;/Btn&quot;,&quot;flags&quot;:32768,&quot;available_states&quot;:[&quot;/1&quot;,&quot;/Off&quot;,&quot;/2&quot;]}   // 单选组
+</code></pre>
+<p id="L48"><strong>2) 写入结果（pypdf 读回，字段级 + widget 级双层验证）</strong></p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L50">
+<th>传入值</th>
+<th>文件</th>
+<th>字段 <code>/V</code></th>
+<th>命中 widget <code>/AS</code></th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L52">
+<td><code>true</code></td>
+<td>D1-1-true.pdf</td>
+<td><code>/Yes</code></td>
+<td><code>/Yes</code></td>
+<td>✅</td>
+</tr>
+<tr id="L53">
+<td><code>&quot;Yes&quot;</code></td>
+<td>D1-2-Yes.pdf</td>
+<td><code>/Yes</code></td>
+<td><code>/Yes</code></td>
+<td>✅</td>
+</tr>
+<tr id="L54">
+<td><code>&quot;On&quot;</code></td>
+<td>D1-3-On.pdf</td>
+<td><code>/Yes</code></td>
+<td><code>/Yes</code></td>
+<td>✅ 正确映射到<strong>实际状态名</strong>，非硬编码</td>
+</tr>
+<tr id="L55">
+<td><code>false</code></td>
+<td>D1f-uncheck.pdf</td>
+<td><code>/Off</code></td>
+<td><code>/Off</code></td>
+<td>✅ 取消勾选亦正确</td>
+</tr>
+<tr id="L56">
+<td>ReportLab <code>true</code></td>
+<td>D1-4-reportlab-true.pdf</td>
+<td><code>/Yes</code></td>
+<td><code>/Yes</code></td>
+<td>✅ 跨生成器一致</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p id="L58">对照首轮：<code>/V</code> 恒为 <code>/Off</code> 且 <code>/AS=None</code>。现两者同时写入，符合 AcroForm 规范要求。</p>
+</blockquote>
+<p id="L60"><strong>3) 单选组（新增覆盖，首轮未测）</strong></p>
+<pre><code id="L62" class="language-text">choice = &quot;2&quot; → 字段 /V='/2'，kid0 /AS='/Off'，kid1 /AS='/2'   ← 仅命中项置 on
+choice = &quot;1&quot; → 字段 /V='/1'，kid0 /AS='/1'，  kid1 /AS='/Off'  ← 组内互斥正确
+</code></pre>
+<p id="L67"><strong>4) 无效值不再静默</strong></p>
+<ul>
+<li id="L69">pushbutton（<code>/Ff</code> bit17）填值 → <code>E_INPUT_SCHEMA</code>，提示「不支持填写按钮」✅</li>
+<li id="L70">无法解析的状态值 → <code>E_INPUT_SCHEMA</code>，提示「多选项单选组必须指定实际状态名」并指回 <code>available_states</code> ✅</li>
+</ul>
+<blockquote>
+<p id="L72">首轮缺陷描述中的「返回值把 agree 列入 filled 造成静默数据错误」已彻底消除：现在只有真正写入成功才进 <code>filled</code>。</p>
+</blockquote>
+<p id="L74"><strong>5) 视觉验收</strong>：<code>D1-渲染图-勾选可见.jpg</code> —— 真实渲染器（LibreOffice→pdftoppm）中复选框显示 ✓，非仅元数据正确。</p>
+<hr />
+<h3 id="L78">✅ D2｜<code>pdf_extract(mode=tables)</code>——已修复</h3>
+<p id="L80"><strong>复现路径</strong>：<code>10-basic.xlsx</code> → LibreOffice → <code>D2-xlsx-to-pdf.pdf</code>（含完整网格线）→ <code>pdf_extract(mode=&quot;tables&quot;)</code>。</p>
+<pre><code id="L82" class="language-json">{&quot;tables&quot;:[{&quot;page&quot;:1,&quot;index&quot;:0,&quot;rows&quot;:[
+  [&quot;季度 销售额&quot;,&quot;成本&quot;,&quot;利润&quot;,&quot;&quot;,&quot;&quot;],
+  [&quot;一季度&quot;,&quot;120.00&quot;,&quot;80.00&quot;,&quot;40.00&quot;,&quot;&quot;],
+  ... [&quot;合计&quot;,&quot;660.00&quot;,&quot;415.00&quot;,&quot;245.00&quot;,&quot;&quot;],
+  [&quot;平均&quot;,&quot;165.00&quot;,&quot;&quot;,&quot;61.25&quot;,&quot;&quot;], ...]}],
+ &quot;table_count&quot;:1,
+ &quot;warnings&quot;:[{&quot;code&quot;:&quot;PDF_TABLE_STRATEGY_FALLBACK&quot;,
+   &quot;message&quot;:&quot;第 1 页默认线条策略识别到表格结构但单元格文本为空，已自动回退为按文本位置聚类的策略重新提取&quot;}]}
+</code></pre>
+<ul>
+<li id="L93">单元格文本完整，与首轮 pdfplumber 对照组（<code>['季度 销售额','成本','利润',...]</code>）一致 ✅</li>
+<li id="L94"><strong>恰好采纳了首轮的两条建议</strong>：① 回退到文本聚类策略；② 识别到表格但文本为空时<strong>告警而不当成功</strong>。新的 <code>PDF_TABLE_STRATEGY_FALLBACK</code> 错误码使该退化路径可观测。</li>
+<li id="L95">一致性复测：不带网格线的 <code>20-create-reportlab.pdf</code> 仍返回 <code>table_count=0</code>（与首轮一致，无误报）；<code>25-watermark.pdf</code> 正常提取出 3×2 表格 ✅</li>
+</ul>
+<hr />
+<h3 id="L99">✅ D3｜<code>office_convert</code> PDF→DOCX——已修复</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L101">
+<th>源</th>
+<th>目标</th>
+<th>engine</th>
+<th>首轮</th>
+<th>本轮</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L103">
+<td><code>20-create-reportlab.pdf</code></td>
+<td>docx</td>
+<td>libreoffice</td>
+<td>❌ E_ENGINE_FAILED</td>
+<td>✅ 27,416 B</td>
+</tr>
+<tr id="L104">
+<td>同上</td>
+<td>odt</td>
+<td>libreoffice</td>
+<td>❌（首轮推断同样失败）</td>
+<td>✅ 41,982 B</td>
+</tr>
+<tr id="L105">
+<td>同上</td>
+<td>html</td>
+<td>libreoffice</td>
+<td>未测</td>
+<td>✅ 7,013 B</td>
+</tr>
+<tr id="L106">
+<td>同上</td>
+<td>txt</td>
+<td>libreoffice</td>
+<td>❌ no export filter</td>
+<td>⚠️ <strong>参数层拒绝</strong>：<code>E_FORMAT_UNSUPPORTED: libreoffice 不支持目标格式: txt</code></td>
+</tr>
+<tr id="L107">
+<td>同上</td>
+<td>rtf</td>
+<td>libreoffice</td>
+<td>未测</td>
+<td>⚠️ 参数层拒绝（同上）</td>
+</tr>
+<tr id="L108">
+<td><code>R-pptx-full.pptx</code></td>
+<td>pdf</td>
+<td>libreoffice</td>
+<td>✅</td>
+<td>✅ 57,026 B</td>
+</tr>
+<tr id="L109">
+<td><code>R-xlsx-basic.xlsx</code></td>
+<td>pdf</td>
+<td>libreoffice</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li id="L111"><strong>PDF→DOCX 渲染验收</strong>（<code>D3-PDF转DOCX-渲染验收.jpg</code>）：标题、编号小标题、正文、三线表、项目符号、图片、题注<strong>全部还原且中文无方框</strong> —— 转换内容质量合格。</li>
+<li id="L112"><strong>txt / rtf 的处理差异（合规）</strong>：首轮 <code>E_ENGINE_FAILED</code>（底层 soffice 失败）比首轮更早失败，改为<strong>参数层统一明确拒绝</strong>并去掉不可靠承诺。这不是回归：LibreOffice 无法把 PDF 以 Writer 语义导出纯文本/RTF，提前拒绝比&quot;报引擎失败&quot;更准确，也不会让调用方误判为环境故障。</li>
+<li id="L113"><strong>转换矩阵穷举（首轮回归建议 #3）</strong>：PDF→{docx, odt, html} 通过；PDF→{txt, rtf} 明确拒绝；PDF→md 未在支持矩阵内（未测）。</li>
+</ul>
+<p id="L115"><strong>附带说明（首轮的定位建议）</strong>：<code>E_ENGINE_FAILED</code> 的 stderr 明细<strong>仍未附加</strong>（详见第 4.2 节 N2）。</p>
+<hr />
+<h3 id="L119">✅ D4｜weasyprint remedy——已修复（含实际安装后完整验证）</h3>
+<p id="L121"><strong>第一步：remedy 可兑现性</strong></p>
+<pre><code id="L123" class="language-text">office_env_setup(tier=2)
+→ {&quot;tier&quot;:2,
+   &quot;components&quot;:[&quot;pandoc&quot;,&quot;poppler-utils&quot;,&quot;poppler-data&quot;,&quot;cjk-fonts&quot;,&quot;weasyprint&quot;],
+   &quot;commands&quot;:[&quot;apt-get install -y pandoc poppler-utils poppler-data weasyprint fontconfig fonts-noto-cjk&quot;]}
+</code></pre>
+<ul>
+<li id="L130">与首轮（计划中<strong>没有</strong> weasyprint）相比，remedy 现在可执行 ✅</li>
+<li id="L131">系统层核验包可达性：<code>apt-cache policy weasyprint</code> → <code>Candidate: 67.0-1</code>（tuna arm64 universe 源）<strong>可安装</strong> ✅</li>
+</ul>
+<p id="L133"><strong>第二步：实际安装（用户授权后执行）</strong></p>
+<pre><code id="L135" class="language-text">office_env_setup(tier=2, components=[&quot;weasyprint&quot;], confirm=true)
+→ executed=true, completed=true
+   commands: [&quot;apt-get install -y weasyprint&quot;]
+   session_id: 52b5e1e3-67c2-406e-95d1-e12b1b202d88   （可见 PTY 流式执行）
+</code></pre>
+<p id="L142">安装后复检：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L144">
+<th>检查项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L146">
+<td><code>office_env_check</code> → <code>tier2.complete</code></td>
+<td>✅ <strong><code>true</code></strong>（首轮为 false）</td>
+</tr>
+<tr id="L147">
+<td><code>tier2.components.weasyprint</code></td>
+<td>✅ <code>{&quot;available&quot;:true,&quot;path&quot;:&quot;/usr/bin/weasyprint&quot;}</code></td>
+</tr>
+<tr id="L148">
+<td><code>which weasyprint</code> / <code>--version</code></td>
+<td>✅ <code>/usr/bin/weasyprint</code> / <code>WeasyPrint version 67.0</code></td>
+</tr>
+<tr id="L149">
+<td>pango/cairo 链接库</td>
+<td>✅ <code>ldconfig -p</code> 命中 5 项</td>
+</tr>
+<tr id="L150">
+<td>磁盘变化</td>
+<td>81674616832 → 81451028480（约 <strong>-213 MB</strong>，低于 367 MB 保守估计）</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L152"><strong>第三步：出件链路复验（首轮留下的最后一环）</strong></p>
+<pre><code id="L154" class="language-text">pdf_create(engine=&quot;weasyprint&quot;, source_path=&quot;assets/sample.html&quot;)
+→ success, engine=&quot;weasyprint&quot;, pages=1, 179,127 B（首轮为 E_ENV_MISSING）  ✅
+</code></pre>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L159">
+<th>验收维度</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L161">
+<td><code>pdf_extract(text)</code></td>
+<td>✅ 中文完整：「WeasyPrint 引擎测试报告 / 本文件用于验证…中文渲染、表格边框与标题样式。项目 数值 样本 120 准确率 98.5%」</td>
+</tr>
+<tr id="L162">
+<td><code>office_validate(strict=true)</code></td>
+<td>✅ <code>issues=0</code>、<code>pages_without_text=[]</code></td>
+</tr>
+<tr id="L163">
+<td>渲染图目视</td>
+<td>✅ 标题、正文、表格边框线、中文字形全部正常，<strong>无方框/TOFU</strong></td>
+</tr>
+<tr id="L164">
+<td>字体嵌入（<code>pdffonts</code>）</td>
+<td>✅ <code>Noto-Sans-CJK-SC-Bold</code> + <code>Noto-Sans-CJK-SC</code>，均为 <code>CID Type 0C (OT)</code>，<code>emb=yes / sub=yes / uni=yes</code></td>
+</tr>
+</tbody>
+</table></div>
+<p id="L166"><strong>第四步：<code>cjk_font</code> 参数实际生效验证</strong></p>
+<p id="L168">注意：<code>assets/sample.html</code> 自带 <code>body{font-family:&quot;Noto Sans CJK SC&quot;}</code>，HTML 内声明优先级高于 <code>cjk_font</code>，因此<strong>无法</strong>用它判断参数是否生效（换传 <code>Noto Serif CJK SC</code> 后产物字节数完全相同）。故新建不带字体声明的 <code>assets/sample-no-font.html</code> 复测：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L170">
+<th>用例</th>
+<th>传入 <code>cjk_font</code></th>
+<th><code>pdffonts</code> 嵌入结果</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L172">
+<td>D4c-nofont-serif.pdf</td>
+<td><code>Noto Serif CJK SC</code></td>
+<td><code>Noto-Serif-CJK-SC-Bold</code> + <code>Noto-Serif-CJK-SC</code>（另含 <code>DejaVu-Serif</code> 用于拉丁字符、<code>WenQuanYi-Zen-Hei-Medium</code> 兜底个别字形），全部 <code>emb=yes</code></td>
+<td>✅ <strong>参数确实生效</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p id="L174">渲染验收（<code>D4-cjk_font生效-渲染验收.jpg</code>）：中文以衬线体呈现且无缺字。</p>
+<blockquote>
+<p id="L176">小结：D4 已从「remedy 可执行」升级为<strong>端到端跑通并视觉验收</strong>。首轮附录 1.1 的「⚠️ weasyprint 未安装」告警现已消除，Tier2 全绿。</p>
+</blockquote>
+<hr />
+<h3 id="L180">✅ D5｜<code>pptx_template_fill</code> 备注变量——已修复</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L182">
+<th>场景</th>
+<th>首轮</th>
+<th>本轮</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L184">
+<td>提供 <code>note</code> 变量</td>
+<td>备注仍为 <code>{{note}}</code> 原文</td>
+<td>✅ <code>replacements=7</code>；<code>pptx_notes</code> 读回 <code>&quot;备注：这是备注变量的回归测试内容&quot;</code></td>
+</tr>
+<tr id="L185">
+<td>不提供 <code>note</code>（strict 默认）</td>
+<td>成功，<code>missing_variables=[]</code></td>
+<td>✅ <strong>拒绝</strong>：<code>E_TEMPLATE_VAR_MISSING</code></td>
+</tr>
+<tr id="L186">
+<td>不提供 <code>note</code>（<code>strict=false</code>）</td>
+<td>—</td>
+<td>✅ 成功，<code>missing_variables=[&quot;note&quot;]</code>，占位符保留</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li id="L188">采纳了首轮建议 ①②③ <strong>全部三条</strong>：备注支持填充 + strict 计入缺失 + 非 strict 列入 <code>missing_variables</code>。</li>
+<li id="L189">内置 pptx Skill 文档已同步声明：「<strong>已存在的演讲者备注同样参与变量替换和缺失检查</strong>；没有备注页时不创建新页」 —— 契约与实践一致，首轮的「契约不一致」问题消除。</li>
+<li id="L190"><code>office_validate(D5-template-fill.pptx, strict=true)</code> → <code>issues=0</code> ✅</li>
+</ul>
+<hr />
+<h3 id="L194">✅ D6｜错误码语义——已修复</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L196">
+<th>场景</th>
+<th>工具</th>
+<th>首轮</th>
+<th>本轮</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L198">
+<td>模板变量缺失（strict）</td>
+<td><code>docx:docx_from_template</code></td>
+<td><code>E_ANCHOR_NOT_FOUND</code></td>
+<td>✅ <code>E_TEMPLATE_VAR_MISSING</code></td>
+</tr>
+<tr id="L199">
+<td>模板变量缺失（strict）</td>
+<td><code>pptx:pptx_template_fill</code></td>
+<td><code>E_ANCHOR_NOT_FOUND</code></td>
+<td>✅ <code>E_TEMPLATE_VAR_MISSING</code></td>
+</tr>
+<tr id="L200">
+<td>表单字段不存在（strict）</td>
+<td><code>pdf:pdf_form_fill</code></td>
+<td><code>E_ANCHOR_NOT_FOUND</code></td>
+<td>✅ <code>E_FORM_FIELD_NOT_FOUND</code></td>
+</tr>
+<tr id="L201">
+<td>段落锚点未找到</td>
+<td><code>docx:docx_edit</code></td>
+<td><code>E_ANCHOR_NOT_FOUND</code> ✅</td>
+<td>✅ 保持不变（未过度拆分）</td>
+</tr>
+<tr id="L202">
+<td>无匹配可替换内容</td>
+<td><code>docx:docx_find_replace</code></td>
+<td>—</td>
+<td>✅ <code>E_ANCHOR_NOT_FOUND</code>（语义恰当）</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L204">新错误码均带可执行 remedy，例如：<code>补齐 variables，或显式设置 strict=false 保留原样</code>。</p>
+<hr />
+<h3 id="L208">✅ D7｜<code>pdf_create</code> 顶层 <code>engine</code>——已修复</h3>
+<pre><code id="L210" class="language-json">// pdf_create(engine=&quot;pandoc&quot;, source_path=&quot;.../sample.md&quot;)
+{&quot;success&quot;:true, &quot;engine&quot;:&quot;pandoc&quot;,                    ← ✅ 已与 data 一致
+ &quot;data&quot;:{&quot;engine&quot;:&quot;pandoc&quot;,&quot;pages&quot;:1}, ...}
+</code></pre>
+<ul>
+<li id="L216">reportlab 路线两条路径均正常：<code>engine=reportlab</code>，<code>font=STSong-Light</code>，1 页 ✅</li>
+<li id="L217">顺带确认 <code>pdf_create</code> 的参数结构已收紧：顶层不再接受 <code>title</code>，需放入 <code>blocks</code>（<code>E_INPUT_SCHEMA</code> 会列出可用字段）。</li>
+</ul>
+<hr />
+<h3 id="L221">✅ D8/D9｜<code>pptx_create</code> 形状垂直对齐与表格行高——已修复</h3>
+<p id="L223">用同一个 1 页 spec 同时验证两项，并以普通文本框作对照：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L225">
+<th>元素</th>
+<th>首轮行为</th>
+<th>本轮实测</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L227">
+<td><code>{&quot;type&quot;:&quot;shape&quot;,&quot;shape&quot;:&quot;rounded_rectangle&quot;}</code></td>
+<td>文字贴形状顶部</td>
+<td>✅ <code>vertical_anchor = MIDDLE</code></td>
+</tr>
+<tr id="L228">
+<td><code>{&quot;type&quot;:&quot;text&quot;}</code>（对照）</td>
+<td>贴顶</td>
+<td>✅ <code>vertical_anchor = TOP</code>（符合「文本框保持贴顶更合阅读习惯」）</td>
+</tr>
+<tr id="L229">
+<td><code>{&quot;type&quot;:&quot;table&quot;,&quot;height_cm&quot;:10}</code>（4 行）</td>
+<td>4 行被均分到 10cm（2.5cm/行）</td>
+<td>✅ 每行 <code>0.800 cm</code>，表体 <code>3.20 cm</code>，不按 <code>height_cm</code> 均分</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L231"><strong>视觉验收</strong>：</p>
+<ul>
+<li id="L232"><code>D8-渲染图-形状文字已居中.jpg</code> —— 蓝色圆角条内「数据驱动决策」上下居中，不再贴顶。</li>
+<li id="L233"><code>D9-渲染图-表格行高紧凑.jpg</code> —— 表格行高紧凑、无异常留白。</li>
+<li id="L234">内置 Skill 已同步声明：「新建形状文字默认垂直居中，文本框默认贴顶……表格未指定 <code>row_heights_cm</code> 时采用每行 0.8cm 的工具默认值，<strong>不按预留 <code>height_cm</code> 均分</strong>」✅ 文档与实现一致。</li>
+</ul>
+<hr />
+<h3 id="L238">✅ D10｜Schema 校验错误信息——已修复</h3>
+<p id="L240">本轮 10+ 处参数错误均回显<strong>该层级可用字段清单</strong>，并保留 <code>field/expected/reason</code> 结构：</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L242">
+<th>错误传参</th>
+<th>本轮返回</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L244">
+<td><code>pptx_create</code> 顶层传 <code>transition</code></td>
+<td><code>args.transition 不是已登记字段；该层级可用字段：allow_roots、file_name、layout_index、output_path、overwrite、slide_size_cm、slides、task_id、template_path、theme</code></td>
+</tr>
+<tr id="L245">
+<td><code>pptx_notes</code> 传 <code>mode</code></td>
+<td><code>args.mode 不是已登记字段；该层级可用字段：allow_roots、in_place、operation、output_path、overwrite、path、slide_index、task_id、text</code></td>
+</tr>
+<tr id="L246">
+<td><code>pdf_create</code> 传 <code>title</code></td>
+<td>回显并用例上正确指出应使用 <code>blocks</code></td>
+</tr>
+<tr id="L247">
+<td><code>xlsx_sheet</code> 传 <code>sheet_name</code></td>
+<td>回显 <code>name</code> / <code>new_name</code> 等真实字段名</td>
+</tr>
+<tr id="L248">
+<td><code>pptx_edit</code> 传 <code>new_text</code></td>
+<td>回显 <code>text</code> 等 30+ 可用字段</td>
+</tr>
+<tr id="L249">
+<td><code>icon</code> 元素缺 <code>icon</code></td>
+<td><code>icon 支持：check/arrow_right/chart/document/download/play/code/search</code> ✅</td>
+</tr>
+<tr id="L250">
+<td><code>docx_outline</code> 传 <code>with_anchors</code></td>
+<td>回显该层级真实字段 ✅</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L252">统一尾注：<code>按 field/expected/actual 修正参数后重试；不要用字符串强转掩盖类型错误</code>。</p>
+<p id="L254"><strong>遗留小瑕疵（低优先级，见 4.3）</strong>：字段<strong>缺失</strong>类错误仍会复用范围校验文案。例如 <code>pptx_create</code> 元素省略 <code>left_cm</code> 时报 <code>left_cm 必须是 0 到 200 的有限数字</code>，而非 <code>{field:&quot;left_cm&quot;, reason:&quot;MISSING&quot;}</code>。虽可定位，但不如 <code>docx_edit</code> 那类明确。</p>
+<hr />
+<h3 id="L258">➖ D11｜题注重复——行为未变更（符合首轮建议）</h3>
+<pre><code id="L260" class="language-text">{&quot;type&quot;:&quot;image&quot;,&quot;caption&quot;:&quot;图1 测试图片&quot;} + {&quot;type&quot;:&quot;caption&quot;,&quot;label&quot;:&quot;图&quot;,&quot;number&quot;:&quot;2&quot;,&quot;text&quot;:&quot;题注测试&quot;}
+→ 渲染为「图1 测试图片」「图 2 题注测试」两条题注，无去重告警
+</code></pre>
+<p id="L265">与首轮完全一致。首轮原文即为「可选加一条 warning……<strong>不建议默认改行为</strong>」，故<strong>不视为缺陷未修复</strong>。</p>
+<hr />
+<h2 id="L269">3. 回归抽检（确认修复未破坏既有能力）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L271">
+<th>模块</th>
+<th>用例</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L273">
+<td>office</td>
+<td><code>office_env_check</code></td>
+<td>✅ <strong>T1/T2/T3/T4 全绿</strong>（装完 weasyprint 后 T2 亦 complete）</td>
+</tr>
+<tr id="L274">
+<td>office</td>
+<td><code>office_read</code> docx full</td>
+<td>✅ 合同 docx 117 字符、导航正确</td>
+</tr>
+<tr id="L275">
+<td>office</td>
+<td><code>office_read</code> docx（PDF 转换产物）</td>
+<td>⚠️ <code>total_chars=0</code>（见 4.1 新边界 N1）</td>
+</tr>
+<tr id="L276">
+<td>office</td>
+<td><code>office_validate</code> pptx/xlsx/pdf/docx strict</td>
+<td>✅ 全部 <code>issues=0</code>（4/4）</td>
+</tr>
+<tr id="L277">
+<td>office</td>
+<td><code>office_render_preview</code> pptx / xlsx / docx / pdf</td>
+<td>✅ 图像均已附并逐张看图验收</td>
+</tr>
+<tr id="L278">
+<td>office</td>
+<td><code>office_diff</code> docx 锚点前后</td>
+<td>✅ 精确 1 行增删（<code>changed_lines=2</code>）</td>
+</tr>
+<tr id="L279">
+<td>office</td>
+<td><code>office_workspace_status</code></td>
+<td>✅ 369 任务、分页正常</td>
+</tr>
+<tr id="L280">
+<td>office</td>
+<td><code>office_workspace_clean</code> 两阶段</td>
+<td>✅ 预览返回 <code>plan_token</code> → confirm 后 <code>removed_files=1</code></td>
+</tr>
+<tr id="L281">
+<td>docx</td>
+<td><code>docx_create</code> spec</td>
+<td>✅ 5 段、标题层级、Caption 样式正确</td>
+</tr>
+<tr id="L282">
+<td>docx</td>
+<td><code>docx_outline</code></td>
+<td>✅ 段落/样式/对象/章节/图片齐备</td>
+</tr>
+<tr id="L283">
+<td>docx</td>
+<td><code>docx_find_replace</code></td>
+<td>✅ <code>replacements=1</code>、<code>paragraphs_touched=1</code></td>
+</tr>
+<tr id="L284">
+<td>docx</td>
+<td><code>docx_from_template</code> 8 变量</td>
+<td>✅ <code>replacements=8</code>，含嵌套表格</td>
+</tr>
+<tr id="L285">
+<td>docx</td>
+<td><code>docx_from_template</code> strict 缺变量</td>
+<td>✅ 拒绝（新错误码）</td>
+</tr>
+<tr id="L286">
+<td>docx</td>
+<td><code>docx_from_template</code> <code>strict=false</code></td>
+<td>✅ <code>missing_variables</code> 列全 8 项、保原文</td>
+</tr>
+<tr id="L287">
+<td>xlsx</td>
+<td><code>xlsx_write</code> + 7 公式</td>
+<td>✅ <code>cells_written=24, formula_cells=7</code> + 缓存失效提醒</td>
+</tr>
+<tr id="L288">
+<td>xlsx</td>
+<td><code>xlsx_recalc</code></td>
+<td>✅ <code>total_errors=0, missing_cache_count=0, spill=[]</code></td>
+</tr>
+<tr id="L289">
+<td>xlsx</td>
+<td>公式缓存正确性</td>
+<td>✅ SUM=660/415/245、<code>=B-C</code>=40/55/70/80</td>
+</tr>
+<tr id="L290">
+<td>xlsx</td>
+<td><code>xlsx_format</code> / <code>xlsx_table</code> / <code>xlsx_sheet</code>（含图表拒绝）</td>
+<td>✅ 三种结果均符合预期</td>
+</tr>
+<tr id="L291">
+<td>xlsx</td>
+<td><code>xlsx_chart</code> 原生柱状图</td>
+<td>✅ 2 系列，渲染轴/图例/数字格式正常</td>
+</tr>
+<tr id="L292">
+<td>xlsx</td>
+<td><code>xlsx_info</code></td>
+<td>✅ 表清单/命名区域/外链/宏</td>
+</tr>
+<tr id="L293">
+<td>pptx</td>
+<td><code>pptx_create</code> 16:9 全要素</td>
+<td>✅ 标题+文本框+图表+形状+图标+表格+背景+备注</td>
+</tr>
+<tr id="L294">
+<td>pptx</td>
+<td><code>pptx_edit</code> set_text</td>
+<td>✅ <code>changed=[&quot;set_text&quot;]</code></td>
+</tr>
+<tr id="L295">
+<td>pptx</td>
+<td><code>pptx_notes</code> read</td>
+<td>✅ 备注正确读回</td>
+</tr>
+<tr id="L296">
+<td>pptx</td>
+<td><code>pptx_outline(layout_report)</code></td>
+<td>✅ 坐标/图层/分组/溢出/重叠诊断可用</td>
+</tr>
+<tr id="L297">
+<td>pptx</td>
+<td><code>pptx_edit</code> 目标无文本框</td>
+<td>✅ 明确拒绝 <code>目标形状没有文本框</code></td>
+</tr>
+<tr id="L298">
+<td>pdf</td>
+<td><code>pdf_create</code> reportlab</td>
+<td>✅ 1 页，中文正常</td>
+</tr>
+<tr id="L299">
+<td>pdf</td>
+<td><code>pdf_extract</code> text / tables</td>
+<td>✅ 文本正确；表格见 D2</td>
+</tr>
+<tr id="L300">
+<td>pdf</td>
+<td><code>pdf_merge</code> / <code>pdf_split</code></td>
+<td>✅ 2 页 / 2 个单页</td>
+</tr>
+<tr id="L301">
+<td>pdf</td>
+<td><code>pdf_watermark</code> CJK</td>
+<td>✅ <code>STSong-Light</code>、2 页覆盖</td>
+</tr>
+<tr id="L302">
+<td>pdf</td>
+<td><code>pdf_encrypt</code> AES-256 / <code>pdf_decrypt</code></td>
+<td>✅</td>
+</tr>
+<tr id="L303">
+<td>pdf</td>
+<td><code>pdf_info</code></td>
+<td>✅ 2 页、有文本层、无表单</td>
+</tr>
+<tr id="L304">
+<td>pdf</td>
+<td>边界拒绝</td>
+<td>✅ <code>order</code> 不完整、删除全部页、<code>output_path</code> 后缀不符 均被拒</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L306"><strong>回归结论</strong>：核心链路无退化，产物 <code>office_validate</code> 全绿，预览视觉均正常。</p>
+<hr />
+<h2 id="L310">4. 本轮新发现（均为低优先级，非回归）</h2>
+<h3 id="L312">4.1 🔵 N1｜<code>office_read</code> 读「PDF 转换得到的 DOCX」返回空文本</h3>
+<ul>
+<li id="L314"><strong>现象</strong>：<code>office_read(D3-pdf-to-docx.docx)</code> → <code>total_chars=0</code>、<code>text=&quot;&quot;</code>、<code>navigation=[]</code>、<code>success=true</code>、<strong>无警告</strong>。</li>
+<li id="L315"><strong>根因</strong>：LibreOffice 的 <code>writer_pdf_import</code> 会把整页内容做成 <strong>112 个文本框</strong>（<code>word/document.xml</code> 中 <code>txbxContent</code> 出现 112 次），body 只有 <strong>1 个顶层 <code>&lt;w:p&gt;</code></strong>。工具的 Textract/段落实体遍历只覆盖正文流，且当前<strong>未递归文本框</strong>（<code>docx_outline</code> 同样只返回 1 段含图片的空段落）。</li>
+<li id="L316"><strong>判定</strong>：<strong>不是 D3 的回归</strong>（D3 的产物渲染完全正确，见 <code>D3-PDF转DOCX-渲染验收.jpg</code>），而是 PDF→DOCX 这条新打通路径暴露出的<strong>新边界</strong>。</li>
+<li id="L317"><strong>建议</strong>（二选一，成本都很低）：
+<ol>
+<li id="L318"><code>office_read</code> / <code>docx_outline</code> 递归统计 <code>txbxContent</code> 内文本并计入 <code>total_chars</code>；</li>
+<li id="L319">至少在「正文文本为 0 但存在文本框/图形内容」时返回 warning，例如 <code>DOCX_TEXT_MAY_BE_IN_TEXTBOXES</code>，避免调用方误判为空文档。</li>
+</ol>
+</li>
+<li id="L320">备选：<code>office_convert</code> 在 <code>writer_pdf_import</code> 路径下追加 <code>--infilter=&quot;writer_pdf_import:RefreshExtraTextFrames&quot;</code> 之类的适配器选项（需实测），使产物把内容落到正文层。</li>
+</ul>
+<h3 id="L322">4.2 🔵 N2｜<code>E_ENGINE_FAILED</code> 仍未附底层 stderr（首轮建议未采纳）</h3>
+<ul>
+<li id="L324">首轮 D3 的定位建议第 2 条是「对 <code>E_ENGINE_FAILED</code> 附带 soffice 的 stderr 末尾若干行」。本轮实测该消息仍为：</li>
+</ul>
+<pre><code id="L326" class="language-text">E_ENGINE_FAILED: LibreOffice 转换失败
+检查源文件与 LibreOffice 安装；不要自动切换引擎
+</code></pre>
+<ul>
+<li id="L331">复现用例：<code>R-xlsx-basic.xlsx → docx</code>（LibreOffice 结构性不支持，stderr 为 <code>Error: no export filter for ... found, aborting.</code>）。</li>
+<li id="L332"><strong>建议</strong>：在 <code>E_ENGINE_FAILED</code> 的 message 或 <code>data</code> 中附 <code>stderr_tail</code>（末 5–10 行）。当前调用方无法自助判断是「源格式不支持」还是「环境损坏」。</li>
+</ul>
+<h3 id="L334">4.3 🔵 N3｜若干参数校验文案的精度问题（体验）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L336">
+<th>场景</th>
+<th>实际文案</th>
+<th>更精确的表达</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L338">
+<td><code>pptx_create</code> 元素省略 <code>left_cm</code></td>
+<td><code>left_cm 必须是 0 到 200 的有限数字</code></td>
+<td><code>{field:&quot;left_cm&quot;, reason:&quot;MISSING&quot;}</code>（与 <code>docx_edit</code> 对齐）</td>
+</tr>
+<tr id="L339">
+<td><code>xlsx_chart</code> 传 <code>data_range={&quot;min_row&quot;:1,...}</code> 对象</td>
+<td><code>范围须含表头，首列为分类或 X 值</code>（语义误导）</td>
+<td>提示仅接受 <code>&quot;A1:C5&quot;</code> 字符串形式</td>
+</tr>
+<tr id="L340">
+<td><code>pdf_watermark</code> 传 <code>cjk_font=&quot;Noto Sans CJK SC&quot;</code></td>
+<td><code>E_FORMAT_UNSUPPORTED: ReportLab 不支持此字体文件</code></td>
+<td>文案已给出 remedy（用 <code>STSong-Light</code>），但该参数名与 <code>office_convert</code> 的 <code>cjk_font</code>（要求 fontconfig 族名）<strong>同名不同义</strong>，易误用；建议改名或在文档中并列说明</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L342">4.4 🔵 N4｜未覆盖项（沿用首轮清单，本轮未展开）</h3>
+<p id="L344"><code>.xlsm</code> 宏工作簿、<code>pptx</code> 母版/版式占位符、<code>docx_merge</code> 编号/批注/脚注/分节、PDF 签名域与 pushbutton（本轮已验证 pushbutton 明确拒绝）、加密 PDF 的页操作链路、OCR 链路。</p>
+<hr />
+<h2 id="L348">5. 建议的下一步</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L350">
+<th>优先级</th>
+<th>项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L352">
+<td>P1</td>
+<td>采纳 N1</td>
+<td>文本框文本统计或 warning，避免 PDF→DOCX 产物被读成空文档</td>
+</tr>
+<tr id="L353">
+<td>P2</td>
+<td>采纳 N2</td>
+<td><code>E_ENGINE_FAILED</code> 附 <code>stderr_tail</code></td>
+</tr>
+<tr id="L354">
+<td>P3</td>
+<td>采纳 N3</td>
+<td>统一 MISSING 类错误结构、澄清 <code>cjk_font</code> 语义</td>
+</tr>
+<tr id="L355">
+<td>P3</td>
+<td>D11（可选）</td>
+<td>同一文档内两个题注入口重复给值时，可选加 warning</td>
+</tr>
+<tr id="L356">
+<td>✅ 已完成</td>
+<td>安装 weasyprint</td>
+<td><code>office_env_setup(tier=2, components=[&quot;weasyprint&quot;], confirm=true)</code> 已执行，Tier2 全绿，<code>pdf_create(engine=&quot;weasyprint&quot;)</code> 端到端验证通过（见 2.4 节）</td>
+</tr>
+<tr id="L357">
+<td>—</td>
+<td>回归建议（首轮 5.1）</td>
+<td>首轮提出的 5 条回归用例中，<strong>#1 单选组、#2 表格三策略、#3 转换矩阵</strong> 本轮已覆盖并通过；#4（备注/页眉页脚/脚注占位符扫描）本轮覆盖了备注；#5（预览自动化断言无 <code>{{}}</code>/无 TOFU）仍未自动化</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="L361">6. 附录</h2>
+<h3 id="L363">6.1 证据文件索引</h3>
+<p id="L365">归档目录：<code>/storage/emulated/0/Download/Kiyori/workspace/办公套件测试报告/复现证据/回归验证/</code></p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L367">
+<th>文件</th>
+<th>对应</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L369">
+<td><code>D1-true后-已勾选.pdf</code></td>
+<td>D1，<code>true</code> → <code>/V='/Yes'</code>、<code>/AS='/Yes'</code></td>
+</tr>
+<tr id="L370">
+<td><code>D1-false后-已取消勾选.pdf</code></td>
+<td>D1，<code>false</code> → <code>/V='/Off'</code></td>
+</tr>
+<tr id="L371">
+<td><code>D1-单选组-选1.pdf</code> / <code>D1-单选组-选2.pdf</code></td>
+<td>D1，单选组互斥正确</td>
+</tr>
+<tr id="L372">
+<td><code>D1-单选组测试源文件.pdf</code></td>
+<td>D1，新构造 fixture（每 widget 只声明自身状态）</td>
+</tr>
+<tr id="L373">
+<td><code>D1-渲染图-勾选可见.jpg</code></td>
+<td>D1，真实渲染器中勾选可见</td>
+</tr>
+<tr id="L374">
+<td><code>D2-含网格线表格-提取成功.pdf</code></td>
+<td>D2，表格提取源</td>
+</tr>
+<tr id="L375">
+<td><code>D3-PDF转DOCX-成功.docx</code></td>
+<td>D3，转换产物</td>
+</tr>
+<tr id="L376">
+<td><code>D3-PDF转DOCX-渲染验收.jpg</code></td>
+<td>D3，产物渲染验收（内容完整、中文正常）</td>
+</tr>
+<tr id="L377">
+<td><code>D4-weasyprint出件-179KB.pdf</code></td>
+<td>D4，装完 weasyprint 后的出件产物</td>
+</tr>
+<tr id="L378">
+<td><code>D4-weasyprint-渲染验收.jpg</code></td>
+<td>D4，出件渲染验收（标题/表格/中文正常，无 TOFU）</td>
+</tr>
+<tr id="L379">
+<td><code>D4-cjk_font生效-NotoSerif.pdf</code></td>
+<td>D4，无字体声明 HTML + <code>cjk_font=Noto Serif CJK SC</code>，<code>pdffonts</code> 确认衬线体已嵌入</td>
+</tr>
+<tr id="L380">
+<td><code>D4-cjk_font生效-渲染验收.jpg</code></td>
+<td>D4，衬线体渲染验收</td>
+</tr>
+<tr id="L381">
+<td><code>D4-无字体声明测试源文件.html</code></td>
+<td>D4，为验证 <code>cjk_font</code> 生效而新建的素材</td>
+</tr>
+<tr id="L382">
+<td><code>D5-备注变量已替换.pptx</code></td>
+<td>D5，备注变量替换成功</td>
+</tr>
+<tr id="L383">
+<td><code>D7-顶层engine已修正-pandoc.pdf</code></td>
+<td>D7，pandoc 路线产物</td>
+</tr>
+<tr id="L384">
+<td><code>D8D9-形状居中与行高默认值.pptx</code></td>
+<td>D8/D9，含形状/表格/文本框对照</td>
+</tr>
+<tr id="L385">
+<td><code>D8-渲染图-形状文字已居中.jpg</code></td>
+<td>D8，形状文字垂直居中</td>
+</tr>
+<tr id="L386">
+<td><code>D9-渲染图-表格行高紧凑.jpg</code></td>
+<td>D9，表格行高紧凑</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L388">完整复测产物（含中间文件）位于 Ubuntu：<code>/workspace/office-suite-test/output/regression/</code></p>
+<h3 id="L390">6.2 本轮新增测试素材</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L392">
+<th>素材</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L394">
+<td><code>/workspace/office-suite-test/assets/radio-form.pdf</code></td>
+<td>手工构造：单选组（两 widget 共享 /AP）+ pushbutton + 文本框</td>
+</tr>
+<tr id="L395">
+<td><code>/workspace/office-suite-test/assets/radio-form2.pdf</code></td>
+<td>手工构造：单选组，<strong>每 widget 只声明自身状态</strong>（更贴近真实阅读器产物，用于判定组内互斥）</td>
+</tr>
+<tr id="L396">
+<td><code>/workspace/office-suite-test/assets/sample-no-font.html</code></td>
+<td>不声明 <code>font-family</code> 的 HTML，用于验证 <code>pdf_create(cjk_font=…)</code> 是否真正生效</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L398">6.3 验证方法说明（可复现）</h3>
+<ul>
+<li id="L400">所有表单写入结果<strong>不依赖工具自述</strong>，均用 <code>pypdf</code> 独立读回<strong>字段级 <code>/V</code></strong> 与<strong>widget 级 <code>/AS</code></strong>。</li>
+<li id="L401">所有版式类结论均以 <code>python-pptx</code> 读回 XML 属性（<code>vertical_anchor</code>、<code>row.height</code>）<strong>或</strong>渲染图目视双重确认。</li>
+<li id="L402">渲染验收统一走 <code>office_render_preview</code>（LibreOffice → pdftoppm），确实看图后再判定。</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20260911-office">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

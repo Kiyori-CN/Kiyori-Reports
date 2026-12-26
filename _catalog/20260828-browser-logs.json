@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "20260828-browser-logs",
+  "date": "2026-08-28",
+  "category": "07",
+  "folder": "浏览器与播放器交接复核",
+  "title": "浏览器、播放器与代理链路诊断",
+  "summary": "结合现场时间线、交接标识、Android 16 关闭路径和运行时就绪状态，保存四份复核与验收记录。",
+  "tags": [
+    "Android",
+    "16",
+    "浏览器",
+    "播放器",
+    "日志",
+    "代理"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/kiyori_browser_product_completion",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "以 8 月现场记录日期编排。第三份日期来自所属专项索引。诊断策略的后续变动见原文说明，未复制日志。",
+  "links": [],
+  "documents": [
+    {
+      "path": "16_browser_runtime_diagnostics_and_menu_optimization.md",
+      "title": "运行时诊断与菜单优化",
+      "date": "2026-08-27"
+    },
+    {
+      "path": "17_log_driven_browser_player_proxy_repair.md",
+      "title": "浏览器、播放器与代理交接分析",
+      "date": "2026-08-27",
+      "base": "d10c451f346eac30e63b24ee3f507897c1de1aa4"
+    },
+    {
+      "path": "18_android16_player_close_and_handoff_repair.md",
+      "title": "Android 16 下的关闭与重复交接"
+    },
+    {
+      "path": "19_latest_log_runtime_readiness_and_diagnostic_noise.md",
+      "title": "诊断噪声与运行时就绪复核"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "16_browser_runtime_diagnostics_and_menu_optimization.md": {
+      "bytes": 13667,
+      "sha256": "d0c6a975ff41a635fb1e61e4cd8070cc0b696850e9b9a09082c514246832012c"
+    },
+    "17_log_driven_browser_player_proxy_repair.md": {
+      "bytes": 18016,
+      "sha256": "5ba8eea0bc02dc4f8bd33aa91fb23567129440c163eac008f966e493bf6aa46b"
+    },
+    "18_android16_player_close_and_handoff_repair.md": {
+      "bytes": 2854,
+      "sha256": "ca8510c749af03eacbca4133f4c89dd2e96ee54931154b35c0d31542e4e24d4e"
+    },
+    "19_latest_log_runtime_readiness_and_diagnostic_noise.md": {
+      "bytes": 4996,
+      "sha256": "2ad3d8ace051c4aa5653eafcc5504edf6ca1823033a292bfbab761f52816ebab"
+    }
+  }
+}

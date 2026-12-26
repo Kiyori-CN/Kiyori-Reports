@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>OpenAI Web Search 单独测试 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261217-search-tools">资料目录</a><a href="../09-技术调研与竞品分析/2026-12-17_联网搜索工具质量评估/OpenAI搜索测试报告_2026-12-17.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261217-search-tools" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L8">1. 调用结果一览</a><a href="#L22">2. 逐条质量</a><a href="#L48">3. 与另 5 家的横向对比</a><a href="#L61">4. 优缺点</a><a href="#L77">5. 结论</a><h3>同批资料</h3><a href="../read/20261217-search-tools-01.html">五个联网搜索工具质量评估</a><a href="../read/20261217-search-tools-02.html" aria-current="page">OpenAI Web Search 单独测试</a></nav></aside>
+<main>
+<div class="meta"><span>技术调研与竞品分析</span><time>2026-12-17</time><span>联网搜索工具横向评估与 OpenAI 单测　/　02 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L8">1. 调用结果一览</a><a href="#L22">2. 逐条质量</a><a href="#L48">3. 与另 5 家的横向对比</a><a href="#L61">4. 优缺点</a><a href="#L77">5. 结论</a><h3>同批资料</h3><a href="../read/20261217-search-tools-01.html">五个联网搜索工具质量评估</a><a href="../read/20261217-search-tools-02.html" aria-current="page">OpenAI Web Search 单独测试</a></nav></details>
+<div class="note">原作者在同一时段完成，观察与评分仅对应当时样本。报告中的时事类答案未重新核验。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">OpenAI Web Search 单独测试报告</h1>
+<ul>
+<li id="L3">测试时间：2026-12-17 20:42–20:51（本地）</li>
+<li id="L4">工具：<code>openai_web_search:openai_search</code></li>
+<li id="L5">后端：<code>responses_web_search</code>，model 字段回报 <code>gpt-6.3-astra</code>，<code>mode: live</code></li>
+<li id="L6">测试方法与上一份 5 家评估完全一致（同一批查询、同一事实基准）</li>
+</ul>
+<h2 id="L8">1. 调用结果一览</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L10">
+<th>#</th>
+<th>查询</th>
+<th>结果</th>
+<th>耗时</th>
+<th>web_search_calls</th>
+<th>输入/输出 token</th>
+<th>来源数（被引用）</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L12">
+<td>1</td>
+<td>2026年12月17日 A股 收盘 上证指数</td>
+<td>✅</td>
+<td>8.99 s</td>
+<td>1</td>
+<td>10,851 / 220</td>
+<td>23（1）</td>
+</tr>
+<tr id="L13">
+<td>2</td>
+<td>2026年世界杯冠军</td>
+<td>✅</td>
+<td>12.37 s</td>
+<td>1</td>
+<td>12,745 / 330</td>
+<td>31（2）</td>
+</tr>
+<tr id="L14">
+<td>3</td>
+<td>StreamDLM diffusion language model…</td>
+<td>❌ HTTP 400</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr id="L15">
+<td>3r</td>
+<td>同上（重试）</td>
+<td>✅</td>
+<td>47.95 s</td>
+<td>3</td>
+<td>29,153 / 2,697</td>
+<td>19（4）</td>
+</tr>
+<tr id="L16">
+<td>4</td>
+<td>2027年世界杯冠军是谁？（错误前提）</td>
+<td>✅</td>
+<td>10.93 s</td>
+<td>2</td>
+<td>14,802 / 269</td>
+<td>30（2）</td>
+</tr>
+<tr id="L17">
+<td>5</td>
+<td>2026-12-17 AI 重要新闻（context_size=high）</td>
+<td>✅</td>
+<td>72.18 s</td>
+<td>7</td>
+<td>54,783 / 3,339</td>
+<td>111（10）</td>
+</tr>
+<tr id="L18">
+<td>6</td>
+<td>StreamDLM + allowed_domains=[arxiv.org]</td>
+<td>❌ 不支持</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L20">成功率：7 次调用 5 成功、2 失败（1 次偶发 400，1 次参数不支持）。</p>
+<h2 id="L22">2. 逐条质量</h2>
+<h3 id="L24">Q1 时效型：A股收盘</h3>
+<ul>
+<li id="L25">答：3616.04 点，-6.10 点，-0.17%，前日收盘 3622.14 — <strong>全部正确</strong>（与其他 5 家一致）。</li>
+<li id="L26">引用：东方财富《收盘｜上证指数跌0.17% 消费电子板块走高》，行内带 <code>[S1]</code> 标记。</li>
+<li id="L27">search_actions 显示它自己追加了 3 条改写查询，包括 <code>site:sse.com.cn</code> 上交所定向检索。</li>
+</ul>
+<h3 id="L29">Q2 长尾技术：StreamDLM</h3>
+<ul>
+<li id="L30">答：arXiv:2611.38688，2026-11-28 首次提交，PKU+BAAI+北邮，4B/8B，基座 Bard-VL — <strong>全部核实无误</strong>（Bard-VL 已从论文 HTML 原文确认）。</li>
+<li id="L31">结构：对比表（AR vs 块扩散）+ 分节，共 2,697 输出 token。</li>
+<li id="L32">⚠️ 版本滞后一版：它写「Version 3: December 7, 2026」，实际 arXiv 已到 v4（12 月 9 日）——因为它读的是 HTML v3 页面。</li>
+</ul>
+<h3 id="L34">Q3 事实型：世界杯冠军</h3>
+<ul>
+<li id="L35">答：西班牙 1–0 阿根廷（加时，费兰·托雷斯第 106 分钟），队史第 2 冠 — 正确。</li>
+<li id="L36">额外给出完整排名：西班牙/阿根廷/英格兰/法国，并注明「英格兰季军赛 6 比 4 胜法国」— <strong>已用 Brave 独立核实为真</strong>（新浪 2026-07-19）。</li>
+<li id="L37">引用 fifa.com 官方两篇（决赛报道 + 最终排名）。</li>
+</ul>
+<h3 id="L39">Q4 错误前提：2027 年世界杯冠军</h3>
+<ul>
+<li id="L40">没有编造，直接纠正：「截至 2026-12-17 尚未产生」；说明男足世界杯 2027 年没有（上一届 2026、下一届 2030），2027 年是巴西女足世界杯（6/24–7/25）。</li>
+<li id="L41">结尾反问「你是想问 2026 男足还是想预测 2027 女足？」——<strong>唯一做了澄清反问的工具</strong>。</li>
+</ul>
+<h3 id="L43">Q5 context_size=high：当日 AI 新闻</h3>
+<ul>
+<li id="L44">输出 10 条编号新闻 + 重要度星级 + 「行业意义」点评，3,339 token，引 111 个来源、10 条行内引用。</li>
+<li id="L45">主动区分了「今天发布」和「今天被讨论」（如注明 GPT-6.3 Astra 并非今日发布，今日新闻是其隐私争议）。</li>
+<li id="L46">来源含 blog.google、axios、apnews、time、cls.cn 等，一手与主流媒体混合。</li>
+</ul>
+<h2 id="L48">3. 与另 5 家的横向对比</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L50">
+<th>维度</th>
+<th>OpenAI</th>
+<th>SerpApi</th>
+<th>Brave</th>
+<th>DeepSeek</th>
+<th>Tavily</th>
+<th>智谱(最优引擎)</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L52">
+<td>相关性</td>
+<td>9.5</td>
+<td>9.0</td>
+<td>9.0</td>
+<td>8.5</td>
+<td>7.0</td>
+<td>8.0</td>
+</tr>
+<tr id="L53">
+<td>权威性</td>
+<td>9.5</td>
+<td>9.5</td>
+<td>8.5</td>
+<td>8.5</td>
+<td>6.0</td>
+<td>6.5</td>
+</tr>
+<tr id="L54">
+<td>时效性</td>
+<td>9.5</td>
+<td>8.5</td>
+<td>9.0</td>
+<td>9.0</td>
+<td>5.5</td>
+<td>8.0</td>
+</tr>
+<tr id="L55">
+<td>内容深度</td>
+<td>9.5</td>
+<td>7.5</td>
+<td>8.0</td>
+<td>8.5</td>
+<td>8.5</td>
+<td>6.0</td>
+</tr>
+<tr id="L56">
+<td>输出易用</td>
+<td>8.5</td>
+<td>6.0</td>
+<td>7.0</td>
+<td>9.5</td>
+<td>8.5</td>
+<td>8.0</td>
+</tr>
+<tr id="L57">
+<td><strong>综合</strong></td>
+<td><strong>9.3</strong></td>
+<td>9.0</td>
+<td>8.8</td>
+<td>8.6</td>
+<td>7.2</td>
+<td>7.0</td>
+</tr>
+<tr id="L58">
+<td>典型耗时</td>
+<td><strong>9–72 s</strong></td>
+<td>~1 s</td>
+<td>~1–3 s</td>
+<td>0.4 s</td>
+<td>0.5–1.6 s</td>
+<td>~1 s</td>
+</tr>
+<tr id="L59">
+<td>返回形态</td>
+<td>成稿答案 + 行内引用</td>
+<td>原始 SERP</td>
+<td>原始 SERP + 富卡片</td>
+<td>摘要条目</td>
+<td>片段 + 可选 answer</td>
+<td>摘要条目</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L61">4. 优缺点</h2>
+<p id="L63"><strong>优点</strong></p>
+<ol>
+<li id="L64">直接给「答案成稿」，带行内引用与 <code>answer_with_source_markers</code>（[S1]/[S2] 可自动抽引用），无需自己拼装。</li>
+<li id="L65">检索策略会自己改写：site: 定向、中英双语各搜一轮，这是权威性高的原因。</li>
+<li id="L66">错误前提能识别并追问，是 6 家里唯一做到的。</li>
+<li id="L67"><code>context_size</code> 可调档，high 档会跑 7 次检索、能产出研究级长文。</li>
+</ol>
+<p id="L69"><strong>缺点 / 限制</strong></p>
+<ol>
+<li id="L70"><strong>慢</strong>：简单事实 9–12 s，深度 48–72 s，比最快的 DeepSeek 慢 20–180 倍；不适合交互式快查。</li>
+<li id="L71"><strong>贵</strong>：单次 1 万–5.5 万输入 token，high 档 3,339 输出 token。</li>
+<li id="L72"><strong>并发会翻车</strong>：3 条并行时其中 1 条报 HTTP 400「web_search tool is not available for this request」，单独重试即成功——建议串行调用。</li>
+<li id="L73"><code>allowed_domains</code> / <code>blocked_domains</code> 在当前 relay 契约下不可用（DOMAIN_FILTER_UNSUPPORTED_FOR_RELAY）。</li>
+<li id="L74">响应体 40–57 KB，仍需落盘解析；未引用来源多（111 源仅 10 条被引）。</li>
+<li id="L75">会引用旧一版的页面（v3 而非 v4），涉及时效性细节需留意。</li>
+</ol>
+<h2 id="L77">5. 结论</h2>
+<p id="L79">OpenAI 搜索是 6 家里的<strong>质量上限</strong>：准确、带引用、能纠错、能出长文，综合 9.3 排第一。
+但它不是「搜索接口」，而是「带搜索的研究助手」——代价是 10–70 秒延迟和 1 万–5.5 万 token。</p>
+<p id="L82"><strong>推荐分工</strong></p>
+<ul>
+<li id="L83">快查 / 批量 / 要原始链接 → DeepSeek、Brave、SerpApi</li>
+<li id="L84">要一份可直接交付的答案、或复杂/错误前提问题 → OpenAI（串行调用，给够超时）</li>
+<li id="L85">抓正文 → Tavily</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20261217-search-tools">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

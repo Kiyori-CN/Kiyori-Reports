@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "kiyori.review/1",
+  "batch": "20260101-sample-comprehensive",
+  "title": "示例 · 任务中断后的恢复体验",
+  "project": "Kiyori",
+  "profile": "comprehensive",
+  "category": "01",
+  "createdAt": "2026-01-01T12:00:00+08:00",
+  "agent": {
+    "client": "示例客户端",
+    "model": null,
+    "access": "supplied"
+  },
+  "baseline": {
+    "worktree": "unknown"
+  },
+  "summary": "逐模块核对宿主、界面与持久化的边界",
+  "scope": [
+    "本次真实覆盖的范围"
+  ],
+  "exclusions": [
+    "没有读取的范围"
+  ],
+  "scenarios": [
+    "用户入口与 Agent 触发条件"
+  ],
+  "tags": [
+    "跨模块"
+  ],
+  "sections": [
+    {
+      "heading": "检查方法",
+      "text": "逐模块核对宿主、界面与持久化的边界"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SAMPLE-01",
+      "title": "恢复任务时操作进度缺失",
+      "module": "跨模块",
+      "kind": "risk",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "conditional",
+      "audience": [
+        "user",
+        "agent"
+      ],
+      "effort": "unknown",
+      "regressionRisk": "unknown",
+      "scenario": "说明入口、操作人及其任务",
+      "actual": "填写真实观察",
+      "expected": "填写可验证的期望结果",
+      "impact": "说明受影响数据、用户或流程",
+      "steps": [
+        "准备输入与环境",
+        "执行操作并记录结果"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "替换为可复核的脱敏证据",
+          "reference": "样本一",
+          "environment": "标记版本与环境"
+        }
+      ],
+      "assumptions": [
+        "列明尚未排除的其他原因"
+      ],
+      "recommendation": "说明修改范围、状态所有者与兼容约束",
+      "acceptance": [
+        "写出验证步骤与成功条件",
+        "补充失败、并发或恢复路径"
+      ],
+      "pending": [
+        "注明尚缺的实验"
+      ],
+      "locations": [
+        {
+          "path": "example/Example.kt",
+          "repository": "Kiyori",
+          "symbol": "Example.check",
+          "startLine": 12,
+          "endLine": 18,
+          "role": "related_logic",
+          "source": "reported"
+        }
+      ]
+    }
+  ],
+  "order": [
+    "SAMPLE-01"
+  ],
+  "limits": [
+    "示例中的数据和路径均为虚构，提交前替换全部示例并去掉 example 标记"
+  ],
+  "related": [],
+  "example": true
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "20261122-ui-matrix",
+  "date": "2026-11-22",
+  "category": "03",
+  "folder": "全应用设计与覆盖矩阵",
+  "title": "全应用 Material 设计与模块覆盖",
+  "summary": "设计取舍、系统栏与阅读改版，附模块及入口覆盖、两份原始 CSV 清单。",
+  "tags": [
+    "Material",
+    "阅读",
+    "设计",
+    "页面",
+    "清单"
+  ],
+  "kind": "设计方案",
+  "source": "Kiyori/docs/TODO/ui_style_unification",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "11 月 10 日至 22 日多次更新，按矩阵末次记载日期归档。静态声明数量不能证明设备验收通过。",
+  "links": [
+    "20260830-ui-inventory",
+    "20261122-ui-plan"
+  ],
+  "documents": [
+    {
+      "path": "01_material_design_plan.md",
+      "title": "Material 设计与验收",
+      "date": "2026-11-11",
+      "base": "ba93f4a33c804cb063c2886cbcb6711fe271c397（11 月 11 日增量）"
+    },
+    {
+      "path": "02_module_coverage.md",
+      "title": "全应用页面与模块覆盖矩阵"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "01_material_design_plan.md": {
+      "bytes": 28426,
+      "sha256": "21f92d251a75478a17ab076968b2756cb24680b32732598d148f733adcb571e5"
+    },
+    "02_module_coverage.md": {
+      "bytes": 19426,
+      "sha256": "0ebe28dab9f4c7049102f5f7828a30ed80d01b734d2a1a3a6656205c314be1a7"
+    },
+    "entry_inventory.csv": {
+      "bytes": 41302,
+      "sha256": "01526f61f4a3383755265b6a8afa3379caa18e1cb0454066c150df8092460d6f"
+    },
+    "page_inventory.csv": {
+      "bytes": 161588,
+      "sha256": "ff99e8a104a49170732955847cc6c9071aee6387250f0dae7fb4439eb8558bb1"
+    }
+  }
+}

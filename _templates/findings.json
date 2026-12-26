@@ -1,0 +1,14 @@
+[
+  {
+    "id": "SAMPLE-01",
+    "document": "report.md",
+    "line": 13,
+    "title": "用具体用户结果命名",
+    "priority": "未分级",
+    "evidence": "待核实",
+    "topic": "示例",
+    "details": {
+      "验收": "填写复核依据和验收要求。"
+    }
+  }
+]

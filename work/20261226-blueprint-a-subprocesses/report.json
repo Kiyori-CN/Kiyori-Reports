@@ -1,0 +1,2656 @@
+{
+  "schemaVersion": "kiyori.review/1",
+  "project": "Kiyori",
+  "batch": "20261226-blueprint-a-subprocesses-fusion",
+  "createdAt": "2026-12-26T14:50:00+08:00",
+  "profile": "architecture",
+  "category": "10",
+  "agent": {
+    "client": "Codex",
+    "model": "gpt-6.3-astra",
+    "access": "local"
+  },
+  "baseline": {
+    "worktree": "clean",
+    "branch": "main",
+    "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+  },
+  "related": [
+    "20261226-wave0-perf-startup-apk",
+    "20261226-wave0-dsh-ui-gaps"
+  ],
+  "title": "施工图 A · 阅读、图片生成、应用工坊冷启动与跨进程外观融合",
+  "summary": "从首个消费者反推准备时点，按四阶段拆分 13 组实施与验收单元。阅读先保护构造期读取，生成先取证，工坊区分入口与真实首批。外观由宿主设计层提供只读资源和不可分割的渲染结果。",
+  "scope": [
+    "复核 Wave 2.1、2.2A 的 A01–A06、A08、A10、B05、B12 以及三个工具的 23 项 P1/P2。",
+    "同目录 blueprint.md 给出逐步方案、调用点、测试与独立撤回条件。"
+  ],
+  "exclusions": [
+    "未改产品、上游快照、打包模板或资料库目录。未执行 Gradle、运行时基准、设备、发布与入库。",
+    "Wave 2.2B/C 与 Wave 3.2A 的其他服务、APK 布局及进程归属调整另案。"
+  ],
+  "scenarios": [
+    "宿主冷启与再次进入、升级与后台抢先唤醒",
+    "诊断与语言切换、数据库首发、跨进程广播和同 ID 替换"
+  ],
+  "tags": [
+    "Android",
+    "多进程",
+    "启动性能",
+    "LiquidGlass"
+  ],
+  "sections": [
+    {
+      "heading": "交付边界",
+      "text": "本批次为实施提案。先通过各阶段单测及生成源对照，再串行构建，并按同源对照记录设备分位数。各项验收均为目标。"
+    },
+    {
+      "heading": "不变量",
+      "text": "阅读库只消费纯接口。图片生成保留原 MainActivity、HarnessViewModel、执行器和命名空间。工坊独立模板不链接宿主。包名、版本、Schema 和跨进程键保持。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RA1",
+      "title": "阅读配置首读和组件准入分开交付",
+      "module": ":reader",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "high",
+      "scenario": "工具箱书架、升级和媒体服务并发冷启",
+      "actual": "App 首读等待 DataStore。attach 在 Intent 之前取语言，CacheBookService、HttpReadAloudService 等在构造期已要网关。",
+      "expected": "慢首读不丢写、不重入 Koin、不重复迁移。受控书架路径 Main 不等首值，前台通知及时。",
+      "impact": "服务抢跑或 Provider 早到可造成未安装读取与死锁。",
+      "steps": [
+        "工具箱书架、升级和媒体服务并发冷启",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "App 首读等待 DataStore。attach 在 Intent 之前取语言，CacheBookService、HttpReadAloudService 等在构造期已要网关。",
+          "reference": "Wave 0 · A01",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "在隔离 appCtx 上共享一代首读。保留 overlay 及原配置发布次序。只有构造期和外部入口全部闭合才启用私有书架准备页。",
+          "reference": "blueprint.md · Phase 1"
+        }
+      ],
+      "recommendation": "在隔离 appCtx 上共享一代首读。保留 overlay 及原配置发布次序。只有构造期和外部入口全部闭合才启用私有书架准备页。",
+      "acceptance": [
+        "慢首读不丢写、不重入 Koin、不重复迁移。受控书架路径 Main 不等首值，前台通知及时。"
+      ],
+      "pending": [
+        "verification_pending · 工具箱书架、升级和媒体服务并发冷启。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/help/config/AppConfigStore.kt",
+          "startLine": 51,
+          "endLine": 74,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/App.kt",
+          "startLine": 101,
+          "endLine": 145,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/App.kt",
+          "startLine": 178,
+          "endLine": 197,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/LegadoReaderRuntime.kt",
+          "startLine": 15,
+          "endLine": 26,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt",
+          "startLine": 234,
+          "endLine": 309,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/api/ReaderProvider.kt",
+          "startLine": 61,
+          "endLine": 68,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/help/config/AppConfigStore.kt",
+          "startLine": 77,
+          "endLine": 81,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/AndroidManifest.xml",
+          "startLine": 114,
+          "endLine": 134,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/base/BaseComposeActivity.kt",
+          "startLine": 58,
+          "endLine": 90,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/api/ReaderProvider.kt",
+          "startLine": 84,
+          "endLine": 115,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/service/CacheBookService.kt",
+          "startLine": 62,
+          "endLine": 63,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt",
+          "startLine": 130,
+          "endLine": 135,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/base/BaseActivity.kt",
+          "startLine": 68,
+          "endLine": 70,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        }
+      ]
+    },
+    {
+      "id": "RA2",
+      "title": "恢复玻璃高段并按正文弹层需求采样",
+      "module": ":reader",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "medium",
+      "scenario": "宿主发送 70，正文只显示固定菜单",
+      "actual": "协议上限 70，阅读解码上限 60。菜单固定实色，路由仍录制正文。",
+      "expected": "61 和 70 原值保留，缺省为 42/18/16/20。普通正文不挂菜单采样层。",
+      "impact": "解码偏差可见，提前拆源会影响朗读分配和配乐。",
+      "steps": [
+        "宿主发送 70，正文只显示固定菜单",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "协议上限 70，阅读解码上限 60。菜单固定实色，路由仍录制正文。",
+          "reference": "Wave 0 · R01-01 R02-01",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "从 ReaderHostAppearance 取缺省值，按 RoleCast 和 BgmScene 是否可见以及效果模式挂源，第四阶段补齐实时门控。",
+          "reference": "blueprint.md · Phase 1"
+        }
+      ],
+      "recommendation": "从 ReaderHostAppearance 取缺省值，按 RoleCast 和 BgmScene 是否可见以及效果模式挂源，第四阶段补齐实时门控。",
+      "acceptance": [
+        "61 和 70 原值保留，缺省为 42/18/16/20。普通正文不挂菜单采样层。"
+      ],
+      "pending": [
+        "verification_pending · 宿主发送 70，正文只显示固定菜单。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt",
+          "startLine": 115,
+          "endLine": 123,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "30834b63f3d10ee8a4f27b95d48a59aaeff544c8ed1fa80827df373f2f6523fe",
+          "snippetSha256": "0c6359aa692cef58416237b70b13c25a034416b8eced924d78914b1a99c6a623"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt",
+          "startLine": 252,
+          "endLine": 264,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "30834b63f3d10ee8a4f27b95d48a59aaeff544c8ed1fa80827df373f2f6523fe",
+          "snippetSha256": "728d73950a75c030c141b36859d6e3e78d78d93fd232a72fd10f306c8b1edc79"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt",
+          "startLine": 288,
+          "endLine": 301,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "30834b63f3d10ee8a4f27b95d48a59aaeff544c8ed1fa80827df373f2f6523fe",
+          "snippetSha256": "b199a522ce3e128af41e850313db27e90acae6549397918519a7a74392b5bece"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriGlobalAppearance.kt",
+          "startLine": 120,
+          "endLine": 153,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "5bc89185862cef1b4bbddff49debe3d5e9d8f6df7252802b5c03f8985b3c5fb0",
+          "snippetSha256": "58dbcf9ad055a50e91b79729d5b0ace79e65ee29e4e6776bd3abed68b1a83419"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriCrossProcessAppearance.kt",
+          "startLine": 170,
+          "endLine": 178,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "cbd89e057d3244f2d0bf9b7d01ad4822b6d444b41d3b4e70146e85a0631a5095",
+          "snippetSha256": "236dd54fc53ce6e8382954bce0747b536b94a44d80c5252f07ab897c53a0a75f"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriCrossProcessAppearance.kt",
+          "startLine": 271,
+          "endLine": 280,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "cbd89e057d3244f2d0bf9b7d01ad4822b6d444b41d3b4e70146e85a0631a5095",
+          "snippetSha256": "52f7ca13f91ddf5934dce97fd8a215eb94a71c476abe5bfd864a526df6b12522"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt",
+          "startLine": 194,
+          "endLine": 205,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "57635a6d4ae496b22961333edb672190616dedebbe107a2a67d3d082e8a631c6",
+          "snippetSha256": "3e55fd0b874078be6063be9b41d9f653ab49192e1c3eb48654330637ab8cc41f"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt",
+          "startLine": 164,
+          "endLine": 178,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c60179393464b2f032abfc5f820602cbb68efa752bf60c67ecf5dd8024142a3f",
+          "snippetSha256": "3458a3e27e568dde413a93bbad8096abcd66f864f0047c1954e2e352057bc67a"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt",
+          "startLine": 214,
+          "endLine": 221,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f1fecac7246b80a303e4289b66830d09eee0d77ba2574939b1e47dd7d332622b",
+          "snippetSha256": "9eb17cc5049fd662336336ba8402284b7687fae9b5f8dcaedab8e7c97e17aebe"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt",
+          "startLine": 727,
+          "endLine": 735,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f1fecac7246b80a303e4289b66830d09eee0d77ba2574939b1e47dd7d332622b",
+          "snippetSha256": "c694ebceecd957f2fca3a1eb7a0629133d2bf5ad7c1322182fa9bee21f9acace"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt",
+          "startLine": 829,
+          "endLine": 844,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f1fecac7246b80a303e4289b66830d09eee0d77ba2574939b1e47dd7d332622b",
+          "snippetSha256": "bba332504a1a9c467d7b5c479192afcfacbc55203a49e34153b9cf9b4ef316ba"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt",
+          "startLine": 867,
+          "endLine": 875,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f1fecac7246b80a303e4289b66830d09eee0d77ba2574939b1e47dd7d332622b",
+          "snippetSha256": "96ae29365ea478131e5156563a34a0816559b12ba202a7054de090be19083289"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookMenuBar.kt",
+          "startLine": 91,
+          "endLine": 92,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "43a5277bbb6f40d1723c1cbf96a8a2cc821e8302c4ffc3c0a7f28b606d495bf5",
+          "snippetSha256": "7190a2941ed6c27d27fda08eaa682b625d3f05e3deb61ba0f5367e6e6448781d"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookMenuBar.kt",
+          "startLine": 194,
+          "endLine": 205,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "43a5277bbb6f40d1723c1cbf96a8a2cc821e8302c4ffc3c0a7f28b606d495bf5",
+          "snippetSha256": "81a1b540eaf928934a85e6e231e84013ec53e20906b4eb0d81da64d520c7e9bb"
+        },
+        {
+          "path": "docs/doc-src/contracts/legado_md3_reading.md",
+          "startLine": 89,
+          "endLine": 96,
+          "role": "contract",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "e393d378445702e40afe1d0d04fa4d94645b49677d27ab6f1b75ac64d8de807d",
+          "snippetSha256": "80df30568cfd55f0b6bea8a1ffca341974d0e64b6490cb8b231da1ee7075f5f0"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookScreen.kt",
+          "startLine": 506,
+          "endLine": 525,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        }
+      ]
+    },
+    {
+      "id": "RA3",
+      "title": "阅读大字、字段和独立触控",
+      "module": ":reader",
+      "kind": "improvement",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "medium",
+      "regressionRisk": "medium",
+      "scenario": "窄屏切换样式、作者检索、质量筛选",
+      "actual": "样式默认等分，作者与来源高度不一，筛选直接使用填充字段。内部聊天入口有独立分支。",
+      "expected": "大字四项可达，长短按互斥，筛选值原样传递，嵌入聊天仍交宿主。",
+      "impact": "误改独立分支无法改善宿主聊天。",
+      "steps": [
+        "窄屏切换样式、作者检索、质量筛选",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "样式默认等分，作者与来源高度不一，筛选直接使用填充字段。内部聊天入口有独立分支。",
+          "reference": "Wave 0 · R02-02 R02-04 R02-05 R02-06",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "测量后滚动，按 48dp 分配点击，保留筛选事件与遮罩。仅在独立聊天支路改回底部按钮。",
+          "reference": "blueprint.md · Phase 1"
+        }
+      ],
+      "recommendation": "测量后滚动，按 48dp 分配点击，保留筛选事件与遮罩。仅在独立聊天支路改回底部按钮。",
+      "acceptance": [
+        "大字四项可达，长短按互斥，筛选值原样传递，嵌入聊天仍交宿主。"
+      ],
+      "pending": [
+        "verification_pending · 窄屏切换样式、作者检索、质量筛选。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/sheet/ReadStyleSheet.kt",
+          "startLine": 57,
+          "endLine": 86,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "90f0c596ff345c44e1f5877516358f79f15594d837682d4dcc0165ff5c91f463",
+          "snippetSha256": "e57733763d38b4d37a055b9176b8ca389022628094f72a62565e433151bd37de"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/tabRow/CardTabRow.kt",
+          "startLine": 52,
+          "endLine": 76,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "ebad0c07e5102bf19d3c0792f2f6c06ed3c2d88c6bf437be72b0aca176b41436",
+          "snippetSha256": "1e9d535b02c6277a7c745c9ceee2a0782c49b5f3e63524170f791330be177c81"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/tabRow/CardTabRow.kt",
+          "startLine": 143,
+          "endLine": 176,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "ebad0c07e5102bf19d3c0792f2f6c06ed3c2d88c6bf437be72b0aca176b41436",
+          "snippetSha256": "8193bda6a9dae923641c47306587d642a69fa2109e52e244801e4f1d82da8940"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/info/BookInfoHeaderComponents.kt",
+          "startLine": 694,
+          "endLine": 715,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "9b1a58d3d7383bd2f0200d26c76d28fc26310a9819493e3449575dd02a4a165e",
+          "snippetSha256": "32d4b27719a0df69fe23e311227ea190b256ec95d71f4fce9055e0abed96c276"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/search/SearchScreen.kt",
+          "startLine": 33,
+          "endLine": 33,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "44e2c1ea5432efb45a3777f6a94d9e3ba86768dddbe20690c90b7e30a5dfd3f0",
+          "snippetSha256": "ecab03e3cc89bb212849e413732c82ea2ad30e13025b262008a848c5688c8e67"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/book/search/SearchScreen.kt",
+          "startLine": 868,
+          "endLine": 903,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "44e2c1ea5432efb45a3777f6a94d9e3ba86768dddbe20690c90b7e30a5dfd3f0",
+          "snippetSha256": "69e0ca9485bb9754ddfd98a12b7e2763043b7668617663db0c1a77961bd7efd0"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/ai/chat/AiChatScreen.kt",
+          "startLine": 449,
+          "endLine": 478,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "8d7a698fbf602145c76b4afe62e3c64c3d0d5e30bbf88571cb7e806094f593a5",
+          "snippetSha256": "f25207b52a7d1e0bd34c315bbeafc536385f9970234eb58f24901e9b334a4859"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/button/series/SmallPlainButton.kt",
+          "startLine": 17,
+          "endLine": 37,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c250d588b59654e74e972aefd17fcf881f1973cc51c7e48f968d6f9e58a2a13c",
+          "snippetSha256": "f3bb50dea8b364f94e61d9917c815898896a13574b898cf4ff91a609eb296d95"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/main/MainNavGraph.kt",
+          "startLine": 786,
+          "endLine": 813,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        }
+      ]
+    },
+    {
+      "id": "NA1",
+      "title": "将退出诊断交给准备任务，VM 只认领一次",
+      "module": ":nightmare",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "high",
+      "scenario": "长 trace、旋转、准备失败后重试",
+      "actual": "加载页之后的 VM 仍同步取证。pending 带清理和已读副作用，refreshModels 也影响线索。",
+      "expected": "Main 调用 pending 为零，正常无报告也只读一次，旧 Intent 不重放。",
+      "impact": "乱序会吞掉异常证据，错误重放可重新执行操作。",
+      "steps": [
+        "长 trace、旋转、准备失败后重试",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "加载页之后的 VM 仍同步取证。pending 带清理和已读副作用，refreshModels 也影响线索。",
+          "reference": "Wave 0 · A02",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "保留原 VM 构造方式，用进程级准备结果跨旋转，诊断 IO 完成后方可构造，构造成功才确认交付。",
+          "reference": "blueprint.md · Phase 2"
+        }
+      ],
+      "recommendation": "保留原 VM 构造方式，用进程级准备结果跨旋转，诊断 IO 完成后方可构造，构造成功才确认交付。",
+      "acceptance": [
+        "Main 调用 pending 为零，正常无报告也只读一次，旧 Intent 不重放。"
+      ],
+      "pending": [
+        "verification_pending · 长 trace、旋转、准备失败后重试。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/CrashReport.kt",
+          "startLine": 277,
+          "endLine": 318,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/HarnessViewModel.kt",
+          "startLine": 9865,
+          "endLine": 9869,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "tools/nightmare_mobile/ui_adaptation.py",
+          "startLine": 274,
+          "endLine": 282,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "tools/nightmare_mobile/ui_adaptation.py",
+          "startLine": 112,
+          "endLine": 137,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/ImageGenerationStartup.kt",
+          "startLine": 16,
+          "endLine": 36,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/MainActivity.kt",
+          "startLine": 255,
+          "endLine": 273,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        }
+      ]
+    },
+    {
+      "id": "NA2",
+      "title": "模块语言覆盖准备、抽屉、设备和日志",
+      "module": ":nightmare",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "high",
+      "scenario": "独立语言与宿主不同，快速切换并遇写失败",
+      "actual": "生成适配固定浅色窗口。偏好同步 commit，部分文字位于宿主 Chrome。",
+      "expected": "主线程无语言 commit，失败不重建，八组资源键与格式一致，宿主语言不变。",
+      "impact": "提交失败也可能改变进程内偏好读值，跨窗口会泄露未确认选择。",
+      "steps": [
+        "独立语言与宿主不同，快速切换并遇写失败",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "生成适配固定浅色窗口。偏好同步 commit，部分文字位于宿主 Chrome。",
+          "reference": "Wave 0 · B05 A10 N01-01 N01-03",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "单写者 IO 提交，确认值驱动模块 Resources。按昼夜配起始色，保留原语言选项和导出布尔组合。",
+          "reference": "blueprint.md · Phase 2"
+        }
+      ],
+      "recommendation": "单写者 IO 提交，确认值驱动模块 Resources。按昼夜配起始色，保留原语言选项和导出布尔组合。",
+      "acceptance": [
+        "主线程无语言 commit，失败不重建，八组资源键与格式一致，宿主语言不变。"
+      ],
+      "pending": [
+        "verification_pending · 独立语言与宿主不同，快速切换并遇写失败。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/NightmareLocales.kt",
+          "startLine": 14,
+          "endLine": 25,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/NightmareContext.kt",
+          "startLine": 43,
+          "endLine": 59,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "tools/nightmare_mobile/integration.py",
+          "startLine": 198,
+          "endLine": 202,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/ui/SettingsScreen.kt",
+          "startLine": 1096,
+          "endLine": 1104,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "tools/nightmare_mobile/ui_adaptation.py",
+          "startLine": 38,
+          "endLine": 42,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/upstream/app/src/main/res/values/themes.xml",
+          "startLine": 6,
+          "endLine": 9,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/upstream/app/src/main/res/values/colors.xml",
+          "startLine": 5,
+          "endLine": 5,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/ImageGenerationStartup.kt",
+          "startLine": 30,
+          "endLine": 61,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 248,
+          "endLine": 268,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "8ea3edfcb71f4bae39e3efe469f3bd0e5ac5d345ddb51fad8390d6e1cf08abd4"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 347,
+          "endLine": 372,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "8878f96078c0bd92f2f69f7fe1aeeb649afda1eebf727492da6be92dca276fa9"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 592,
+          "endLine": 612,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "666a955974150ece94e371f538c61f69e3e379e0cb5fc1b9b7f96aefd6725626"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 638,
+          "endLine": 652,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "7c98ee0d2be0d47b677496f4a2ec7904b4d6456ce168c3869a31c14e1c399b27"
+        },
+        {
+          "path": "docs/doc-src/architecture/nightmare_mobile.md",
+          "startLine": 73,
+          "endLine": 74,
+          "role": "contract",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "e498b23b6a2c5c99202f4245aa6791bb7d13f9cacefd6f19eab6b65808ac2c0a",
+          "snippetSha256": "36313f8d9f951f8c0f4fd5f398ec7a1367b914dc2a7d5ec1d2d5185ab6b9ab93"
+        },
+        {
+          "path": "docs/doc-src/architecture/nightmare_mobile.md",
+          "startLine": 93,
+          "endLine": 94,
+          "role": "contract",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "e498b23b6a2c5c99202f4245aa6791bb7d13f9cacefd6f19eab6b65808ac2c0a",
+          "snippetSha256": "c85d6492d36668212eb4543dec5d45453714e09919e670c4322f52865380df21"
+        },
+        {
+          "path": "tools/nightmare_mobile/ui_adaptation.py",
+          "startLine": 210,
+          "endLine": 219,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "e986431c1830a7c49c39833fa94041c01ff8b0896f96b3075ac9f6df57b78d0f",
+          "snippetSha256": "3342dea037068f7685e481cc4a02f538baf47b60dea3d786f40e1197de61089f"
+        },
+        {
+          "path": "tools/nightmare_mobile/ui_adaptation.py",
+          "startLine": 639,
+          "endLine": 649,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "e986431c1830a7c49c39833fa94041c01ff8b0896f96b3075ac9f6df57b78d0f",
+          "snippetSha256": "4beed202bb6e28e86f35d9918eea3e61a74e080fa0abecc6549c9841f88c37a7"
+        },
+        {
+          "path": "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogScreen.kt",
+          "startLine": 221,
+          "endLine": 254,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "405ea8f67907d908821c75c2a75a5cd6918493737dcde3f427ed77166fa33b65",
+          "snippetSha256": "8fce4cd48608a0b0ec8c2f195716ef442e14d12bf4cc4e852a578484351a2174"
+        },
+        {
+          "path": "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogScreen.kt",
+          "startLine": 389,
+          "endLine": 401,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "405ea8f67907d908821c75c2a75a5cd6918493737dcde3f427ed77166fa33b65",
+          "snippetSha256": "89fa346c82ee1b94ca7743792dc87251a296f1de3d3627e232d814aa0200fdff"
+        },
+        {
+          "path": "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/ImageGenerationDesign.kt",
+          "startLine": 69,
+          "endLine": 88,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "b11be4763c631ba0aacc2f8db412815027905a0475ea575fc2ab0f5b6ee54f82",
+          "snippetSha256": "b9c77944309a2be28d7f699c3c670101b660b04006f22e09448ead70915982e7"
+        }
+      ]
+    },
+    {
+      "id": "NA3",
+      "title": "设置目录用稳定键和共享行",
+      "module": ":nightmare",
+      "kind": "improvement",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "medium",
+      "regressionRisk": "medium",
+      "scenario": "可选性能分类消失或 RTL 返回",
+      "actual": "手写点击行和固定左右箭头与现有分类状态并存。",
+      "expected": "移除分类无越界，返回只退一层，草稿保留。",
+      "impact": "按索引复用可能把草稿交给其他分类。",
+      "steps": [
+        "可选性能分类消失或 RTL 返回",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "手写点击行和固定左右箭头与现有分类状态并存。",
+          "reference": "Wave 0 · N01-02 N01-04",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "保留选中键、页面 Back 及 SaveableStateProvider，替换行分隔和局部返回图标。",
+          "reference": "blueprint.md · Phase 2"
+        }
+      ],
+      "recommendation": "保留选中键、页面 Back 及 SaveableStateProvider，替换行分隔和局部返回图标。",
+      "acceptance": [
+        "移除分类无越界，返回只退一层，草稿保留。"
+      ],
+      "pending": [
+        "verification_pending · 可选性能分类消失或 RTL 返回。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 527,
+          "endLine": 574,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "98e5fc49103df0fd8443140ce33cd24c41a2417dcb41a3dbb23d7f841a89874a"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 579,
+          "endLine": 588,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "caf1fcf1a2101bc2cbbb29ea207bed0d1132ff52c39a3e88b0c421859d85ffba"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 674,
+          "endLine": 679,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "da55e32a17412d04fa3e3cccb62dcddfbece5ebb6eb06222a37bd4ecd8a3cf85"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 501,
+          "endLine": 517,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "fd9cb2c476fd3983c5d3b7b20c17fc633c7d3b1fa3e482b7d75d45cfb032fb85"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 550,
+          "endLine": 559,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "62b92cf64ea650fa349fe3ff80f1acb9145bac9158b7ab700730b1d1174ef266"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 579,
+          "endLine": 589,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c84d62a3982eae474e055299c6f5e4d79f1ce7a040cf4ce272a1824e80585855",
+          "snippetSha256": "673418b6d37128dc2804eb379834b49a67fa4dfdf8d7f3030745d8949050decd"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsControls.kt",
+          "startLine": 319,
+          "endLine": 329,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d7818726113f166edabc4433dce2e75b171a96e3aca8e88bea87dc1de2e9ec5e",
+          "snippetSha256": "68ed055ba5ac5dfa2d01f483c3ac3650bc60a5f95b9fdc0cf82e8102558a5ec4"
+        },
+        {
+          "path": "apps/android/src/main/AndroidManifest.xml",
+          "startLine": 110,
+          "endLine": 115,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "fb8c313e8f806261944211cb42215fc8de494f1d3349cc50077ef1be1fd82bf7",
+          "snippetSha256": "fa4f14dfec10cb574bf1083572b555fe8ea4926a9c349048c7d8bbf5f6db052f"
+        }
+      ]
+    },
+    {
+      "id": "WA1",
+      "title": "按真实入口仲裁工坊语言",
+      "module": ":webtoapp",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "high",
+      "scenario": "宿主语言与工坊保存值相反，快捷方式先起",
+      "actual": "应用委托同步取语言早于首页，首页与组合又重复应用。枚举没有 ms/id。",
+      "expected": "带快照首页同步等待为零，无快照与预览语言保持原义。ms/id 全量翻译独立待验。",
+      "impact": "错误推断入口会闪中文或改变桌面快捷方式行为。",
+      "steps": [
+        "宿主语言与工坊保存值相反，快捷方式先起",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "应用委托同步取语言早于首页，首页与组合又重复应用。枚举没有 ms/id。",
+          "reference": "Wave 0 · A03 A10",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "只在主工作台分支预读，首个文字消费者按入口接入。以有效代际串行去重语言和引导写入。",
+          "reference": "blueprint.md · Phase 3"
+        }
+      ],
+      "recommendation": "只在主工作台分支预读，首个文字消费者按入口接入。以有效代际串行去重语言和引导写入。",
+      "acceptance": [
+        "带快照首页同步等待为零，无快照与预览语言保持原义。ms/id 全量翻译独立待验。"
+      ],
+      "pending": [
+        "verification_pending · 宿主语言与工坊保存值相反，快捷方式先起。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/HostLanguage.kt",
+          "startLine": 20,
+          "endLine": 38,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/LanguageManager.kt",
+          "startLine": 61,
+          "endLine": 96,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/WebToAppApplication.kt",
+          "startLine": 90,
+          "endLine": 106,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/MainActivity.kt",
+          "startLine": 53,
+          "endLine": 59,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/MainActivity.kt",
+          "startLine": 94,
+          "endLine": 105,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "tools/webtoapp/integration.py",
+          "startLine": 153,
+          "endLine": 157,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/WebToAppLauncher.kt",
+          "startLine": 11,
+          "endLine": 18,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/MainActivity.kt",
+          "startLine": 196,
+          "endLine": 205,
+          "role": "entry",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt",
+          "startLine": 219,
+          "endLine": 238,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/res/xml/locales_config.xml",
+          "startLine": 2,
+          "endLine": 10,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        }
+      ]
+    },
+    {
+      "id": "WA2",
+      "title": "从数据库首发投影项目页",
+      "module": ":webtoapp",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "high",
+      "scenario": "从空查询快速输入再清空",
+      "actual": "两层空列表无法区分加载，摘要首个空查询也要防抖。手动排序另读全量快照。",
+      "expected": "虚拟时间 0/299/300 ms 判定通过，无假空态，部分可见重排保留隐藏项。",
+      "impact": "丢失全集会写错自定义顺序。",
+      "steps": [
+        "从空查询快速输入再清空",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "两层空列表无法区分加载，摘要首个空查询也要防抖。手动排序另读全量快照。",
+          "reference": "Wave 0 · A04",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "真实首批与分类和排序恢复汇合，空白零等待，非空 300 ms。单状态携带总数、可见列表及请求身份。",
+          "reference": "blueprint.md · Phase 3"
+        }
+      ],
+      "recommendation": "真实首批与分类和排序恢复汇合，空白零等待，非空 300 ms。单状态携带总数、可见列表及请求身份。",
+      "acceptance": [
+        "虚拟时间 0/299/300 ms 判定通过，无假空态，部分可见重排保留隐藏项。"
+      ],
+      "pending": [
+        "verification_pending · 从空查询快速输入再清空。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt",
+          "startLine": 161,
+          "endLine": 183,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt",
+          "startLine": 48,
+          "endLine": 55,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt",
+          "startLine": 87,
+          "endLine": 93,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 169,
+          "endLine": 176,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 480,
+          "endLine": 482,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 1134,
+          "endLine": 1168,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt",
+          "startLine": 137,
+          "endLine": 159,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        }
+      ]
+    },
+    {
+      "id": "WA3",
+      "title": "分离日志初始化和 Node 会话停止",
+      "module": ":webtoapp",
+      "kind": "improvement",
+      "priority": "P2",
+      "severity": "moderate",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "medium",
+      "regressionRisk": "high",
+      "scenario": "日志超额，预览销毁后立即重开",
+      "actual": "日志启动枚举和首写同步。端口释放回调 join，另一支 GlobalScope，普通停止消息没有请求身份。",
+      "expected": "Main 日志目录枚举和停止等待均为零，旧租约不释放新端口，未确认不标已停。",
+      "impact": "进程共享目录与端口复用都可能造成跨实例误删或误停。",
+      "steps": [
+        "日志超额，预览销毁后立即重开",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "日志启动枚举和首写同步。端口释放回调 join，另一支 GlobalScope，普通停止消息没有请求身份。",
+          "reference": "Wave 0 · A08 B12",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "按两个独立补丁推进。沿用序列写线程，Node 只定向停止并核对回执与死亡代际。",
+          "reference": "blueprint.md · Phase 3"
+        }
+      ],
+      "recommendation": "按两个独立补丁推进。沿用序列写线程，Node 只定向停止并核对回执与死亡代际。",
+      "acceptance": [
+        "Main 日志目录枚举和停止等待均为零，旧租约不释放新端口，未确认不标已停。"
+      ],
+      "pending": [
+        "verification_pending · 日志超额，预览销毁后立即重开。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/logging/AppLogger.kt",
+          "startLine": 87,
+          "endLine": 120,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/logging/AppLogger.kt",
+          "startLine": 525,
+          "endLine": 537,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/startup/LoggingStartup.kt",
+          "startLine": 8,
+          "endLine": 13,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/startup/AppStartupManager.kt",
+          "startLine": 22,
+          "endLine": 32,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/WebToAppApplication.kt",
+          "startLine": 113,
+          "endLine": 135,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeRuntime.kt",
+          "startLine": 172,
+          "endLine": 191,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeRuntime.kt",
+          "startLine": 19,
+          "endLine": 19,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/webview/WebViewActivity.kt",
+          "startLine": 1705,
+          "endLine": 1705,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/webview/WebViewActivity.kt",
+          "startLine": 1842,
+          "endLine": 1842,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeRuntime.kt",
+          "startLine": 124,
+          "endLine": 135,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeServiceClient.kt",
+          "startLine": 177,
+          "endLine": 189,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeService.kt",
+          "startLine": 91,
+          "endLine": 105,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeService.kt",
+          "startLine": 354,
+          "endLine": 360,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        }
+      ]
+    },
+    {
+      "id": "WA4",
+      "title": "首页浮层同源并统一项目动作",
+      "module": ":webtoapp",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "medium",
+      "scenario": "大字、横屏与三键导航",
+      "actual": "FAB 与正文采样容器为兄弟，外层 padding 后子层仍读导航栏。动作行固定等宽。",
+      "expected": "FAB 与底栏同一源且不自录，末项可触，17 处工具调用保持。",
+      "impact": "Inset 重复量与帧耗时需要设备证据。",
+      "steps": [
+        "大字、横屏与三键导航",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "FAB 与正文采样容器为兄弟，外层 padding 后子层仍读导航栏。动作行固定等宽。",
+          "reference": "Wave 0 · W01-01 W01-02 W01-03 W01-04",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "将嵌入 FAB 放入 overlay，实测胶囊占位，首页消费一次 inset，动作按可用宽换行，工具行复用宿主。",
+          "reference": "blueprint.md · Phase 3"
+        }
+      ],
+      "recommendation": "将嵌入 FAB 放入 overlay，实测胶囊占位，首页消费一次 inset，动作按可用宽换行，工具行复用宿主。",
+      "acceptance": [
+        "FAB 与底栏同一源且不自录，末项可触，17 处工具调用保持。"
+      ],
+      "pending": [
+        "verification_pending · 大字、横屏与三键导航。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 441,
+          "endLine": 474,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "94d871b4763e25b167e878a7d38371b891edc7ed58958cd2d90bd5c4a03a9e90"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 580,
+          "endLine": 590,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "9cc1f6758bbe5d13e7c0926f9d5d12de91874ae671e5f65180ab8aa8a244001f"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaScaffold.kt",
+          "startLine": 68,
+          "endLine": 113,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "5ac607f64993cf2042909ed5b481cd05f0c8df30d426a513603f0270979fef2f",
+          "snippetSha256": "e0cdffb15ac9d4316ef086c00713572405f57d0c7f7a052808911eb63b4e95fd"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 281,
+          "endLine": 302,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "cfb6dd31a28d43f4627264f5e078001ce95750282d2e1e0c524347f758391c17"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 364,
+          "endLine": 376,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "7f07daf21dd13449a1b0806388c714a0f53eaa598a6c12ba2659096299338723"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshPrimitives.kt",
+          "startLine": 501,
+          "endLine": 518,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "1d966db50e9956d62d5984f93804261f910b15477649711be6dd9003e0ce3b8a",
+          "snippetSha256": "ab9a5d31cd4813fa1d557a0faf098a28f7c16468d3730d215190108d6f1af7bf"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt",
+          "startLine": 172,
+          "endLine": 185,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "bd65720e0ee2c0a91f5aa8261f7b9f79c9d4809b0d7c132192a4b63e322b05d5",
+          "snippetSha256": "c1f4d7d7b4f8cfd676b251c78d06f1fcadd959dbd9c53742b084f7fb96fc618b"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaScaffold.kt",
+          "startLine": 71,
+          "endLine": 114,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "5ac607f64993cf2042909ed5b481cd05f0c8df30d426a513603f0270979fef2f",
+          "snippetSha256": "4a74760958308938ad590b5ea1210c7c5b72297cc41d304ca20b9bad47487d03"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 369,
+          "endLine": 389,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "3cc0e8fb9b369294135fbd4fc8444e009ee6361062408401eff0cf2e0fc314d9"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 579,
+          "endLine": 589,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "d9aa5a54720f7d68a4a09f6efa6c4bf32b67bbb1c74c9b150f24a17224558143"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 294,
+          "endLine": 302,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "9d54ac04883165fd59fc21ea84714f11612040ea4be1c10129f0169ad0def856"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt",
+          "startLine": 309,
+          "endLine": 329,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "bae5daf0ad151b92b874fd38455d4e9dd95243aaced57bba8983dd638ab2962a",
+          "snippetSha256": "68ea21977685cec2acebc214d8e23b1ded4afcd35257e89f274606ba74d2bff7"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 1991,
+          "endLine": 2006,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "5f6f9b2089e266097885bddb2ad0817f5bf3f84b77b6fa9a028881c7c7323af7"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 2025,
+          "endLine": 2047,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "b72fab6cdb4ed2249f6a8130c6d68252832f97d76513036c22f84d9908acafa9"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 2059,
+          "endLine": 2078,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "e01d99b65934cfcceb45fdb4c8ead3a5ca5a48a4a623341434b20891309f0a0d"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 253,
+          "endLine": 276,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "7ecab32774a9226fca55edb08c9b637615144d6f7f003a83effba68c1f949740"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 1570,
+          "endLine": 1593,
+          "role": "entry",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "6636595d98ca7c0ac0d7b615bc1b8a3248bd7bb56493f671d12f9aba7a656ac5"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 1817,
+          "endLine": 1842,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "c81e8c596844bbf64211b8e3ca237445e7f573f32be987ad7f41b9801d47a4ee"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 2135,
+          "endLine": 2170,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "f424f7b0e626705a7170806ddcc75164429f8f1d34105fa4d41fc3efdeea856a"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt",
+          "startLine": 138,
+          "endLine": 150,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "55d9240d78c267da33474b8bea9c57472bbecbda0a6ea84807def7d422c2fb67",
+          "snippetSha256": "81cb65e65e8adf2c69314a92502958d0b2c9441fffd7ececd8396fb7d9084c23"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 379,
+          "endLine": 389,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "6374871e12fc5eaad17e79558c1348003e2144f4e82e11878254d77bd15c608f"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsControls.kt",
+          "startLine": 217,
+          "endLine": 233,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d7818726113f166edabc4433dce2e75b171a96e3aca8e88bea87dc1de2e9ec5e",
+          "snippetSha256": "0205269cd9430145d6d24ae22cd4f48e65705a4facfb63a06abaa10febeafdec"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 1594,
+          "endLine": 1687,
+          "role": "entry",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "867d4df00096cec29b806c793b3ecc6363f11a9ac251649357de72f16e94ea3c"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 1763,
+          "endLine": 1788,
+          "role": "entry",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "c16fdda0121b91c39c6a2b43d77b0c6cddc62f1f0f50121f7195efd1891b8504"
+        }
+      ]
+    },
+    {
+      "id": "WA5",
+      "title": "构建、签名、预览和弹层使用宿主插槽",
+      "module": ":webtoapp",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "medium",
+      "scenario": "密钥库导入、构建、预览、AI 往返",
+      "actual": "口令共享可见性，主按钮受挤压，六个面板直建弹层，跨工具聊天顶栏不同。",
+      "expected": "四字段独立，禁用态无触发，关闭只一次。独立 shell 无宿主引用。",
+      "impact": "直接替换弹层可能绕过禁止关闭或触发双回调。",
+      "steps": [
+        "密钥库导入、构建、预览、AI 往返",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "口令共享可见性，主按钮受挤压，六个面板直建弹层，跨工具聊天顶栏不同。",
+          "reference": "Wave 0 · W02-01 W02-02 W03-01 W03-02 W04-01 W05-01 W06-01",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "适配器精确替换，保持签名流程、原开关触感、三向关闭限制和独立模板，宿主接紧凑栏。",
+          "reference": "blueprint.md · Phase 3"
+        }
+      ],
+      "recommendation": "适配器精确替换，保持签名流程、原开关触感、三向关闭限制和独立模板，宿主接紧凑栏。",
+      "acceptance": [
+        "四字段独立，禁用态无触发，关闭只一次。独立 shell 无宿主引用。"
+      ],
+      "pending": [
+        "verification_pending · 密钥库导入、构建、预览、AI 往返。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt",
+          "startLine": 428,
+          "endLine": 435,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f3c2680204a565c9fc81d46ae4311360a0601dd9919cb60387d9f072e193de95",
+          "snippetSha256": "fcfab81c6abe8b309c5333e938c45648c71adf98ea3d1ee1fc4a0e7f6c3f44af"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt",
+          "startLine": 468,
+          "endLine": 545,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f3c2680204a565c9fc81d46ae4311360a0601dd9919cb60387d9f072e193de95",
+          "snippetSha256": "7d751371e1d4abc1968a0c9c8fc7c53ff5be0f43da211351bdb2a6735e3900af"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt",
+          "startLine": 623,
+          "endLine": 631,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f3c2680204a565c9fc81d46ae4311360a0601dd9919cb60387d9f072e193de95",
+          "snippetSha256": "2d306a677eeb7b05680340b286126087456ad9ed4363551accdda7bc1b574b5d"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt",
+          "startLine": 750,
+          "endLine": 761,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f3c2680204a565c9fc81d46ae4311360a0601dd9919cb60387d9f072e193de95",
+          "snippetSha256": "b73787e520de2b90d18cae72251c9caa6bde161553e43e54c7286be4f5bd2cd6"
+        },
+        {
+          "path": "docs/doc-src/contracts/webtoapp_packaging.md",
+          "startLine": 13,
+          "endLine": 21,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "543ea7c98ac7e969acac98398a0f69d65c8795061c673f7b25e39d07d0f993ed",
+          "snippetSha256": "e02293115502402352b0ab24b50ee79d4679ae289ddf806ae4e8b935eadf093e"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt",
+          "startLine": 374,
+          "endLine": 376,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "67f1d1067ea081201c215432e6e69f29086afa052225dbe5b356e19f7b34a746",
+          "snippetSha256": "8d2385bad824df54f52036ec3239789359986c5c5832bb4471539d21b8ee0dc6"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt",
+          "startLine": 633,
+          "endLine": 651,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "67f1d1067ea081201c215432e6e69f29086afa052225dbe5b356e19f7b34a746",
+          "snippetSha256": "3c198754581c8f23deafdf0b2066be1e059383e06230ca8790f93941e54b9f5a"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt",
+          "startLine": 804,
+          "endLine": 844,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "67f1d1067ea081201c215432e6e69f29086afa052225dbe5b356e19f7b34a746",
+          "snippetSha256": "044001b97a24d2ee6323b96148e54fac388fd4c60e1dcf99fe426fb5c2075566"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt",
+          "startLine": 939,
+          "endLine": 955,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "67f1d1067ea081201c215432e6e69f29086afa052225dbe5b356e19f7b34a746",
+          "snippetSha256": "9ca9ce703c26b962b079c1084bf164afa86f2eea5c1fccf199c59217038865ab"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt",
+          "startLine": 1247,
+          "endLine": 1265,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "67f1d1067ea081201c215432e6e69f29086afa052225dbe5b356e19f7b34a746",
+          "snippetSha256": "ca999497e251fecd75984948551a4b02d05fc99385b78cae397e30f945e6edff"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppScreen.kt",
+          "startLine": 252,
+          "endLine": 285,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "20e8a6359bbe85d345b8bea9a1f380b4c8818c5b524270efd81699f5d043b1a5",
+          "snippetSha256": "0acb6f7259b5e4ef243db057588b42d6282255f5d81cecfdecb7fbc5e36ffa59"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppScreen.kt",
+          "startLine": 854,
+          "endLine": 901,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "20e8a6359bbe85d345b8bea9a1f380b4c8818c5b524270efd81699f5d043b1a5",
+          "snippetSha256": "5cee800bafc8e814e6078167788796ba84f9fec377b4909861bca73fb4d4846b"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/create/WtaCreateFlowScaffold.kt",
+          "startLine": 39,
+          "endLine": 58,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "fafe0d5edacc57067fe6f34ac512986ae87a4bee6a9d691e1b2037c078b28dfd",
+          "snippetSha256": "3cc170c334a8e2b4e84bdbed701fe3827841b991317a67618f21c21cd9088a74"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/OfflinePackPreviewScreen.kt",
+          "startLine": 54,
+          "endLine": 85,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "b500c093f64e7ff9851f58b98a2556ce35af4b8e6617a09eed0407825be787ab",
+          "snippetSha256": "a156f3dbddbe9815be0ac911d500893c53dd6306df836625e7d62d1041f90b88"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/codepreview/HtmlPreviewActivity.kt",
+          "startLine": 109,
+          "endLine": 144,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "267c5221b519495f4c58e51be5b32b098fe0d9a011007ac6751067bc708cbe97",
+          "snippetSha256": "7be2365305be99fd4a4f855d6d786df3c5c19e13febfc680f35f801a060eb3fa"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateOfflinePackScreen.kt",
+          "startLine": 55,
+          "endLine": 60,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "6c2b985b119ee96aa46ab786d6d6f0d1e53f1604f652c05559e474b097801bd0",
+          "snippetSha256": "46b99c633cee023a94aa79ffe2c09da4b7361fb88f533289c8cd2c642de233e5"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaScaffold.kt",
+          "startLine": 174,
+          "endLine": 187,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "5ac607f64993cf2042909ed5b481cd05f0c8df30d426a513603f0270979fef2f",
+          "snippetSha256": "24e1aba1a3179fd7abd6ea98af47d1764da3deb64ba0ce56b89f525177fa4a43"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/agent/components/AgentPanel.kt",
+          "startLine": 60,
+          "endLine": 90,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c7e02b9aa7db190a1d4be7396d982b3ccaadb647927897fde22cbdd47e343d9e",
+          "snippetSha256": "16fd31e94c1d51fc88f5a46822c3dd93c2d23bfac5bf4712099906f253d3479e"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateGalleryAppScreen.kt",
+          "startLine": 424,
+          "endLine": 440,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "1cf7b570963578cfcb4767ac9f7efe53738375f5f19391c74b94dc490b4fd5d0",
+          "snippetSha256": "797bf08f18ca4c9678f724880dcfdeae1e54a08b98d508dd91ef6cd50a9729dc"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/plugin/PluginSurface.kt",
+          "startLine": 347,
+          "endLine": 365,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "76807aa9f19088b74341bae0ec0880008a9482de02ca9d1e8b054c92f5986206",
+          "snippetSha256": "a76cdc787a93c5097e7b2c0e8d13785733931a076d9a25d924b22970fd06b35e"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/plugin/PluginSurface.kt",
+          "startLine": 694,
+          "endLine": 703,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "76807aa9f19088b74341bae0ec0880008a9482de02ca9d1e8b054c92f5986206",
+          "snippetSha256": "3fd576f449e8e70ed28a366083f740fed6d1754d906a44481a58691eb547207f"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/LongPressMenu.kt",
+          "startLine": 44,
+          "endLine": 61,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "1e4e610c4c6673a0dc7a775aa1361d5ab63607a1105344d5a07fb47d415b711a",
+          "snippetSha256": "f31f4dca9bf6ae737c6ea8dff6033e80d632a7830a016c33d920b3ffad527aa5"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/LongPressMenu.kt",
+          "startLine": 417,
+          "endLine": 432,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "1e4e610c4c6673a0dc7a775aa1361d5ab63607a1105344d5a07fb47d415b711a",
+          "snippetSha256": "95ab7c35e4035fe6e2628685a562558aa224605c978e907d279373e73616b827"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt",
+          "startLine": 65,
+          "endLine": 69,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "55d9240d78c267da33474b8bea9c57472bbecbda0a6ea84807def7d422c2fb67",
+          "snippetSha256": "2fce1a7930f8a76c3eebdee2e757ff158464b1ab41878f86315a560a99d23e90"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt",
+          "startLine": 299,
+          "endLine": 310,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "55d9240d78c267da33474b8bea9c57472bbecbda0a6ea84807def7d422c2fb67",
+          "snippetSha256": "ca2896e29047333b6b2616e610d5ff945dd77f5b12c69c97d97f47961e2723cc"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 239,
+          "endLine": 250,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "abb7af53c12b0e81cb90370f847fccbdc9ac77654ceb43e126be6295d93870f4"
+        },
+        {
+          "path": "tools/webtoapp/integration.py",
+          "startLine": 22,
+          "endLine": 42,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d2b5276dc42575291783bd3dc5803e6fc358a3b0049f70b09e4c090feedcb18a",
+          "snippetSha256": "d5d737fe53b01c7c22917d487e1d96546b0ecb2798af37ae129ed1000ca34e17"
+        },
+        {
+          "path": "tools/webtoapp/integration.py",
+          "startLine": 258,
+          "endLine": 274,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d2b5276dc42575291783bd3dc5803e6fc358a3b0049f70b09e4c090feedcb18a",
+          "snippetSha256": "f0f73dc9ec10caac5520ff0211fd6fb8ccc2e04e8b8feaffe9b1ea06c6af6c54"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/WebToAppHostAiChatActivity.kt",
+          "startLine": 240,
+          "endLine": 241,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "a118690e9a3c238184f893727bb498b290d56b2002319a1d3e04c42aa3c05375",
+          "snippetSha256": "33e8188fe91b4b585ded5adbd4d3e446f606fc5e3c5e8600c2f1cadd5643be24"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/WebToAppHostAiChatActivity.kt",
+          "startLine": 259,
+          "endLine": 326,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "a118690e9a3c238184f893727bb498b290d56b2002319a1d3e04c42aa3c05375",
+          "snippetSha256": "0f374a3ee998d8daa64e2776cd99cde0332e7891b191ca3d46dce9baa01afba6"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/reading/ReaderHostAiChatActivity.kt",
+          "startLine": 261,
+          "endLine": 320,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "0ed0b2485a51dd051b1f7507269448cd9d3bf299535574d68423ba8e2625cb8f",
+          "snippetSha256": "0fd4c9af163d3ec2d44d92191d85b217c2fd27fb33a49e45fee1f85249de9f45"
+        },
+        {
+          "path": "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/design/WtaControls.kt",
+          "startLine": 112,
+          "endLine": 144,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "85d91d3c53d56ae2a298d318a7998a45e5ec201ba83546904eae0d6f1027e88e",
+          "snippetSha256": "2160fd1e9a09e5b1231a79c41967a7933176d2dad31ab8da04505f57329a23a8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt",
+          "startLine": 53,
+          "endLine": 78,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "55d9240d78c267da33474b8bea9c57472bbecbda0a6ea84807def7d422c2fb67",
+          "snippetSha256": "9b621c1a6f11b70d8a4d145fd69e7e13f010898ffae8d0cdbc17627826718da7"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt",
+          "startLine": 751,
+          "endLine": 760,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "f3c2680204a565c9fc81d46ae4311360a0601dd9919cb60387d9f072e193de95",
+          "snippetSha256": "6b6ae38d25b480e137680dc0b52b97c2397d079717ffab364ddd97bd1d05615e"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt",
+          "startLine": 187,
+          "endLine": 231,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "732100977eebe7a3c02237e2b45e006efd4a2bd4dc6a8a0512c217312cee650e",
+          "snippetSha256": "62e42aad2fde99c7136449cf4c052a4ffe53f2e04493f58ad8ea1f65baaabccc"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 239,
+          "endLine": 277,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "17729797bc4e41ea658b275b37bac4c5bc2a177195bd45c3227c9e5b27bc77a0"
+        }
+      ]
+    },
+    {
+      "id": "XA1",
+      "title": "按宿主只读根和完整指纹解析外观",
+      "module": "宿主设计层与三工具",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "high",
+      "scenario": "同 ID 替换、损坏、删除及只换字体",
+      "actual": "两个进程包装 filesDir。现有查包可走恢复写入，指纹差异用于强制刷新。阅读多个组合回调直接解析。",
+      "expected": "用户包组合栈文件操作为零，三进程命中同一有效包，旧代发布和子进程恢复写入为零。",
+      "impact": "根不一致影响取包仍待实证，按 ID 读旧缓存可能复活删除包。",
+      "steps": [
+        "同 ID 替换、损坏、删除及只换字体",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "两个进程包装 filesDir。现有查包可走恢复写入，指纹差异用于强制刷新。阅读多个组合回调直接解析。",
+          "reference": "Wave 0 · A05 A06",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "先测规范根相等性，复现后接受限只读目录。按完整输入与本地代际在后台校验，整帧发布。",
+          "reference": "blueprint.md · Phase 4"
+        }
+      ],
+      "recommendation": "先测规范根相等性，复现后接受限只读目录。按完整输入与本地代际在后台校验，整帧发布。",
+      "acceptance": [
+        "用户包组合栈文件操作为零，三进程命中同一有效包，旧代发布和子进程恢复写入为零。"
+      ],
+      "pending": [
+        "verification_pending · 同 ID 替换、损坏、删除及只换字体。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriThemePackValidator.kt",
+          "startLine": 929,
+          "endLine": 934,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt",
+          "startLine": 794,
+          "endLine": 806,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppContext.kt",
+          "startLine": 23,
+          "endLine": 36,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/NightmareContext.kt",
+          "startLine": 28,
+          "endLine": 44,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt",
+          "startLine": 122,
+          "endLine": 152,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 119,
+          "endLine": 151,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt",
+          "startLine": 158,
+          "endLine": 166,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriThemePackValidator.kt",
+          "startLine": 541,
+          "endLine": 554,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriThemePackValidator.kt",
+          "startLine": 881,
+          "endLine": 896,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt",
+          "startLine": 171,
+          "endLine": 222,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt",
+          "startLine": 28,
+          "endLine": 46,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/theme/AppTheme.kt",
+          "startLine": 70,
+          "endLine": 109,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriThemePackValidator.kt",
+          "startLine": 537,
+          "endLine": 558,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriThemePackValidator.kt",
+          "startLine": 740,
+          "endLine": 766,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriThemePackValidator.kt",
+          "startLine": 226,
+          "endLine": 242,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriCrossProcessAppearance.kt",
+          "startLine": 390,
+          "endLine": 412,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/theme/ThemeComponents.kt",
+          "startLine": 279,
+          "endLine": 286,
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "role": "related_logic"
+        }
+      ]
+    },
+    {
+      "id": "XA2",
+      "title": "统一实时玻璃门控与传统弹层",
+      "module": "宿主设计层与三工具",
+      "kind": "improvement",
+      "priority": "P1",
+      "severity": "major",
+      "confidence": "proposal",
+      "audience": [
+        "developer",
+        "agent"
+      ],
+      "effort": "high",
+      "regressionRisk": "medium",
+      "scenario": "省电热切换和强制深色",
+      "actual": "阅读自绘采样和绘制未贯通省电，传统弹层用系统极性。宿主已有实时判定。",
+      "expected": "省电与减少透明效果下生产消费同步关闭，退出注销，连续着色无叠加。",
+      "impact": "仅停消费仍有采样成本，只关生产会出现透明无底。",
+      "steps": [
+        "省电热切换和强制深色",
+        "核对所列源码，执行施工图对应测试和设备矩阵。"
+      ],
+      "evidence": [
+        {
+          "method": "source",
+          "observation": "阅读自绘采样和绘制未贯通省电，传统弹层用系统极性。宿主已有实时判定。",
+          "reference": "Wave 0 · R01-02 R01-03 R01-01 W01-01",
+          "environment": "main@68fc7760 静态复核"
+        },
+        {
+          "method": "design",
+          "observation": "进程内共享监听，ReaderChrome 投影布尔值，传统弹层按同帧角色重着色并保持单拉柄。",
+          "reference": "blueprint.md · Phase 4"
+        }
+      ],
+      "recommendation": "进程内共享监听，ReaderChrome 投影布尔值，传统弹层按同帧角色重着色并保持单拉柄。",
+      "acceptance": [
+        "省电与减少透明效果下生产消费同步关闭，退出注销，连续着色无叠加。"
+      ],
+      "pending": [
+        "verification_pending · 省电热切换和强制深色。需实施后单测、构建和设备对照。"
+      ],
+      "locations": [
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt",
+          "startLine": 179,
+          "endLine": 190,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "30834b63f3d10ee8a4f27b95d48a59aaeff544c8ed1fa80827df373f2f6523fe",
+          "snippetSha256": "b4fec8429bdd23db25eb412ba0969888c0abbd6f53eadd0914b732e7fd01949f"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt",
+          "startLine": 30,
+          "endLine": 57,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "0cf0c0d944900dbcc75bd2ebb33929574615203d11c3b8a3e4d0203f5bdb3c66",
+          "snippetSha256": "101735293e4dfacb7e65d415834b296bf01c0d897be26a70d83572729dd28050"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/theme/AppTheme.kt",
+          "startLine": 31,
+          "endLine": 45,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "de5f6c106400d9a42a4547490949d34d7395e162fc957dfe0b365f90a8b490a1",
+          "snippetSha256": "ae303b4de871b2f1c23451c2cac21b950b242a61761d62dc592b414a44155c72"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/AppScaffold.kt",
+          "startLine": 71,
+          "endLine": 110,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "93ef9eef5b04e6e33cfb54268239d0efaa6d9a9928179320e06785480bc6b2f1",
+          "snippetSha256": "6d2758f5aa453aa690502ef3ae9ccfd8e2b8bb3ad51ced57554437ae45d47c94"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/topbar/TopBarLiquidGlass.kt",
+          "startLine": 28,
+          "endLine": 56,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "7a576287205a3455c94ceeb8cdeb503e56528a89dee9f1247472f4308ece9160",
+          "snippetSha256": "6400500b60c3704514c36ce7c61282739c122db89c7c1d4be3f8db443063ad8a"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/topbar/TopBarLiquidGlass.kt",
+          "startLine": 115,
+          "endLine": 116,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "7a576287205a3455c94ceeb8cdeb503e56528a89dee9f1247472f4308ece9160",
+          "snippetSha256": "b9c227377aa0488292711411cf9434bde7d2593610d2520178159a0726064407"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/AppFloatingActionButton.kt",
+          "startLine": 100,
+          "endLine": 113,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "21642344a7392cec6f2a8ee3048d28fd9e26b90e964cbf3be62f286d6b11e23c",
+          "snippetSha256": "6c20846b730b0893074c0567925fbc4c5631a3bd7d9baa642e4b84b1476b3473"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/ReaderSettingsPage.kt",
+          "startLine": 235,
+          "endLine": 248,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "2f2474b52daafaa699862cedf5ba996bf0601699d4ecdb47cf17edea834ada89",
+          "snippetSha256": "41d09c0d246e69079b111f5e33efe5382022bf6112a00f71e49c75e3e2bdef39"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/ReaderSettingsPage.kt",
+          "startLine": 343,
+          "endLine": 356,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "2f2474b52daafaa699862cedf5ba996bf0601699d4ecdb47cf17edea834ada89",
+          "snippetSha256": "41d09c0d246e69079b111f5e33efe5382022bf6112a00f71e49c75e3e2bdef39"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/main/MainScreen.kt",
+          "startLine": 286,
+          "endLine": 293,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "47ce69048062d736321a67c7d9aeb9f59709c8045ca5e81c9e32d6e34fbf6767",
+          "snippetSha256": "13faf2fdf90dcf20dd1be7afc5fed7f28838501cb7592f8159774fc4f8c99b47"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/main/MainScreen.kt",
+          "startLine": 546,
+          "endLine": 554,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "47ce69048062d736321a67c7d9aeb9f59709c8045ca5e81c9e32d6e34fbf6767",
+          "snippetSha256": "70a788970977f6ab7efee886b28e2c7620b565a2e9f61b4e41d1c4000b298566"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/main/MainScreen.kt",
+          "startLine": 697,
+          "endLine": 702,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "47ce69048062d736321a67c7d9aeb9f59709c8045ca5e81c9e32d6e34fbf6767",
+          "snippetSha256": "b81867eeb375fbd2f9684ce5e6bb23d1855658e632e9036bd114e5df62633ff3"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt",
+          "startLine": 115,
+          "endLine": 123,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "30834b63f3d10ee8a4f27b95d48a59aaeff544c8ed1fa80827df373f2f6523fe",
+          "snippetSha256": "0c6359aa692cef58416237b70b13c25a034416b8eced924d78914b1a99c6a623"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt",
+          "startLine": 288,
+          "endLine": 296,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "30834b63f3d10ee8a4f27b95d48a59aaeff544c8ed1fa80827df373f2f6523fe",
+          "snippetSha256": "1c785170032c75fd6d610fa56dd181753b7237acabb6a2190f9f7b61fbabeb88"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt",
+          "startLine": 92,
+          "endLine": 99,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "bd65720e0ee2c0a91f5aa8261f7b9f79c9d4809b0d7c132192a4b63e322b05d5",
+          "snippetSha256": "053c1faafd2cc1ae766db13020982f3bf4d261eba883ad551fd973689e0dbe37"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt",
+          "startLine": 167,
+          "endLine": 185,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "bd65720e0ee2c0a91f5aa8261f7b9f79c9d4809b0d7c132192a4b63e322b05d5",
+          "snippetSha256": "880ee09a74abf418caf3b94a306671fe92d42dc3ea71129b8999869c8c9bf043"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt",
+          "startLine": 114,
+          "endLine": 134,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "0cf0c0d944900dbcc75bd2ebb33929574615203d11c3b8a3e4d0203f5bdb3c66",
+          "snippetSha256": "e977ed0eb3f3f72ce9f750fc3fed9a28afc674ef72b624cb7fa8eb32d57412aa"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt",
+          "startLine": 30,
+          "endLine": 45,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "0cf0c0d944900dbcc75bd2ebb33929574615203d11c3b8a3e4d0203f5bdb3c66",
+          "snippetSha256": "be66c948cd5c209c9bc280e01e3a0138a05067c8ca4e33cc0bbb01d502a533db"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt",
+          "startLine": 62,
+          "endLine": 85,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "0cf0c0d944900dbcc75bd2ebb33929574615203d11c3b8a3e4d0203f5bdb3c66",
+          "snippetSha256": "80728664837a111ab8126c17900d19590161eb5da0f08e13041e4599f6cea74f"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt",
+          "startLine": 88,
+          "endLine": 110,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "0cf0c0d944900dbcc75bd2ebb33929574615203d11c3b8a3e4d0203f5bdb3c66",
+          "snippetSha256": "0c3ad3a6c5c2a9a072f8c2eb4c976b10164e3fe7279d7e0f518167954a3590bf"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/base/BaseBottomSheetDialogFragment.kt",
+          "startLine": 31,
+          "endLine": 36,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "2ff136099862db2ee8d3e3b1483f98eb2b3698d595e83546d7a71c7b85b12377",
+          "snippetSha256": "e04c0b76cfbdab327bb4027a2fbf246e72b5ddd2a1d14bef34cfb649d86b4f8a"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/theme/AppTheme.kt",
+          "startLine": 131,
+          "endLine": 136,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "de5f6c106400d9a42a4547490949d34d7395e162fc957dfe0b365f90a8b490a1",
+          "snippetSha256": "3b853b6899bcaf3eedd21cd9cfe75c33b5abd44334ab5311fb60fb88058191d6"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/ui/theme/AppTheme.kt",
+          "startLine": 232,
+          "endLine": 234,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "de5f6c106400d9a42a4547490949d34d7395e162fc957dfe0b365f90a8b490a1",
+          "snippetSha256": "d208645583237311188264792a1d878c55d306f036558f2d2a3464f78d4a070f"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt",
+          "startLine": 252,
+          "endLine": 264,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "30834b63f3d10ee8a4f27b95d48a59aaeff544c8ed1fa80827df373f2f6523fe",
+          "snippetSha256": "728d73950a75c030c141b36859d6e3e78d78d93fd232a72fd10f306c8b1edc79"
+        },
+        {
+          "path": "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt",
+          "startLine": 288,
+          "endLine": 301,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "30834b63f3d10ee8a4f27b95d48a59aaeff544c8ed1fa80827df373f2f6523fe",
+          "snippetSha256": "b199a522ce3e128af41e850313db27e90acae6549397918519a7a74392b5bece"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriGlobalAppearance.kt",
+          "startLine": 120,
+          "endLine": 153,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "5bc89185862cef1b4bbddff49debe3d5e9d8f6df7252802b5c03f8985b3c5fb0",
+          "snippetSha256": "58dbcf9ad055a50e91b79729d5b0ace79e65ee29e4e6776bd3abed68b1a83419"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriCrossProcessAppearance.kt",
+          "startLine": 170,
+          "endLine": 178,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "cbd89e057d3244f2d0bf9b7d01ad4822b6d444b41d3b4e70146e85a0631a5095",
+          "snippetSha256": "236dd54fc53ce6e8382954bce0747b536b94a44d80c5252f07ab897c53a0a75f"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/KiyoriCrossProcessAppearance.kt",
+          "startLine": 271,
+          "endLine": 280,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "cbd89e057d3244f2d0bf9b7d01ad4822b6d444b41d3b4e70146e85a0631a5095",
+          "snippetSha256": "52f7ca13f91ddf5934dce97fd8a215eb94a71c476abe5bfd864a526df6b12522"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt",
+          "startLine": 194,
+          "endLine": 205,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "57635a6d4ae496b22961333edb672190616dedebbe107a2a67d3d082e8a631c6",
+          "snippetSha256": "3e55fd0b874078be6063be9b41d9f653ab49192e1c3eb48654330637ab8cc41f"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt",
+          "startLine": 164,
+          "endLine": 178,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "c60179393464b2f032abfc5f820602cbb68efa752bf60c67ecf5dd8024142a3f",
+          "snippetSha256": "3458a3e27e568dde413a93bbad8096abcd66f864f0047c1954e2e352057bc67a"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 441,
+          "endLine": 474,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "94d871b4763e25b167e878a7d38371b891edc7ed58958cd2d90bd5c4a03a9e90"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt",
+          "startLine": 580,
+          "endLine": 590,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "d52c97c2e33a900bab66e44c8e6f28d22088c18347a475753f1e79dc51bed2d7",
+          "snippetSha256": "9cc1f6758bbe5d13e7c0926f9d5d12de91874ae671e5f65180ab8aa8a244001f"
+        },
+        {
+          "path": "libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaScaffold.kt",
+          "startLine": 68,
+          "endLine": 113,
+          "role": "cause",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "5ac607f64993cf2042909ed5b481cd05f0c8df30d426a513603f0270979fef2f",
+          "snippetSha256": "e0cdffb15ac9d4316ef086c00713572405f57d0c7f7a052808911eb63b4e95fd"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 281,
+          "endLine": 302,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "cfb6dd31a28d43f4627264f5e078001ce95750282d2e1e0c524347f758391c17"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt",
+          "startLine": 364,
+          "endLine": 376,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "4d2c0db64db00ccf3efa739ab59a4cdb5e0111ff38b538ac705683150ab8720e",
+          "snippetSha256": "7f07daf21dd13449a1b0806388c714a0f53eaa598a6c12ba2659096299338723"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshPrimitives.kt",
+          "startLine": 501,
+          "endLine": 518,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "1d966db50e9956d62d5984f93804261f910b15477649711be6dd9003e0ce3b8a",
+          "snippetSha256": "ab9a5d31cd4813fa1d557a0faf098a28f7c16468d3730d215190108d6f1af7bf"
+        },
+        {
+          "path": "apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt",
+          "startLine": 172,
+          "endLine": 185,
+          "role": "related_logic",
+          "source": "commit",
+          "commit": "68fc7760d3534b1aef3dce568ac951cba609ddd8",
+          "fileSha256": "bd65720e0ee2c0a91f5aa8261f7b9f79c9d4809b0d7c132192a4b63e322b05d5",
+          "snippetSha256": "c1f4d7d7b4f8cfd676b251c78d06f1fcadd959dbd9c53742b084f7fb96fc618b"
+        }
+      ]
+    }
+  ],
+  "order": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "NA1",
+    "NA2",
+    "NA3",
+    "WA1",
+    "WA2",
+    "WA3",
+    "WA4",
+    "WA5",
+    "XA1",
+    "XA2"
+  ],
+  "limits": [
+    "静态复核无法证明设备首帧、进程根目录实际命中、通知时限、翻译完整性与 GPU 成本。verification_pending。",
+    "新增入口和只读资源接入分别受调用链闭合与错根复现门槛约束。未声明已修复。"
+  ]
+}

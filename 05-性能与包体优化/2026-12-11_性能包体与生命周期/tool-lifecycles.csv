@@ -1,0 +1,28 @@
+﻿工具/模块,初始化与持有者,隐藏、后台与退出行为证据,问题或后续要求
+工具箱目录,ToolboxCatalog/ToolboxPreferences；按导航注册投影,目录使用 remember、惰性列表，没有逐工具实例化引擎的直接证据,保持只投影目录；不要打开目录就构造所有工具 owner
+文档,DocumentWorkspace singleton；Office 需要时初始化,hideAfter 保存草稿并取消 AI；clearDocument 才 closeOffice；OfficeRuntime 线程和 LOK 同进程寿命,区分最小化与关闭；隐藏 Office 有意保留会话，内存预算和压力策略需测
+音乐,MusicWorkspace/PlayerSession；系统媒体服务,复用同一个 :player；后台播放由服务职责决定,离开页面不能停止合法播放；空闲服务与 Surface lease 另测
+阅读,:reader 独立 Application/runtime，Koin/数据库/Coil3,ReadBookViewModel.onCleared 第 2733–2738 行 detach readerSession，按朗读状态决定 stop,测文本/漫画缓存、退出阅读与继续朗读；不把进程缓存存活直接判为泄漏
+图片生成,:nightmare Activity/HarnessViewModel/BackendProcess,MainActivity.onStart visible、onStop hidden；60 秒后空闲 backend 释放；finish 时 exited；渲染有 begin/end,已有完整释放机制，不能重复添加定时杀进程；复测 headless/API 与服务租约
+图片编辑,ImageEditorViewModel；工具箱路由与外部 Activity 入口,latest-wins 预览；ON_STOP 保存有效草稿，仅主动取消下载；onCleared 取消/等待任务并释放 lease,Route 的 VM owner 生命周期要核对；对隐藏预览/缩略图可暂停，对显式导出要保留可见进度
+记忆库,按 profileId keyed MemoryViewModel + ObjectBoxManager,每个 VM init 订阅数据变化并刷新；离页当前只关闭文件夹 UI,先前访问空间的 VM/订阅可能持续留在 Activity Store，见 O05；不误关共享 BoxStore
+番剧,AnimeRepository singleton；页面 scope 管操作,AnimeScreen.onDispose 取消 sourceJobs；普通操作用 rememberCoroutineScope；自动同步 singleton 独立 scope,自动同步为事件合并，不是无条件高速轮询；离页应停临时解析，保留用户已启用同步
+哔哩哔哩,BiliHubScreen 保留访问过栏目，控制器按栏目,BiliRetainedPage 隐藏时不测量/放置，但仍组合；LibraryScreen 按 active activate/cancel,不可因为不测量就认定所有 effect 停止；逐栏目确认请求取消与缓存预算
+语音转文字,SpeechToTextViewModel 的 task + 独立 SpeechService,Screen 的 ON_STOP/dispose 会 cancel；finally shutdown、NonCancellable 清理并回 IDLE,是良好样板；按需模型下载要接同一 task，避免后台麦克风和旧回调
+文本转语音合成,TtsWorkbenchViewModel,隐藏/STOP/dispose 取消主合成；engine shutdown 有 finally,保留已有行为；系统选择器与导出不能误判为用户放弃
+TTS 中转与试听,TtsRelayViewModel + FGS/系统引擎,relay 服务是长期职责；试听只有 onCleared 释放播放器,D04：试听需要独立页面租约，不能与 relay 生存期混合
+剪辑预览,MediaStudioWorkspace singleton + Compose 预览组件,visible=false、ON_STOP、onDispose 均暂停播放并 flushPendingGestureAndSave,已正确保护；确认两个预览通道 native decoder 在不可见时释放
+剪辑导出/AI 任务,Workspace scope、exportJob/smartTask；FFmpeg client,显式取消转 CANCELLING，等待底层 FFmpeg 和临时清理,定义离页后继续的可观察性；不能把 UI 消失等同于导出已停止
+FFmpeg 高级终端,FFmpegWorkbenchViewModel → :ffmpeg,服务单线程 worker；日志、请求、取消和 callback 绑定代际,串行是 native owner 合同；避免为提速改多线程同时执行
+应用工坊,同 APK :webtoapp；不同 trust 预览/Node 等子进程,WebToAppRuntime.initialize 为这些进程装配上游；MainActivity.onStop/onDestroy 本身只日志,应测关闭后 warmup/后台服务/WebViewPool/Node 的真实任务；不能只看 Activity 消失
+终端,TerminalManager 进程单例；terminalEnv/PTY/SSH,页面 DisposableEffect 主要恢复软键盘；会话不是 UI 的临时资源,UI关闭应保留用户命令；显式退出、隐藏终端、根环境重建要有可停止入口与回收清单
+手机自动化,AutoGlmViewModel / PhoneAgent / 任务注册器,页面 inactive 会 cancelTask，BackGuard 等待安全停止,Home 后继续操作可能是任务本意，不能一律 ON_STOP 杀掉；主屏/虚拟屏分别验收
+界面调试,手工 singleton UIDebuggerViewModel + 浮窗服务,手动监听可继续；Service Store 没有真正持有该实例,D02：监听、独立 scope 与捕获服务闭包要显式释放
+日志控制台,LogcatViewModel；UI repeatOnLifecycle,active 且 STARTED 时每 2 秒 refresh；离页 loop 停止,O01：单次刷新仍全量复制大文件；已启动 IO 不因 loop 消失自动结束
+性能监控,PerformanceMonitor；Activity attach/detach，服务租约,预览 START/STOP 正确；service destroy 未全撤销租约,D01、D03；测 sampler 数、observer effect 与代际
+网络代理/VPN,主进程 manager/Mihomo/系统 VPN 服务,页面只改配置与操作；runtime、网络 callback 同进程寿命,属于有意长期 owner；临时测速/订阅请求应按任务取消，不误停 VPN
+数据库工具,Activity Store 中 SqlViewerViewModel；共享 Room DB,查询在 IO，保留结果/分页；没有查询取消 signal,D06；结果容量有限不代表查询时间有限
+工具测试,ToolTesterViewModel；串行 execute,dispose 发 requestStop，停止下一项；不自动中断已经发出的有副作用工具,这是安全边界；需要把“当前项仍执行”展示清楚，不能伪造取消成功
+应用权限管理,页面读取系统权限，动作委托原权限 owner,页面本身不该是持续采样 owner,主要测大应用列表读取和返回刷新，未证实当前存在常驻资源泄漏
+模型服务商,页面局部 WebView/网站配置,TokenConfigWebViewScreen 第 277 行 active pause/resume；第 279–283 行 dispose stopLoading/destroy,已有释放；onPause 不等于全局 pauseTimers，不能破坏共享浏览器
+幻象进程限制,设置/权限操作,不是需要常驻运算的工作台,不以系统调频、禁温控、解进程限制冒充软件性能优化

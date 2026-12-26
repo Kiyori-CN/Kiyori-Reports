@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "20260905-browser-gestures",
+  "date": "2026-09-05",
+  "category": "07",
+  "folder": "浏览器手势与重复刷新",
+  "title": "浏览器重复刷新、触摸回吸与 UA 生效边界",
+  "summary": "诊断样本范围、触摸冲突、刷新条件、页面标识与验证矩阵。",
+  "tags": [
+    "浏览器",
+    "手势",
+    "刷新",
+    "WebView"
+  ],
+  "kind": "审查报告",
+  "source": "Kiyori/docs/TODO/kiyori_browser_product_completion",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "",
+  "links": [
+    "20260828-browser-logs"
+  ],
+  "documents": [
+    {
+      "path": "21_browser_gesture_reload_ua_stability.md",
+      "title": "浏览器手势稳定性与 UA 生效"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "21_browser_gesture_reload_ua_stability.md": {
+      "bytes": 6227,
+      "sha256": "9904f46a7baaa25c71012242daa2c0a6abc20db127c6298763006ed3207e12a0"
+    }
+  }
+}

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>近期版本整合与验证 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261116-operit-decisions">资料目录</a><a href="../09-技术调研与竞品分析/2026-11-16_近三版与后续提交对照/04_recent_versions_integration.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261116-operit-decisions" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L12">任务合同与冻结基线</a><a href="#L23">设计与实施顺序</a><a href="#L41">更新清单与决策</a><a href="#L66">2026-11-16 恢复计划与当前阶段</a><a href="#L80">验证与交付</a><h3>同批资料</h3><a href="../read/20261116-operit-decisions-01.html" aria-current="page">近期版本整合与验证</a><a href="../read/20261116-operit-decisions-02.html">正式版本与后续提交的采用决策</a></nav></aside>
+<main>
+<div class="meta"><span>技术调研与竞品分析</span><time>2026-11-16</time><span>Operit 三个版本及后续 107 项提交对照　/　01 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L12">任务合同与冻结基线</a><a href="#L23">设计与实施顺序</a><a href="#L41">更新清单与决策</a><a href="#L66">2026-11-16 恢复计划与当前阶段</a><a href="#L80">验证与交付</a><h3>同批资料</h3><a href="../read/20261116-operit-decisions-01.html" aria-current="page">近期版本整合与验证</a><a href="../read/20261116-operit-decisions-02.html">正式版本与后续提交的采用决策</a></nav></details>
+<div class="note">本页按入库时的文稿生成，结论与范围以当时的记录为准。<br>代码基线　<code>81bb35844ca260ad6c2a26214a6949c60e4c2299</code></div>
+<article id="article"><h1 id="L6">Operit 近期版本与加二整合</h1>
+<p id="L8">本轮目标是完整整理最近三个正式版本 <code>v1.12.0</code>、<code>v1.12.1</code>、<code>v1.12.2</code>，
+以及 <code>v1.12.2..7a39941ba</code> 的最新主线更新，逐项核对 Kiyori 当前实现，
+整合所有适用内容。历史已实现能力以当前代码复核，不重复创建运行时或数据所有者。</p>
+<h2 id="L12">任务合同与冻结基线</h2>
+<ul>
+<li id="L14">Kiyori：<code>main@81bb35844ca260ad6c2a26214a6949c60e4c2299</code>，开始时工作树干净。</li>
+<li id="L15">Operit：<code>upstream/main@7a39941ba</code>，产品版本 <code>1.12.2+2</code>；最近正式标签为 <code>v1.12.2</code>。</li>
+<li id="L16">前次审计基线：<code>v1.12.2@dbf71916fae9750cfdc9f9a774f5a0fee56633fb</code>。</li>
+<li id="L17">授权：本地代码/文档、必要验证、构建、精确提交及正常推送；终端若有适用修复独立交付。</li>
+<li id="L18">非目标：上游品牌、更新器、公告、签名、发行渠道、远端 Actions 设置及设备安装。</li>
+<li id="L19">兼容：保留产品 <code>com.kiyori / 0.1.0 / 1</code>、数据库/偏好/备份、JNI/AIDL、插件身份，
+新能力接入现有网络路由、权限、共享浏览器、模型配置、聊天与审计所有者。</li>
+<li id="L21">回滚：以本轮起点和最终精确提交为单位创建后续修复或 revert，不重置用户工作树。</li>
+</ul>
+<h2 id="L23">设计与实施顺序</h2>
+<ol>
+<li id="L25"><strong>调查</strong>：读取完整发布正文与提交差异；按功能和当前 owner 建立决策矩阵，
+排除已撤销的中间态，区分已有等价实现、需要移植、需要适配及产品不适用项。</li>
+<li id="L27"><strong>基础可靠性</strong>：优先闭合聊天正文读取、流修订、模型服务缓存、MCP 传输与类型、
+终端真实结果、TTS、诊断预算和文件搜索等正确性问题。</li>
+<li id="L29"><strong>能力整合</strong>：插件悬浮窗与 API 版本门禁、市场安装兼容、绘图扩展、滚动与编辑状态等
+统一接入现有 owner；拒绝平行 registry 和静默回退。</li>
+<li id="L31"><strong>验证</strong>：按缺陷运行真实行为回归，核对 TypeScript/JS/资产与公共契约；执行架构、
+正式准备、文档检查，再串行构建 Debug APK 并检查实际身份、签名、native 与资产。</li>
+<li id="L33"><strong>交付</strong>：反向审查范围和失败路径，审计精确候选树，提交并验证候选链接/必要克隆，
+正常推送 <code>origin/main</code> 并核对本地、跟踪与远端 ref。</li>
+</ol>
+<p id="L36">风险在于 Kiyori 已移动包结构并独立改进执行/审计/服务租约，不能整分支合并或整文件覆盖。
+普通能力复用现有实现；新增公共 API 以实现和契约为准，不能先改版本号宣称兼容。
+设备触控、悬浮权限、Android 8–10 PTY 与真实模型/MCP/绘图服务单独保持
+<code>verification_pending</code>，自动测试与构建不替代现场验收。</p>
+<h2 id="L41">更新清单与决策</h2>
+<p id="L43">三个正式版本的更新事项和其后全部 107 个提交已整理到
+<a href="../read/20261116-operit-decisions-02.html">完整版本与提交决策</a>。2026-11-16 恢复任务时再次
+<code>fetch --no-recurse-submodules --prune upstream</code>，主线仍为完整提交
+<code>7a39941bad80209973c535046a18195c5da9e647</code>。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L48">
+<th>功能组</th>
+<th>本轮适配与现有 owner</th>
+<th>回归与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L50">
+<td>聊天正文与 Hook</td>
+<td><code>ChatContentDao</code> 按 UTF-8 BLOB 分块读取正文/变体；<code>ChatHistoryManager</code> 读取持久绑定</td>
+<td>真实 SQLite/JDBC 验证 NUL、跨字节边界和大文本；不改数据库 schema</td>
+</tr>
+<tr id="L51">
+<td>流式修订</td>
+<td>三个 Provider、<code>TextStreamRevisionTracker</code>、Waifu、前台/后台聊天、HTTP 与 XML 消费者保留绝对修订坐标</td>
+<td>保留已提交请求不自动重发；安全提交前重试才允许回滚；审计和历史沿用原 owner</td>
+</tr>
+<tr id="L52">
+<td>模型服务</td>
+<td><code>MultiServiceManager</code> 每次取用核对配置/模型索引，替换服务继续遵循租约释放</td>
+<td>旧租约不释放新实例；配置变化和失败路径有回归</td>
+</tr>
+<tr id="L53">
+<td>子任务</td>
+<td><code>SubtaskExecutionState</code> 与原工具执行管理器组合独立预算、唯一工具会话、禁止嵌套委派和真实结果证据</td>
+<td>复用原权限、Hook、账本和审计；Java suspend 绑定脚本调用生命周期，取消后不向新执行交付回调</td>
+</tr>
+<tr id="L54">
+<td>插件浮窗与 API</td>
+<td>原 ToolPkg/JS 引擎装配浮窗控制器、Android 窗口宿主和每窗口 UI 会话；API 支持至 <code>1.2.0</code></td>
+<td>校验宿主绑定的容器身份；关闭/更新失败可见并保留可重试状态；首渲染失败释放引擎</td>
+</tr>
+<tr id="L55">
+<td>市场</td>
+<td>列表、详情与安装前统一检查 ToolPkg API，保留原产品兼容版本范围校验</td>
+<td>不先下载或卸载再发现 API 不兼容；不使用 Kiyori 产品版本冒充 Operit 版本</td>
+</tr>
+<tr id="L56">
+<td>MCP</td>
+<td>原配置/部署/启动链增加 stdio <code>cwd</code>；显式 string 保留数字文本；桥接统一传递运行目录</td>
+<td>本地配置解析、stdio、Streamable HTTP、SSE 回归；不增加协议猜测或静默替换</td>
+</tr>
+<tr id="L57">
+<td>终端</td>
+<td>子模块 nonblocking/poll 输入期限与 Android 8–10 JNI；父仓返回真实超时/非零失败及输出证据</td>
+<td>保留 Kiyori 原 waitpid、定向会话、命令标记和恢复；子模块独立验证、提交后固定 gitlink</td>
+</tr>
+<tr id="L58">
+<td>绘图扩展</td>
+<td>原 OpenAI/Qwen/SiliconFlow/xAI 扩展增加参考图编辑，OpenAI URL 参考图转 multipart，补充输出格式</td>
+<td>保留插件 ID、配置、密钥发送端点校验；Zhipu 不支持的参数明确拒绝；真实模型调用待验证</td>
+</tr>
+<tr id="L59">
+<td>UI 与交互</td>
+<td>原聊天拖动停止跟随；提示词选择/滚动状态；DSL 独立滚动身份；裸 URL；文档编辑高度</td>
+<td>保留 Kiyori 页面/主题/浏览器 owner；浏览器点击增加稳定几何、iframe、遮挡和 viewport 校验</td>
+</tr>
+<tr id="L60">
+<td>传输与诊断</td>
+<td>SSE 客户端断连安全收尾；BLE 完整分片写入；TTS 去内部标签后过滤；ANR 转储预算</td>
+<td>失败可观察，不记录聊天正文预览；设备 BLE、语音、触控和长时行为待验证</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L62">已撤回的嵌套文件夹和 Antigravity 实现不移植。品牌年报、更新器、发行渠道及上游 CI
+不适用。A2A、分区摘要、APK 逆向独立辅助运行时等与现有 owner 或分发合同冲突的
+事项在完整决策表中明确列为不采用；没有把它们算作已整合能力。</p>
+<h2 id="L66">2026-11-16 恢复计划与当前阶段</h2>
+<p id="L68">已核对用户粘贴记录、现有差异与本轮日记；起点仍为 <code>81bb35844</code>，没有提交。
+前轮主代码编译与 TypeScript/Node/MCP 检查已有证据，但全量 JVM 首轮有 13 项失败，
+后续定向修正尚不足以证明最终树通过。恢复时实施页的“尚未开始”已过时，现按实际证据收口。</p>
+<ol>
+<li id="L72">复核全量 JVM、终端、浮窗和 Provider 失败路径，修复真实问题后再运行受影响回归。</li>
+<li id="L73">校验脚本类型、生成资产、架构边界和文档；只更新本轮实际变化的权威契约。</li>
+<li id="L74">串行构建 Debug APK，独立核对身份、签名、ZIP/ELF 对齐和插件资产。</li>
+<li id="L75">精确审计终端提交并先推送，父仓更新 gitlink 后审计候选树与新鲜克隆，再正常推送。</li>
+</ol>
+<p id="L77">终端 HTTPS 认证失败已定位为环境 Token 覆盖有效 keyring。仅在本轮 Git/gh 子进程清除
+失效覆盖并调用现有凭据，未改全局配置；已读到终端远端仍为 <code>0bf2d1768</code>。</p>
+<h2 id="L80">验证与交付</h2>
+<p id="L82">以下为 2026-11-16 对本轮最终源码执行的本地证据；日志和 XML 摘要只存于被忽略的
+<code>work/operit_sync/</code>，不纳入交付树。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L85">
+<th>检查</th>
+<th>实际结果</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L87">
+<td><code>:app:testDebugUnitTest :terminal:testDebugUnitTest --no-daemon --console=plain</code></td>
+<td><code>BUILD SUCCESSFUL in 7m 11s</code>；app 839 suites / 5237 tests，0 failure / 0 error / 14 skipped；terminal 20 suites / 92 tests，0 failure / 0 error / 2 skipped</td>
+</tr>
+<tr id="L88">
+<td>全部扩展与 Compose DSL Node 回归</td>
+<td>334 项，318 passed / 0 failed / 16 skipped；跳过的是显式真实服务验证入口</td>
+</tr>
+<tr id="L89">
+<td>Java 生命周期、版本化 API、终端与子代理定向 Node 回归</td>
+<td>79 项全部通过；属于上述完整集的相关子集加独立子代理用例，不与完整集简单相加</td>
+</tr>
+<tr id="L90">
+<td>三组 TypeScript 检查</td>
+<td><code>extensions/tsconfig.json --noEmit</code>、<code>tools/compose_dsl/tsconfig.contracts.json</code>、<code>extensions/subagent/tsconfig.json --noEmit</code> 均通过</td>
+</tr>
+<tr id="L91">
+<td><code>npm --prefix tools/mcp_bridge test</code></td>
+<td>stdio、Streamable HTTP、SSE 及打包桥 4 项通过</td>
+</tr>
+<tr id="L92">
+<td>正式准备与架构</td>
+<td><code>check_formal_readiness.py --repository . --require-main</code>、<code>check_architecture_boundaries.py --repository . --require-main</code> 通过；架构行为测试 119/119</td>
+</tr>
+<tr id="L93">
+<td>Compose 生成与扩展同步</td>
+<td><code>ci.test.test_compose_dsl_shapes ci.test.test_toolpkg_sync</code> 19/19；失效的终端单次调用结构断言已按真实执行包装器同步</td>
+</tr>
+<tr id="L94">
+<td>文档</td>
+<td><code>check_documentation.py --write-catalogs</code> 与 <code>--base 81bb35844</code>，610 文件 / 0 问题；仅 <code>docs/CATALOG.md</code> 增加两份专项导航，根 README 未修改</td>
+</tr>
+<tr id="L95">
+<td>交付文件审计</td>
+<td>父仓 190 路径、终端 5 路径；未发现越界路径、运行产物、私钥/Token、非 UTF-8 文件、合并标记或异常大文件；精确暂存 allowlist、Git blob、mode 和子模块引用核对通过</td>
+</tr>
+<tr id="L96">
+<td>本地化候选树</td>
+<td><code>check_localizations.py --base 81bb35844 --candidate &lt;审计树&gt;</code>：0 errors / 0 warnings；既有翻译覆盖欠项仅报告，不冒充本轮新增或已修复</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L98">JVM 跳过的 14 项属于真实 Provider、哔哩哔哩、番剧、模型/文档资产或浏览器现场测试；
+终端 2 项真实 Bash/Readline 测试需要 <code>KIYORI_PTY_WSL_DISTRO</code>。本轮未设置该环境或
+调用真实业务服务，这些项目不是自动通过。</p>
+<p id="L102">完整 Node 检查曾发现宿主测试夹具缺少新 Java 桥，导致执行结束后异步清理报错；
+已让夹具加载生产 Java 桥，而非为生产代码添加跳过清理的回退。修正后完整集 0 failure。</p>
+<p id="L105">首次 Debug 构建中 <code>:terminal:assembleDebug</code> 已执行，但 app CMake 配置因固定 kissfft
+归档 HTTP/2 接收中断失败。使用同一原始 URL 的 HTTP/1.1 下载后，归档 SHA-256 与上游
+锁定值 <code>497103e664168ebe39580b757adbe616f6cf85a16572af581ca7bc42d0ab13fd</code> 一致；只补入
+本仓 <code>.cxx</code> 缓存，没有修改源码、依赖版本、下载地址或校验规则，随后串行重建。</p>
+<p id="L110">第二次串行构建 <code>:app:assembleDebug :terminal:assembleDebug --no-daemon --console=plain</code>
+为 <code>BUILD SUCCESSFUL in 3m 6s</code>（344 tasks：35 executed / 309 up-to-date）。实际 APK：</p>
+<ul>
+<li id="L113">标准路径：<code>build/android/app/outputs/apk/debug/app-debug.apk</code>；生成时间
+<code>2026-11-16 19:44:17 +08:00</code>，大小 <code>683879578</code> bytes。</li>
+<li id="L115">SHA-256：<code>aa80ae872403d4b852234c8c5a5dac672286762ad69c099cce9e15f707fe1ac0</code>。</li>
+<li id="L116">身份：<code>com.kiyori / 0.1.0 / 1</code>，<code>minSdk 26 / targetSdk 36</code>，native 模式，唯一启动器
+<code>com.ai.assistance.operit.ui.main.MainActivity</code>。</li>
+<li id="L118">正式 <code>audit_android.py</code> 独立审计通过：以可信历史公共证书指纹
+<code>d6c7f39104454f2ce8842d45cc2d1b9247999a87fbbe0e0b69692571dc44fd1e</code> 为签名锚点，
+V2 签名、ZIP 16 KB、80 个 ARM64 native library 的 ELF 对齐、C++ 动态符号闭合、
+搜索/运行时 JNI、DEX、辅助 APK 身份与签名及资源一致性通过。<code>deviceVerified=false</code>。</li>
+<li id="L122">额外逐字节核对 APK 的 54 项生产插件白名单及 <code>bridge/spawn-helper.js</code>，与已审阅源码
+或本次确定性生成物一致；无重复 ZIP entry，无额外预置插件。</li>
+</ul>
+<p id="L125">最终暂存检查发现新增浏览器校验源码末尾多出空行，已只移除该空行。随后再次串行执行
+<code>:app:assembleDebug --no-daemon --console=plain</code>，为 <code>BUILD SUCCESSFUL in 1m 37s</code>
+（332 tasks：26 executed / 306 up-to-date）；APK 打包保持 up-to-date，重新核对其 SHA-256
+与上述独立审计值一致，没有改变已核验产物。</p>
+<p id="L130">终端精确暂存 5 个路径，审计后的树为 <code>99262e1179b12334d344a77313a0d230e95c8742</code>。
+已独立提交并正常推送 <code>Kiyori-CN/KiyoriTerminalCore/main</code>：
+<code>e9327c2cac98762dbe3876cdd7483124c091750e</code>；本地、跟踪与远端 ref 相同，子模块工作树干净。
+父仓固定到该 gitlink；终端仓当前为 private、<code>fork=false</code>，不改变仓库关系或可见性。</p>
+<p id="L135">父仓以包含本记录的提交为交付候选；已核对精确 190 路径 allowlist、暂存内容与已审阅
+工作文件的 Git blob、文件 mode、敏感内容与 gitlink。候选提交形成后执行
+<code>check_fresh_clone.py --repository .</code>，再正常推送并独立核对本地、跟踪和远端 ref；
+实际提交及最终远端结果由 Git 历史与交付回复确认，不把预期操作写成已通过证据。
+没有启用远端 Actions、更新 Release 附件或安装设备。</p>
+</article>
+<footer><a href="../index.html#library?open=20261116-operit-decisions">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

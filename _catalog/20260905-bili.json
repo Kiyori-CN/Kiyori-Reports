@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "20260905-bili",
+  "date": "2026-09-05",
+  "category": "08",
+  "folder": "B站工具包测试",
+  "title": "Bilibili 工具包深度测试",
+  "summary": "下载、解析、弹幕与产物目录的测试矩阵和回归条件。",
+  "tags": [
+    "Bilibili",
+    "工具",
+    "视频",
+    "下载"
+  ],
+  "kind": "验收记录",
+  "source": "Codex/历史附件/2026-09-05",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "独立编号从原文提取。单列的 P0 是优先级，保留在正文第三节。",
+  "links": [],
+  "documents": [
+    {
+      "path": "pasted-text.txt",
+      "title": "Bilibili 工具包深度测试报告"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "bili-tests",
+  "expected": 4,
+  "files": {
+    "pasted-text.txt": {
+      "bytes": 8244,
+      "sha256": "727c7e93fbff64cdccf9408fcab325a3111773e14f153997d2a2c014bcccfc1e"
+    }
+  }
+}

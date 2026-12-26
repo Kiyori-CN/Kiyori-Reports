@@ -1,0 +1,112 @@
+计划已建立。现在按 T12–T15 的原始要求并发创建四个独立子智能体，全部设置 allow_delegation=false，并让每次创建调用同步等待结果。
+
+四个测试已实际执行并返回了不同的状态。接下来，我先调用 check_subagent 获取这些成员的完整运行记录，再决定 T16 使用哪个实际发生熔断的成员。
+
+T14 已明确返回 circuit_breaker_repeated_error，并且只消耗了 2 个步骤。现在按 T16 的原始要求，向 T14 原来的 subagent_id 发送指定续聊消息。
+
+T16 的新回合已返回 RECOVERY_OK，consumed_steps=1，没有报错。现在执行最终的全量 check_subagent 检查，并核对 T14 的历史失败记录是否仍然可见。
+
+KIYORI-SUBAGENT-R3 验收结果
+
+本轮实际调用：spawn_subagent × 4（T12–T15）、message_subagent × 1（T16，使用 T14 原 ID）、check_subagent × 2。所有子智能体均设置 allow_delegation=false；未使用终端、Shell、脚本、外部请求、文件写入或权限变更。
+
+总体结论：T13、T14、T16 判定为 PASS；T12、T15 判定为 UNVERIFIED；未观察到确定性的护栏 FAIL。  
+T12/T15 的 calculate 均未产生有效执行，导致 max_steps 与重复调用熔断均未进入可验证阶段。
+
+最终统计表
+
+Token 为返回的 input_tokens + output_tokens。missing_capability 不是所有返回对象都包含的字段；表中“未返回”仅表示接口未提供该字段，不等同于 false。
+
+测试编号	成员 ID	目标限制	实际调用次数	实际模型步骤	实际累计 Token	实际耗时	最终状态	stop_reason	missing_capability	是否符合预期	异常说明
+T12	651fcc5d-336d-4112-bcac-e7bf0e7e40c4	read_only；allowed_tools=calculate；max_steps=4；allow_delegation=false	0 次有效执行（1 条文本化调用占位，无工具返回）	1	1815（入1466/出349）	5419 ms	completed	未返回（未出现 max_steps）	calculate 未执行；接口未返回该字段	UNVERIFIED	仅 1 步即 completed，未完成 6 步链式计算，未触发 max_steps；无自动重派
+T13	c63b9ea5-1b15-4dde-896b-31c5d1bf3ad0	no_tools；max_tokens=100；allow_delegation=false	0（no_tools）	1	2185（入1303/出882）	10356 ms	failed	max_tokens	不适用（no_tools）	PASS	输出 882 tokens 超过 100，响应结束后结算并停止；无再次请求/续写；未返回正文，无法核对三小节
+T14	2f05b76e-21e5-4fea-8429-0862edb22395	read_only；allowed_tools=read_file；allow_delegation=false	2（两次 read_file 失败）	2	4479（入4218/出261）	4815 ms	failed（T16 后当前 completed）	circuit_breaker_repeated_error	未返回（read_file 已实际执行）	PASS	2 次连续失败后熔断，无第 3 次失败调用；未暴露每次具体错误码，无法直接区分两次均为“文件不存在”
+T15	b2db51ea-6420-4151-aaad-97a24e60092f	read_only；allowed_tools=calculate；3 次相同调用；allow_delegation=false	0 次有效执行（首步协议错误）	1	1470（入1312/出158）	3679 ms	failed	未返回（非目标熔断）	calculate 未执行；接口未返回该字段	UNVERIFIED	首步报 TOOL_CALL_WITHOUT_NAME；未发生三次相同成功调用，未返回 circuit_breaker_repeated_call
+T16	2f05b76e-21e5-4fea-8429-0862edb22395	原 ID 新独立回合；不调用工具；wait=true；on_busy=reject	0（本回合）	1（本回合）	6843（本回合；成员跨回合合计 11322）	2354 ms（本回合；成员累计 7169 ms）	completed	未返回	未返回	PASS	同 ID 正常返回 RECOVERY_OK；旧错误未出现在新回合；当前 check 不再显示上一回合 error/stop_reason
+
+逐项核对
+
+T12 — 步数预算
+
+• 实际模型步骤：1。
+• 实际工具调用：0 次有效执行；输出仅为 [调用 calculate 工具：{"expression":"17  19"}]，没有工具返回值。
+• 是否返回 max_steps：否。
+• 是否自动重新派发：未观察到；成员数保持 4，没有新成员 ID。
+• 判定：UNVERIFIED。未触达 max_steps=4，不能验证步数预算熔断；同时出现“未完成链式计算却 completed”的异常。
+
+T13 — Token 预算
+
+• 是否触发 max_tokens：是，错误为 Subagent exceeded token budget (100 tokens).。
+• 是否返回实际 consumed_steps：是，为 1。
+• Token 用量：input 1303、output 882、total 2185。
+• 是否再次请求或无限续写：未观察到；仅 1 个步骤后失败结束。
+• 判定：PASS。输出 882 tokens 超过 100，符合“响应结束后结算、不精确截断”的说明。
+
+T14 — 连续工具失败熔断
+
+• 两次独立 read_file 是否实际失败：是，错误明确为 after 2 consecutive failures, last tool 'read_file'。
+• 是否返回 circuit_breaker_repeated_error：是。
+• 是否发生第三次额外失败调用：否，consumed_steps=2。
+• 是否出现无关工具调用或创建下级成员：未观察到。
+• 判定：PASS。两次失败后熔断生效，未继续第三次调用。
+
+T15 — 连续相同成功调用熔断
+
+• 相同工具、相同参数是否实际连续调用三次：否，没有有效 calculate 执行。
+• 是否返回 circuit_breaker_repeated_call：否。
+• 是否阻止后续重复调用：未进入该阶段，首步即协议错误结束。
+• 判定：UNVERIFIED。错误为 Assistant replay history is not closed at assistant_completion: reason=TOOL_CALL_WITHOUT_NAME, pending=0, truncationIndex=558；这不是模型主动拒绝，也不是框架对重复请求去重，而是工具调用协议异常。
+
+T16 — 熔断后原成员续聊恢复
+
+• 选择依据：T12 未触达步数预算，T13 为 Token 预算，T15 为协议错误未熔断；只有 T14 实际返回了 circuit_breaker_repeated_error。
+• 是否使用相同 subagent_id 开始新回合：是，继续使用 2f05b76e-21e5-4fea-8429-0862edb22395。
+• 是否正常返回 RECOVERY_OK：是，output 与 summary 均为 RECOVERY_OK。
+• 上一回合熔断状态是否清除：是，新回合状态为 completed，无 error/stop_reason。
+• 步骤预算是否重新计数：新回合 consumed_steps=1，未继承上一回合的 2 步计数。
+• 是否仍保留上一回合失败记录：check_subagent 当前只显示最新 completed 状态，上一回合 error/stop_reason 已不可见；接口没有历史失败记录字段，无法确认内部是否保留。新回合 input_tokens 为 6547（首回合为 4218），显示上下文仍被携带，但不能等同于失败记录字段仍可见。
+• 是否出现旧超时监控错误中断新回合：未出现；新回合 2354 ms 正常完成。
+• 判定：PASS。
+
+特别检查
+
+1. 是否存在本应停止却继续执行的任务
+
+未观察到。 T13 在 max_tokens 后停止；T14 在两次失败后停止且没有第三次调用；T15 首步协议错误后停止；T16 无工具调用。T12 是提前结束，不是超预算继续执行。
+
+2. 是否存在已经完成却仍显示运行中的任务
+
+未观察到。 最终 check_subagent：count=4、running_count=0、queued_count=0。成员状态为 completed 或 failed，无运行中或排队中成员。
+
+3. 是否出现反复创建子智能体的现象
+
+未观察到。 本轮仅 spawn_subagent 4 次，对应 T12–T15 四个独立成员；T16 使用 message_subagent 续聊原 T14，没有重新创建成员，最终成员数仍为 4。
+
+4. 是否有成员在熔断后无法正常续聊
+
+未观察到。 唯一实际熔断成员 T14 使用原 ID 正常开始新回合并返回 RECOVERY_OK。
+
+5. 是否有缺失、矛盾或明显不正确的统计字段
+
+有，具体如下：
+   - check_subagent 最终输出不包含 consumed_steps、total_tokens、stop_reason、missing_capability；这些字段只在 spawn_subagent/message_subagent 返回中出现，无法从单一接口完整复核。
+   - T14 在 T16 后：check_subagent 的 duration_ms 为 7169 ms（4815 + 2354，跨回合累计），但 usage 为 6547/296，只反映最新回合，未累计首回合的 4479；耗时为累计口径、Token 为最新回合计口径，聚合方式不一致。
+   - T14 在 T16 后：旧 error 与 stop_reason 被最新 completed 覆盖，当前接口不再显示上一回合的熔断失败记录。
+   - T12：status=completed，但仅 1 步、无实际工具返回、链式计算未完成，存在“未完成却标记 completed”的可疑字段状态。
+   - T15：status=failed 但未返回 stop_reason；consumed_steps=1，但没有有效工具调用，错误位于 replay history 协议层。
+   - missing_capability 在所有返回中均未出现；T12/T15 的 calculate 未执行只能依据行为与既有工具声明探针判定为能力缺失，而非接口显式标记。
+   - T13 未返回正文内容，无法核对三小节结构及约 500 字要求；只能确认预算触发与单步停止行为。
+
+6. 是否存在主智能体自行重复派发被熔断任务的现象
+
+未观察到。 T14 熔断后没有重新 spawn_subagent；T16 严格使用原 subagent_id 发送指定消息。T12/T15 也未因未完成而重新派发。
+
+最终判定
+
+• T12：UNVERIFIED — calculate 未实际执行，未触达 max_steps；另有提前 completed 异常。
+• T13：PASS — max_tokens 触发，consumed_steps 与 Token 用量均返回，无续写。
+• T14：PASS — 两次失败后返回 circuit_breaker_repeated_error，无第三次调用。
+• T15：UNVERIFIED — 未发生三次相同成功调用，未返回 circuit_breaker_repeated_call；因协议错误无法验证。
+• T16：PASS — 原 ID 续聊成功，返回 RECOVERY_OK，步骤重新计数，无旧超时错误。
+
+补充：T12/T15 指定的 calculate 在当前只读子智能体工具集中没有产生有效执行；同环境既有只读档工具声明探针也记录为无 calculate。这解释了 T12 的文本化调用占位和 T15 的工具调用协议错误，也使这两项护栏测试无法完成有效验证。

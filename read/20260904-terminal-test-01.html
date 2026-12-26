@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>代码运行器、终端和 Android Shell 测试 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260904-terminal-test">资料目录</a><a href="../08-测试与验收/2026-09-04_终端与代码运行器测评节选/原测试段落.txt" download>下载节选 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260904-terminal-test" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L1">🔬 全面测试报告：code_runner / super_admin / 终端</a><a href="#L4">一、code_runner — 8 种语言 × 2 种模式全测</a><a href="#L16">二、super_admin:terminal — 核心机制全测</a><a href="#L25">三、super_admin:shell（Android Shell 通道）</a><a href="#L28">⚠️ 发现的问题（按重要性排序）</a></nav></aside>
+<main>
+<div class="meta"><span>测试与验收</span><time>2026-09-04</time><span>代码运行器、终端和 Android Shell 测试</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L1">🔬 全面测试报告：code_runner / super_admin / 终端</a><a href="#L4">一、code_runner — 8 种语言 × 2 种模式全测</a><a href="#L16">二、super_admin:terminal — 核心机制全测</a><a href="#L25">三、super_admin:shell（Android Shell 通道）</a><a href="#L28">⚠️ 发现的问题（按重要性排序）</a></nav></details>
+<div class="note">〔节选〕旧附件中的报告节选，仅保留原材料第 50–87 行。日期取自当时附件。原作者推测与测试结论需结合对应版本核实。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><div class="literal"><h1>代码运行器、终端和 Android Shell 测试</h1>
+<h2 id="L1">🔬 全面测试报告：code_runner / super_admin / 终端</h2>
+<p id="L2">测试设备：vivo V2507A (PD2507) · Android 16 (SDK 36) · arm64 · 15GB RAM</p>
+<p id="L3">终端环境：Ubuntu 26.04.1 proot（root）· 8 核 · /sdcard、/storage 已挂载</p>
+<h2 id="L4">一、code_runner — 8 种语言 × 2 种模式全测</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L5"><td>语言</td><td>字符串模式</td><td>文件模式</td><td>关键验证点</td></tr><tr id="L6"><td>JavaScript ES5</td><td>✅</td><td>✅</td><td>函数/闭包/递归正常</td></tr><tr id="L7"><td>Node.js</td><td>✅</td><td>✅</td><td>v24.20.0，异步+原生 fetch 联网成功</td></tr><tr id="L8"><td>Python</td><td>✅</td><td>✅</td><td>3.14.4 venv，sys.argv 参数传递，文件 IO</td></tr><tr id="L9"><td>Ruby</td><td>✅(补装后)</td><td>✅</td><td>3.3.8 —— 初始未安装，已 apt 修复</td></tr><tr id="L10"><td>Go</td><td>✅(重试)</td><td>✅</td><td>1.26.0，goroutine 正常</td></tr><tr id="L11"><td>Rust</td><td>✅</td><td>✅</td><td>cargo 编译运行正常</td></tr><tr id="L12"><td>C</td><td>✅</td><td>✅</td><td>OpenMP 8 线程可用，指针正常</td></tr><tr id="L13"><td>C++</td><td>✅</td><td>✅</td><td>std::thread 多线程正常</td></tr></tbody></table></div>
+<p id="L14">包管理器：pip 安装 pytz ✅（清华镜像）；pnpm 安装 is-number ✅（2.3s）→ 均已实际 import/require 验证可用。</p>
+<p id="L15">Unicode：中/日文、emoji 在 Python、Node、终端中全部正常 ✅</p>
+<h2 id="L16">二、super_admin:terminal — 核心机制全测</h2>
+<div tabindex="0" class="tablewrap" role="region" aria-label="原始制表符内容"><table><tbody><tr id="L17"><td>功能</td><td>结果</td><td>说明</td></tr><tr id="L18"><td>基础命令</td><td>✅</td><td>root、Ubuntu 26.04、挂载正常</td></tr><tr id="L19"><td>上下文保持</td><td>✅</td><td>cwd、export、甚至普通 shell 变量跨命令全部保留（同一持久交互 shell）</td></tr><tr id="L20"><td>前台超时</td><td>✅</td><td>timeoutMs=3000 准时触发，发送 Ctrl+C，sessionHealthy=true 不重建会话，上下文不丢</td></tr><tr id="L21"><td>后台任务</td><td>✅</td><td>background=true 立即返回；sleep 30s 任务在后台真实运行并完成写文件</td></tr><tr id="L22"><td>terminal_input</td><td>✅</td><td>手动输入+回车，含中文命令被 shell 正确执行</td></tr><tr id="L23"><td>terminal_wait</td><td>✅</td><td>marker 空闲检测（76ms），超时取消机制正常</td></tr><tr id="L24"><td>terminal_getscreen</td><td>✅</td><td>54×78 屏幕内容完整（可见 eval+marker 机制）</td></tr></tbody></table></div>
+<h2 id="L25">三、super_admin:shell（Android Shell 通道）</h2>
+<p id="L26">• ✅ 通道正常：uid=2000(shell)，Shizuku/adb 级权限（无 root/su，SELinux Enforcing）</p>
+<p id="L27">• ✅ getprop / pm list packages / settings get / dumpsys / 文件写入删除 均可用</p>
+<h2 id="L28">⚠️ 发现的问题（按重要性排序）</h2>
+<p id="L29">1. 路径语义不一致：run_javascript_file 读取 Android 文件系统（/sdcard/... 成功），而其余 7 种 run__file 读取 Ubuntu 文件系统（/root/... 成功）——文档未说明此差异</p>
+<p id="L30">2. ES5 返回值丢失：工具描述称&quot;捕获最终返回值&quot;，实际只返回 console.log 输出，脚本最终表达式值未返回</p>
+<p id="L31">3. Ruby 未预装：run_ruby 初始报 ruby: command not found，需自行 apt 安装（已修复可用）</p>
+<p id="L32">4. Go 偶发编译失败：完整代码首次报&quot;unexpected .&quot;语法错，重试即成功（疑似长脚本传输偶发问题，建议关键代码用文件模式更稳）</p>
+<p id="L33">5. 终端时区偏差：proot 内 TZ 未设置，date 显示 UTC（11:34），设备本地为 CST 19:34（UTC+8）；另有 ps 时间戳异常显示 2023</p>
+<p id="L34">6. 后台任务 sessionId 不同：background=true 返回 79d1c119，与主会话 0c0a59b1 不一致（若需跟踪建议用文件副作用轮询）</p>
+<p id="L35">总结</p>
+<p id="L36">• super_admin 终端：✅ 成熟可靠——上下文保持、超时恢复、后台任务、交互输入全部按文档工作</p>
+<p id="L37">• Android Shell：✅ 通道正常（Shizuku 无 root 环境）</p>
+<p id="L38">• code_runner：✅ 8 语言全通，包管理可用；但存在 ES5 路径语义不一致、返回值不返回、Ruby 需自行安装 三个待改进点</p></div></article>
+<footer><a href="../index.html#library?open=20260904-terminal-test">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

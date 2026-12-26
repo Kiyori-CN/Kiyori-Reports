@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "20261218-example",
+  "date": "2026-12-18",
+  "category": "07",
+  "folder": "示例调查",
+  "title": "示例调查",
+  "summary": "替换为观察范围与核心问题。",
+  "tags": [
+    "示例"
+  ],
+  "kind": "审查报告",
+  "source": "本地交付/示例",
+  "baseline": "",
+  "note": "",
+  "links": [],
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "示例调查正文"
+    }
+  ],
+  "parser": "none",
+  "expected": 0,
+  "include": [
+    "report.md"
+  ]
+}

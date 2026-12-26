@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>AI Browser 日志深度分析与建议 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20260707-player-logs">资料目录</a><a href="../07-专项问题调查/2026-07-07_浏览器与播放时间线/pasted-text.txt" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20260707-player-logs" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L9">一、最关键的发现:应用自身进程在日志中零输出(诊断阻断器)</a><a href="#L27">二、播放会话时间线重建(来自系统侧日志)</a><a href="#L54">三、与 Kiyori 相关的次要问题</a><a href="#L68">四、环境噪声(非 Kiyori 的 bug,但严重污染日志,影响排障)</a><a href="#L81">五、给 GPT-5.5 的修复任务清单(按优先级)</a><a href="#L92">附:关键原始日志摘录</a></nav></aside>
+<main>
+<div class="meta"><span>专项问题调查</span><time>2026-07-07</time><span>AI 浏览器播放诊断与时间线</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L9">一、最关键的发现:应用自身进程在日志中零输出(诊断阻断器)</a><a href="#L27">二、播放会话时间线重建(来自系统侧日志)</a><a href="#L54">三、与 Kiyori 相关的次要问题</a><a href="#L68">四、环境噪声(非 Kiyori 的 bug,但严重污染日志,影响排障)</a><a href="#L81">五、给 GPT-5.5 的修复任务清单(按优先级)</a><a href="#L92">附:关键原始日志摘录</a></nav></details>
+<div class="note">无完整观察日期，按附件留存日期编排。保留当时假设，不附原始日志。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">Kiyori AI Browser 日志深度分析汇总(供 GPT-5.5 修复参考)</h1>
+<p id="L3"><strong>日志文件</strong>:07_07-23-15-35_662.txt(LogFox 抓取的全局 logcat,3019 行,约 51.3 秒:时间戳 1783437280.131 → 1783437331.441)
+<strong>被测应用</strong>:<code>com.android.kiyori</code>(uid 10681,pid 15809),vivo 设备,系统 WebView 149.0.7827.91
+<strong>已知背景问题</strong>:浏览器把视频链接交给内置 libmpv 全屏播放器(VideoPlayerActivity)后出现黑屏/一直转圈,怀疑 FFmpeg TLS/CA 证书失败或本地代理处理问题。</p>
+<hr />
+<h2 id="L9">一、最关键的发现:应用自身进程在日志中零输出(诊断阻断器)</h2>
+<p id="L11">整份日志中 <strong>pid 15809(kiyori 主进程)没有输出任何一行 logcat</strong>。LogFox 是通过 Shizuku(shell pid 8536)抓取的全局日志,同期其他应用(GMS、豆包、GKD、WebView 沙箱渲染进程等)的日志都完整在列,因此不是抓取工具漏抓,而是 <strong>应用本身没有向 logcat 写任何东西</strong>:</p>
+<ul>
+<li id="L13">没有任何 mpv / libmpv / ffmpeg 日志行(全文 grep &quot;mpv&quot;、&quot;ffmpeg&quot;、&quot;tls&quot;、&quot;ssl&quot;、&quot;certificate&quot; 均为 0 条)</li>
+<li id="L14">没有 MediaCodec / CCodec / OMX 解码器实例化日志 → <strong>整个播放会话期间硬件解码器从未被创建</strong>,说明 mpv 卡在解码之前的阶段(网络连接 / demux / 打开流),而不是渲染阶段</li>
+<li id="L15">没有 OkHttp / Cronet / 本地代理相关日志</li>
+</ul>
+<p id="L17"><strong>给 GPT-5.5 的第一优先级修复建议(可观测性)</strong>:</p>
+<ol>
+<li id="L18">在播放器模块中注册 libmpv 日志回调:<code>mpv_request_log_messages(handle, &quot;v&quot;)</code>(或 JNI 封装的 <code>MPVLib.observeProperty</code> + <code>event_log_message</code>),把 <code>mpv_event_log_message</code> 转发到 <code>__android_log_print</code> / <code>android.util.Log</code>,tag 建议 <code>mpv-kiyori</code>。</li>
+<li id="L19">设置 mpv 属性 <code>msg-level=all=v</code>(排障期间可用 <code>ffmpeg=trace,network=trace</code>),这样 FFmpeg 的 TLS 握手错误(如 <code>Cert verify failed</code>、<code>tls: ca file not found</code>)会直接出现在日志里。</li>
+<li id="L20">检查是否是 release 构建把 <code>Log.*</code> 全部 strip 掉了(ProGuard/R8 的 <code>assumenosideeffects</code>),排障构建应保留日志。</li>
+<li id="L21">监听 mpv 的 <code>MPV_EVENT_END_FILE</code>,读取 <code>mpv_event_end_file.error</code>(如 <code>MPV_ERROR_LOADING_FAILED</code>),把错误码和 <code>error-string</code> 显示到 UI/日志,替代无限转圈。</li>
+</ol>
+<blockquote>
+<p id="L23">没有这一步,任何后续日志抓取都无法定位 TLS/代理问题——这是本次日志&quot;看不到病灶&quot;的根本原因。</p>
+</blockquote>
+<hr />
+<h2 id="L27">二、播放会话时间线重建(来自系统侧日志)</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L29">
+<th>时间(相对秒)</th>
+<th>事件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L31">
+<td>t+3.1</td>
+<td>Shizuku 向 kiyori 发送 binder,应用加入省电临时白名单</td>
+</tr>
+<tr id="L32">
+<td>t+4.7</td>
+<td><code>MainActivity</code> 冷启动完成,<strong>耗时 +1s570ms</strong>(偏慢,可优化)</td>
+</tr>
+<tr id="L33">
+<td>t+5.2</td>
+<td>kiyori 的 WebView 沙箱渲染进程(uid 99935,pid 16096)启动</td>
+</tr>
+<tr id="L34">
+<td>t+7.1</td>
+<td><code>BrowserActivity</code> 显示 +268ms</td>
+</tr>
+<tr id="L35">
+<td>t+8.7</td>
+<td>出现 1260×709 视频 surface(网页内嵌播放),同期系统 <code>onPlaybackConfigChanged</code> 频繁触发(网页端音频在播)</td>
+</tr>
+<tr id="L36">
+<td>t+10.9</td>
+<td>内嵌 surface 销毁</td>
+</tr>
+<tr id="L37">
+<td>t+11.6</td>
+<td><strong><code>VideoPlayerActivity</code> 显示 +752ms</strong>,创建 2800×1260 全屏 surface(横屏)</td>
+</tr>
+<tr id="L38">
+<td>t+17.5</td>
+<td>surface 变为 1260×2800(竖屏),1.3 秒后又回到 2800×1260(横屏)——<strong>进入播放器时发生了一次竖↔横旋转往返,导致 surface 销毁重建</strong></td>
+</tr>
+<tr id="L39">
+<td>t+11.6 ~ t+26.6</td>
+<td>全屏播放期间:<strong>无任何解码器、无任何帧提交相关日志</strong> → 与&quot;黑屏转圈&quot;现象吻合:surface 存在但没有内容</td>
+</tr>
+<tr id="L40">
+<td>t+26.6 ~ t+27.7</td>
+<td>用户退出播放器返回 <code>BrowserActivity</code>,多个 surface 依次销毁</td>
+</tr>
+<tr id="L41">
+<td>t+28.2</td>
+<td>WebView 渲染进程报错 <code>tile memory limits exceeded, some content may not draw</code>(×2)</td>
+</tr>
+<tr id="L42">
+<td>t+30.5</td>
+<td>用户第二次进入 <code>VideoPlayerActivity</code>(+264ms),又创建 2800×1260 surface</td>
+</tr>
+<tr id="L43">
+<td>t+39.0 ~ t+39.9</td>
+<td>surface 反复销毁/重建(surface id 从 …910969 → …911028 快速更替)</td>
+</tr>
+<tr id="L44">
+<td>t+40.4</td>
+<td>WebView 渲染进程再次 <code>tile memory limits exceeded</code>(×2)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L46">时间线推论</h3>
+<ol>
+<li id="L48"><strong>黑屏根因侧写</strong>:全屏 surface 正常创建且尺寸正确(2800×1260),但 15 秒内没有产生任何解码活动 → 问题在 mpv 的&quot;打开/网络&quot;阶段(与你怀疑的 FFmpeg TLS/CA 或本地代理方向一致),不是 SurfaceView/GL 渲染问题。</li>
+<li id="L49"><strong>进入播放器时存在方向抖动</strong>:t+17.5 的竖→横→竖 surface 重建说明 <code>VideoPlayerActivity</code> 的 <code>screenOrientation</code> 是运行时才切换的。建议在 Manifest 中直接声明 <code>android:screenOrientation=&quot;sensorLandscape&quot;</code> + <code>android:configChanges=&quot;orientation|screenSize|screenLayout&quot;</code>,避免 Activity 重建/surface 重建(mpv 在 surface 重建时如果 <code>surface_size</code>/<code>wid</code> 没重新 attach 会黑屏)。</li>
+<li id="L50"><strong>surface 快速销毁重建(t+39)</strong>:检查 <code>SurfaceHolder.Callback</code> 里是否在 <code>surfaceChanged</code> 时重复 detach/attach mpv(<code>mpv_render_context</code> 或 <code>android-surface</code> 属性),竞态会导致黑屏。</li>
+</ol>
+<hr />
+<h2 id="L54">三、与 Kiyori 相关的次要问题</h2>
+<h3 id="L56">1. WebView 渲染进程 tile 内存超限(4 次)</h3>
+<pre><code id="L57">E chromium: [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+</code></pre>
+<ul>
+<li id="L60">出现在两次从播放器返回浏览器之后(t+28.2、t+40.4),页面可能出现白块/内容不绘制。</li>
+<li id="L61">建议:从播放器返回时避免同时保留多个大 WebView 层;检查是否对 WebView 设置了过大的 <code>layerType</code> 或在页面上叠加了大量截图层;必要时在进入播放器时对后台 WebView 调用 <code>onPause()</code>/<code>pauseTimers()</code>。</li>
+</ul>
+<h3 id="L63">2. MainActivity 冷启动 1.57s</h3>
+<ul>
+<li id="L64">与之前 Compose 启动优化工作相关,可继续用 baseline profile / 延迟初始化压缩。</li>
+</ul>
+<hr />
+<h2 id="L68">四、环境噪声(非 Kiyori 的 bug,但严重污染日志,影响排障)</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L70">
+<th>来源</th>
+<th>现象</th>
+<th>占比</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L72">
+<td>uid 10393 / pid 8567(某音频类应用)</td>
+<td><code>AudioEffect: command() cmdCode = 65536</code> 每 ~30ms 刷一条</td>
+<td><strong>1716/3019 行(57%)</strong></td>
+</tr>
+<tr id="L73">
+<td>GMS(pid 29792)</td>
+<td><code>AOSP-MdnsDiscoveryManag: setsockopt failed: EADDRNOTAVAIL</code> mDNS 报错风暴</td>
+<td>576 行</td>
+</tr>
+<tr id="L74">
+<td>豆包/larus.nova(pid 8041)</td>
+<td>ByteDance crash SDK 每 3 秒反射 <code>ActivityThread.mLastProcessState</code> 失败,打印完整堆栈</td>
+<td>340 行</td>
+</tr>
+<tr id="L75">
+<td>GKD(li.songe.gkd,pid 28760)</td>
+<td>悬浮窗(type=2032)<code>Parcel: Native binder ... null</code>、<code>BLASTBufferQueue producer disconnected</code></td>
+<td>66 行</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L77"><strong>排障建议</strong>:下次抓日志时在 LogFox 里按 <strong>UID 10681 / 包名 com.android.kiyori 过滤</strong>,或用 <code>logcat --pid=&lt;kiyori_pid&gt;</code>;当前 51 秒的缓冲区一半以上被 AudioEffect 刷掉,有效信息密度极低。GKD 的无障碍/悬浮窗会干扰前台窗口测试,建议排障时临时关闭。</p>
+<hr />
+<h2 id="L81">五、给 GPT-5.5 的修复任务清单(按优先级)</h2>
+<ol>
+<li id="L83"><strong>[P0] 打通 mpv/FFmpeg 日志到 logcat</strong>(见第一节 1–4 条),否则 TLS/代理假设无法验证。</li>
+<li id="L84"><strong>[P0] 播放失败要 fail-fast</strong>:处理 <code>MPV_EVENT_END_FILE(error)</code>,设置 <code>network-timeout</code>(如 15)与 <code>demuxer-lavf-o=timeout=15000000</code>,超时后向用户展示具体错误而不是永久转圈。</li>
+<li id="L85"><strong>[P1] 验证 TLS 链路</strong>(当前头号嫌疑):
+<ul>
+<li id="L86">若 FFmpeg 用 OpenSSL/mbedTLS:Android 没有传统 CA 文件路径,需设置 <code>tls-ca-file</code> 指向打包进 APK/拷贝到私有目录的 <code>cacert.pem</code>,或编译 FFmpeg 时启用 <code>--enable-schannel</code> 等平台校验;快速验证可临时 <code>tls-verify=no</code>(仅测试)看黑屏是否消失,以此二分定位。</li>
+<li id="L87">若走本地代理(127.0.0.1 中转):确认代理进程在 <code>VideoPlayerActivity</code> 生命周期内存活,mpv 侧 <code>http-proxy</code> 是否正确传递,且代理是否支持 CONNECT 隧道透传 HTTPS。</li>
+</ul>
+</li>
+<li id="L88"><strong>[P1] 固定 VideoPlayerActivity 方向</strong>,加 <code>configChanges</code>,消除进入时的竖↔横 surface 重建;审查 <code>surfaceCreated/Changed/Destroyed</code> 中 mpv surface attach/detach 逻辑防竞态。</li>
+<li id="L89"><strong>[P2] 从播放器返回后的 WebView tile 内存超限</strong>:进入播放器时暂停后台 WebView。</li>
+<li id="L90"><strong>[P2] 冷启动 1.57s 优化</strong>(baseline profile、延迟初始化)。</li>
+</ol>
+<h2 id="L92">附:关键原始日志摘录</h2>
+<pre><code id="L94">1783437284.849 I ActivityTaskManager: Displayed com.android.kiyori/.app.MainActivity +1s570ms
+1783437287.268 I ActivityTaskManager: Displayed com.android.kiyori/.browser.ui.BrowserActivity +268ms
+1783437291.754 I ActivityTaskManager: Displayed com.android.kiyori/.player.ui.VideoPlayerActivity +752ms
+1783437291.683 D BatteryStatsService: noteVideoSurfaceChanged arg1: 2800, arg2: 1260, arg3: 15809 (kiyori)   # 全屏surface创建
+1783437297.607 D BatteryStatsService: noteVideoSurfaceChanged arg1: 1260, arg2: 2800 ...                    # 旋转为竖屏
+1783437298.894 D BatteryStatsService: noteVideoSurfaceChanged arg1: 2800, arg2: 1260 ...                    # 又转回横屏
+1783437308.339 E chromium: [ERROR:cc/tiles/tile_manager.cc:1008] tile memory limits exceeded, some content may not draw
+1783437310.673 I ActivityTaskManager: Displayed com.android.kiyori/.player.ui.VideoPlayerActivity +264ms    # 第二次进入
+</code></pre>
+<p id="L105"><strong>结论一句话</strong>:本次日志中应用进程完全静默,全屏 surface 已正确创建但 15 秒无任何解码活动,黑屏发生在 mpv 打开网络流阶段;当务之急是把 libmpv/FFmpeg 日志接入 logcat 并加超时报错,然后验证 TLS CA 配置与本地代理链路。</p>
+</article>
+<footer><a href="../index.html#library?open=20260707-player-logs">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

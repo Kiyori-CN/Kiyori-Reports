@@ -1,0 +1,173 @@
+# Kiyori 办公套件 全面测评报告
+
+版本：v1
+测评日期：2026-09-11
+测评环境：Android 宿主 + Ubuntu 24 (proot) 办公引擎
+测评结论：**整体可用，核心闭环完整；4 项明确边界，无阻断性缺陷**
+
+---
+
+## 一、测评概述
+
+本次测评对 Kiyori 办公套件（office 核心 + docx + xlsx + pptx + pdf 五个包）进行端到端验证，遵循套件自身的交付规范：
+
+1. 结构读取 → 2. 生成与编辑 → 3. 公式重算 → 4. OOXML 结构校验 → 5. 渲染预览并**真实看图**。
+
+所有用例均在真实文件中执行，未使用模拟数据；预览环节均由多模态图像逐页核对，而非仅依赖几何报告。
+
+---
+
+## 二、测试环境
+
+环境探测结果（office_env_check）全部就绪：
+
+- **Python 3.14.4**（Ubuntu 引擎侧）
+- **Tier 1 库**：python-docx 1.2.0、openpyxl 3.1.5、python-pptx 1.0.2、pypdf 6.18.0、reportlab 5.0.1、lxml 6.1.3、Pillow 12.3.0、cryptography 50.0.1
+- **Tier 2 工具**：pandoc、poppler-utils、poppler-data、33 个中文字体族
+- **Tier 3 引擎**：LibreOffice（Writer / Calc / Impress 三模块齐全）
+- **Tier 4 工具**：tesseract-ocr、texlive-xetex
+- **可选库**：pdfplumber 0.11.10、pandas 3.0.5
+- **磁盘可用**：约 83 GB
+
+中文渲染能力：系统字体族含 Noto Sans CJK SC / Noto Serif CJK SC / 文泉驿 / 文鼎等；ReportLab CID 字体为 STSong-Light。
+
+---
+
+## 三、测试矩阵与结果
+
+本轮共执行 60 余次工具调用，覆盖 5 个包的主要工具。结果如下：
+
+### 3.1 office 核心工具链
+
+- office_env_check：通过（Tier 1-4 全绿）
+- office_read_guide：通过（core/docx/pptx 三份）
+- office_workspace_init：通过（生成 source/output/templates/assets 骨架）
+- office_workspace_status：通过（正确列出 242 个任务及占用）
+- office_workspace_clean：通过（dry-run 返回 plan_token，未误删）
+- office_read：通过（docx / xlsx / pdf 三格式，outline 与 full 两种模式）
+- office_convert：通过（LibreOffice 与 Pandoc 双引擎，含中文 Pandoc PDF）
+- office_validate：通过（docx/xlsx/pptx/pdf 四格式 strict 校验，issue_count 均为 0）
+- office_render_preview：通过（docx/xlsx/pptx/pdf，含 layout_report）
+- office_diff：通过（精确识别单处文字替换）
+
+### 3.2 docx 包
+
+通过：docx_outline、docx_create（Markdown 与结构化 spec 两种入口）、docx_from_template、docx_edit、docx_find_replace、docx_table、docx_insert_image、docx_style、docx_merge、docx_extract_media
+
+亮点验证：
+
+- 结构化 spec 一次生成标题、三级标题、加粗局部 run、项目列表、三线表（border_style=three_line）、原生柱状图、页眉页脚与真实页码域。
+- 模板填充 strict=true 时对缺失变量正确报错；补齐 5 个变量后 replacements=5，预览确认无 {{变量}} 残留。
+- docx_edit 锚点替换、docx_find_replace 跨 run 替换均保留格式，diff 验证只改动目标文字。
+- 页码域经 LibreOffice 转换后正确显示为「1 / 2」「2 / 2」，证明域刷新链路可用。
+
+### 3.3 xlsx 包
+
+通过：xlsx_info、xlsx_read、xlsx_write、xlsx_format、xlsx_sheet、xlsx_recalc、xlsx_table、xlsx_chart
+
+亮点验证：
+
+- 6 个公式经 xlsx_recalc 重算：total_errors=0，missing_cache_count=0。
+- 回读缓存值正确：42000 / 52500 / 26000 / 68000 / 33000，SUM 合计 221500。
+- 中文往返完好：初次写入时误写的「利潦」被定位并修正为「利润」，重新读写确认无乱码。
+- 数字格式、填充、列宽、冻结窗格、自动筛选、Excel Table、原生柱状图均成功生成。
+
+### 3.4 pptx 包
+
+通过：pptx_outline、pptx_create、pptx_template_fill、pptx_slide、pptx_edit、pptx_notes、pptx_media、pptx_clean、pptx_measure_text
+
+亮点验证：
+
+- 3 页演示文稿含文本框、项目符号、原生图表、真表格、圆角形状、矢量图标。
+- 结构化大纲返回稳定 shape_id、厘米/EMU 坐标、图层与版面报告，out_of_bounds 全为 false。
+- 幻灯片复制后 sldIdLst 数量正确（3→4），pptx_clean 后数量保持。
+- 预览逐页核对：中文字体正确、无溢出、无遮挡、无空占位符。
+- pptx_measure_text 对超长文本给出 estimated_overflow=true，可作创建前预警。
+
+### 3.5 pdf 包
+
+通过：pdf_info、pdf_extract、pdf_create、pdf_merge、pdf_split、pdf_rotate、pdf_reorder、pdf_delete_pages、pdf_form_list、pdf_watermark、pdf_encrypt、pdf_decrypt、pdf_to_images
+
+亮点验证：
+
+- ReportLab 生成中文 PDF，文本层完整，转图后中文正常。
+- AES-256 加密后能正确解密；密码错误会明确报错（未反复重试）。
+- 合并、拆分、旋转 90 度、重排、删页均正确；拒绝删除全部页面。
+- 水印、转图（150 dpi）、表单枚举均正常；对无字段 PDF 填写表单时正确报错。
+
+---
+
+## 四、发现的边界与注意事项
+
+以下 4 项为真实测试中复现的边界，不影响主要功能，但使用前需知悉：
+
+1. **docx_merge 不支持含嵌入对象的文档**
+   纯文本 + 表格文档可正常合并；一旦文档内含图片、图表或 OMML 公式，会直接返回 E_FORMAT_UNSUPPORTED（合并包含不支持的嵌入对象）。此外，两份同名异义样式文档在 preserve 模式下会被拒绝，需显式改用 unified。
+
+2. **中文水印必须使用 ReportLab 已注册字体**
+   pdf_watermark 的 cjk_font 只能传 STSong-Light（ReportLab CID 字体）。传入系统字体族名（如 Noto Sans CJK SC）会报 E_ENGINE_FAILED。工具报错信息已给出正确指引，但对不熟悉字体分层的用户是常见踩坑点。
+
+3. **xlsx 转 PDF 时图表可能超出打印区**
+   在 H2 单元格锚定、宽 18 cm 的图表，经 LibreOffice 导出 PDF 后被打印区分页切断，首页仅显示部分图表。生成面向打印的表格报告时，需控制图表锚点与尺寸，或改用纵向/横向适配。
+
+4. **office_read 读取未重算的 xlsx 会显示公式缓存为 None**
+   office_read(mode=full) 输出形如「=D2-E2=None」；执行 xlsx_recalc 后恢复。因此正确顺序是：写入 → 格式化 → 重算 → 读取/校验，与套件文档中的建议一致。
+
+其他说明：
+
+- 套件未提供 OCR 入口（Tesseract 已安装，但无对应工具）；扫描件需先转图再人工查看，不能把图像识别当作准确转录。
+- 原生批注、修订、组合图表、数据透视编辑不在当前能力范围。
+- 动画与转场可写入文件，但静态预览无法验证放映效果，需在真实 PowerPoint/WPS 中确认。
+- 结构校验通过不等于版式美观，长文档预览一次最多 8 页，需分批检查。
+
+---
+
+## 五、性能观察
+
+单次工具调用的端到端耗时（引擎侧，不含网络）：
+
+- docx_create / docx_edit / docx_style：约 1.2 秒
+- xlsx_write / xlsx_format / xlsx_chart：约 1.2 秒
+- pptx_create / pptx_edit：约 1.2-1.4 秒
+- office_render_preview：约 1.4-3.8 秒（含 LibreOffice 转换与出图）
+- xlsx_recalc（LibreOffice 重算）：约 3.8-5.3 秒
+- office_convert 走 LibreOffice：约 3-4 秒
+- office_convert 走 Pandoc 生成中文 PDF：约 12-13 秒（XeLaTeX 路线，耗时最长）
+
+整体响应在移动办公场景可接受，Pandoc 中文 PDF 属重负载路线，建议批量任务时预留时间。
+
+---
+
+## 六、评分
+
+| 维度 | 评分 | 说明 |
+| --- | --- | --- |
+| 环境与依赖完备度 | 9.5 | 四级组件齐全，中文字体完整 |
+| 结构读取与解析 | 9.0 | 大纲、锚点、坐标、版面报告齐全 |
+| 文档创建与生成 | 9.5 | 原生图表、公式、三线表均可编辑 |
+| 编辑与模板填充 | 9.0 | 保留格式，strict 校验可靠 |
+| 格式互转 | 9.0 | 双引擎，中文 Pandoc 可用 |
+| 结构校验 | 9.5 | 严格模式零 issue，定位清晰 |
+| 视觉预览与验收 | 9.0 | 分页出图 + 版面报告，可分批 |
+| 工作区与清理管理 | 9.0 | dry-run + plan_token，安全 |
+| 文档与错误提示 | 9.5 | 错误码与补救建议明确 |
+
+**综合评分：9.2 / 10**
+
+---
+
+## 七、结论与建议
+
+**结论**：Kiyori 办公套件已具备生产可用的完整闭环能力，四类格式的创建、读取、编辑、转换、校验、预览全链路验证通过，中文渲染无问题，错误处理规范且具备安全护栏（拒绝破坏性操作、dry-run 清理、strict 校验）。
+
+**建议**：
+
+1. 印刷导向的表格报告，避免在右侧锚定过宽图表，优先控制打印区。
+2. 涉及图片/公式的 Word 合并，改用逐个插入或模板流程替代 docx_merge。
+3. 处理扫描件时明确告知用户需人工核对，不依赖自动 OCR。
+4. 批量转换任务优先用 LibreOffice 路线，Pandoc 中文 PDF 单独排队。
+5. 交付前固定执行「重算 → 校验 → 预览看图」三步，不要跳过看图环节。
+
+---
+
+*本报告由 Kiyori 办公套件自身生成与校验，产物已通过 office_validate(strict) 与逐页视觉核对。*

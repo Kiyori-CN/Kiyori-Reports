@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>维护与验证记录 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../docs/STATUS.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html" class="back">← 返回资料目录</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#section-1">2026-12-18　统一报告流程</a><a href="#section-2">后续维护</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html" aria-current="page">维护与验证记录</a></nav></aside>
+<main>
+<div class="meta"><span>使用说明</span><time>离线版</time><span>Kiyori Reports</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#section-1">2026-12-18　统一报告流程</a><a href="#section-2">后续维护</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html" aria-current="page">维护与验证记录</a></nav></details>
+<div class="note">阅读不需要服务器。维护命令请在资料库根目录运行。</div>
+<article id="article"><h1>报告库维护记录</h1>
+<h2 id="section-1">2026-12-18　统一报告流程</h2>
+<p>本轮维护范围是 Kiyori-Reports。目标包括标准格式、待审与审批、源码定位、开发交接、跨客户端读取、独立复核、历史材料索引、离线检索和维护验证。原始材料只用于对照，不修改 Kiyori 产品工程。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本轮验证记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>归档</td>
+<td>45 批、87 份正文、136 个资料文件。其中 132 个原件、1 个恢复件、3 份节选</td>
+</tr>
+<tr>
+<td>记录</td>
+<td>343 个完整编号、68 项历史复核。实际库未添加测试报告、模拟复核或状态决定</td>
+</tr>
+<tr>
+<td>位置快照</td>
+<td>2026-12-18 05:12 北京时间，在有未提交改动的工作区重新核对 253 条记录的 1,436 个区间。提交为 <code>241bc1f908c0707b20a8ee457d6ec375e299bc8d</code></td>
+</tr>
+<tr>
+<td>比对结果</td>
+<td>1,260 处原位一致、33 处唯一迁移、106 处内容变化、2 处路径缺失、35 处待核对。其余 90 条记录保留正文定位</td>
+</tr>
+<tr>
+<td>交接</td>
+<td>用合成报告验证投递、审批、附证、撤回、关联、状态和冲突控制。真实历史记录仅做读取和临时交接导出</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>独立子进程完成初始化、工具发现、分级权限和合成数据往返。没有修改用户的 MCP 客户端或第三方服务</td>
+</tr>
+<tr>
+<td>浏览器</td>
+<td>本机 Chrome 隔离配置、禁用网络，核对全部 87 份阅读版及目录、窄屏、深色、历史跳转和开发摘要</td>
+</tr>
+<tr>
+<td>质量检查</td>
+<td>35 项测试覆盖原件、模板、审批恢复、并发版本、证据、复核、关联、位置、CLI 与本地 MCP。离线检查另覆盖 18 份使用指南</td>
+</tr>
+<tr>
+<td>本地查询</td>
+<td>2026-12-18 05:08 的同进程预热样本，每类 25 次。按文件查询的中位数约 1.3 毫秒，全文查询约 5.9 毫秒。只反映本次本机样本</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-2">后续维护</h2>
+<p>当下位置统计以 <a href="../_tracking/source-snapshot.json">当前快照</a> 和 <a href="../_indexes/lookup.json">查询索引</a> 中的时间与版本为准。该表保留本轮试算事实，不随产品代码变化自动更新。</p>
+<p>命令与恢复方法见 <a href="../read/maintenance.html">维护说明</a>。本库检查无法证明设备表现、用户数据迁移、产品问题修复或第三方客户端已经接通。</p>
+</article>
+<footer><a href="../index.html">返回资料目录</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

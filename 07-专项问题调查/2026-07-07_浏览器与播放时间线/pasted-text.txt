@@ -1,0 +1,105 @@
+# Kiyori AI Browser 日志深度分析汇总(供 GPT-5.5 修复参考)
+
+**日志文件**:07_07-23-15-35_662.txt(LogFox 抓取的全局 logcat,3019 行,约 51.3 秒:时间戳 1783437280.131 → 1783437331.441)
+**被测应用**:`com.android.kiyori`(uid 10681,pid 15809),vivo 设备,系统 WebView 149.0.7827.91
+**已知背景问题**:浏览器把视频链接交给内置 libmpv 全屏播放器(VideoPlayerActivity)后出现黑屏/一直转圈,怀疑 FFmpeg TLS/CA 证书失败或本地代理处理问题。
+
+---
+
+## 一、最关键的发现:应用自身进程在日志中零输出(诊断阻断器)
+
+整份日志中 **pid 15809(kiyori 主进程)没有输出任何一行 logcat**。LogFox 是通过 Shizuku(shell pid 8536)抓取的全局日志,同期其他应用(GMS、豆包、GKD、WebView 沙箱渲染进程等)的日志都完整在列,因此不是抓取工具漏抓,而是 **应用本身没有向 logcat 写任何东西**:
+
+- 没有任何 mpv / libmpv / ffmpeg 日志行(全文 grep "mpv"、"ffmpeg"、"tls"、"ssl"、"certificate" 均为 0 条)
+- 没有 MediaCodec / CCodec / OMX 解码器实例化日志 → **整个播放会话期间硬件解码器从未被创建**,说明 mpv 卡在解码之前的阶段(网络连接 / demux / 打开流),而不是渲染阶段
+- 没有 OkHttp / Cronet / 本地代理相关日志
+
+**给 GPT-5.5 的第一优先级修复建议(可观测性)**:
+1. 在播放器模块中注册 libmpv 日志回调:`mpv_request_log_messages(handle, "v")`(或 JNI 封装的 `MPVLib.observeProperty` + `event_log_message`),把 `mpv_event_log_message` 转发到 `__android_log_print` / `android.util.Log`,tag 建议 `mpv-kiyori`。
+2. 设置 mpv 属性 `msg-level=all=v`(排障期间可用 `ffmpeg=trace,network=trace`),这样 FFmpeg 的 TLS 握手错误(如 `Cert verify failed`、`tls: ca file not found`)会直接出现在日志里。
+3. 检查是否是 release 构建把 `Log.*` 全部 strip 掉了(ProGuard/R8 的 `assumenosideeffects`),排障构建应保留日志。
+4. 监听 mpv 的 `MPV_EVENT_END_FILE`,读取 `mpv_event_end_file.error`(如 `MPV_ERROR_LOADING_FAILED`),把错误码和 `error-string` 显示到 UI/日志,替代无限转圈。
+
+> 没有这一步,任何后续日志抓取都无法定位 TLS/代理问题——这是本次日志"看不到病灶"的根本原因。
+
+---
+
+## 二、播放会话时间线重建(来自系统侧日志)
+
+| 时间(相对秒) | 事件 |
+|---|---|
+| t+3.1 | Shizuku 向 kiyori 发送 binder,应用加入省电临时白名单 |
+| t+4.7 | `MainActivity` 冷启动完成,**耗时 +1s570ms**(偏慢,可优化) |
+| t+5.2 | kiyori 的 WebView 沙箱渲染进程(uid 99935,pid 16096)启动 |
+| t+7.1 | `BrowserActivity` 显示 +268ms |
+| t+8.7 | 出现 1260×709 视频 surface(网页内嵌播放),同期系统 `onPlaybackConfigChanged` 频繁触发(网页端音频在播) |
+| t+10.9 | 内嵌 surface 销毁 |
+| t+11.6 | **`VideoPlayerActivity` 显示 +752ms**,创建 2800×1260 全屏 surface(横屏) |
+| t+17.5 | surface 变为 1260×2800(竖屏),1.3 秒后又回到 2800×1260(横屏)——**进入播放器时发生了一次竖↔横旋转往返,导致 surface 销毁重建** |
+| t+11.6 ~ t+26.6 | 全屏播放期间:**无任何解码器、无任何帧提交相关日志** → 与"黑屏转圈"现象吻合:surface 存在但没有内容 |
+| t+26.6 ~ t+27.7 | 用户退出播放器返回 `BrowserActivity`,多个 surface 依次销毁 |
+| t+28.2 | WebView 渲染进程报错 `tile memory limits exceeded, some content may not draw`(×2) |
+| t+30.5 | 用户第二次进入 `VideoPlayerActivity`(+264ms),又创建 2800×1260 surface |
+| t+39.0 ~ t+39.9 | surface 反复销毁/重建(surface id 从 …910969 → …911028 快速更替) |
+| t+40.4 | WebView 渲染进程再次 `tile memory limits exceeded`(×2) |
+
+### 时间线推论
+
+1. **黑屏根因侧写**:全屏 surface 正常创建且尺寸正确(2800×1260),但 15 秒内没有产生任何解码活动 → 问题在 mpv 的"打开/网络"阶段(与你怀疑的 FFmpeg TLS/CA 或本地代理方向一致),不是 SurfaceView/GL 渲染问题。
+2. **进入播放器时存在方向抖动**:t+17.5 的竖→横→竖 surface 重建说明 `VideoPlayerActivity` 的 `screenOrientation` 是运行时才切换的。建议在 Manifest 中直接声明 `android:screenOrientation="sensorLandscape"` + `android:configChanges="orientation|screenSize|screenLayout"`,避免 Activity 重建/surface 重建(mpv 在 surface 重建时如果 `surface_size`/`wid` 没重新 attach 会黑屏)。
+3. **surface 快速销毁重建(t+39)**:检查 `SurfaceHolder.Callback` 里是否在 `surfaceChanged` 时重复 detach/attach mpv(`mpv_render_context` 或 `android-surface` 属性),竞态会导致黑屏。
+
+---
+
+## 三、与 Kiyori 相关的次要问题
+
+### 1. WebView 渲染进程 tile 内存超限(4 次)
+```
+E chromium: [ERROR:cc/tiles/tile_manager.cc:1008] WARNING: tile memory limits exceeded, some content may not draw
+```
+- 出现在两次从播放器返回浏览器之后(t+28.2、t+40.4),页面可能出现白块/内容不绘制。
+- 建议:从播放器返回时避免同时保留多个大 WebView 层;检查是否对 WebView 设置了过大的 `layerType` 或在页面上叠加了大量截图层;必要时在进入播放器时对后台 WebView 调用 `onPause()`/`pauseTimers()`。
+
+### 2. MainActivity 冷启动 1.57s
+- 与之前 Compose 启动优化工作相关,可继续用 baseline profile / 延迟初始化压缩。
+
+---
+
+## 四、环境噪声(非 Kiyori 的 bug,但严重污染日志,影响排障)
+
+| 来源 | 现象 | 占比 |
+|---|---|---|
+| uid 10393 / pid 8567(某音频类应用) | `AudioEffect: command() cmdCode = 65536` 每 ~30ms 刷一条 | **1716/3019 行(57%)** |
+| GMS(pid 29792) | `AOSP-MdnsDiscoveryManag: setsockopt failed: EADDRNOTAVAIL` mDNS 报错风暴 | 576 行 |
+| 豆包/larus.nova(pid 8041) | ByteDance crash SDK 每 3 秒反射 `ActivityThread.mLastProcessState` 失败,打印完整堆栈 | 340 行 |
+| GKD(li.songe.gkd,pid 28760) | 悬浮窗(type=2032)`Parcel: Native binder ... null`、`BLASTBufferQueue producer disconnected` | 66 行 |
+
+**排障建议**:下次抓日志时在 LogFox 里按 **UID 10681 / 包名 com.android.kiyori 过滤**,或用 `logcat --pid=<kiyori_pid>`;当前 51 秒的缓冲区一半以上被 AudioEffect 刷掉,有效信息密度极低。GKD 的无障碍/悬浮窗会干扰前台窗口测试,建议排障时临时关闭。
+
+---
+
+## 五、给 GPT-5.5 的修复任务清单(按优先级)
+
+1. **[P0] 打通 mpv/FFmpeg 日志到 logcat**(见第一节 1–4 条),否则 TLS/代理假设无法验证。
+2. **[P0] 播放失败要 fail-fast**:处理 `MPV_EVENT_END_FILE(error)`,设置 `network-timeout`(如 15)与 `demuxer-lavf-o=timeout=15000000`,超时后向用户展示具体错误而不是永久转圈。
+3. **[P1] 验证 TLS 链路**(当前头号嫌疑):
+   - 若 FFmpeg 用 OpenSSL/mbedTLS:Android 没有传统 CA 文件路径,需设置 `tls-ca-file` 指向打包进 APK/拷贝到私有目录的 `cacert.pem`,或编译 FFmpeg 时启用 `--enable-schannel` 等平台校验;快速验证可临时 `tls-verify=no`(仅测试)看黑屏是否消失,以此二分定位。
+   - 若走本地代理(127.0.0.1 中转):确认代理进程在 `VideoPlayerActivity` 生命周期内存活,mpv 侧 `http-proxy` 是否正确传递,且代理是否支持 CONNECT 隧道透传 HTTPS。
+4. **[P1] 固定 VideoPlayerActivity 方向**,加 `configChanges`,消除进入时的竖↔横 surface 重建;审查 `surfaceCreated/Changed/Destroyed` 中 mpv surface attach/detach 逻辑防竞态。
+5. **[P2] 从播放器返回后的 WebView tile 内存超限**:进入播放器时暂停后台 WebView。
+6. **[P2] 冷启动 1.57s 优化**(baseline profile、延迟初始化)。
+
+## 附:关键原始日志摘录
+
+```
+1783437284.849 I ActivityTaskManager: Displayed com.android.kiyori/.app.MainActivity +1s570ms
+1783437287.268 I ActivityTaskManager: Displayed com.android.kiyori/.browser.ui.BrowserActivity +268ms
+1783437291.754 I ActivityTaskManager: Displayed com.android.kiyori/.player.ui.VideoPlayerActivity +752ms
+1783437291.683 D BatteryStatsService: noteVideoSurfaceChanged arg1: 2800, arg2: 1260, arg3: 15809 (kiyori)   # 全屏surface创建
+1783437297.607 D BatteryStatsService: noteVideoSurfaceChanged arg1: 1260, arg2: 2800 ...                    # 旋转为竖屏
+1783437298.894 D BatteryStatsService: noteVideoSurfaceChanged arg1: 2800, arg2: 1260 ...                    # 又转回横屏
+1783437308.339 E chromium: [ERROR:cc/tiles/tile_manager.cc:1008] tile memory limits exceeded, some content may not draw
+1783437310.673 I ActivityTaskManager: Displayed com.android.kiyori/.player.ui.VideoPlayerActivity +264ms    # 第二次进入
+```
+
+**结论一句话**:本次日志中应用进程完全静默,全屏 surface 已正确创建但 15 秒无任何解码活动,黑屏发生在 mpv 打开网络流阶段;当务之急是把 libmpv/FFmpeg 日志接入 logcat 并加超时报错,然后验证 TLS CA 配置与本地代理链路。

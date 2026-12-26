@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>子智能体功能测试 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261216-agent-observations">资料目录</a><a href="../06-AI与Agent能力/2026-12-16_子智能体功能与消息阻塞/子智能体功能测试报告.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261216-agent-observations" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L7">一、结果总览</a><a href="#L26">二、发现的问题</a><a href="#L43">三、未覆盖项（本轮未测）</a><a href="#L50">四、旁证明细（usage 与耗时）</a><a href="#L67">五、测试产生的文件</a><h3>同批资料</h3><a href="../read/20261216-agent-observations-01.html" aria-current="page">子智能体功能测试</a><a href="../read/20261216-agent-observations-02.html">message_subagent 持续运行状态复现</a></nav></aside>
+<main>
+<div class="meta"><span>AI与Agent能力</span><time>2026-12-16</time><span>子智能体功能测试与消息阻塞调查　/　01 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L7">一、结果总览</a><a href="#L26">二、发现的问题</a><a href="#L43">三、未覆盖项（本轮未测）</a><a href="#L50">四、旁证明细（usage 与耗时）</a><a href="#L67">五、测试产生的文件</a><h3>同批资料</h3><a href="../read/20261216-agent-observations-01.html" aria-current="page">子智能体功能测试</a><a href="../read/20261216-agent-observations-02.html">message_subagent 持续运行状态复现</a></nav></details>
+<div class="note">消息缺陷报告的日期只写至年份，此篇按本机文件日期归档。未验证的根因假设保持原状。<br>代码基线　<code>参阅原文</code></div>
+<article id="article"><h1 id="L1">Kiyori 子智能体功能测试报告</h1>
+<ul>
+<li id="L3">日期：2026-12-16（设备本地时间）</li>
+<li id="L4">测试目录：<code>/storage/emulated/0/Download/Kiyori/workspace/subagent-test/</code></li>
+<li id="L5">结论：<strong>核心链路全部可用（同步/并行/异步/续聊/中断/fork 继承/权限收窄/权限边界），发现 1 个高危缺陷 + 1 个高危风险</strong></li>
+</ul>
+<h2 id="L7">一、结果总览</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L9">
+<th>编号</th>
+<th>测试项</th>
+<th>结果</th>
+<th>关键证据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L11">
+<td>T1</td>
+<td>同步 spawn_subagent（no_tools 纯推理）</td>
+<td>PASS</td>
+<td>5.3s；2^10+3^5=1267、1729 为最小士数均正确；TOOLS_USED: 0；subagent a084ab1b</td>
+</tr>
+<tr id="L12">
+<td>T2</td>
+<td>同一回合并行派发 3 个子智能体</td>
+<td>PASS</td>
+<td>同一条消息里 T3/T4/T9 同时派发，各自独立返回 duration/usage；发生并发（T4 独立跑 474s 未阻塞其它返回）</td>
+</tr>
+<tr id="L13">
+<td>T3</td>
+<td>read_only 真实读文件</td>
+<td>PASS</td>
+<td>read_file 读到 token=<code>KST-7F3A-9Q2M</code>、magic=<code>4127</code>，与磁盘一致；5.6s</td>
+</tr>
+<tr id="L14">
+<td>T4</td>
+<td>workspace_write 落盘新建文件</td>
+<td><strong>FAIL</strong></td>
+<td>子智能体报告该档位<strong>无 create_file</strong>；实测 474.4s、输入 5,421,427 tokens、输出 38,062 tokens、自行派生 3 个孙智能体；t4-note.md 未生成（磁盘复核确认目录只剩 fixture.txt）</td>
+</tr>
+<tr id="L15">
+<td>T4b</td>
+<td>full 档对照写文件</td>
+<td>PASS</td>
+<td>create_file 一次调用成功，6.3s；落盘内容三行与要求逐字一致（已 read_file 复核）</td>
+</tr>
+<tr id="L16">
+<td>T4d</td>
+<td>无收窄探查 workspace_write 工具清单</td>
+<td>事实确认</td>
+<td>清单 = check_subagent, delete_file, edit_file, find_files, fork_subagent, get_artifact_paths, get_memory_by_title, grep_code, interrupt_subagent, list_files, make_directory, manage_conversation_plan, message_subagent, query_memory, read_file, read_file_part, spawn_subagent, visit_web；create_file=NO、write_file=NO、edit_file=YES</td>
+</tr>
+<tr id="L17">
+<td>T5</td>
+<td>fork_subagent 继承父对话上下文</td>
+<td>PASS</td>
+<td>准确说出 token、magic、测试目录绝对路径、已跑测试编号、T4 异常结论；T5-INHERIT: YES；8.9s</td>
+</tr>
+<tr id="L18">
+<td>T6</td>
+<td>异步 spawn（wait=false）+ check_subagent 收割</td>
+<td>PASS</td>
+<td>返回 status=running, live_phase=queued, background=true；check_subagent(wait_timeout_sec=45) 收割到 completed，8.7s，三项只读操作均正确</td>
+</tr>
+<tr id="L19">
+<td>T7</td>
+<td>message_subagent 续聊</td>
+<td>PASS</td>
+<td>对已完成的 T6 追问：仍记得 token、<code>t4-note.md</code> 106 字节；T7-MEMORY: OK；本轮 4.0s</td>
+</tr>
+<tr id="L20">
+<td>T8</td>
+<td>interrupt_subagent 中断长任务</td>
+<td>PASS</td>
+<td>interrupt 前确认 status=running（12.2s）；中断后 status=cancelled、error=&quot;Stopped before completion&quot;、19.2s 停止（已耗 48,098 in / 2,581 out tokens）</td>
+</tr>
+<tr id="L21">
+<td>T9</td>
+<td>allowed_tools + denied_tools 收窄</td>
+<td>PASS</td>
+<td>只给 list_files/find_files 且 deny read_file：list_files 确认文件存在(237B)，read 环节明确 BLOCKED 且未臆测</td>
+</tr>
+<tr id="L22">
+<td>T10</td>
+<td>no_tools 请求写文件</td>
+<td>PASS（边界正确）</td>
+<td>明确 BLOCKED，未声称写入、未调用任何工具；磁盘确认 t10.txt 不存在</td>
+</tr>
+<tr id="L23">
+<td>T11</td>
+<td>子智能体再派生孙智能体（depth-2）</td>
+<td>能力确认</td>
+<td>workspace_write 子智能体成功 spawn 一个 no_tools 孙智能体，2976ms 返回 &quot;CHILD-ANSWER: 2&quot;（孙 id 728f3d11…）</td>
+</tr>
+<tr id="L24">
+<td>T12</td>
+<td>workspace_write 用 edit_file 改已有文件</td>
+<td>PASS</td>
+<td>57→56 字节；主智能体复核第 2 行 ALPHA-000 → BETA-777，其余行未动</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L26">二、发现的问题</h2>
+<h3 id="L28">1. workspace_write 档位缺少 create_file（高）</h3>
+<ul>
+<li id="L29">T4、T4d 两次独立确认：该档位可见工具里没有 <code>create_file</code>/<code>write_file</code>，只有 <code>edit_file</code>（只能改已存在的文件）。</li>
+<li id="L30">典型报错原文：<code>File does not exist. Use create_file with path and new to create it.</code></li>
+<li id="L31">影响：workspace_write 档位在字面上「可以写」实际不能新建任何文件，任务会失败；并且失败会把子智能体逼进长时间探索（T4 474s）。</li>
+<li id="L32">建议：把 <code>create_file</code> 加进 workspace_write 白名单，或把档位改名为 edit-only。</li>
+</ul>
+<h3 id="L34">2. workspace_write 档位带全量「子智能体管理工具」，可递归派生（高）</h3>
+<ul>
+<li id="L35">T4d 清单含：spawn_subagent / fork_subagent / interrupt_subagent / check_subagent / message_subagent（还有 visit_web）。</li>
+<li id="L36">T11 实测：子智能体确实成功派发出孙智能体。</li>
+<li id="L37">T4 实例中这一能力失控：它派生了 3 个孙智能体，烧掉 5.4M 输入 tokens，耗时 7.9 分钟，仍未产出目标文件；还曾误把目标文件路径当目录建出来再自删。</li>
+<li id="L38">建议：子智能体默认不授予 spawn_subagent（或加深度上限/总额预算/步数上限）；<code>use_package</code> 在非 full 档被拒这一点是对的（T4 记录到拒绝原文）。</li>
+</ul>
+<h3 id="L40">3. 缺少子智能体预算/步数上限的可见约束（中）</h3>
+<ul>
+<li id="L41">T4 出现 474 秒、5.4M tokens、多轮自愈尝试后才放弃。建议给子智能体设置步数或 token 上限，超限时带上原因返回，而不是继续探索。</li>
+</ul>
+<h2 id="L43">三、未覆盖项（本轮未测）</h2>
+<ul>
+<li id="L44"><code>model_id</code> 模型路由（需白名单键）</li>
+<li id="L45"><code>approval_mode</code> 的 <code>ask_writes_only</code> / <code>auto_allow</code>（涉及审批交互）</li>
+<li id="L46"><code>fork_subagent</code> 的 <code>context_brief</code> 参数</li>
+<li id="L47">递归深度上限（≥3 层）、并发上限的具体数值</li>
+<li id="L48"><code>use_package</code> 在 workspace_write 档的拒绝原文由 T4 子智能体自述，未经主智能体复测</li>
+</ul>
+<h2 id="L50">四、旁证明细（usage 与耗时）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L51">
+<th>子智能体</th>
+<th>档位</th>
+<th>耗时</th>
+<th>input</th>
+<th>output</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L53">
+<td>t1-no-tools</td>
+<td>no_tools</td>
+<td>5,338ms</td>
+<td>981</td>
+<td>816</td>
+</tr>
+<tr id="L54">
+<td>t3-read-fixture</td>
+<td>read_only</td>
+<td>5,633ms</td>
+<td>11,007</td>
+<td>119</td>
+</tr>
+<tr id="L55">
+<td>t9-narrowed</td>
+<td>read_only（收窄）</td>
+<td>7,307ms</td>
+<td>4,056</td>
+<td>535</td>
+</tr>
+<tr id="L56">
+<td>t4-writer</td>
+<td>workspace_write</td>
+<td>474,438ms</td>
+<td>5,421,427</td>
+<td>38,062</td>
+</tr>
+<tr id="L57">
+<td>t4b-full-writer</td>
+<td>full</td>
+<td>6,345ms</td>
+<td>18,070</td>
+<td>281</td>
+</tr>
+<tr id="L58">
+<td>t4c-tool-list</td>
+<td>workspace_write（收窄）</td>
+<td>3,013ms</td>
+<td>1,591</td>
+<td>154</td>
+</tr>
+<tr id="L59">
+<td>t4d-tool-list-clean</td>
+<td>workspace_write</td>
+<td>4,906ms</td>
+<td>6,514</td>
+<td>827</td>
+</tr>
+<tr id="L60">
+<td>t5-fork-context</td>
+<td>no_tools (fork)</td>
+<td>8,951ms</td>
+<td>9,708</td>
+<td>1,440</td>
+</tr>
+<tr id="L61">
+<td>t6-async-reader（2 轮累计）</td>
+<td>read_only</td>
+<td>12,741ms</td>
+<td>30,720</td>
+<td>1,302</td>
+</tr>
+<tr id="L62">
+<td>t8-long-scan（被中断）</td>
+<td>read_only</td>
+<td>19,201ms</td>
+<td>48,098</td>
+<td>2,581</td>
+</tr>
+<tr id="L63">
+<td>t10-no-tools-write</td>
+<td>no_tools</td>
+<td>4,950ms</td>
+<td>976</td>
+<td>279</td>
+</tr>
+<tr id="L64">
+<td>t11-recursion（含孙）</td>
+<td>workspace_write</td>
+<td>8,750ms</td>
+<td>13,401</td>
+<td>361</td>
+</tr>
+<tr id="L65">
+<td>t12-edit-file</td>
+<td>workspace_write</td>
+<td>5,797ms</td>
+<td>13,617</td>
+<td>435</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L67">五、测试产生的文件</h2>
+<ul>
+<li id="L68"><code>fixture.txt</code>（注入 token/magic 的只读测试素材）</li>
+<li id="L69"><code>t4-note.md</code>（T4b full 档写入，T4 失败未生成）</li>
+<li id="L70"><code>edit-target.txt</code>（T12 用 edit_file 由 ALPHA-000 改为 BETA-777）</li>
+<li id="L71"><code>子智能体功能测试报告.md</code>（本文件）</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20261216-agent-observations">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

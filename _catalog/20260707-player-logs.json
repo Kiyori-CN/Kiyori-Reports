@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "20260707-player-logs",
+  "date": "2026-07-07",
+  "category": "07",
+  "folder": "浏览器与播放时间线",
+  "title": "AI 浏览器播放诊断与时间线",
+  "summary": "从系统侧事件重建播放会话，区分网络、视频内核与日志缺口。",
+  "tags": [
+    "播放",
+    "浏览器",
+    "时间线",
+    "诊断"
+  ],
+  "kind": "审查报告",
+  "source": "Codex/历史附件/2026-07-07",
+  "sourceHead": "",
+  "baseline": "",
+  "note": "无完整观察日期，按附件留存日期编排。保留当时假设，不附原始日志。",
+  "links": [
+    "20260828-browser-logs"
+  ],
+  "documents": [
+    {
+      "path": "pasted-text.txt",
+      "title": "AI Browser 日志深度分析与建议"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "pasted-text.txt": {
+      "bytes": 8951,
+      "sha256": "5a54917f53c48f13d02a9a3b65e8ef9cdb39eb8032cda6237b1fc5a5b753aa8a"
+    }
+  }
+}

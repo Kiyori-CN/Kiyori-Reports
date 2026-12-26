@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "20260914-api-onboarding",
+  "date": "2026-09-14",
+  "category": "08",
+  "folder": "API密钥引导静态审查",
+  "title": "API 密钥首次引导静态审查",
+  "summary": "路由、配置保存、首次引导和资源引用的历史检查边界。",
+  "tags": [
+    "首次引导",
+    "静态审查",
+    "路由"
+  ],
+  "kind": "验收记录",
+  "source": "Kiyori/docs/TODO/api_key_onboarding",
+  "sourceHead": "dfbce8912bff66dabfdbb38ca2f1e4d34ff677f3",
+  "baseline": "",
+  "note": "原文未单列观察日期，按本仓该文件的 Git 首次纳入日期归档。",
+  "links": [],
+  "documents": [
+    {
+      "path": "03_static_review_and_delivery.md",
+      "title": "首次引导静态审查与交付"
+    }
+  ],
+  "entry": "",
+  "bundle": "",
+  "parser": "none",
+  "expected": 0,
+  "files": {
+    "03_static_review_and_delivery.md": {
+      "bytes": 720,
+      "sha256": "40828e7f83d7d68362a2784cd71e64c131ab86fe8f98cc21ab7dc71f4b5c63bb"
+    }
+  }
+}

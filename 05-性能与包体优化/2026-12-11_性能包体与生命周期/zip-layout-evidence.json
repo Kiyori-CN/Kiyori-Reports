@@ -1,0 +1,194 @@
+{
+  "apk_sha256": "999101af28ade9474a32a97c002857df303c64f440a7e5fee1a5d6badbf51548",
+  "size": 701870924,
+  "payload_bytes": 673420283,
+  "local_header_bytes": 1540337,
+  "data_descriptor_bytes": 0,
+  "central_directory_and_eocd_bytes": 1765160,
+  "signing_block": {
+    "start": 700101668,
+    "end": 700105764,
+    "bytes": 4096,
+    "pairs": [
+      {
+        "id": "0x7109871a",
+        "bytes": 1885
+      },
+      {
+        "id": "0x42726577",
+        "bytes": 2179
+      }
+    ]
+  },
+  "gap_bytes": 25141048,
+  "gap_count": 19,
+  "largest_gaps": [
+    {
+      "start": 585760595,
+      "end": 591515484,
+      "bytes": 5754889,
+      "after": "classes19.dex",
+      "before": "assets/templates/android/README.md",
+      "local_header_magic_count": 88,
+      "nonzero_bytes": 880
+    },
+    {
+      "start": 664930919,
+      "end": 667319380,
+      "bytes": 2388461,
+      "after": "classes15.dex",
+      "before": "DebugProbesKt.bin",
+      "local_header_magic_count": 37,
+      "nonzero_bytes": 370
+    },
+    {
+      "start": 42992622,
+      "end": 45231598,
+      "bytes": 2238976,
+      "after": "classes21.dex",
+      "before": "classes31.dex",
+      "local_header_magic_count": 35,
+      "nonzero_bytes": 350
+    },
+    {
+      "start": 134608099,
+      "end": 136723823,
+      "bytes": 2115724,
+      "after": "classes49.dex",
+      "before": "classes50.dex",
+      "local_header_magic_count": 33,
+      "nonzero_bytes": 330
+    },
+    {
+      "start": 146042944,
+      "end": 147621942,
+      "bytes": 1578998,
+      "after": "classes22.dex",
+      "before": "lib/arm64-v8a/libFbxWrapper.so",
+      "local_header_magic_count": 25,
+      "nonzero_bytes": 250
+    },
+    {
+      "start": 49551986,
+      "end": 51108655,
+      "bytes": 1556669,
+      "after": "classes31.dex",
+      "before": "classes3.dex",
+      "local_header_magic_count": 24,
+      "nonzero_bytes": 240
+    },
+    {
+      "start": 97307171,
+      "end": 98857338,
+      "bytes": 1550167,
+      "after": "classes39.dex",
+      "before": "classes5.dex",
+      "local_header_magic_count": 24,
+      "nonzero_bytes": 240
+    },
+    {
+      "start": 102999859,
+      "end": 104543823,
+      "bytes": 1543964,
+      "after": "classes26.dex",
+      "before": "classes40.dex",
+      "local_header_magic_count": 24,
+      "nonzero_bytes": 240
+    },
+    {
+      "start": 12676216,
+      "end": 14162989,
+      "bytes": 1486773,
+      "after": "AndroidManifest.xml",
+      "before": "classes9.dex",
+      "local_header_magic_count": 23,
+      "nonzero_bytes": 230
+    },
+    {
+      "start": 62254742,
+      "end": 63587343,
+      "bytes": 1332601,
+      "after": "classes32.dex",
+      "before": "classes33.dex",
+      "local_header_magic_count": 21,
+      "nonzero_bytes": 210
+    },
+    {
+      "start": 34764380,
+      "end": 36010862,
+      "bytes": 1246482,
+      "after": "classes23.dex",
+      "before": "classes7.dex",
+      "local_header_magic_count": 20,
+      "nonzero_bytes": 200
+    },
+    {
+      "start": 28714941,
+      "end": 29608996,
+      "bytes": 894055,
+      "after": "classes24.dex",
+      "before": "classes23.dex",
+      "local_header_magic_count": 14,
+      "nonzero_bytes": 140
+    },
+    {
+      "start": 180081015,
+      "end": 180564555,
+      "bytes": 483540,
+      "after": "lib/arm64-v8a/libfreebl3.so",
+      "before": "lib/arm64-v8a/libggml-cpu.so",
+      "local_header_magic_count": 8,
+      "nonzero_bytes": 80
+    },
+    {
+      "start": 17481438,
+      "end": 17890145,
+      "bytes": 408707,
+      "after": "classes2.dex",
+      "before": "classes16.dex",
+      "local_header_magic_count": 7,
+      "nonzero_bytes": 70
+    },
+    {
+      "start": 689828304,
+      "end": 690131641,
+      "bytes": 303337,
+      "after": "assets/template/webview_shell.apk",
+      "before": "classes8.dex",
+      "local_header_magic_count": 5,
+      "nonzero_bytes": 50
+    },
+    {
+      "start": 655133595,
+      "end": 655261492,
+      "bytes": 127897,
+      "after": "assets/web_extensions/wta_text_zoom/schema.json",
+      "before": "res/anim/abc_fade_in.xml",
+      "local_header_magic_count": 2,
+      "nonzero_bytes": 20
+    },
+    {
+      "start": 5861659,
+      "end": 5983212,
+      "bytes": 121553,
+      "after": "assets/licenses/scene-GPL-3.0.txt",
+      "before": "lib/arm64-v8a/libggml-base.so",
+      "local_header_magic_count": 2,
+      "nonzero_bytes": 20
+    },
+    {
+      "start": 6475056,
+      "end": 6483131,
+      "bytes": 8075,
+      "after": "assets/packages/web_packager.js",
+      "before": "classes11.dex"
+    },
+    {
+      "start": 215222474,
+      "end": 215222654,
+      "bytes": 180,
+      "after": "lib/arm64-v8a/libllama-common.so",
+      "before": "lib/arm64-v8a/libllama.so"
+    }
+  ]
+}

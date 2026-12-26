@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>证据与附件 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../_specs/evidence-standard.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html" class="back">← 返回资料目录</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#section-1">记录能复核的事实</a><a href="#section-2">界面与交互</a><a href="#section-3">性能、安装包与制品</a><a href="#section-4">追加附件</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html" aria-current="page">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></aside>
+<main>
+<div class="meta"><span>使用说明</span><time>离线版</time><span>Kiyori Reports</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#section-1">记录能复核的事实</a><a href="#section-2">界面与交互</a><a href="#section-3">性能、安装包与制品</a><a href="#section-4">追加附件</a><h3>快速入口</h3><a href="../index.html">资料目录</a><a href="../index.html#issues">审查清单</a><a href="../index.html#desk">Agent 协作</a><h3>协作流程</h3><a href="../read/start.html">跨工具快速开始</a><a href="../read/analysis.html">只读分析</a><a href="../read/submission.html">预检与提交</a><a href="../read/implementation.html">开发交接</a><a href="../read/verification.html">独立复核</a><a href="../read/mcp.html">本地 MCP</a><h3>数据规范</h3><a href="../read/reports.html">报告格式</a><a href="../read/findings.html">问题与关联</a><a href="../read/evidence.html" aria-current="page">证据与附件</a><a href="../read/locations.html">源码定位</a><a href="../read/reviews.html">复核与状态</a><h3>资料库维护</h3><a href="../read/guide.html">使用说明</a><a href="../read/sources.html">首次归档范围</a><a href="../read/maintenance.html">入库、跟踪与恢复</a><a href="../read/architecture.html">目录结构与设计</a><a href="../read/terms.html">资料与状态定义</a><a href="../read/agent-guide.html">Agent 维护约定</a><a href="../read/status.html">维护与验证记录</a></nav></details>
+<div class="note">阅读不需要服务器。维护命令请在资料库根目录运行。</div>
+<article id="article"><h1>证据、界面与指标</h1>
+<h2 id="section-1">记录能复核的事实</h2>
+<p>每条发现至少提供一项 <code>evidence</code>。用 <code>method</code> 说明取得方式，<code>observation</code> 说明看到什么。<code>reference</code> 写脱敏的测试名、报告行、样本编号或资料来源，<code>environment</code> 说明版本、配置、设备或访问条件。不要记录原始凭据、账号、会话全文、私有绝对路径或可识别用户的截图。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>可以支持的判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code>、<code>document</code></td>
+<td>对应版本的实现或契约。源码方式需同时提供定位</td>
+</tr>
+<tr>
+<td><code>unit</code>、<code>integration</code></td>
+<td>给定输入下组件行为或边界协作。保留测试选择和结果</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td>特定变体编译、打包或生成制品。不能代替设备验收</td>
+</tr>
+<tr>
+<td><code>device</code>、<code>benchmark</code></td>
+<td>具体现场或可复算的测量。性能实测至少有一个真实样本</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td>用户自己的观察、偏好或反馈，需说明复现条件</td>
+</tr>
+<tr>
+<td><code>inference</code>、<code>design</code></td>
+<td>推断、权衡或设计方向。分别列出验证方法与预期体验</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-2">界面与交互</h2>
+<p><code>ui-ux</code> 报告的每条发现需有 <code>ui</code>。至少填写 <code>page</code>、<code>navigation</code>、<code>before</code>、<code>desired</code>。可补充窗口 <code>viewport</code>、字体倍率 <code>fontScale</code>、主题 <code>theme</code>、交互 <code>interaction</code>、无障碍 <code>accessibility</code>、脱敏截图编号 <code>screenshot</code>、原文案 <code>copyBefore</code> 与建议文案 <code>copyAfter</code>。</p>
+<p>说明用户怎样进入和退出、如何中断或重试、错误和等待时看到什么。把视觉取舍与功能缺陷分开。文字建议说明使用语境、控件可用宽度、截断及翻译限制。只有源码证据时不要宣称观察到了真机现象。</p>
+<h2 id="section-3">性能、安装包与制品</h2>
+<p>性能报告每条需要 <code>metrics</code> 或具体待测项。每项名称、单位、测量方法与环境分别填写 <code>name</code>、<code>unit</code>、<code>method</code>、<code>environment</code>。<code>samples</code> 保存单次观察值，<code>target</code> 表示目标。未做测量时目标不能标为实测。</p>
+<p>涉及制品时建议保存 <code>variant</code>、<code>abi</code>、<code>artifactSha256</code>、<code>optimization</code>。安装包总字节、压缩后成员、解压体积与安装占用分列。保留同一构建条件下的对照组。延迟需区分冷启动、热启动、样本量和异常值。估算节省应说明算法与重复计数风险。</p>
+<h2 id="section-4">追加附件</h2>
+<p>先准备 <a href="../_specs/schemas/evidence-v1.schema.json">文字证据对象</a>。对象使用完整 <code>uid</code>、<code>reviewer</code>、<code>evidence</code>、<code>caption</code> 及 <code>role</code>。角色可选 <code>before</code>、<code>after</code>、<code>observation</code> 或 <code>validation</code>。示例仅显示形状。</p>
+<pre><code class="language-json">{
+  &quot;uid&quot;: &quot;20261218-full/GROUP-07&quot;,
+  &quot;reviewer&quot;: {&quot;client&quot;: &quot;复核者代号&quot;, &quot;access&quot;: &quot;local&quot;},
+  &quot;evidence&quot;: {&quot;method&quot;: &quot;document&quot;, &quot;observation&quot;: &quot;在此填写实际观察与边界&quot;},
+  &quot;caption&quot;: &quot;在此填写证据说明&quot;,
+  &quot;role&quot;: &quot;observation&quot;
+}
+</code></pre>
+<p>MCP 维护入口仅登记文字。附加文件由本机维护者明确选择，下例只预检。</p>
+<pre><code class="language-powershell">$uid = &quot;20261218-full/GROUP-07&quot;
+$row = python -B -X utf8 tools/review.py show $uid | ConvertFrom-Json
+python -B -X utf8 tools/review.py attach evidence.json --attachment redacted.png --revision $row.record.revision --dry-run
+</code></pre>
+<p>允许单帧 PNG、JPEG、WebP、UTF-8 TXT 和 JSON。单文件不超过 10,000,000 字节，JSON 另受 2,000,000 字节解析上限。图像最多 2,400 万像素，拒绝检测到的 EXIF。无需原始文件名，存储路径由内容 SHA-256 确定。相同内容可复用。</p>
+<p>检查器不能识别所有元数据、像素中的隐私、嵌入内容或间接泄露。先在授权范围内脱敏并人工核对，再提交。撤回仅撤销当前采信，不抹除原始历史，收错敏感数据需先停止共享并由有权限的维护者单独处置。</p>
+</article>
+<footer><a href="../index.html">返回资料目录</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>
