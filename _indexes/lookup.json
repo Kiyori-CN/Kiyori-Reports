@@ -15,10 +15,10 @@
       "missing": 2,
       "modified": 741,
       "relocated": 363,
-      "unverified": 615
+      "unverified": 898
     },
-    "references": 2016,
-    "issues": 391
+    "references": 2299,
+    "issues": 418
   },
   "locationLabels": {
     "exact": "原位一致",
@@ -31,6 +31,17 @@
   },
   "index": {
     "agent": {
+      "Antigravity": [
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX"
+      ],
       "Codex": [
         "20261226-wave0-perf-startup-apk/A01",
         "20261226-wave0-perf-startup-apk/A02",
@@ -170,6 +181,24 @@
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
         "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2",
         "20261218-full/APK-01",
         "20261218-full/APK-02",
         "20261218-full/APK-03",
@@ -535,7 +564,28 @@
         "20261226-wave0-deadcode-arch-docs/DOC-04",
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "developer": [
         "20261226-wave0-perf-startup-apk/A01",
@@ -675,7 +725,34 @@
         "20261226-wave0-deadcode-arch-docs/DOC-04",
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "user": [
         "20261226-wave0-perf-startup-apk/A01",
@@ -797,7 +874,12 @@
         "20261226-wave0-dsh-ui-gaps/R02-07",
         "20261226-wave0-dsh-ui-gaps/G05-03",
         "20261226-wave0-dsh-ui-gaps/B01-03",
-        "20261226-wave0-dsh-ui-gaps/G05-04"
+        "20261226-wave0-dsh-ui-gaps/G05-04",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES"
       ]
     },
     "batch": {
@@ -1163,6 +1245,43 @@
         "20261218-full/BANK-18",
         "20261218-full/BANK-19",
         "20261218-full/BANK-20"
+      ],
+      "20261226-blueprint-a-subprocesses-fusion": [
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
+      ],
+      "20261226-blueprint-b-arch-deadcode-log": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
+      ],
+      "20261226-blueprint-c-docs-standard": [
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX"
+      ],
+      "20261226-blueprint-d-dsh-ui-gaps": [
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES"
+      ],
+      "20261226-blueprint-e-perf-apk-security": [
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC"
       ],
       "20261226-wave0-deadcode-arch-docs": [
         "20261226-wave0-deadcode-arch-docs/LOG-01",
@@ -1792,6 +1911,33 @@
         "20260817-ffmpeg/BUG-5"
       ],
       "10": [
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2",
         "20261211-webtoapp/P-01",
         "20261211-webtoapp/P-02",
         "20261211-webtoapp/P-03",
@@ -1850,7 +1996,9 @@
         "20261226-wave0-deadcode-arch-docs/LOG-01",
         "20261226-wave0-deadcode-arch-docs/LOG-02",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS"
       ],
       "confirmed": [
         "20261226-wave0-perf-startup-apk/A01",
@@ -1948,10 +2096,35 @@
         "20261226-wave0-deadcode-arch-docs/DOC-01",
         "20261226-wave0-deadcode-arch-docs/DOC-02",
         "20261226-wave0-deadcode-arch-docs/DOC-03",
-        "20261226-wave0-deadcode-arch-docs/DOC-04"
+        "20261226-wave0-deadcode-arch-docs/DOC-04",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
       ],
       "proposal": [
-        "20261226-wave0-deadcode-arch-docs/SIZE-01"
+        "20261226-wave0-deadcode-arch-docs/SIZE-01",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "unknown": [
         "20261218-full/APK-01",
@@ -2311,7 +2484,23 @@
         "20261226-wave0-perf-startup-apk/C02",
         "20261226-wave0-perf-startup-apk/C03",
         "20261226-wave0-perf-startup-apk/C04",
-        "20261226-wave0-perf-startup-apk/C06"
+        "20261226-wave0-perf-startup-apk/C06",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "low": [
         "20261226-wave0-perf-startup-apk/B07",
@@ -2332,7 +2521,8 @@
         "20261226-wave0-deadcode-arch-docs/DOC-04",
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-c-docs-standard/C-DRIFT"
       ],
       "medium": [
         "20261226-wave0-perf-startup-apk/A04",
@@ -2350,7 +2540,17 @@
         "20261226-wave0-deadcode-arch-docs/LOG-01",
         "20261226-wave0-deadcode-arch-docs/LOG-02",
         "20261226-wave0-deadcode-arch-docs/ARCH-01",
-        "20261226-wave0-deadcode-arch-docs/ARCH-04"
+        "20261226-wave0-deadcode-arch-docs/ARCH-04",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "unknown": [
         "20261226-wave0-dsh-ui-gaps/G01-01",
@@ -3205,7 +3405,36 @@
         "20261226-wave0-deadcode-arch-docs/DOC-04",
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
+      ],
+      "源码、设计评审": [
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "第二轮恢复件": [
         "20261215-tools-early/N1",
@@ -3340,6 +3569,7 @@
         "20261226-wave0-perf-startup-apk/C05",
         "20261226-wave0-perf-startup-apk/C06",
         "20261226-wave0-perf-startup-apk/C07",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
         "20261218-full/APK-01",
         "20261218-full/APK-03",
         "20261218-full/APK-04",
@@ -3347,10 +3577,12 @@
       ],
       "apps/android/proguard-rules.pro": [
         "20261226-wave0-perf-startup-apk/C04",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
         "20261218-full/APK-04"
       ],
       "apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/AIForegroundService.kt": [
         "20261226-wave0-perf-startup-apk/B01",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
         "20261211-enterprise/F08",
         "20261211-enterprise/R2-08"
       ],
@@ -3460,7 +3692,8 @@
         "20261226-wave0-dsh-ui-gaps/X01-01"
       ],
       "apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/player/PlayerActivity.kt": [
-        "20261226-wave0-dsh-ui-gaps/P01-01"
+        "20261226-wave0-dsh-ui-gaps/P01-01",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY"
       ],
       "apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/toolbox/screens/filemanager/models/FileManagerHistory.kt": [
         "20261218-full/FILE-05",
@@ -3482,7 +3715,10 @@
         "20261226-wave0-dsh-ui-gaps/T02-01",
         "20261226-wave0-dsh-ui-gaps/D01-03",
         "20261226-wave0-dsh-ui-gaps/N01-04",
-        "20261226-wave0-dsh-ui-gaps/P03-04"
+        "20261226-wave0-dsh-ui-gaps/P03-04",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-a-subprocesses-fusion/NA3"
       ],
       "apps/android/src/main/assets/templates/android/setup_android_env.sh": [
         "20261226-wave0-perf-startup-apk/C03"
@@ -3498,12 +3734,19 @@
         "20261226-wave0-perf-startup-apk/A09",
         "20261226-wave0-perf-startup-apk/B01",
         "20261226-wave0-dsh-ui-gaps/R01-01",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2",
         "20261218-full/ACT-10",
         "20261218-full/DB-04",
         "20261218-full/DB-11"
       ],
       "apps/android/src/main/java/com/kiyori/app/ai/PendingChatDraftHandler.kt": [
         "20261218-full/CHAT-11"
+      ],
+      "apps/android/src/main/java/com/kiyori/app/ai/components/AppContent.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH"
       ],
       "apps/android/src/main/java/com/kiyori/app/ai/screens/AiScreens.kt": [
         "20261218-full/CHAT-11"
@@ -3558,7 +3801,8 @@
       ],
       "apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt": [
         "20261226-wave0-perf-startup-apk/B06",
-        "20261226-wave0-perf-startup-apk/B08"
+        "20261226-wave0-perf-startup-apk/B08",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF"
       ],
       "apps/android/src/main/java/com/kiyori/app/shell/KiyoriMinusOneQuickToolsPage.kt": [
         "20261226-wave0-dsh-ui-gaps/G04-01"
@@ -3644,6 +3888,9 @@
         "20261211-enterprise/R2-05",
         "20261211-enterprise/R3-02"
       ],
+      "apps/android/src/main/java/com/kiyori/data/imagegeneration/LocalPromptLibrary.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
+      ],
       "apps/android/src/main/java/com/kiyori/data/imageprocessing/ImageDraftStore.kt": [
         "20261211-enterprise/R3-18"
       ],
@@ -3657,6 +3904,7 @@
         "20261211-enterprise/F15"
       ],
       "apps/android/src/main/java/com/kiyori/data/mcp/plugins/MCPStarter.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
         "20261211-enterprise/F14"
       ],
       "apps/android/src/main/java/com/kiyori/data/preferences/ActivePromptManager.kt": [
@@ -3715,18 +3963,25 @@
       ],
       "apps/android/src/main/java/com/kiyori/design/theme/KiyoriBrowserTheme.kt": [
         "20261226-wave0-dsh-ui-gaps/P01-01",
-        "20261226-wave0-deadcode-arch-docs/ARCH-05"
+        "20261226-wave0-deadcode-arch-docs/ARCH-05",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK"
       ],
       "apps/android/src/main/java/com/kiyori/design/theme/KiyoriChromeGeometry.kt": [
         "20261226-wave0-dsh-ui-gaps/G03-01"
       ],
       "apps/android/src/main/java/com/kiyori/design/theme/KiyoriCrossProcessAppearance.kt": [
-        "20261226-wave0-dsh-ui-gaps/R01-01"
+        "20261226-wave0-dsh-ui-gaps/R01-01",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "apps/android/src/main/java/com/kiyori/design/theme/KiyoriGlobalAppearance.kt": [
         "20261226-wave0-dsh-ui-gaps/R01-01",
         "20261226-wave0-dsh-ui-gaps/B02-01",
-        "20261226-wave0-dsh-ui-gaps/G07-01"
+        "20261226-wave0-dsh-ui-gaps/G07-01",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "apps/android/src/main/java/com/kiyori/design/theme/KiyoriMotion.kt": [
         "20261226-wave0-dsh-ui-gaps/G05-04"
@@ -3745,7 +4000,8 @@
       ],
       "apps/android/src/main/java/com/kiyori/design/theme/KiyoriThemePackValidator.kt": [
         "20261226-wave0-perf-startup-apk/A05",
-        "20261226-wave0-perf-startup-apk/A06"
+        "20261226-wave0-perf-startup-apk/A06",
+        "20261226-blueprint-a-subprocesses-fusion/XA1"
       ],
       "apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt": [
         "20261226-wave0-perf-startup-apk/B08",
@@ -3754,7 +4010,10 @@
         "20261226-wave0-dsh-ui-gaps/R01-02",
         "20261226-wave0-dsh-ui-gaps/W01-01",
         "20261226-wave0-dsh-ui-gaps/A01-01",
-        "20261226-wave0-dsh-ui-gaps/G07-01"
+        "20261226-wave0-dsh-ui-gaps/G07-01",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "apps/android/src/main/java/com/kiyori/feature/anime/AnimeDetail.kt": [
         "20261226-wave0-dsh-ui-gaps/V01-01"
@@ -3815,6 +4074,12 @@
       "apps/android/src/main/java/com/kiyori/feature/chat/components/part/CustomXmlRenderer.kt": [
         "20261218-full/PLAN-01"
       ],
+      "apps/android/src/main/java/com/kiyori/feature/chat/components/part/ToolExecutionInspectorDrawer.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
+      ],
+      "apps/android/src/main/java/com/kiyori/feature/chat/components/part/ToolResultDisplay.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
+      ],
       "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/agent/AgentChatInputSection.kt": [
         "20261218-full/APK-04",
         "20261218-full/CHAT-05",
@@ -3834,7 +4099,9 @@
       ],
       "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/KiyoriSharedComposerComponents.kt": [
         "20261226-wave0-dsh-ui-gaps/A01-01",
-        "20261226-wave0-dsh-ui-gaps/G07-01"
+        "20261226-wave0-dsh-ui-gaps/G07-01",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH"
       ],
       "apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/PendingMessageQueuePanel.kt": [
         "20261218-full/CHAT-08"
@@ -3865,6 +4132,7 @@
         "20261226-wave0-perf-startup-apk/B09",
         "20261226-wave0-dsh-ui-gaps/A01-01",
         "20261226-wave0-dsh-ui-gaps/A01-02",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
         "20261218-full/CHAT-02",
         "20261218-full/CHAT-05",
         "20261218-full/CHAT-06",
@@ -3890,7 +4158,8 @@
         "20261218-full/CHAT-07"
       ],
       "apps/android/src/main/java/com/kiyori/feature/chat/webview/WorkspaceUtils.kt": [
-        "20261226-wave0-perf-startup-apk/C03"
+        "20261226-wave0-perf-startup-apk/C03",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8"
       ],
       "apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceScreen.kt": [
         "20261226-wave0-dsh-ui-gaps/A03-02"
@@ -4060,10 +4329,15 @@
         "20261226-wave0-dsh-ui-gaps/P01-02"
       ],
       "apps/android/src/main/java/com/kiyori/feature/player/PlayerFloatingWindow.kt": [
-        "20261226-wave0-dsh-ui-gaps/P01-02"
+        "20261226-wave0-dsh-ui-gaps/P01-02",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY"
       ],
       "apps/android/src/main/java/com/kiyori/feature/reading/ReaderHostAiChatActivity.kt": [
-        "20261226-wave0-dsh-ui-gaps/W05-01"
+        "20261226-wave0-dsh-ui-gaps/W05-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
+      ],
+      "apps/android/src/main/java/com/kiyori/feature/settings/components/AssistantWorkspace.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH"
       ],
       "apps/android/src/main/java/com/kiyori/feature/settings/components/BackupDialogs.kt": [
         "20261218-full/SNAP-12"
@@ -4087,6 +4361,9 @@
         "20261218-full/SNAP-12",
         "20261211-enterprise/F19",
         "20261211-enterprise/R2-04"
+      ],
+      "apps/android/src/main/java/com/kiyori/feature/settings/screens/ContextSummarySettingsScreen.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
       ],
       "apps/android/src/main/java/com/kiyori/feature/settings/screens/ExternalHttpChatSettingsScreen.kt": [
         "20261211-enterprise/F07"
@@ -4113,7 +4390,10 @@
         "20261226-wave0-dsh-ui-gaps/G02-03",
         "20261226-wave0-dsh-ui-gaps/G02-04",
         "20261226-wave0-dsh-ui-gaps/R01-01",
-        "20261226-wave0-dsh-ui-gaps/G07-01"
+        "20261226-wave0-dsh-ui-gaps/G07-01",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemeCustomizationSection.kt": [
         "20261226-wave0-dsh-ui-gaps/G02-03"
@@ -4133,11 +4413,16 @@
       "apps/android/src/main/java/com/kiyori/feature/token/TokenConfigWebViewScreen.kt": [
         "20261226-wave0-deadcode-arch-docs/LOG-01"
       ],
+      "apps/android/src/main/java/com/kiyori/feature/token/webview/DeepseekJsInterface.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS"
+      ],
       "apps/android/src/main/java/com/kiyori/feature/token/webview/JsScripts.kt": [
-        "20261226-wave0-deadcode-arch-docs/LOG-02"
+        "20261226-wave0-deadcode-arch-docs/LOG-02",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS"
       ],
       "apps/android/src/main/java/com/kiyori/feature/token/webview/WebViewConfig.kt": [
-        "20261226-wave0-deadcode-arch-docs/LOG-01"
+        "20261226-wave0-deadcode-arch-docs/LOG-01",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG"
       ],
       "apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxPage.kt": [
         "20261226-wave0-dsh-ui-gaps/G05-03"
@@ -4264,7 +4549,8 @@
         "20261211-perf/D02"
       ],
       "apps/android/src/main/java/com/kiyori/feature/toolbox/weather/data/WeatherRepository.kt": [
-        "20261226-wave0-deadcode-arch-docs/ARCH-01"
+        "20261226-wave0-deadcode-arch-docs/ARCH-01",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH"
       ],
       "apps/android/src/main/java/com/kiyori/feature/toolbox/weather/ui/WeatherCityManageScreen.kt": [
         "20261226-wave0-dsh-ui-gaps/T03-01"
@@ -4283,6 +4569,15 @@
       ],
       "apps/android/src/main/java/com/kiyori/feature/workflows/screens/WorkflowListScreen.kt": [
         "20261226-wave0-dsh-ui-gaps/F01-02"
+      ],
+      "apps/android/src/main/java/com/kiyori/integration/ai/KiyoriBangumiAccountSection.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
+      ],
+      "apps/android/src/main/java/com/kiyori/integration/ai/accounts/AntigravityAccountOwner.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK"
+      ],
+      "apps/android/src/main/java/com/kiyori/integration/ai/engines/RuntimeSandboxStorageRepository.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK"
       ],
       "apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingDesign.kt": [
         "20261226-wave0-dsh-ui-gaps/S04-01"
@@ -4366,12 +4661,17 @@
         "20261226-wave0-perf-startup-apk/A05",
         "20261226-wave0-dsh-ui-gaps/N01-01",
         "20261226-wave0-dsh-ui-gaps/N01-02",
-        "20261226-wave0-dsh-ui-gaps/N01-04"
+        "20261226-wave0-dsh-ui-gaps/N01-04",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/XA1"
       ],
       "apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt": [
         "20261226-wave0-perf-startup-apk/A06",
         "20261226-wave0-dsh-ui-gaps/R01-02",
-        "20261226-wave0-dsh-ui-gaps/R01-03"
+        "20261226-wave0-dsh-ui-gaps/R01-03",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt": [
         "20261226-wave0-perf-startup-apk/A05",
@@ -4380,13 +4680,19 @@
         "20261226-wave0-dsh-ui-gaps/W01-03",
         "20261226-wave0-dsh-ui-gaps/W04-01",
         "20261226-wave0-dsh-ui-gaps/W06-01",
-        "20261226-wave0-dsh-ui-gaps/W01-04"
+        "20261226-wave0-dsh-ui-gaps/W01-04",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "apps/android/src/main/java/com/kiyori/integration/webtoapp/WebToAppHostAiChatActivity.kt": [
-        "20261226-wave0-dsh-ui-gaps/W05-01"
+        "20261226-wave0-dsh-ui-gaps/W05-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "apps/android/src/main/java/com/kiyori/integration/webtoapp/WebToAppLauncher.kt": [
-        "20261226-wave0-perf-startup-apk/A03"
+        "20261226-wave0-perf-startup-apk/A03",
+        "20261226-blueprint-a-subprocesses-fusion/WA1"
       ],
       "apps/android/src/main/java/com/kiyori/platform/logging/KiyoriDiagnosticRedactor.kt": [
         "20261211-enterprise/R3-17"
@@ -4395,6 +4701,7 @@
         "20261211-perf/O01"
       ],
       "apps/android/src/main/java/com/kiyori/platform/logging/KiyoriLogRedactor.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
         "20261211-enterprise/R2-20"
       ],
       "apps/android/src/main/java/com/kiyori/platform/logging/KiyoriLogger.kt": [
@@ -4541,14 +4848,22 @@
         "20261218-full/SUB-07",
         "20261218-full/SUB-08"
       ],
+      "apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/AIServiceFactory.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG"
+      ],
+      "apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelListFetcher.kt": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG"
+      ],
       "apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIResponsesStreamState.kt": [
         "20261211-perf/O03"
       ],
       "apps/android/src/main/java/com/kiyori/runtime/api/speech/DeepgramSttProvider.kt": [
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC"
       ],
       "apps/android/src/main/java/com/kiyori/runtime/api/speech/OpenAISttProvider.kt": [
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC"
       ],
       "apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserDownloadSupport.kt": [
         "20261211-perf/O08",
@@ -4709,7 +5024,8 @@
         "20261218-full/FILE-10"
       ],
       "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/SandboxFileSystemTools.kt": [
-        "20261226-wave0-deadcode-arch-docs/ROB-01"
+        "20261226-wave0-deadcode-arch-docs/ROB-01",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC"
       ],
       "apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardChatManagerTool.kt": [
         "20261218-full/GROUP-09",
@@ -4776,7 +5092,8 @@
       "apps/android/src/main/java/com/kiyori/ui/components/KiyoriBottomBar.kt": [
         "20261226-wave0-dsh-ui-gaps/G03-01",
         "20261226-wave0-dsh-ui-gaps/W01-02",
-        "20261226-wave0-dsh-ui-gaps/G07-01"
+        "20261226-wave0-dsh-ui-gaps/G07-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA4"
       ],
       "apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt": [
         "20261226-wave0-dsh-ui-gaps/G02-01",
@@ -4786,7 +5103,8 @@
         "20261226-wave0-dsh-ui-gaps/W06-01",
         "20261226-wave0-dsh-ui-gaps/S05-01",
         "20261226-wave0-dsh-ui-gaps/G05-03",
-        "20261226-wave0-dsh-ui-gaps/B01-03"
+        "20261226-wave0-dsh-ui-gaps/B01-03",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt": [
         "20261226-wave0-dsh-ui-gaps/G05-01",
@@ -4798,13 +5116,17 @@
         "20261226-wave0-dsh-ui-gaps/G03-02",
         "20261226-wave0-dsh-ui-gaps/W01-01",
         "20261226-wave0-dsh-ui-gaps/G05-02",
-        "20261226-wave0-dsh-ui-gaps/T04-03"
+        "20261226-wave0-dsh-ui-gaps/T04-03",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsControls.kt": [
         "20261226-wave0-dsh-ui-gaps/G05-01",
         "20261226-wave0-dsh-ui-gaps/S02-02",
         "20261226-wave0-dsh-ui-gaps/W01-04",
-        "20261226-wave0-dsh-ui-gaps/N01-04"
+        "20261226-wave0-dsh-ui-gaps/N01-04",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4"
       ],
       "apps/android/src/main/java/com/kiyori/ui/speech/TtsRelayViewModel.kt": [
         "20261211-perf/D04"
@@ -4836,7 +5158,8 @@
       "apps/android/src/main/res/xml/locales_config.xml": [
         "20261226-wave0-perf-startup-apk/A10",
         "20261226-wave0-perf-startup-apk/C07",
-        "20261226-wave0-dsh-ui-gaps/G06-01"
+        "20261226-wave0-dsh-ui-gaps/G06-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA1"
       ],
       "apps/android/src/test/java/com/kiyori/app/ai/shell/FileSizeFilterSheetTest.kt": [
         "20261226-wave0-dsh-ui-gaps/B03-01"
@@ -4926,7 +5249,8 @@
         "20261226-wave0-dsh-ui-gaps/T04-01"
       ],
       "apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt": [
-        "20261226-wave0-dsh-ui-gaps/G01-01"
+        "20261226-wave0-dsh-ui-gaps/G01-01",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE"
       ],
       "apps/web-chat/src/ui/features/chat/components/AttachmentSelector.tsx": [
         "20261218-full/WEB-05",
@@ -5052,11 +5376,14 @@
       "ci/script/check_architecture_boundaries.py": [
         "20261226-wave0-deadcode-arch-docs/ARCH-01",
         "20261226-wave0-deadcode-arch-docs/ARCH-03",
-        "20261226-wave0-deadcode-arch-docs/ARCH-05"
+        "20261226-wave0-deadcode-arch-docs/ARCH-05",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK"
       ],
       "ci/script/check_documentation.py": [
         "20261226-wave0-deadcode-arch-docs/DOC-01",
-        "20261226-wave0-deadcode-arch-docs/DOC-03"
+        "20261226-wave0-deadcode-arch-docs/DOC-03",
+        "20261226-blueprint-c-docs-standard/C-INDEX"
       ],
       "ci/script/check_ubuntu_apk_packaging.py": [
         "20261218-full/APK-05",
@@ -5081,22 +5408,27 @@
         "20261226-wave0-deadcode-arch-docs/ARCH-04"
       ],
       "docs/CATALOG.md": [
-        "20261226-wave0-deadcode-arch-docs/DOC-01"
+        "20261226-wave0-deadcode-arch-docs/DOC-01",
+        "20261226-blueprint-c-docs-standard/C-INDEX"
       ],
       "docs/SCRIPT_DEV_GUIDE.md": [
-        "20261226-wave0-deadcode-arch-docs/DOC-02"
+        "20261226-wave0-deadcode-arch-docs/DOC-02",
+        "20261226-blueprint-c-docs-standard/C-DRIFT"
       ],
       "docs/TODO/agreement_version_confirmation/index.md": [
         "20261226-wave0-deadcode-arch-docs/DOC-04"
       ],
       "docs/TODO/enterprise_product_audit/index.md": [
-        "20261226-wave0-deadcode-arch-docs/DOC-04"
+        "20261226-wave0-deadcode-arch-docs/DOC-04",
+        "20261226-blueprint-c-docs-standard/C-INDEX"
       ],
       "docs/TODO/ui_style_unification/01_full_inventory.md": [
-        "20261226-wave0-deadcode-arch-docs/DOC-03"
+        "20261226-wave0-deadcode-arch-docs/DOC-03",
+        "20261226-blueprint-c-docs-standard/C-INDEX"
       ],
       "docs/TODO/ui_style_unification/01_material_design_plan.md": [
-        "20261226-wave0-deadcode-arch-docs/DOC-03"
+        "20261226-wave0-deadcode-arch-docs/DOC-03",
+        "20261226-blueprint-c-docs-standard/C-INDEX"
       ],
       "docs/doc-src/architecture/kiyori_file_manager.md": [
         "20261218-full/FILE-07",
@@ -5111,7 +5443,8 @@
         "20261218-full/ACT-06"
       ],
       "docs/doc-src/architecture/nightmare_mobile.md": [
-        "20261226-wave0-dsh-ui-gaps/N01-01"
+        "20261226-wave0-dsh-ui-gaps/N01-01",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "docs/doc-src/contracts/ai_execution.md": [
         "20261226-wave0-deadcode-arch-docs/ARCH-04",
@@ -5133,7 +5466,8 @@
         "20261218-full/CHAT-06"
       ],
       "docs/doc-src/contracts/legado_md3_reading.md": [
-        "20261226-wave0-dsh-ui-gaps/R02-01"
+        "20261226-wave0-dsh-ui-gaps/R02-01",
+        "20261226-blueprint-a-subprocesses-fusion/RA2"
       ],
       "docs/doc-src/contracts/platform_storage.md": [
         "20261218-full/DB-01",
@@ -5144,13 +5478,15 @@
         "20261226-wave0-deadcode-arch-docs/ARCH-04"
       ],
       "docs/doc-src/contracts/webtoapp_packaging.md": [
-        "20261226-wave0-dsh-ui-gaps/W02-01"
+        "20261226-wave0-dsh-ui-gaps/W02-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "docs/doc-src/dev-core/BUILDING.md": [
         "20261218-full/APK-03"
       ],
       "docs/doc-src/dev-core/REPOSITORY_LAYOUT.md": [
-        "20261226-wave0-deadcode-arch-docs/LAYOUT-01"
+        "20261226-wave0-deadcode-arch-docs/LAYOUT-01",
+        "20261226-blueprint-c-docs-standard/C-DRIFT"
       ],
       "docs/doc-src/dev-core/android_validation.md": [
         "20261218-full/APK-01",
@@ -5172,36 +5508,51 @@
         "20261226-wave0-perf-startup-apk/C04"
       ],
       "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/N01-03"
+        "20261226-wave0-dsh-ui-gaps/N01-03",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/ImageGenerationDesign.kt": [
-        "20261226-wave0-dsh-ui-gaps/N01-03"
+        "20261226-wave0-dsh-ui-gaps/N01-03",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/ImageGenerationStartup.kt": [
         "20261226-wave0-perf-startup-apk/A02",
-        "20261226-wave0-perf-startup-apk/A10"
+        "20261226-wave0-perf-startup-apk/A10",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/NightmareContext.kt": [
         "20261226-wave0-perf-startup-apk/A05",
-        "20261226-wave0-perf-startup-apk/B05"
+        "20261226-wave0-perf-startup-apk/B05",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/XA1"
       ],
       "libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/NightmareLocales.kt": [
-        "20261226-wave0-perf-startup-apk/B05"
+        "20261226-wave0-perf-startup-apk/B05",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/CrashReport.kt": [
-        "20261226-wave0-perf-startup-apk/A02"
+        "20261226-wave0-perf-startup-apk/A02",
+        "20261226-blueprint-a-subprocesses-fusion/NA1"
       ],
       "libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/HarnessViewModel.kt": [
-        "20261226-wave0-perf-startup-apk/A02"
+        "20261226-wave0-perf-startup-apk/A02",
+        "20261226-blueprint-a-subprocesses-fusion/NA1"
+      ],
+      "libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/MainActivity.kt": [
+        "20261226-blueprint-a-subprocesses-fusion/NA1"
       ],
       "libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/ui/SettingsScreen.kt": [
-        "20261226-wave0-perf-startup-apk/B05"
+        "20261226-wave0-perf-startup-apk/B05",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "libraries/nightmare/upstream/app/src/main/res/values/colors.xml": [
-        "20261226-wave0-perf-startup-apk/A10"
+        "20261226-wave0-perf-startup-apk/A10",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "libraries/nightmare/upstream/app/src/main/res/values/themes.xml": [
-        "20261226-wave0-perf-startup-apk/A10"
+        "20261226-wave0-perf-startup-apk/A10",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "libraries/reader/app/build.gradle.kts": [
         "20261226-wave0-perf-startup-apk/C04"
@@ -5211,60 +5562,93 @@
       ],
       "libraries/reader/app/src/main/AndroidManifest.xml": [
         "20261226-wave0-perf-startup-apk/A01",
-        "20261226-wave0-dsh-ui-gaps/R02-07"
+        "20261226-wave0-dsh-ui-gaps/R02-07",
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/App.kt": [
-        "20261226-wave0-perf-startup-apk/A01"
+        "20261226-wave0-perf-startup-apk/A01",
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/api/ReaderProvider.kt": [
-        "20261226-wave0-perf-startup-apk/A01"
+        "20261226-wave0-perf-startup-apk/A01",
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
+      ],
+      "libraries/reader/app/src/main/java/io/legado/app/base/BaseActivity.kt": [
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/base/BaseBottomSheetDialogFragment.kt": [
-        "20261226-wave0-dsh-ui-gaps/R01-03"
+        "20261226-wave0-dsh-ui-gaps/R01-03",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/base/BaseComposeActivity.kt": [
-        "20261226-wave0-perf-startup-apk/A01"
+        "20261226-wave0-perf-startup-apk/A01",
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/embedded/DocumentReadActivity.kt": [
         "20261226-wave0-dsh-ui-gaps/R02-07"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/embedded/LegadoReaderRuntime.kt": [
-        "20261226-wave0-perf-startup-apk/A01"
+        "20261226-wave0-perf-startup-apk/A01",
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt": [
         "20261226-wave0-dsh-ui-gaps/R01-01",
-        "20261226-wave0-dsh-ui-gaps/R01-02"
+        "20261226-wave0-dsh-ui-gaps/R01-02",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderImportActivity.kt": [
         "20261226-wave0-dsh-ui-gaps/R02-07"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/help/config/AppConfigStore.kt": [
-        "20261226-wave0-perf-startup-apk/A01"
+        "20261226-wave0-perf-startup-apk/A01",
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
+      ],
+      "libraries/reader/app/src/main/java/io/legado/app/service/CacheBookService.kt": [
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
+      ],
+      "libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt": [
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/ai/chat/AiChatScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/R02-06"
+        "20261226-wave0-dsh-ui-gaps/R02-06",
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/book/info/BookInfoHeaderComponents.kt": [
-        "20261226-wave0-dsh-ui-gaps/R02-04"
+        "20261226-wave0-dsh-ui-gaps/R02-04",
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookMenuBar.kt": [
-        "20261226-wave0-dsh-ui-gaps/R02-01"
+        "20261226-wave0-dsh-ui-gaps/R02-01",
+        "20261226-blueprint-a-subprocesses-fusion/RA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/R02-01"
+        "20261226-wave0-dsh-ui-gaps/R02-01",
+        "20261226-blueprint-a-subprocesses-fusion/RA2"
+      ],
+      "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookScreen.kt": [
+        "20261226-blueprint-a-subprocesses-fusion/RA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/book/read/sheet/ReadStyleSheet.kt": [
-        "20261226-wave0-dsh-ui-gaps/R02-02"
+        "20261226-wave0-dsh-ui-gaps/R02-02",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/book/search/SearchScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/R02-05"
+        "20261226-wave0-dsh-ui-gaps/R02-05",
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/book/source/manage/BookSourceScreen.kt": [
         "20261226-wave0-perf-startup-apk/B04",
-        "20261226-wave0-dsh-ui-gaps/R02-03"
+        "20261226-wave0-dsh-ui-gaps/R02-03",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES"
+      ],
+      "libraries/reader/app/src/main/java/io/legado/app/ui/main/MainNavGraph.kt": [
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/main/MainScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/R01-02"
+        "20261226-wave0-dsh-ui-gaps/R01-02",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/main/bookshelf/BookshelfScreen.kt": [
         "20261226-wave0-perf-startup-apk/A10"
@@ -5275,28 +5659,40 @@
       "libraries/reader/app/src/main/java/io/legado/app/ui/theme/AppTheme.kt": [
         "20261226-wave0-perf-startup-apk/A06",
         "20261226-wave0-dsh-ui-gaps/R01-02",
-        "20261226-wave0-dsh-ui-gaps/R01-03"
+        "20261226-wave0-dsh-ui-gaps/R01-03",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/theme/ReaderMistChrome.kt": [
         "20261226-wave0-dsh-ui-gaps/R02-03"
       ],
+      "libraries/reader/app/src/main/java/io/legado/app/ui/theme/ThemeComponents.kt": [
+        "20261226-blueprint-a-subprocesses-fusion/XA1"
+      ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/AppFloatingActionButton.kt": [
-        "20261226-wave0-dsh-ui-gaps/R01-02"
+        "20261226-wave0-dsh-ui-gaps/R01-02",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/AppScaffold.kt": [
-        "20261226-wave0-dsh-ui-gaps/R01-02"
+        "20261226-wave0-dsh-ui-gaps/R01-02",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/ReaderSettingsPage.kt": [
-        "20261226-wave0-dsh-ui-gaps/R01-02"
+        "20261226-wave0-dsh-ui-gaps/R01-02",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/button/series/SmallPlainButton.kt": [
-        "20261226-wave0-dsh-ui-gaps/R02-06"
+        "20261226-wave0-dsh-ui-gaps/R02-06",
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/tabRow/CardTabRow.kt": [
-        "20261226-wave0-dsh-ui-gaps/R02-02"
+        "20261226-wave0-dsh-ui-gaps/R02-02",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/topbar/TopBarLiquidGlass.kt": [
-        "20261226-wave0-dsh-ui-gaps/R01-02"
+        "20261226-wave0-dsh-ui-gaps/R01-02",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/reader/app/src/main/java/io/legado/app/utils/UriExtensions.kt": [
         "20261226-wave0-perf-startup-apk/B04"
@@ -5305,111 +5701,150 @@
         "20261218-full/APK-06"
       ],
       "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppContext.kt": [
-        "20261226-wave0-perf-startup-apk/A05"
+        "20261226-wave0-perf-startup-apk/A05",
+        "20261226-blueprint-a-subprocesses-fusion/XA1"
       ],
       "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt": [
         "20261226-wave0-perf-startup-apk/A10",
         "20261226-wave0-dsh-ui-gaps/W04-01",
         "20261226-wave0-dsh-ui-gaps/W06-01",
-        "20261226-wave0-dsh-ui-gaps/W01-04"
+        "20261226-wave0-dsh-ui-gaps/W01-04",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppRuntime.kt": [
         "20261226-wave0-perf-startup-apk/A07",
         "20261226-wave0-perf-startup-apk/A09"
       ],
       "libraries/webtoapp/src/main/java/com/webtoapp/ui/MainActivity.kt": [
-        "20261226-wave0-perf-startup-apk/A03"
+        "20261226-wave0-perf-startup-apk/A03",
+        "20261226-blueprint-a-subprocesses-fusion/WA1"
       ],
       "libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaScaffold.kt": [
         "20261226-wave0-dsh-ui-gaps/W01-01",
         "20261226-wave0-dsh-ui-gaps/W01-02",
-        "20261226-wave0-dsh-ui-gaps/W03-02"
+        "20261226-wave0-dsh-ui-gaps/W03-02",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/BuildApkScreen.kt": [
         "20261226-wave0-dsh-ui-gaps/W02-01",
-        "20261226-wave0-dsh-ui-gaps/W06-01"
+        "20261226-wave0-dsh-ui-gaps/W06-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt": [
         "20261226-wave0-perf-startup-apk/A04",
         "20261226-wave0-dsh-ui-gaps/W01-01",
         "20261226-wave0-dsh-ui-gaps/W01-02",
         "20261226-wave0-dsh-ui-gaps/W01-03",
-        "20261226-wave0-dsh-ui-gaps/W01-04"
+        "20261226-wave0-dsh-ui-gaps/W01-04",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/WebToAppApplication.kt": [
         "20261226-wave0-perf-startup-apk/A03",
         "20261226-wave0-perf-startup-apk/A08",
-        "20261226-wave0-perf-startup-apk/A09"
+        "20261226-wave0-perf-startup-apk/A09",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/engine/GeckoRuntimeProvisioner.kt": [
         "20261226-wave0-perf-startup-apk/A07"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/HostLanguage.kt": [
-        "20261226-wave0-perf-startup-apk/A03"
+        "20261226-wave0-perf-startup-apk/A03",
+        "20261226-blueprint-a-subprocesses-fusion/WA1"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/i18n/LanguageManager.kt": [
-        "20261226-wave0-perf-startup-apk/A03"
+        "20261226-wave0-perf-startup-apk/A03",
+        "20261226-blueprint-a-subprocesses-fusion/WA1"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/logging/AppLogger.kt": [
-        "20261226-wave0-perf-startup-apk/A08"
+        "20261226-wave0-perf-startup-apk/A08",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeRuntime.kt": [
-        "20261226-wave0-perf-startup-apk/B12"
+        "20261226-wave0-perf-startup-apk/B12",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
+      ],
+      "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeService.kt": [
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeServiceClient.kt": [
-        "20261226-wave0-perf-startup-apk/B12"
+        "20261226-wave0-perf-startup-apk/B12",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/startup/AppStartupManager.kt": [
         "20261226-wave0-perf-startup-apk/A08",
-        "20261226-wave0-perf-startup-apk/A09"
+        "20261226-wave0-perf-startup-apk/A09",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/startup/LoggingStartup.kt": [
-        "20261226-wave0-perf-startup-apk/A08"
+        "20261226-wave0-perf-startup-apk/A08",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/agent/components/AgentPanel.kt": [
-        "20261226-wave0-dsh-ui-gaps/W04-01"
+        "20261226-wave0-dsh-ui-gaps/W04-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/codepreview/HtmlPreviewActivity.kt": [
-        "20261226-wave0-dsh-ui-gaps/W03-02"
+        "20261226-wave0-dsh-ui-gaps/W03-02",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/components/LongPressMenu.kt": [
-        "20261226-wave0-dsh-ui-gaps/W04-01"
+        "20261226-wave0-dsh-ui-gaps/W04-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/design/WtaControls.kt": [
-        "20261226-wave0-dsh-ui-gaps/W06-01"
+        "20261226-wave0-dsh-ui-gaps/W06-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/plugin/PluginSurface.kt": [
-        "20261226-wave0-dsh-ui-gaps/W04-01"
+        "20261226-wave0-dsh-ui-gaps/W04-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppApkSection.kt": [
-        "20261226-wave0-dsh-ui-gaps/W02-02"
+        "20261226-wave0-dsh-ui-gaps/W02-02",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/W03-01"
+        "20261226-wave0-dsh-ui-gaps/W03-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateGalleryAppScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/W04-01"
+        "20261226-wave0-dsh-ui-gaps/W04-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateOfflinePackScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/W03-02"
+        "20261226-wave0-dsh-ui-gaps/W03-02",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/OfflinePackPreviewScreen.kt": [
-        "20261226-wave0-dsh-ui-gaps/W03-02"
+        "20261226-wave0-dsh-ui-gaps/W03-02",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/create/WtaCreateFlowScaffold.kt": [
-        "20261226-wave0-dsh-ui-gaps/W03-01"
+        "20261226-wave0-dsh-ui-gaps/W03-01",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt": [
-        "20261226-wave0-perf-startup-apk/A04"
+        "20261226-wave0-perf-startup-apk/A04",
+        "20261226-blueprint-a-subprocesses-fusion/WA2"
       ],
       "libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/webview/WebViewActivity.kt": [
-        "20261226-wave0-perf-startup-apk/B12"
+        "20261226-wave0-perf-startup-apk/B12",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "settings.gradle.kts": [
-        "20261226-wave0-deadcode-arch-docs/LAYOUT-01"
+        "20261226-wave0-deadcode-arch-docs/LAYOUT-01",
+        "20261226-blueprint-c-docs-standard/C-DRIFT"
       ],
       "tools/android/audit_android.py": [
         "20261226-wave0-perf-startup-apk/C01",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
         "20261218-full/APK-02"
       ],
       "tools/android/check_android_mode.py": [
@@ -5422,13 +5857,16 @@
         "20261218-full/APK-06"
       ],
       "tools/nightmare_mobile/integration.py": [
-        "20261226-wave0-perf-startup-apk/B05"
+        "20261226-wave0-perf-startup-apk/B05",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "tools/nightmare_mobile/ui_adaptation.py": [
         "20261226-wave0-perf-startup-apk/A02",
         "20261226-wave0-perf-startup-apk/A10",
         "20261226-wave0-dsh-ui-gaps/N01-01",
-        "20261226-wave0-deadcode-arch-docs/CLEAN-02"
+        "20261226-wave0-deadcode-arch-docs/CLEAN-02",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
       ],
       "tools/realsr_runtime/audit_apk.py": [
         "20261226-wave0-perf-startup-apk/C02"
@@ -5438,7 +5876,9 @@
         "20261226-wave0-perf-startup-apk/A09",
         "20261226-wave0-dsh-ui-gaps/W04-01",
         "20261226-wave0-dsh-ui-gaps/W06-01",
-        "20261226-wave0-deadcode-arch-docs/CLEAN-02"
+        "20261226-wave0-deadcode-arch-docs/CLEAN-02",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
       ]
     },
     "flags": {
@@ -6194,6 +6634,33 @@
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
         "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2",
         "20261211-enterprise/F07",
         "20261211-enterprise/F23",
         "20261211-enterprise/R3-01",
@@ -6379,6 +6846,15 @@
       ],
       "ARCH-05": [
         "20261226-wave0-deadcode-arch-docs/ARCH-05"
+      ],
+      "B-ARCH": [
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH"
+      ],
+      "B-DEAD": [
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
+      ],
+      "B-LOCK": [
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK"
       ],
       "B01": [
         "20261226-wave0-perf-startup-apk/B01"
@@ -6596,6 +7072,12 @@
       "BUG-5": [
         "20260817-ffmpeg/BUG-5"
       ],
+      "C-DRIFT": [
+        "20261226-blueprint-c-docs-standard/C-DRIFT"
+      ],
+      "C-INDEX": [
+        "20261226-blueprint-c-docs-standard/C-INDEX"
+      ],
       "C01": [
         "20261226-wave0-perf-startup-apk/C01"
       ],
@@ -6722,6 +7204,9 @@
       "D1": [
         "20260911-office/D1"
       ],
+      "D1-CORE": [
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE"
+      ],
       "D10": [
         "20260911-office/D10"
       ],
@@ -6731,11 +7216,20 @@
       "D2": [
         "20260911-office/D2"
       ],
+      "D2-OVERLAY": [
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY"
+      ],
       "D3": [
         "20260911-office/D3"
       ],
+      "D3-MAIN-FLOWS": [
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS"
+      ],
       "D4": [
         "20260911-office/D4"
+      ],
+      "D4-SUBMODULES": [
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES"
       ],
       "D5": [
         "20260911-office/D5"
@@ -6802,6 +7296,15 @@
       ],
       "DOC-04": [
         "20261226-wave0-deadcode-arch-docs/DOC-04"
+      ],
+      "E1-PERF": [
+        "20261226-blueprint-e-perf-apk-security/E1-PERF"
+      ],
+      "E2-APK-R8": [
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8"
+      ],
+      "E3-ROB-SEC": [
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC"
       ],
       "EXT-01": [
         "20261218-full/EXT-01"
@@ -7121,6 +7624,15 @@
       "N4": [
         "20260911-office/N4"
       ],
+      "NA1": [
+        "20261226-blueprint-a-subprocesses-fusion/NA1"
+      ],
+      "NA2": [
+        "20261226-blueprint-a-subprocesses-fusion/NA2"
+      ],
+      "NA3": [
+        "20261226-blueprint-a-subprocesses-fusion/NA3"
+      ],
       "O01": [
         "20261211-perf/O01"
       ],
@@ -7192,6 +7704,12 @@
       ],
       "P-14": [
         "20261211-webtoapp/P-14"
+      ],
+      "P0-JS": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS"
+      ],
+      "P0-LOG": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG"
       ],
       "P01-01": [
         "20261226-wave0-dsh-ui-gaps/P01-01"
@@ -7415,6 +7933,15 @@
       "R3-18": [
         "20261211-enterprise/R3-18"
       ],
+      "RA1": [
+        "20261226-blueprint-a-subprocesses-fusion/RA1"
+      ],
+      "RA2": [
+        "20261226-blueprint-a-subprocesses-fusion/RA2"
+      ],
+      "RA3": [
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
+      ],
       "ROB-01": [
         "20261226-wave0-deadcode-arch-docs/ROB-01"
       ],
@@ -7583,6 +8110,21 @@
       "W06-01": [
         "20261226-wave0-dsh-ui-gaps/W06-01"
       ],
+      "WA1": [
+        "20261226-blueprint-a-subprocesses-fusion/WA1"
+      ],
+      "WA2": [
+        "20261226-blueprint-a-subprocesses-fusion/WA2"
+      ],
+      "WA3": [
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
+      ],
+      "WA4": [
+        "20261226-blueprint-a-subprocesses-fusion/WA4"
+      ],
+      "WA5": [
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
+      ],
       "WEB-01": [
         "20261218-full/WEB-01"
       ],
@@ -7636,6 +8178,12 @@
       ],
       "X02-02": [
         "20261226-wave0-dsh-ui-gaps/X02-02"
+      ],
+      "XA1": [
+        "20261226-blueprint-a-subprocesses-fusion/XA1"
+      ],
+      "XA2": [
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ]
     },
     "kind": {
@@ -7646,7 +8194,25 @@
         "20261226-wave0-perf-startup-apk/C05",
         "20261226-wave0-deadcode-arch-docs/CLEAN-01",
         "20261226-wave0-deadcode-arch-docs/DOC-03",
-        "20261226-wave0-deadcode-arch-docs/SIZE-01"
+        "20261226-wave0-deadcode-arch-docs/SIZE-01",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "research": [
         "20261226-wave0-perf-startup-apk/C06",
@@ -7715,7 +8281,12 @@
         "20261226-wave0-deadcode-arch-docs/DOC-02",
         "20261226-wave0-deadcode-arch-docs/DOC-04",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS"
       ],
       "test": [
         "20261226-wave0-dsh-ui-gaps/G01-01"
@@ -8130,7 +8701,11 @@
         "20261226-wave0-dsh-ui-gaps/R02-07",
         "20261226-wave0-dsh-ui-gaps/G05-03",
         "20261226-wave0-dsh-ui-gaps/B01-03",
-        "20261226-wave0-dsh-ui-gaps/G05-04"
+        "20261226-wave0-dsh-ui-gaps/G05-04",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES"
       ]
     },
     "methods": {
@@ -8142,6 +8717,21 @@
         "20261226-wave0-perf-startup-apk/C05",
         "20261226-wave0-perf-startup-apk/C06",
         "20261226-wave0-perf-startup-apk/C07"
+      ],
+      "design": [
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "source": [
         "20261226-wave0-perf-startup-apk/A01",
@@ -8274,11 +8864,40 @@
         "20261226-wave0-deadcode-arch-docs/DOC-04",
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ]
     },
     "priority": {
       "P0": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
         "20261211-enterprise/F01",
         "20261211-enterprise/F02"
       ],
@@ -8323,6 +8942,24 @@
         "20261226-wave0-deadcode-arch-docs/LOG-02",
         "20261226-wave0-deadcode-arch-docs/ARCH-01",
         "20261226-wave0-deadcode-arch-docs/ARCH-04",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2",
         "20261218-full/APK-01",
         "20261218-full/APK-02",
         "20261218-full/PLAN-01",
@@ -8568,6 +9205,13 @@
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
         "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
         "20261218-full/APK-03",
         "20261218-full/APK-04",
         "20261218-full/APK-05",
@@ -8800,7 +9444,19 @@
         "20261226-wave0-deadcode-arch-docs/LOG-01",
         "20261226-wave0-deadcode-arch-docs/LOG-02",
         "20261226-wave0-deadcode-arch-docs/ARCH-01",
-        "20261226-wave0-deadcode-arch-docs/ARCH-04"
+        "20261226-wave0-deadcode-arch-docs/ARCH-04",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/XA1"
       ],
       "low": [
         "20261226-wave0-perf-startup-apk/B07",
@@ -8808,7 +9464,9 @@
         "20261226-wave0-perf-startup-apk/B11",
         "20261226-wave0-perf-startup-apk/C01",
         "20261226-wave0-perf-startup-apk/C05",
-        "20261226-wave0-perf-startup-apk/C07"
+        "20261226-wave0-perf-startup-apk/C07",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX"
       ],
       "medium": [
         "20261226-wave0-perf-startup-apk/A04",
@@ -8835,7 +9493,20 @@
         "20261226-wave0-deadcode-arch-docs/DOC-04",
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "unknown": [
         "20261226-wave0-dsh-ui-gaps/G01-01",
@@ -9291,7 +9962,25 @@
         "20261226-wave0-deadcode-arch-docs/LOG-01",
         "20261226-wave0-deadcode-arch-docs/LOG-02",
         "20261226-wave0-deadcode-arch-docs/ARCH-01",
-        "20261226-wave0-deadcode-arch-docs/ARCH-04"
+        "20261226-wave0-deadcode-arch-docs/ARCH-04",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "minor": [
         "20261226-wave0-perf-startup-apk/B10",
@@ -9418,7 +10107,16 @@
         "20261226-wave0-deadcode-arch-docs/DOC-04",
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
-        "20261226-wave0-deadcode-arch-docs/ROB-02"
+        "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA3"
       ],
       "unknown": [
         "20261218-full/APK-01",
@@ -10077,6 +10775,33 @@
         "20261226-wave0-deadcode-arch-docs/SIZE-01",
         "20261226-wave0-deadcode-arch-docs/ROB-01",
         "20261226-wave0-deadcode-arch-docs/ROB-02",
+        "20261226-blueprint-e-perf-apk-security/E1-PERF",
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8",
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC",
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE",
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY",
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS",
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES",
+        "20261226-blueprint-c-docs-standard/C-DRIFT",
+        "20261226-blueprint-c-docs-standard/C-INDEX",
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG",
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS",
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH",
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK",
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD",
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3",
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5",
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2",
         "20261217-subagent-system/B1",
         "20261217-subagent-system/B2",
         "20261217-subagent-system/B3",
@@ -11619,6 +12344,23 @@
       ]
     },
     "topic": {
+      ":nightmare": [
+        "20261226-blueprint-a-subprocesses-fusion/NA1",
+        "20261226-blueprint-a-subprocesses-fusion/NA2",
+        "20261226-blueprint-a-subprocesses-fusion/NA3"
+      ],
+      ":reader": [
+        "20261226-blueprint-a-subprocesses-fusion/RA1",
+        "20261226-blueprint-a-subprocesses-fusion/RA2",
+        "20261226-blueprint-a-subprocesses-fusion/RA3"
+      ],
+      ":webtoapp": [
+        "20261226-blueprint-a-subprocesses-fusion/WA1",
+        "20261226-blueprint-a-subprocesses-fusion/WA2",
+        "20261226-blueprint-a-subprocesses-fusion/WA3",
+        "20261226-blueprint-a-subprocesses-fusion/WA4",
+        "20261226-blueprint-a-subprocesses-fusion/WA5"
+      ],
       "AI 前台服务": [
         "20261226-wave0-perf-startup-apk/B01"
       ],
@@ -11635,6 +12377,9 @@
       ],
       "AI 对话流": [
         "20261226-wave0-perf-startup-apk/B09"
+      ],
+      "AIForegroundService、LiquidGlass 与主壳/聊天热路径": [
+        "20261226-blueprint-e-perf-apk-security/E1-PERF"
       ],
       "Android 包所有权": [
         "20261226-wave0-deadcode-arch-docs/ARCH-01"
@@ -11663,6 +12408,33 @@
       ],
       "Room、备份和文档": [
         "20261226-wave0-deadcode-arch-docs/ARCH-04"
+      ],
+      "WebView、模型目录、HTTP 传输与 MCP": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-LOG"
+      ],
+      "apps/android 构建打包与 R8 配置": [
+        "20261226-blueprint-e-perf-apk-security/E2-APK-R8"
+      ],
+      "design/theme 与 app/shell": [
+        "20261226-blueprint-d-dsh-ui-gaps/D1-CORE"
+      ],
+      "docs/CATALOG.md 与 docs/TODO": [
+        "20261226-blueprint-c-docs-standard/C-INDEX"
+      ],
+      "docs/doc-src 与 docs/SCRIPT_DEV_GUIDE.md": [
+        "20261226-blueprint-c-docs-standard/C-DRIFT"
+      ],
+      "feature/chat、browser、files、settings": [
+        "20261226-blueprint-d-dsh-ui-gaps/D3-MAIN-FLOWS"
+      ],
+      "feature/player、feature/floating 与外部入口": [
+        "20261226-blueprint-d-dsh-ui-gaps/D2-OVERLAY"
+      ],
+      "feature/toolbox、documents、music 与子模块剩余 UI": [
+        "20261226-blueprint-d-dsh-ui-gaps/D4-SUBMODULES"
+      ],
+      "runtime 工具链与 AndroidManifest.xml": [
+        "20261226-blueprint-e-perf-apk-security/E3-ROB-SEC"
       ],
       "专项命名与导航": [
         "20261226-wave0-deadcode-arch-docs/DOC-03"
@@ -11705,6 +12477,9 @@
         "20261226-wave0-dsh-ui-gaps/G03-02",
         "20261226-wave0-dsh-ui-gaps/G04-01",
         "20261226-wave0-dsh-ui-gaps/G04-02"
+      ],
+      "令牌脚本与 JavascriptInterface": [
+        "20261226-blueprint-b-arch-deadcode-log/P0-JS"
       ],
       "令牌页与 WebView 日志": [
         "20261226-wave0-deadcode-arch-docs/LOG-01"
@@ -11790,6 +12565,9 @@
       "图片生成语言": [
         "20261226-wave0-perf-startup-apk/B05"
       ],
+      "天气、设置、聊天与 app.ai": [
+        "20261226-blueprint-b-arch-deadcode-log/B-ARCH"
+      ],
       "天气能力与工具执行器": [
         "20261226-wave0-deadcode-arch-docs/ARCH-02"
       ],
@@ -11827,6 +12605,10 @@
         "20261218-full/SUB-10",
         "20261218-full/SUB-11",
         "20261218-full/SUB-12"
+      ],
+      "宿主设计层与三工具": [
+        "20261226-blueprint-a-subprocesses-fusion/XA1",
+        "20261226-blueprint-a-subprocesses-fusion/XA2"
       ],
       "宿主语言": [
         "20261226-wave0-perf-startup-apk/B02"
@@ -11989,6 +12771,9 @@
       ],
       "构建与仓库布局": [
         "20261226-wave0-deadcode-arch-docs/LAYOUT-01"
+      ],
+      "架构台账与正反例": [
+        "20261226-blueprint-b-arch-deadcode-log/B-LOCK"
       ],
       "沙箱文件工具": [
         "20261226-wave0-deadcode-arch-docs/ROB-01"
@@ -12253,6 +13038,9 @@
         "20261218-full/WEB-01",
         "20261218-full/WEB-03",
         "20261218-full/WEB-06"
+      ],
+      "静态可达性与删除边界": [
+        "20261226-blueprint-b-arch-deadcode-log/B-DEAD"
       ],
       "静态图片": [
         "20261226-wave0-perf-startup-apk/C07"

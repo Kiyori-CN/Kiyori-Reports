@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "20261226-blueprint-b-arch-deadcode-log",
+  "date": "2026-12-26",
+  "category": "10",
+  "folder": "blueprint-b-arch-deadcode-log",
+  "title": "施工图 B｜日志脱敏、依赖边界与静态终审",
+  "summary": "核对 52 行日志初筛及关联调用，主路径 17 个风险位点。728 条架构诊断中主计划预计减 551 条，余 177 条须独立核验。174 项待核对象判定 45 可删、129 必留，另有原 4 项稳删。仅交付施工图与报告。",
+  "kind": "审查报告",
+  "source": "Agent/Codex",
+  "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+  "note": "架构评审 · Codex · 结论以观察时的基线和证据为准。",
+  "tags": [
+    "架构评审",
+    "日志脱敏",
+    "静态可达性",
+    "架构边界"
+  ],
+  "links": [
+    "20261226-wave0-deadcode-arch-docs"
+  ],
+  "parser": "review-v1",
+  "expected": 5,
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "施工图 B｜日志脱敏、依赖边界与静态终审",
+      "origin": "generated",
+      "source": "report.json"
+    }
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 254675,
+      "sha256": "d24b4306caf24b30f5cf1e996397ef14d7177b143a23526e8201d5a60b215398"
+    },
+    "report.md": {
+      "bytes": 250327,
+      "sha256": "b9769968eb9915e98efc1740603b02d10dea1b216541c7dc89f11c78c4742e4c"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 [离线首页](index.html) · [使用说明](README.md) · [问题表格](_tracking/issues.csv) · [审查记录](_tracking/issues.json) · [批次数据](catalog.json)
 
-共 48 批、90 份正文、135 个原始文件、1 个恢复件与 3 份节选，收录 481 条原始编号和 68 条后续复核。
+共 53 批、95 份正文、140 个原始文件、1 个恢复件与 3 份节选，收录 508 条原始编号和 68 条后续复核。
 
 原件按当时日期与证据解读。历史优先级不代表当前缺陷，交接材料不授予任何执行权限。此页由工具生成。
 
@@ -19,7 +19,7 @@
 | [07　专项问题调查](index.html#library?category=07) | 8 | 15 | 24 |
 | [08　测试与验收](index.html#library?category=08) | 10 | 15 | 24 |
 | [09　技术调研与竞品分析](index.html#library?category=09) | 7 | 10 | 0 |
-| [10　重构与演进方案](index.html#library?category=10) | 1 | 1 | 14 |
+| [10　重构与演进方案](index.html#library?category=10) | 6 | 6 | 41 |
 
 ## 按日期阅读
 
@@ -52,6 +52,56 @@
 架构评审 · Codex · 结论以观察时的基线和证据为准。
 
 - [Route 4｜Kiyori 依赖边界、代码清理与 Markdown 治理审计](read/20261226-wave0-deadcode-arch-docs-01.html) · [生成正文](04-架构与代码质量/2026-12-26_wave0-deadcode-arch-docs/report.md) · `68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净`
+
+### 2026-12-26 · 施工图 E｜全仓性能/ANR/重组、APK 瘦身/16KB/R8 与高危健壮性清债
+
+[阅读](read/20261226-blueprint-e-perf-apk-security-01.html) · [校验清单](_catalog/20261226-blueprint-e-perf-apk-security.json) · [结构化报告](10-重构与演进方案/2026-12-26_blueprint-e-perf-apk-security/report.json) · [3 条审查记录](index.html#issues?batch=20261226-blueprint-e-perf-apk-security)
+
+审查报告，归入重构与演进方案。编号 `20261226-blueprint-e-perf-apk-security`。汇总并细化 Wave 0 专题 B（12 项性能/ANR/重组）与专题 C（APK 空洞、16KB aapt2、重复资源与 Nightly R8），叠加实时核验发现的 proguard-rules.pro 图标通配过宽 Keep、SandboxFileSystemTools 等 Top 崩溃热点与 AndroidManifest.xml 导出组件审计，形成 Batch E1–E3 施工图。
+
+性能与包体分析 · Antigravity · 结论以观察时的基线和证据为准。
+
+- [施工图 E｜全仓性能/ANR/重组、APK 瘦身/16KB/R8 与高危健壮性清债](read/20261226-blueprint-e-perf-apk-security-01.html) · [生成正文](10-重构与演进方案/2026-12-26_blueprint-e-perf-apk-security/report.md) · `68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净`
+
+### 2026-12-26 · 施工图 D｜dsh-Go UI 遗漏全量改造蓝图（与施工图 A 去重）
+
+[阅读](read/20261226-blueprint-d-dsh-ui-gaps-01.html) · [校验清单](_catalog/20261226-blueprint-d-dsh-ui-gaps.json) · [结构化报告](10-重构与演进方案/2026-12-26_blueprint-d-dsh-ui-gaps/report.json) · [4 条审查记录](index.html#issues?batch=20261226-blueprint-d-dsh-ui-gaps)
+
+审查报告，归入重构与演进方案。编号 `20261226-blueprint-d-dsh-ui-gaps`。对 20261226-wave0-dsh-ui-gaps 的 92 项 UI 遗漏完成与施工图 A 的精确去重（排除 A 独占的 15 项），将剩余 77 项按 Wave D1–D4 编排为互斥实施蓝图与自动化契约测试清单。
+
+界面和交互评审 · Antigravity · 结论以观察时的基线和证据为准。
+
+- [施工图 D｜dsh-Go UI 遗漏全量改造蓝图（与施工图 A 去重）](read/20261226-blueprint-d-dsh-ui-gaps-01.html) · [生成正文](10-重构与演进方案/2026-12-26_blueprint-d-dsh-ui-gaps/report.md) · `68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净`
+
+### 2026-12-26 · 施工图 C｜全仓 Markdown 统一规范、事实纠偏与门禁增强
+
+[阅读](read/20261226-blueprint-c-docs-standard-01.html) · [校验清单](_catalog/20261226-blueprint-c-docs-standard.json) · [结构化报告](10-重构与演进方案/2026-12-26_blueprint-c-docs-standard/report.json) · [2 条审查记录](index.html#issues?batch=20261226-blueprint-c-docs-standard)
+
+审查报告，归入重构与演进方案。编号 `20261226-blueprint-c-docs-standard`。基于 20261226-wave0-deadcode-arch-docs 实测基线与 settings.gradle.kts 源码核验，交付全仓 Markdown 统一规范、模块数/Room 版本/旧路径/状态冲突逐文件纠偏表、同目录重复编号治理与 check\_documentation.py 四项自动化门禁增强施工图。
+
+架构评审 · Antigravity · 结论以观察时的基线和证据为准。
+
+- [施工图 C｜全仓 Markdown 统一规范、事实纠偏与门禁增强](read/20261226-blueprint-c-docs-standard-01.html) · [生成正文](10-重构与演进方案/2026-12-26_blueprint-c-docs-standard/report.md) · `68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净`
+
+### 2026-12-26 · 施工图 B｜日志脱敏、依赖边界与静态终审
+
+[阅读](read/20261226-blueprint-b-arch-deadcode-log-01.html) · [校验清单](_catalog/20261226-blueprint-b-arch-deadcode-log.json) · [结构化报告](10-重构与演进方案/2026-12-26_blueprint-b-arch-deadcode-log/report.json) · [5 条审查记录](index.html#issues?batch=20261226-blueprint-b-arch-deadcode-log)
+
+审查报告，归入重构与演进方案。编号 `20261226-blueprint-b-arch-deadcode-log`。核对 52 行日志初筛及关联调用，主路径 17 个风险位点。728 条架构诊断中主计划预计减 551 条，余 177 条须独立核验。174 项待核对象判定 45 可删、129 必留，另有原 4 项稳删。仅交付施工图与报告。
+
+架构评审 · Codex · 结论以观察时的基线和证据为准。
+
+- [施工图 B｜日志脱敏、依赖边界与静态终审](read/20261226-blueprint-b-arch-deadcode-log-01.html) · [生成正文](10-重构与演进方案/2026-12-26_blueprint-b-arch-deadcode-log/report.md) · `68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净`
+
+### 2026-12-26 · 施工图 A · 阅读、图片生成、应用工坊冷启动与跨进程外观融合
+
+[阅读](read/20261226-blueprint-a-subprocesses-fusion-01.html) · [校验清单](_catalog/20261226-blueprint-a-subprocesses-fusion.json) · [结构化报告](10-重构与演进方案/2026-12-26_blueprint-a-subprocesses-fusion/report.json) · [13 条审查记录](index.html#issues?batch=20261226-blueprint-a-subprocesses-fusion)
+
+审查报告，归入重构与演进方案。编号 `20261226-blueprint-a-subprocesses-fusion`。从首个消费者反推准备时点，按四阶段拆分 13 组实施与验收单元。阅读先保护构造期读取，生成先取证，工坊区分入口与真实首批。外观由宿主设计层提供只读资源和不可分割的渲染结果。
+
+架构评审 · Codex · 结论以观察时的基线和证据为准。
+
+- [施工图 A · 阅读、图片生成、应用工坊冷启动与跨进程外观融合](read/20261226-blueprint-a-subprocesses-fusion-01.html) · [生成正文](10-重构与演进方案/2026-12-26_blueprint-a-subprocesses-fusion/report.md) · `68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净`
 
 ### 2026-12-18 · 全产品只读审查
 

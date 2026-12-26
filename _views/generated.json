@@ -2,12 +2,12 @@
   "schema": 1,
   "files": {
     "INDEX.md": {
-      "bytes": 42215,
-      "sha256": "7bada1f0366290a02e37973fa356474ed602f1ddc3133485ea3cc1eb3f531743"
+      "bytes": 47918,
+      "sha256": "5d5a32306b6589ed3e1db6719953abc2076ab72f7eedc2e7da1f6433e24d26a3"
     },
     "_indexes/lookup.json": {
-      "bytes": 422636,
-      "sha256": "214c96ade7d422f6a70e9133eb1063bbda156411f0ebc56da41292c7a70d1e7e"
+      "bytes": 462881,
+      "sha256": "739170961b1a59fbeacd18404a143ee248940e056a504cec783cccf38c72cfa1"
     },
     "_specs/schemas/evidence-v1.schema.json": {
       "bytes": 3232,
@@ -78,12 +78,12 @@
       "sha256": "fbb18a74c2d03f79dcc4f2c1429a225f1a84d279db73f5d2c6b4802527b0e280"
     },
     "_tracking/issues.csv": {
-      "bytes": 698725,
-      "sha256": "a65613cbb16fbd386632d88bf0146049ee7ec60fb3f9ab200a62b354a8380c22"
+      "bytes": 767932,
+      "sha256": "855c0e9391e6fb01678e9dde0a46cfff5995e725a539c15d0203f4def58634ae"
     },
     "_tracking/issues.json": {
-      "bytes": 2814754,
-      "sha256": "d9e9d83a83cca4952242b19034b1d57ca9d75970bfb72224a9ecaf88bd24e7f0"
+      "bytes": 3190286,
+      "sha256": "47afb6dd756ff649c34459fb06b9eb0fd4c9ef540f96673aa43949055500dbf6"
     },
     "_tracking/relations.json": {
       "bytes": 37,
@@ -98,12 +98,12 @@
       "sha256": "fde027c667bf615093197f4a80aa9dc0382f0b15425bff030f6fad5ce53c8ff6"
     },
     "catalog.json": {
-      "bytes": 84044,
-      "sha256": "e236917e1c5e16e7022c2254ad98997bef259aa3171fc2d44fe57dd7a9cfffdd"
+      "bytes": 93812,
+      "sha256": "79e183b8d19f01138047ed22c5126390046f89f3e34ee3806bce5a89d6a2ab3a"
     },
     "index.html": {
-      "bytes": 4829336,
-      "sha256": "ae04c3732fdfad3ecee04c2558c20bea86d8289d77a917ad784acb5db08128b2"
+      "bytes": 5332100,
+      "sha256": "130d6862e9463a606409e261ebf30c8a4f00eca2968a1b89ff7c261644fcd682"
     },
     "read/20260317-mnn-01.html": {
       "bytes": 12118,
@@ -453,6 +453,26 @@
       "bytes": 44335,
       "sha256": "b34fec0d6554e3bcfe905b65367ba77b11b59bf6088280ebe73418527ad51fb5"
     },
+    "read/20261226-blueprint-a-subprocesses-fusion-01.html": {
+      "bytes": 53115,
+      "sha256": "b7a2bd1a580ee54f1158dce62b5995e5c111d1bfc51e01869f5887e06d318f28"
+    },
+    "read/20261226-blueprint-b-arch-deadcode-log-01.html": {
+      "bytes": 268604,
+      "sha256": "e3eab3069d0cd240a2534c97e8f5e7aa73457107f41469903f5f2a3c005bc8fc"
+    },
+    "read/20261226-blueprint-c-docs-standard-01.html": {
+      "bytes": 10564,
+      "sha256": "3a22b5da89f181227d016204ff57d39922a4bcdea22a41c246497c6db78e459e"
+    },
+    "read/20261226-blueprint-d-dsh-ui-gaps-01.html": {
+      "bytes": 18909,
+      "sha256": "c146ce51843581b7c1d2a6da768ea850665cc9028aaf22fc8aeebd5c6504fba4"
+    },
+    "read/20261226-blueprint-e-perf-apk-security-01.html": {
+      "bytes": 13401,
+      "sha256": "2e140b9b527da9a617eaf7fce8f412a7c97f8bf6802d40618767dbd574a11eae"
+    },
     "read/20261226-wave0-deadcode-arch-docs-01.html": {
       "bytes": 171300,
       "sha256": "8af98c4d552b939d8ab2fa194e5ad32c031813f5bf1dfec215194b8f6e7ba844"
@@ -543,7 +563,7 @@
     }
   },
   "inputs": {
-    "batches": "38da31cf8a4834c730ba355a69115c5d4c3007df305ff506d7d2cb8f76bc188e",
+    "batches": "76c2897dbeaef26d5f0c6701828d77bd756a4e57dbac00a4a062f984e209445f",
     "events": "48ce3e8389e3485505998d0c36e8f7759360a2cdf0234c0ce78ad956b32f9bc2",
     "reviews": "70f9ad8821e7f3468e306427405266d815272f9c1267e0da4be9e5c8105e355c",
     "snapshot": "6ea2d91ad7fc94448425c2e14adc11509a7d685aec2ce653cdebb7b443b521f9"

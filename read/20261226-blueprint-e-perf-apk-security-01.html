@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>施工图 E｜全仓性能/ANR/重组、APK 瘦身/16KB/R8 与高危健壮性清债 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-blueprint-e-perf-apk-security">资料目录</a><a href="../index.html#issues?batch=20261226-blueprint-e-perf-apk-security">本批清单 ↗</a><a href="../10-重构与演进方案/2026-12-26_blueprint-e-perf-apk-security/report.md" download>下载正文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-blueprint-e-perf-apk-security" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L5">观察范围与基线</a><a href="#L15">未检查的范围</a><a href="#L21">用户与 Agent 场景</a><a href="#L27">推荐处理顺序</a><a href="#L33">交付边界与施工图索引</a><a href="#L37">审查记录</a><a href="#L137">验证边界与剩余风险</a><a href="#L142">关联批次</a><h3>原文编号</h3><div class="pills"><a href="#L39">E1-PERF</a><a href="#L72">E2-APK-R8</a><a href="#L105">E3-ROB-SEC</a></div></nav></aside>
+<main>
+<div class="meta"><span>重构与演进方案</span><time>2026-12-26</time><span>施工图 E｜全仓性能/ANR/重组、APK 瘦身/16KB/R8 与高危健壮性清债</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L5">观察范围与基线</a><a href="#L15">未检查的范围</a><a href="#L21">用户与 Agent 场景</a><a href="#L27">推荐处理顺序</a><a href="#L33">交付边界与施工图索引</a><a href="#L37">审查记录</a><a href="#L137">验证边界与剩余风险</a><a href="#L142">关联批次</a><h3>原文编号</h3><div class="pills"><a href="#L39">E1-PERF</a><a href="#L72">E2-APK-R8</a><a href="#L105">E3-ROB-SEC</a></div></nav></details>
+<div class="note">性能与包体分析 · Antigravity · 结论以观察时的基线和证据为准。<br>代码基线　<code>68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净</code></div>
+<article id="article"><h1 id="L1">施工图 E｜全仓性能/ANR/重组、APK 瘦身/16KB/R8 与高危健壮性清债</h1>
+<p id="L3">汇总并细化 Wave 0 专题 B（12 项性能/ANR/重组）与专题 C（APK 空洞、16KB aapt2、重复资源与 Nightly R8），叠加实时核验发现的 proguard-rules.pro 图标通配过宽 Keep、SandboxFileSystemTools 等 Top 崩溃热点与 AndroidManifest.xml 导出组件审计，形成 Batch E1–E3 施工图。</p>
+<h2 id="L5">观察范围与基线</h2>
+<ul>
+<li id="L7">性能与包体分析 · 20261226-blueprint-e-perf-apk-security</li>
+<li id="L8">2026-12-26T15:25:00+08:00</li>
+<li id="L9">Antigravity · Gemini · local</li>
+<li id="L10">68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净</li>
+<li id="L11">Wave 0 专题 B（B01–B12）全仓主线程阻塞与 Compose 重组热点（排除施工图 A 负责的专题 A）</li>
+<li id="L12">Wave 0 专题 C（C01–C05）APK 体积、ZIP 空洞、16 KB aapt2 与 apps/android/proguard-rules.pro R8 Keep 规则</li>
+<li id="L13">生产源码 Top !! / .getOrThrow() / 空 catch 热点与 AndroidManifest.xml 导出组件最小暴露核查</li>
+</ul>
+<h2 id="L15">未检查的范围</h2>
+<ul>
+<li id="L17">施工图 A 已覆盖的 :reader / :nightmare / :webtoapp 启动链路</li>
+<li id="L18">删减离线运行时能力或变更包名/版本号/Schema</li>
+<li id="L19">真机帧率、ANR 压测、实包瘦身与 Release R8 实际构建验收</li>
+</ul>
+<h2 id="L21">用户与 Agent 场景</h2>
+<ul>
+<li id="L23">AI 前台服务与 LiquidGlass 运行期开销</li>
+<li id="L24">Release R8 与 16 KB 对齐治理</li>
+<li id="L25">核心工具空安全与导出组件最小暴露</li>
+</ul>
+<h2 id="L27">推荐处理顺序</h2>
+<ul>
+<li id="L29">E1-PERF</li>
+<li id="L30">E2-APK-R8</li>
+<li id="L31">E3-ROB-SEC</li>
+</ul>
+<h2 id="L33">交付边界与施工图索引</h2>
+<p id="L35">施工图 E 完整施工正文保存至 work/20261226-blueprint-e-perf-apk/blueprint.md（UTF-8 SHA-256: 4452d8ed5bc39d891cef68f0d70ff336f67e362d821f189b739560b5158f8787）。按 Batch E1（性能/ANR/重组）→ Batch E2（APK/16KB/R8）→ Batch E3（高危崩溃与 Manifest 安全）推进，所有离线运行时能力严格保留。</p>
+<h2 id="L37">审查记录</h2>
+<h3 id="L39">E1-PERF · P1 · AI 前台服务同步等待、LiquidGlass 多点省电监听与高频组合热点</h3>
+<p id="L41">AIForegroundService、LiquidGlass 与主壳/聊天热路径 · 风险 · 重大 · 已确认依据 · 成本中 · 回归风险中</p>
+<p id="L43"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L45"><strong>场景</strong>　启动 AI 前台服务、切换省电模式或高频滑动/流式对话。</p>
+<p id="L47"><strong>操作步骤</strong>　1. 按 blueprint.md Batch E1 逐项替换同步偏好读取与宽状态订阅<br />
+　2. 补充单进程监听唯一性与微基准回归测试</p>
+<p id="L50"><strong>当前行为</strong>　复用 20261226-wave0-perf-startup-apk 已核实的 B01–B12 全部 12 项定位，主线程存在同步等待偏好、多控件重复注册省电广播及壳/负一屏/聊天宽状态订阅。</p>
+<p id="L52"><strong>预期行为</strong>　主线程同步偏好/IO 归零，LiquidGlass 省电监听按进程收敛为唯一观察者，高频状态与列表订阅做窄字段切片。</p>
+<p id="L54"><strong>影响</strong>　直接降低主线程 ANR 风险、减少滑动与流式聊天帧率抖动，并降低跨进程广播接收器冗余开销。</p>
+<p id="L56"><strong>证据</strong>　源码 · 聚合 Wave 0 专题 B 共 12 项已验证源码定位。 · 主仓 main · 68fc7760 · 静态核验 · apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/AIForegroundService.kt</p>
+<p id="L58"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/AIForegroundService.kt:981-1004 · cause<br />
+　apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/AIForegroundService.kt:1106-1112 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:54-99 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/LiquidGlass.kt:129-146 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:703-728 · cause</p>
+<p id="L64"><strong>修改建议</strong>　优先修复 B01 与 B08，再顺次治理 B02–B04、B06/B07/B09 与 B10–B12。</p>
+<p id="L66"><strong>验收标准</strong>　AIForegroundService 主线程同步读取归零<br />
+　LiquidGlass 每进程最多注册 1 个省电监听<br />
+　定向单测与基准回归全通</p>
+<p id="L70"><strong>未验证</strong>　尚未修改代码，真机 ANR/帧率验证保留 verification_pending。</p>
+<h3 id="L72">E2-APK-R8 · P1 · APK 空洞、aapt2 16 KiB 同余与 proguard-rules.pro 过宽图标通配 Keep</h3>
+<p id="L74">apps/android 构建打包与 R8 配置 · 风险 · 重大 · 已确认依据 · 成本中 · 回归风险中</p>
+<p id="L76"><strong>影响对象</strong>　开发者</p>
+<p id="L78"><strong>场景</strong>　增量 Debug 打包、Android 15+ 16 KB 设备运行及 Release R8 收缩实验。</p>
+<p id="L80"><strong>操作步骤</strong>　1. 核查 apps/android/proguard-rules.pro:119-120 的实际反射需求<br />
+　2. 按 Batch E2 推进 aapt2 16 KiB 核验与 Nightly R8 配对实验</p>
+<p id="L83"><strong>当前行为</strong>　apps/android/proguard-rules.pro:119-120 包含 -keep class androidx.compose.material.icons.filled.** { *; } 与 outlined.** { *; }；Wave 0 C01/C03 同步确认 27.5 MB ZIP 空洞与内置 arm64 aapt2 两段 LOAD 不满足 16 KiB 同余。</p>
+<p id="L85"><strong>预期行为</strong>　打包保持 0 增量空洞与全量 16 KB 对齐；Release R8 实验前收窄过宽 Keep 规则并建立防反射误裁白名单。</p>
+<p id="L87"><strong>影响</strong>　直接决定 Release 包体积压缩上限及 Android 15+ 16 KB 页设备兼容性。</p>
+<p id="L89"><strong>证据</strong>　源码 · 实测发现两条 material.icons 通配 keep 规则，结合 Wave 0 C01/C03 数据汇总。 · 主仓 main · 68fc7760 · 静态核验 · apps/android/proguard-rules.pro:119</p>
+<p id="L91"><strong>位置</strong>　apps/android/proguard-rules.pro:115-126 · related_logic<br />
+　apps/android/build.gradle.kts:559-577 · related_logic<br />
+　tools/android/audit_android.py:409-424 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/webview/WorkspaceUtils.kt:158-174 · entry<br />
+　apps/android/build.gradle.kts:637-654 · related_logic</p>
+<p id="L97"><strong>修改建议</strong>　在不删减任何离线运行时前提下，先根治 aapt2 16 KiB 同余并配对验证收窄图标通配 Keep 规则后的 Release 减包效果。</p>
+<p id="L99"><strong>验收标准</strong>　arm64 aapt2 不同余 LOAD 段 2→0<br />
+　check_android_mode.py --max-gap-bytes 与 16 KB 审计通过<br />
+　Nightly R8 实验形成实测前后包体对比</p>
+<p id="L103"><strong>未验证</strong>　尚未执行 Nightly R8 实包构建与 16 KB 设备验收。</p>
+<h3 id="L105">E3-ROB-SEC · P2 · 核心生产工具高频 !!/.getOrThrow()/空 catch 及导出组件最小暴露核查</h3>
+<p id="L107">runtime 工具链与 AndroidManifest.xml · 风险 · 一般 · 已确认依据 · 成本中 · 回归风险中</p>
+<p id="L109"><strong>影响对象</strong>　开发者、Agent</p>
+<p id="L111"><strong>场景</strong>　异常工具入参、语音转写异常及跨应用显式/隐式 Intent 唤醒。</p>
+<p id="L113"><strong>操作步骤</strong>　1. 按 Batch E3 优先改造 SandboxFileSystemTools 与两个 STT 提供方<br />
+　2. 核验 ReaderHostTtsSettingsActivity 与外部广播接收器的真实调用方与权限约束</p>
+<p id="L116"><strong>当前行为</strong>　实时扫描 apps/android/src/main/java 确认 Top 热点（SandboxFileSystemTools 29 处 !! + 10 处 getOrThrow()、JsTools 20 处 !!、DeepSeekHarnessAdapter 7 处 getOrThrow()、两个 STT 提供方各 6 处空 catch）；AndroidManifest.xml L323/L628/L684 声明 exported=&quot;true&quot;。</p>
+<p id="L118"><strong>预期行为</strong>　核心工具与引擎适配器消除不安全强解包并保留 CancellationException 透传；仅对确需外部调用的组件保留 exported=&quot;true&quot; 并做严格 Intent 校验。</p>
+<p id="L120"><strong>影响</strong>　降低异常输入或边界状态下的线上 NPE/崩溃及未授权组件暴露面。</p>
+<p id="L122"><strong>证据</strong>　源码 · 实测扫描生产源码强解包/空捕获与 Manifest exported=&quot;true&quot; 声明。 · 主仓 main · 68fc7760 · 静态核验 · apps/android/src/main/AndroidManifest.xml:323</p>
+<p id="L124"><strong>位置</strong>　apps/android/src/main/AndroidManifest.xml:319-327 · related_logic<br />
+　apps/android/src/main/AndroidManifest.xml:625-635 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/SandboxFileSystemTools.kt:124-158 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/runtime/api/speech/DeepgramSttProvider.kt:436-467 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/runtime/api/speech/OpenAISttProvider.kt:370-490 · related_logic</p>
+<p id="L130"><strong>修改建议</strong>　逐模块替换为显式安全分支与脱敏错误返回，并补充边界单测与 Manifest 导出契约守卫。</p>
+<p id="L132"><strong>验收标准</strong>　Top 热点不安全 !!/.getOrThrow()/空 catch 显著下降且保留取消传播<br />
+　Manifest 导出组件清单有明确契约与权限守卫</p>
+<p id="L135"><strong>未验证</strong>　尚未应用安全与健壮性补丁，未运行回归单测与设备验证。</p>
+<h2 id="L137">验证边界与剩余风险</h2>
+<ul>
+<li id="L139">本批次仅产出施工图，未修改任何源码、构建脚本或 Manifest。</li>
+<li id="L140">所有真机性能、R8 实包减重与外部 Intent 安全验收均保留 verification_pending。</li>
+</ul>
+<h2 id="L142">关联批次</h2>
+<ul>
+<li id="L144">20261226-wave0-perf-startup-apk</li>
+<li id="L145">20261226-wave0-deadcode-arch-docs</li>
+<li id="L146">20261226-blueprint-a-subprocesses-fusion</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20261226-blueprint-e-perf-apk-security">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

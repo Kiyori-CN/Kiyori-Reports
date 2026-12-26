@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "20261226-blueprint-a-subprocesses-fusion",
+  "date": "2026-12-26",
+  "category": "10",
+  "folder": "blueprint-a-subprocesses-fusion",
+  "title": "施工图 A · 阅读、图片生成、应用工坊冷启动与跨进程外观融合",
+  "summary": "从首个消费者反推准备时点，按四阶段拆分 13 组实施与验收单元。阅读先保护构造期读取，生成先取证，工坊区分入口与真实首批。外观由宿主设计层提供只读资源和不可分割的渲染结果。",
+  "kind": "审查报告",
+  "source": "Agent/Codex",
+  "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+  "note": "架构评审 · Codex · 结论以观察时的基线和证据为准。",
+  "tags": [
+    "架构评审",
+    "Android",
+    "多进程",
+    "启动性能",
+    "LiquidGlass"
+  ],
+  "links": [
+    "20261226-wave0-perf-startup-apk",
+    "20261226-wave0-dsh-ui-gaps"
+  ],
+  "parser": "review-v1",
+  "expected": 13,
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "施工图 A · 阅读、图片生成、应用工坊冷启动与跨进程外观融合",
+      "origin": "generated",
+      "source": "report.json"
+    }
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 117993,
+      "sha256": "4c2566fb2f052f4a4944636590ebd0230c7b596fba97c43cfcf563189448fc44"
+    },
+    "report.md": {
+      "bytes": 43570,
+      "sha256": "a18b00d1f1c531596a4ddafd8916435a47328b1283f551c64e22acb816f42e13"
+    }
+  }
+}

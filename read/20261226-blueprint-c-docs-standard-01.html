@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>施工图 C｜全仓 Markdown 统一规范、事实纠偏与门禁增强 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-blueprint-c-docs-standard">资料目录</a><a href="../index.html#issues?batch=20261226-blueprint-c-docs-standard">本批清单 ↗</a><a href="../10-重构与演进方案/2026-12-26_blueprint-c-docs-standard/report.md" download>下载正文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-blueprint-c-docs-standard" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L5">观察范围与基线</a><a href="#L15">未检查的范围</a><a href="#L21">用户与 Agent 场景</a><a href="#L27">推荐处理顺序</a><a href="#L32">交付边界与施工图索引</a><a href="#L36">统一规范与门禁增强摘要</a><a href="#L40">审查记录</a><a href="#L105">验证边界与剩余风险</a><a href="#L110">关联批次</a><h3>原文编号</h3><div class="pills"><a href="#L42">C-DRIFT</a><a href="#L73">C-INDEX</a></div></nav></aside>
+<main>
+<div class="meta"><span>重构与演进方案</span><time>2026-12-26</time><span>施工图 C｜全仓 Markdown 统一规范、事实纠偏与门禁增强</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L5">观察范围与基线</a><a href="#L15">未检查的范围</a><a href="#L21">用户与 Agent 场景</a><a href="#L27">推荐处理顺序</a><a href="#L32">交付边界与施工图索引</a><a href="#L36">统一规范与门禁增强摘要</a><a href="#L40">审查记录</a><a href="#L105">验证边界与剩余风险</a><a href="#L110">关联批次</a><h3>原文编号</h3><div class="pills"><a href="#L42">C-DRIFT</a><a href="#L73">C-INDEX</a></div></nav></details>
+<div class="note">架构评审 · Antigravity · 结论以观察时的基线和证据为准。<br>代码基线　<code>68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净</code></div>
+<article id="article"><h1 id="L1">施工图 C｜全仓 Markdown 统一规范、事实纠偏与门禁增强</h1>
+<p id="L3">基于 20261226-wave0-deadcode-arch-docs 实测基线与 settings.gradle.kts 源码核验，交付全仓 Markdown 统一规范、模块数/Room 版本/旧路径/状态冲突逐文件纠偏表、同目录重复编号治理与 check_documentation.py 四项自动化门禁增强施工图。</p>
+<h2 id="L5">观察范围与基线</h2>
+<ul>
+<li id="L7">架构评审 · 20261226-blueprint-c-docs-standard</li>
+<li id="L8">2026-12-26T15:25:00+08:00</li>
+<li id="L9">Antigravity · Gemini · local</li>
+<li id="L10">68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净</li>
+<li id="L11">全仓 Git 跟踪 888 份及门禁覆盖 816 份 Markdown 文档规范与索引</li>
+<li id="L12">docs/doc-src/dev-core/REPOSITORY_LAYOUT.md、docs/SCRIPT_DEV_GUIDE.md、docs/CATALOG.md 与专项 TODO 状态一致性</li>
+<li id="L13">ci/script/check_documentation.py 自动化门禁增强设计</li>
+</ul>
+<h2 id="L15">未检查的范围</h2>
+<ul>
+<li id="L17">根 README.md 与 README.en.md 正文修改（需另行补齐五项说明与双语核对）</li>
+<li id="L18">docs/TODO/history/ 历史证据与许可证原文改写</li>
+<li id="L19">主仓文件实际写入与远端 CI 执行</li>
+</ul>
+<h2 id="L21">用户与 Agent 场景</h2>
+<ul>
+<li id="L23">文档事实纠偏</li>
+<li id="L24">目录索引与命名统一</li>
+<li id="L25">自动化文档检查防退化</li>
+</ul>
+<h2 id="L27">推荐处理顺序</h2>
+<ul>
+<li id="L29">C-DRIFT</li>
+<li id="L30">C-INDEX</li>
+</ul>
+<h2 id="L32">交付边界与施工图索引</h2>
+<p id="L34">施工图 C 完整施工正文已保存至 work/20261226-blueprint-c-docs/blueprint.md（UTF-8 SHA-256: 078a5a5cc6022685da11b4f00eed9a1d4bbd40d5954d455d4b737723fa49aa6b）。按 Batch C1（事实漂移纠偏）→ Batch C2（命名与归档映射）→ Batch C3（30 篇长文导航与排版）→ Batch C4（check_documentation.py 门禁增强）串行实施，每批以 check_documentation.py 与 check_formal_readiness.py 验收。</p>
+<h2 id="L36">统一规范与门禁增强摘要</h2>
+<p id="L38">明确 UTF-8 无 BOM + LF + 唯一一级标题 + 连续层级 + 180 行长文页内目录阈值；强制 docs/doc-src/ 使用小写 snake_case、docs/TODO/&lt;topic&gt;/ 禁止重复数字前缀；在 check_documentation.py 中新增 settings.gradle.kts 18 模块一致性守卫、重复前缀检查、长文导航检查与 completed/verification_pending 状态冲突检查。</p>
+<h2 id="L40">审查记录</h2>
+<h3 id="L42">C-DRIFT · P1 · 模块清单与示例脚本相对现行仓库存在事实漂移</h3>
+<p id="L44">docs/doc-src 与 docs/SCRIPT_DEV_GUIDE.md · 优化 · 一般 · 已确认依据 · 成本低 · 回归风险低</p>
+<p id="L46"><strong>影响对象</strong>　开发者、Agent</p>
+<p id="L48"><strong>场景</strong>　开发者或 Agent 查阅 REPOSITORY_LAYOUT.md 与 SCRIPT_DEV_GUIDE.md 定位模块与脚本路径。</p>
+<p id="L50"><strong>操作步骤</strong>　1. 对照 settings.gradle.kts 核对 REPOSITORY_LAYOUT.md 模块列表<br />
+　2. 核对 SCRIPT_DEV_GUIDE.md 示例路径与现行目录</p>
+<p id="L53"><strong>当前行为</strong>　settings.gradle.kts 实际声明 18 个模块（含 :nightmare、:webtoapp、:webtoapp:shell、:agent-runtime-contract、:codex-runtime、:antigravity-runtime 及三个 reader 模块），但 REPOSITORY_LAYOUT.md 仍停留在旧 13 模块；SCRIPT_DEV_GUIDE.md 保留失效 Windows 路径与旧脚本样例。</p>
+<p id="L55"><strong>预期行为</strong>　权威布局文档、脚本开发指南与真实 Gradle/目录结构逐项一致，且由文档检查器自动防退化。</p>
+<p id="L57"><strong>影响</strong>　误导开发者与 Agent 在错误路径放置脚本或漏跑新增模块测试。</p>
+<p id="L59"><strong>证据</strong>　源码 · 实测 18 个 Gradle 模块，与文档旧 13 模块清单不一致。 · 主仓 main · 68fc7760 · 静态核验 · settings.gradle.kts</p>
+<p id="L61"><strong>位置</strong>　settings.gradle.kts:26-60 · related_logic<br />
+　docs/doc-src/dev-core/REPOSITORY_LAYOUT.md:47-72 · related_logic<br />
+　docs/SCRIPT_DEV_GUIDE.md:84-84 · related_logic<br />
+　docs/SCRIPT_DEV_GUIDE.md:166-177 · related_logic</p>
+<p id="L66"><strong>修改建议</strong>　按 Batch C1 同步更新 REPOSITORY_LAYOUT.md、SCRIPT_DEV_GUIDE.md 及 Room 版本契约，并在 Batch C4 加入 settings.gradle.kts 模块清单自动核对。</p>
+<p id="L68"><strong>验收标准</strong>　REPOSITORY_LAYOUT.md 完整列出 18 个模块<br />
+　check_documentation.py 通过且新增模块漂移反例测试通过</p>
+<p id="L71"><strong>未验证</strong>　尚未实施文档修改与门禁单测验证。</p>
+<h3 id="L73">C-INDEX · P1 · 目录索引缺漏、同专项重复编号与完成态状态冲突</h3>
+<p id="L75">docs/CATALOG.md 与 docs/TODO · 优化 · 一般 · 已确认依据 · 成本中 · 回归风险低</p>
+<p id="L77"><strong>影响对象</strong>　开发者、Agent</p>
+<p id="L79"><strong>场景</strong>　运行 check_documentation.py 与巡检专项 TODO 状态入口。</p>
+<p id="L81"><strong>操作步骤</strong>　1. 核查 docs/CATALOG.md 与 docs/TODO/ui_style_unification/ 目录<br />
+　2. 检查 docs/TODO/enterprise_product_audit/index.md 状态声明</p>
+<p id="L84"><strong>当前行为</strong>　docs/CATALOG.md 存在受控记忆链接缺漏（DOC-01），ui_style_unification 存在双 01_ 文件（DOC-03），enterprise_product_audit/index.md 完成态元数据与待现场验收并存（DOC-04），另有 30 篇长文待补页内导航。</p>
+<p id="L86"><strong>预期行为</strong>　目录自动生成 0 缺漏，同专项前缀唯一，状态元数据与未验收边界严格一致，长文具备页内目录。</p>
+<p id="L88"><strong>影响</strong>　破坏文档可导航性并可能造成未真机验收却被误判为已完成的治理失真。</p>
+<p id="L90"><strong>证据</strong>　源码 · 结合 Route 4 实跑 check_documentation.py 确认 1 项目录缺漏及编号/状态冲突。 · 主仓 main · 68fc7760 · 静态核验 · docs/CATALOG.md</p>
+<p id="L92"><strong>位置</strong>　docs/CATALOG.md:44-47 · related_logic<br />
+　ci/script/check_documentation.py:309-317 · related_logic<br />
+　docs/TODO/ui_style_unification/01_full_inventory.md:1-1 · related_logic<br />
+　docs/TODO/ui_style_unification/01_material_design_plan.md:1-1 · related_logic<br />
+　docs/TODO/enterprise_product_audit/index.md:2-6 · related_logic</p>
+<p id="L98"><strong>修改建议</strong>　按 Batch C2/C3 修正重复前缀、统一 verification_pending 元数据、补齐 30 篇长文导航并执行 --write-catalogs，随后用 Batch C4 门禁锁死。</p>
+<p id="L100"><strong>验收标准</strong>　check_documentation.py 0 错误 0 警告<br />
+　completed 与 verification_pending 冲突反例测试通过</p>
+<p id="L103"><strong>未验证</strong>　尚未应用补丁与重跑全量文档门禁。</p>
+<h2 id="L105">验证边界与剩余风险</h2>
+<ul>
+<li id="L107">本批次仅产出施工图与规范方案，未修改主仓任何文档或脚本。</li>
+<li id="L108">根 README.md / README.en.md 暂不纳入自动改动，后续如需修改须严格履行五项说明与双语核对。</li>
+</ul>
+<h2 id="L110">关联批次</h2>
+<ul>
+<li id="L112">20261226-wave0-deadcode-arch-docs</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20261226-blueprint-c-docs-standard">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

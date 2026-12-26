@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>施工图 D｜dsh-Go UI 遗漏全量改造蓝图（与施工图 A 去重） · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-blueprint-d-dsh-ui-gaps">资料目录</a><a href="../index.html#issues?batch=20261226-blueprint-d-dsh-ui-gaps">本批清单 ↗</a><a href="../10-重构与演进方案/2026-12-26_blueprint-d-dsh-ui-gaps/report.md" download>下载正文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-blueprint-d-dsh-ui-gaps" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L5">观察范围与基线</a><a href="#L14">未检查的范围</a><a href="#L19">用户与 Agent 场景</a><a href="#L25">推荐处理顺序</a><a href="#L32">去重边界与施工图索引</a><a href="#L36">审查记录</a><a href="#L190">验证边界与剩余风险</a><a href="#L195">关联批次</a><h3>原文编号</h3><div class="pills"><a href="#L38">D1-CORE</a><a href="#L76">D2-OVERLAY</a><a href="#L114">D3-MAIN-FLOWS</a><a href="#L152">D4-SUBMODULES</a></div></nav></aside>
+<main>
+<div class="meta"><span>重构与演进方案</span><time>2026-12-26</time><span>施工图 D｜dsh-Go UI 遗漏全量改造蓝图（与施工图 A 去重）</span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L5">观察范围与基线</a><a href="#L14">未检查的范围</a><a href="#L19">用户与 Agent 场景</a><a href="#L25">推荐处理顺序</a><a href="#L32">去重边界与施工图索引</a><a href="#L36">审查记录</a><a href="#L190">验证边界与剩余风险</a><a href="#L195">关联批次</a><h3>原文编号</h3><div class="pills"><a href="#L38">D1-CORE</a><a href="#L76">D2-OVERLAY</a><a href="#L114">D3-MAIN-FLOWS</a><a href="#L152">D4-SUBMODULES</a></div></nav></details>
+<div class="note">界面和交互评审 · Antigravity · 结论以观察时的基线和证据为准。<br>代码基线　<code>68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净</code></div>
+<article id="article"><h1 id="L1">施工图 D｜dsh-Go UI 遗漏全量改造蓝图（与施工图 A 去重）</h1>
+<p id="L3">对 20261226-wave0-dsh-ui-gaps 的 92 项 UI 遗漏完成与施工图 A 的精确去重（排除 A 独占的 15 项），将剩余 77 项按 Wave D1–D4 编排为互斥实施蓝图与自动化契约测试清单。</p>
+<h2 id="L5">观察范围与基线</h2>
+<ul>
+<li id="L7">界面和交互评审 · 20261226-blueprint-d-dsh-ui-gaps</li>
+<li id="L8">2026-12-26T15:25:00+08:00</li>
+<li id="L9">Antigravity · Gemini · local</li>
+<li id="L10">68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净</li>
+<li id="L11">20261226-wave0-dsh-ui-gaps 去重后剩余 77 项 UI 遗漏</li>
+<li id="L12">设计系统底座、主壳底栏、LiquidGlass 预览、独立播放器、悬浮窗、AI 对话、浏览器、文件、设置与工具箱子页</li>
+</ul>
+<h2 id="L14">未检查的范围</h2>
+<ul>
+<li id="L16">施工图 A 已独占覆盖的 15 项子进程启动与跨进程桥接缺口</li>
+<li id="L17">主仓源码修改、真机像素对比与高刷交互验收</li>
+</ul>
+<h2 id="L19">用户与 Agent 场景</h2>
+<ul>
+<li id="L21">280dp 窄屏与 2.0x 大字号</li>
+<li id="L22">跨入口全局主题一致性</li>
+<li id="L23">7 语种本地化与按压焦点反馈</li>
+</ul>
+<h2 id="L25">推荐处理顺序</h2>
+<ul>
+<li id="L27">D1-CORE</li>
+<li id="L28">D2-OVERLAY</li>
+<li id="L29">D3-MAIN-FLOWS</li>
+<li id="L30">D4-SUBMODULES</li>
+</ul>
+<h2 id="L32">去重边界与施工图索引</h2>
+<p id="L34">施工图 D 完整逐项施工表保存至 work/20261226-blueprint-d-ui-gaps/blueprint.md（UTF-8 SHA-256: 54a011b0aa04a1a01c6d2e6fe848da455cc91f1fee8ee3ec7e576a70364329eb）。与施工图 A 明确划分边界：施工图 A 负责 G07-01, N01-01, N01-02, N01-03, N01-04, R01-01, R01-02, R01-03, R02-01, W01-01, W01-02, W01-04, W03-02, W04-01, W06-01；施工图 D 负责其余 77 项，分 Wave D1–D4 串行落地。</p>
+<h2 id="L36">审查记录</h2>
+<h3 id="L38">D1-CORE · P1 · Wave D1 · 设计系统与主壳底座 P1 补齐</h3>
+<p id="L40">design/theme 与 app/shell · 体验 · 重大 · 已确认依据 · 成本高 · 回归风险中</p>
+<p id="L42"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L44"><strong>场景</strong>　在 280dp 窄屏、2.0x 大字号、深浅色与多语种环境下操作 design/theme 与 app/shell 页面及弹层。</p>
+<p id="L46"><strong>操作步骤</strong>　1. 对照 blueprint.md 本波次逐文件清单与目标组件签名<br />
+　2. 分模块修改后运行定向 Compose 契约单测</p>
+<p id="L49"><strong>当前行为</strong>　去重施工图 A 后，本波次仍有 14 项未对齐 dsh-Go/LiquidGlass/资源化/按压反馈的 UI 缺口，代表项：G01-01(20 域守卫已命中玻璃设置滑杆，整文件豁免仍会漏检)；G02-01(玻璃滑杆沿用原生控件，透明度读数越高底色越浓)；G02-02(预览底栏的标称横向占位超过窄屏)；G02-03(预览采样与减少透明效果分支不一致)。</p>
+<p id="L51"><strong>预期行为</strong>　全量接入 KiyoriDshControls / KiyoriDshLayoutKit / KiyoriPressable 与全局主题包，满足 7 语种、280dp 窄屏、2.0x 大字号与暗色对比度门禁。</p>
+<p id="L53"><strong>影响</strong>　影响跨页面视觉一致性、窄屏可读性、多语言完整性与触控/键盘反馈统一性。</p>
+<p id="L55"><strong>证据</strong>　源码 · 聚合 14 条已核实源码定位。 · 主仓 main · 68fc7760 · 静态核验 · apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt</p>
+<p id="L57"><strong>位置</strong>　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt:22-54 · test<br />
+　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt:56-79 · test<br />
+　apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt:82-89 · test<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:49-50 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriLiquidGlassSettingsPage.kt:724-734 · related_logic</p>
+<p id="L63"><strong>修改建议</strong>　按 blueprint.md 中 Wave D1 · 设计系统与主壳底座 顺序实施，与施工图 A 保持零文件重叠，并同步扩展契约测试守卫。</p>
+<p id="L65"><strong>验收标准</strong>　Wave D1 · 设计系统与主壳底座 对应 14 项缺口全部闭合<br />
+　KiyoriDshControlsTest、KiyoriBottomBarLayoutTest 与 7 语种本地化测试通过</p>
+<p id="L68"><strong>未验证</strong>　尚未修改生产代码，真机渲染、暗色对比度与高刷手感保持 verification_pending。</p>
+<p id="L70"><strong>界面与交互</strong>　页面 · 主壳五槽底栏、LiquidGlass 预览与共享列表行<br />
+　路径 · 软件首页 / 设置 → 界面定制 → 液态玻璃 / 共享设置页<br />
+　原状态 · 主底栏硬编码中文短名且 280dp 窄屏拥挤，LiquidGlass 预览超宽，共享列表与设置行缺少统一按压/焦点反馈。<br />
+　目标状态 · 7 语种资源化底栏短名与窄屏自适应，LiquidGlass 预览响应式不溢出，全量接入 KiyoriPressable。<br />
+　主题 · both</p>
+<h3 id="L76">D2-OVERLAY · P1 · Wave D2 · 独立播放器、悬浮窗与外部入口主题统一</h3>
+<p id="L78">feature/player、feature/floating 与外部入口 · 体验 · 重大 · 已确认依据 · 成本高 · 回归风险中</p>
+<p id="L80"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L82"><strong>场景</strong>　在 280dp 窄屏、2.0x 大字号、深浅色与多语种环境下操作 feature/player、feature/floating 与外部入口 页面及弹层。</p>
+<p id="L84"><strong>操作步骤</strong>　1. 对照 blueprint.md 本波次逐文件清单与目标组件签名<br />
+　2. 分模块修改后运行定向 Compose 契约单测</p>
+<p id="L87"><strong>当前行为</strong>　去重施工图 A 后，本波次仍有 14 项未对齐 dsh-Go/LiquidGlass/资源化/按压反馈的 UI 缺口，代表项：P01-01(独立播放器根只继承环境主题)；P01-02(小窗按窗口比例主动缩小触摸目标)；P02-01(悬浮根缺少明确的默认前景色)；P02-02(全屏语音的容器与消息色绕开主题包)。</p>
+<p id="L89"><strong>预期行为</strong>　全量接入 KiyoriDshControls / KiyoriDshLayoutKit / KiyoriPressable 与全局主题包，满足 7 语种、280dp 窄屏、2.0x 大字号与暗色对比度门禁。</p>
+<p id="L91"><strong>影响</strong>　影响跨页面视觉一致性、窄屏可读性、多语言完整性与触控/键盘反馈统一性。</p>
+<p id="L93"><strong>证据</strong>　源码 · 聚合 14 条已核实源码定位。 · 主仓 main · 68fc7760 · 静态核验 · apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/player/PlayerActivity.kt</p>
+<p id="L95"><strong>位置</strong>　apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/player/PlayerActivity.kt:85-111 · cause<br />
+　apps/android/src/main/java/com/kiyori/design/theme/KiyoriBrowserTheme.kt:10-19 · related_logic<br />
+　apps/android/src/main/AndroidManifest.xml:359-375 · related_logic<br />
+　apps/android/src/main/AndroidManifest.xml:514-518 · related_logic<br />
+　apps/android/src/main/java/com/kiyori/feature/player/PlayerFloatingWindow.kt:82-94 · cause</p>
+<p id="L101"><strong>修改建议</strong>　按 blueprint.md 中 Wave D2 · 播放器、悬浮窗与外部/诊断入口 顺序实施，与施工图 A 保持零文件重叠，并同步扩展契约测试守卫。</p>
+<p id="L103"><strong>验收标准</strong>　Wave D2 · 播放器、悬浮窗与外部/诊断入口 对应 14 项缺口全部闭合<br />
+　KiyoriDshControlsTest、KiyoriBottomBarLayoutTest 与 7 语种本地化测试通过</p>
+<p id="L106"><strong>未验证</strong>　尚未修改生产代码，真机渲染、暗色对比度与高刷手感保持 verification_pending。</p>
+<p id="L108"><strong>界面与交互</strong>　页面 · 独立播放器、悬浮窗与外部诊断入口<br />
+　路径 · 工具箱/外部打开 → 播放器 / 悬浮聊天与语音 / 崩溃与外部入口<br />
+　原状态 · 独立播放器根未注入全局解析主题，悬浮语音/消息颜色绕开主题包。<br />
+　目标状态 · 全入口共享 KiyoriTheme 与主题包色板及暗色高对比度。<br />
+　主题 · both</p>
+<h3 id="L114">D3-MAIN-FLOWS · P2 · Wave D3 · AI 对话、浏览器、文件与深层设置窄屏及组件对齐</h3>
+<p id="L116">feature/chat、browser、files、settings · 体验 · 一般 · 已确认依据 · 成本高 · 回归风险中</p>
+<p id="L118"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L120"><strong>场景</strong>　在 280dp 窄屏、2.0x 大字号、深浅色与多语种环境下操作 feature/chat、browser、files、settings 页面及弹层。</p>
+<p id="L122"><strong>操作步骤</strong>　1. 对照 blueprint.md 本波次逐文件清单与目标组件签名<br />
+　2. 分模块修改后运行定向 Compose 契约单测</p>
+<p id="L125"><strong>当前行为</strong>　去重施工图 A 后，本波次仍有 23 项未对齐 dsh-Go/LiquidGlass/资源化/按压反馈的 UI 缺口，代表项：A01-01(输入与消息采样计划未排除省电和减少透明)；A01-02(外部分享选择器叠加两层大边距)；A01-03(全屏输入仍自组标题和默认分隔)；A02-01(变更页未绑定时两个操作都固定单行)。</p>
+<p id="L127"><strong>预期行为</strong>　全量接入 KiyoriDshControls / KiyoriDshLayoutKit / KiyoriPressable 与全局主题包，满足 7 语种、280dp 窄屏、2.0x 大字号与暗色对比度门禁。</p>
+<p id="L129"><strong>影响</strong>　影响跨页面视觉一致性、窄屏可读性、多语言完整性与触控/键盘反馈统一性。</p>
+<p id="L131"><strong>证据</strong>　源码 · 聚合 23 条已核实源码定位。 · 主仓 main · 68fc7760 · 静态核验 · apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt</p>
+<p id="L133"><strong>位置</strong>　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:1132-1168 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:1207-1209 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:1267-1271 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:3088-3139 · cause<br />
+　apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/KiyoriSharedComposerComponents.kt:217-235 · related_logic</p>
+<p id="L139"><strong>修改建议</strong>　按 blueprint.md 中 Wave D3 · AI 对话、浏览器、文件管理与深层设置 顺序实施，与施工图 A 保持零文件重叠，并同步扩展契约测试守卫。</p>
+<p id="L141"><strong>验收标准</strong>　Wave D3 · AI 对话、浏览器、文件管理与深层设置 对应 23 项缺口全部闭合<br />
+　KiyoriDshControlsTest、KiyoriBottomBarLayoutTest 与 7 语种本地化测试通过</p>
+<p id="L144"><strong>未验证</strong>　尚未修改生产代码，真机渲染、暗色对比度与高刷手感保持 verification_pending。</p>
+<p id="L146"><strong>界面与交互</strong>　页面 · AI 对话、浏览器、文件管理与深层设置<br />
+　路径 · AI 首页 / 浏览器 / 文件管理 / 设置深层子页与主题包<br />
+　原状态 · AI 工作区目录操作单行易省略，主题包操作挤在 34dp 缩进行，部分深层弹层未对齐 dsh-Go。<br />
+　目标状态 · 窄屏换行防省略、48dp 触控热区，全部深层弹层对齐 KiyoriDshControls/LayoutKit。<br />
+　主题 · both</p>
+<h3 id="L152">D4-SUBMODULES · P2 · Wave D4 · 工具箱、影音与子模块剩余纯 UI 遗漏收口</h3>
+<p id="L154">feature/toolbox、documents、music 与子模块剩余 UI · 体验 · 一般 · 已确认依据 · 成本高 · 回归风险中</p>
+<p id="L156"><strong>影响对象</strong>　用户、开发者</p>
+<p id="L158"><strong>场景</strong>　在 280dp 窄屏、2.0x 大字号、深浅色与多语种环境下操作 feature/toolbox、documents、music 与子模块剩余 UI 页面及弹层。</p>
+<p id="L160"><strong>操作步骤</strong>　1. 对照 blueprint.md 本波次逐文件清单与目标组件签名<br />
+　2. 分模块修改后运行定向 Compose 契约单测</p>
+<p id="L163"><strong>当前行为</strong>　去重施工图 A 后，本波次仍有 26 项未对齐 dsh-Go/LiquidGlass/资源化/按压反馈的 UI 缺口，代表项：R02-02(正文样式四选项未启用已有滚动能力)；R02-03(书源分组仍裁为旧 12dp)；R02-04(书籍详情的作者与来源紧邻且没有统一热区)；R02-05(内容质量筛选仍用三块原生填充输入框)。</p>
+<p id="L165"><strong>预期行为</strong>　全量接入 KiyoriDshControls / KiyoriDshLayoutKit / KiyoriPressable 与全局主题包，满足 7 语种、280dp 窄屏、2.0x 大字号与暗色对比度门禁。</p>
+<p id="L167"><strong>影响</strong>　影响跨页面视觉一致性、窄屏可读性、多语言完整性与触控/键盘反馈统一性。</p>
+<p id="L169"><strong>证据</strong>　源码 · 聚合 26 条已核实源码定位。 · 主仓 main · 68fc7760 · 静态核验 · libraries/reader/app/src/main/java/io/legado/app/ui/book/read/sheet/ReadStyleSheet.kt</p>
+<p id="L171"><strong>位置</strong>　libraries/reader/app/src/main/java/io/legado/app/ui/book/read/sheet/ReadStyleSheet.kt:57-86 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/tabRow/CardTabRow.kt:52-76 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/tabRow/CardTabRow.kt:143-176 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/source/manage/BookSourceScreen.kt:975-986 · cause<br />
+　libraries/reader/app/src/main/java/io/legado/app/ui/book/source/manage/BookSourceScreen.kt:1006-1028 · cause</p>
+<p id="L177"><strong>修改建议</strong>　按 blueprint.md 中 Wave D4 · 工具箱、文档/音乐/影音、工作流扩展与子模块剩余纯 UI 顺序实施，与施工图 A 保持零文件重叠，并同步扩展契约测试守卫。</p>
+<p id="L179"><strong>验收标准</strong>　Wave D4 · 工具箱、文档/音乐/影音、工作流扩展与子模块剩余纯 UI 对应 26 项缺口全部闭合<br />
+　KiyoriDshControlsTest、KiyoriBottomBarLayoutTest 与 7 语种本地化测试通过</p>
+<p id="L182"><strong>未验证</strong>　尚未修改生产代码，真机渲染、暗色对比度与高刷手感保持 verification_pending。</p>
+<p id="L184"><strong>界面与交互</strong>　页面 · 工具箱子页、文档/音乐/影音与子模块剩余纯 UI<br />
+　路径 · 工具箱各子页 / 文档 / 音乐 / 影音 / 工作流 / 扩展与子模块剩余纯 UI<br />
+　原状态 · 存在局部手写颜色圆角、旧控件或未接入统一空态/筛选胶囊。<br />
+　目标状态 · 全部收口至 KiyoriDshLayoutKit 与晨雾/液态玻璃 token，并由契约测试锁定零回归。<br />
+　主题 · both</p>
+<h2 id="L190">验证边界与剩余风险</h2>
+<ul>
+<li id="L192">本批次仅输出改造蓝图，未修改任何产品源码。</li>
+<li id="L193">真机视觉观感、LiquidGlass 实时硬件着色器与 TalkBack 朗读保留 verification_pending。</li>
+</ul>
+<h2 id="L195">关联批次</h2>
+<ul>
+<li id="L197">20261226-wave0-dsh-ui-gaps</li>
+<li id="L198">20261226-blueprint-a-subprocesses-fusion</li>
+</ul>
+</article>
+<footer><a href="../index.html#library?open=20261226-blueprint-d-dsh-ui-gaps">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

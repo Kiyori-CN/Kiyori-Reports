@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "20261226-blueprint-e-perf-apk-security",
+  "date": "2026-12-26",
+  "category": "10",
+  "folder": "blueprint-e-perf-apk-security",
+  "title": "施工图 E｜全仓性能/ANR/重组、APK 瘦身/16KB/R8 与高危健壮性清债",
+  "summary": "汇总并细化 Wave 0 专题 B（12 项性能/ANR/重组）与专题 C（APK 空洞、16KB aapt2、重复资源与 Nightly R8），叠加实时核验发现的 proguard-rules.pro 图标通配过宽 Keep、SandboxFileSystemTools 等 Top 崩溃热点与 AndroidManifest.xml 导出组件审计，形成 Batch E1–E3 施工图。",
+  "kind": "审查报告",
+  "source": "Agent/Antigravity",
+  "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+  "note": "性能与包体分析 · Antigravity · 结论以观察时的基线和证据为准。",
+  "tags": [
+    "性能与包体分析",
+    "性能优化",
+    "ANR",
+    "APK瘦身",
+    "R8",
+    "安全与健壮性",
+    "施工图"
+  ],
+  "links": [
+    "20261226-wave0-perf-startup-apk",
+    "20261226-wave0-deadcode-arch-docs",
+    "20261226-blueprint-a-subprocesses-fusion"
+  ],
+  "parser": "review-v1",
+  "expected": 3,
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "施工图 E｜全仓性能/ANR/重组、APK 瘦身/16KB/R8 与高危健壮性清债",
+      "origin": "generated",
+      "source": "report.json"
+    }
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 15661,
+      "sha256": "96a6b4328e1ee40aedfddf2868a73f41c52c1f601e0b333789acbf8f4f6ef499"
+    },
+    "report.md": {
+      "bytes": 8625,
+      "sha256": "4463bb61ffd563fb17cfcebca525567fb2683221c8ab55a377fd8635740543da"
+    }
+  }
+}

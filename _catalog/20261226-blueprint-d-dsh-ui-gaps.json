@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "20261226-blueprint-d-dsh-ui-gaps",
+  "date": "2026-12-26",
+  "category": "10",
+  "folder": "blueprint-d-dsh-ui-gaps",
+  "title": "施工图 D｜dsh-Go UI 遗漏全量改造蓝图（与施工图 A 去重）",
+  "summary": "对 20261226-wave0-dsh-ui-gaps 的 92 项 UI 遗漏完成与施工图 A 的精确去重（排除 A 独占的 15 项），将剩余 77 项按 Wave D1–D4 编排为互斥实施蓝图与自动化契约测试清单。",
+  "kind": "审查报告",
+  "source": "Agent/Antigravity",
+  "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+  "note": "界面和交互评审 · Antigravity · 结论以观察时的基线和证据为准。",
+  "tags": [
+    "界面和交互评审",
+    "dsh-Go",
+    "LiquidGlass",
+    "UI统一",
+    "施工图"
+  ],
+  "links": [
+    "20261226-wave0-dsh-ui-gaps",
+    "20261226-blueprint-a-subprocesses-fusion"
+  ],
+  "parser": "review-v1",
+  "expected": 4,
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "施工图 D｜dsh-Go UI 遗漏全量改造蓝图（与施工图 A 去重）",
+      "origin": "generated",
+      "source": "report.json"
+    }
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 23345,
+      "sha256": "898fd1ad1f66f2b6fc808fbeb35feaa5d1f909291f0963a607d430abde4f4ea7"
+    },
+    "report.md": {
+      "bytes": 13616,
+      "sha256": "5f6dcb669e2793b03ea8ae1a4198c9b5e04809f892badd3ef4d39d76cc8c49da"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "20261226-blueprint-c-docs-standard",
+  "date": "2026-12-26",
+  "category": "10",
+  "folder": "blueprint-c-docs-standard",
+  "title": "施工图 C｜全仓 Markdown 统一规范、事实纠偏与门禁增强",
+  "summary": "基于 20261226-wave0-deadcode-arch-docs 实测基线与 settings.gradle.kts 源码核验，交付全仓 Markdown 统一规范、模块数/Room 版本/旧路径/状态冲突逐文件纠偏表、同目录重复编号治理与 check_documentation.py 四项自动化门禁增强施工图。",
+  "kind": "审查报告",
+  "source": "Agent/Antigravity",
+  "baseline": "68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净",
+  "note": "架构评审 · Antigravity · 结论以观察时的基线和证据为准。",
+  "tags": [
+    "架构评审",
+    "文档治理",
+    "Markdown规范",
+    "门禁增强",
+    "施工图"
+  ],
+  "links": [
+    "20261226-wave0-deadcode-arch-docs"
+  ],
+  "parser": "review-v1",
+  "expected": 2,
+  "documents": [
+    {
+      "path": "report.md",
+      "title": "施工图 C｜全仓 Markdown 统一规范、事实纠偏与门禁增强",
+      "origin": "generated",
+      "source": "report.json"
+    }
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 12928,
+      "sha256": "9387b8e1e0b5c4577fda8ee2b282e3083a23c1ad89587863e6a96eed673f0a01"
+    },
+    "report.md": {
+      "bytes": 6253,
+      "sha256": "c7609e3fde99e5dd8b1d3c3eab973cb16d1c4c5a69629db6a3a84d19ed2b4bf1"
+    }
+  }
+}

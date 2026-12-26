@@ -14,6 +14,8 @@
 
 `K/app/ai/screens/AiScreens.kt:1481` → `K/feature/token/TokenConfigWebViewScreen.kt:139` → `webview/WebViewConfig.kt:148–153`。`K/platform/util/AppLogger.kt:41,55–59` 转发给 `K/platform/logging/KiyoriLogger.kt:159–169,187–197,208–217`，消息经 `KiyoriLogRedactor.kt:80–122` 模式替换。`KiyoriLogTextFormatter.kt:62–67,101–105` 会取异常消息，`KiyoriLogger.kt:251–257,420–421,506–515` 在系统和文件路径再次处理。无标签自由文本并无全覆盖保证。`redactUrl:147–158` 留路径，URI 解析失败会走文本规则。`HttpLogSanitizer.kt:7–45` 隐去路径内容、查询值、片段与请求头值，仍展示主机、参数名和头名。
 
+**调用证据补充**。`K/feature/settings/sections/ModelApiSettingsSection.kt:582` 和 `K/runtime/api/chat/llmprovider/GeminiProvider.kt:1981` 调 `ModelListFetcher.getModelsList`。268、285 的入口到 309 的内部请求，353 走条件 URL 构造，215–216 进入 extractBaseUrl，245 与 250 互斥。`AIServiceFactory.kt:300–310` 将追踪工厂装入共享 HTTP 客户端。`K/feature/startup/screens/PluginLoadingScreen.kt:864–879` 构造并启动 MCPStarter，`MCPStarter.kt:158–179,278–286,418` 区分远程服务。17 是静态输出点数，一次操作不触发所有分支。
+
 ### 1.2 主路径逐行替换
 
 以下代码按旧行整条语句替换，编号对应测试。常量诊断不拼接用户数据。测试先用不匹配已知规则的 `fixtureZebra947`，再用合成的 Cookie、Authorization、跨行 JSON、片段及编码路径。捕获系统日志、写入队列、文件、包诊断及导出后的解码文本，逐条使用 `assertFalse(output.contains(marker))`。不要用生产数据。
@@ -58,7 +60,7 @@ AppLogger.e(TAG, "model failure status=$responseCode chars=${errorBody.length}")
 AppLogger.d(TAG, "model response chars=${responseBody.length}")
 ```
 
-删除仅用于上述日志的 `sanitizeUrlForLog` 和 `API_KEY_LOG_MASK`、`SENSITIVE_QUERY_PARAMETER_NAMES` 声明，勿删相邻业务常量。L05–12 每个位置都喂带 userinfo、路径、未知查询键及 fragment 的合成端点，断言 `assertFalse(msg.contains("://"))`、重试计数不变、原请求 URL 仍逐字相同。L13–14 用 403 JSON 错误、非 JSON 错误和 200 合法模型目录，分别断言 `assertEquals("model failure status=403 chars=${body.length}", msg)`、`assertEquals("model response chars=${body.length}", msg)`，原模型 ID 仍正确解析。回归 `ModelListFetcherQueryTest`。
+删除 90–103、192–205 中仅用于上述日志的 `sanitizeUrlForLog` 和 `API_KEY_LOG_MASK`、`SENSITIVE_QUERY_PARAMETER_NAMES` 声明，勿删相邻业务常量。L05–12 每个位置都喂带 userinfo、路径、未知查询键及 fragment 的合成端点，断言 `assertFalse(msg.contains("://"))`、重试计数不变、原请求 URL 仍逐字相同。L13–14 用 403 JSON 错误、非 JSON 错误和 200 合法模型目录，分别断言 `assertEquals("model failure status=403 chars=${body.length}", msg)`、`assertEquals("model response chars=${body.length}", msg)`，原模型 ID 仍正确解析。回归 `ModelListFetcherQueryTest`。
 
 `K/runtime/api/chat/llmprovider/AIServiceFactory.kt`。50–67 有开关，95–100 才发射，310 装配开启工厂。L15 为 136、222 共用描述。L16 的 241–245 关联值处理保留。
 
@@ -163,7 +165,17 @@ AppLogger.e(TAG, "bridge callback failed type=${e.javaClass.simpleName}")
 | `K/runtime/api/chat/llmprovider/ModelListFetcher.kt:639` | `AppLogger.e(TAG, "ModelListFetcher failure type=${e.javaClass.simpleName}")` |
 | `K/runtime/api/chat/llmprovider/ModelListFetcher.kt:720` | `AppLogger.e(TAG, "ModelListFetcher failure type=${e.javaClass.simpleName}")` |
 
-另将 `K/data/mcp/plugins/MCPDeployer.kt:149,293` 及 `MCPSharedSession.kt:49,67` 的日志第二实参依次改为 `"deployment closed"`、`"deployment started"`、`"session created"`、`"session cleared"`。`K/data/repository/WorkflowRepository.kt:747` 改为 `AppLogger.w(TAG, "workflow rate limited")`，737 同步去掉名称与 action。`K/runtime/api/chat/llmprovider/ApiKeyProvider.kt:56,70,80,84,99` 删除配置名插值，保留统计与固定原因。逐一断言用户配置名、action 和终端 sessionId 不出现在记录中，原选择结果不变。`ClaudeProvider.kt:1805`、`HttpVoiceProvider.kt:470` 测试 `assertEquals("X-Fixture: [omitted]", HttpLogSanitizer.headersForLog(headers))`，有自定义敏感头名时在调用处仅输出 `request.headers.size`。不改兼容层身份。
+另将 `K/data/mcp/plugins/MCPDeployer.kt:149,293` 及 `MCPSharedSession.kt:49,67` 的日志第二实参依次改为 `"deployment closed"`、`"deployment started"`、`"session created"`、`"session cleared"`。`K/data/repository/WorkflowRepository.kt:747` 改为 `AppLogger.w(TAG, "workflow rate limited")`，737 同步去掉名称与 action。`K/runtime/api/chat/llmprovider/ApiKeyProvider.kt:56,70,80,84,99` 删除 `Config ${config.name}: ` 前缀，保留统计与固定原因。逐一断言用户配置名、action 和终端 sessionId 不出现在记录中，原选择结果不变。`ClaudeProvider.kt:1805`、`HttpVoiceProvider.kt:470` 测试 `assertEquals("X-Fixture: [omitted]", HttpLogSanitizer.headersForLog(headers))`，有自定义敏感头名时在调用处仅输出 `request.headers.size`。不改兼容层身份。
+
+**必须联动的现有测试**。`apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/ApiKeyProviderLogPrivacyTest.kt:55–73` 的两个 verify 当前要求输出配置名。保留选择值、索引更新和无额外交互断言，改成以下精确值。静态 mock 仅在同一线程内验证调用，切到 IO 调度器的路径应测提取出的纯格式函数或受控写入端。
+
+```kotlin
+logger.verify { AppLogger.d("ApiKeyProvider", "Found 2 enabled keys out of 2 total keys") }
+logger.verify { AppLogger.d("ApiKeyProvider", "selectedKeyIndex=1/2") }
+logger.verifyNoMoreInteractions()
+```
+
+桥接异常分支 `DeepseekJsInterface.kt:22,33,44` 还会将异常转为回调文本。它们不计入日志数。回调层禁止再次打印这些参数，避免改变原有回调内容契约。另加一条回归，先让业务回调抛带标记的异常，再断言错误通知次数仍为一次、日志不带标记。
 
 ### 1.5 Route 4 初筛对账
 
@@ -224,7 +236,7 @@ AppLogger.e(TAG, "bridge callback failed type=${e.javaClass.simpleName}")
 | 51 | `K/runtime/tools/builtin/standard/StandardHttpTools.kt:616` | E Cookie 管理 |
 | 52 | `K/runtime/tools/system/RootAuthorizer.kt:164` | E 初始化 |
 
-实施后串行运行 `.\gradlew.bat :app:testDebugUnitTest --tests "*BlueprintLogPrivacyTest" --tests "*ModelListFetcherQueryTest" --tests "*LogRedactor*" --no-daemon --console=plain`。捕获端必须先用未修版本合成标记验证测试能失败。新日志不得用异常全文、截短响应或拼接 URL 取代原输出。
+实施后串行运行 `.\gradlew.bat :app:testDebugUnitTest --tests "*BlueprintLogPrivacyTest" --tests "*ModelListFetcherQueryTest" --tests "*LogPrivacyTest*" --no-daemon --console=plain`。捕获端必须先用未修版本合成标记验证测试能失败。新日志不得用异常全文、截短响应或拼接 URL 取代原输出。
 
 <a id="arch"></a>
 
@@ -249,7 +261,21 @@ AppLogger.e(TAG, "bridge callback failed type=${e.javaClass.simpleName}")
 | A8 | 另有 18 | 28 | 壳与首页行为，A、N、T Home 和 Browser |
 | A9 | 另有 28 | 0 | 主题、日志与存储，A、N、F、T Theme 和 Log |
 
-后四行是完整 728 的条件上限，须分别满足领域验收。指令仅供实施者。T 的示例过滤词替换为本批列出的词，多个词重复 --tests。全收口加 G。每个 Gradle 调用串行。
+**预计值如何分解**。主计划中 206 条需要改变调用位置、依赖类型或删除对应导入，301 条仍保留业务依赖，靠职责细分与精确准入消除误拦，44 条仅纠正失效登记。若不接受角色细分，不可承诺净减 551。没有将 301 条宣称为已移除的源码耦合。
+
+| 主批 | 改接线 | 保持语义并细化规则 | 台账 | 小计 |
+| --- | --- | --- | --- | --- |
+| A1 | 21 | 185 | 0 | 206 |
+| A2 | 95 | 0 | 0 | 95 |
+| A3 | 8 | 73 | 0 | 81 |
+| A4 | 82 | 14 | 0 | 96 |
+| A5i | 0 | 16 | 0 | 16 |
+| A5u | 0 | 13 | 0 | 13 |
+| A6 | 0 | 0 | 44 | 44 |
+
+**只读验证强度**。已在内存对 618 条旧诊断做目标替换和根匹配投影。以路径选择原角色，按逐行表改目标，同包直接调用及布尔替代去掉原边，551、554 先展开，保留规则组只按文件叠加指定符号。核对 507 条旧诊断的目标能通过拟议方向，111 条仍拒绝。负例用 QWeatherProvider → WeatherRepository、ChatViewModel → PendingChatDraftHandler、ModelDirectory → IAntigravityRuntime、AiScreens → 未登记 shell 页、扫码页 → 未登记控件，五条均被拒。该投影只覆盖旧诊断，不能检测候选代码中新引入的边、构建失败、快照或未迁移的 inherited 键。真正的净消减必须看候选树 A 和 N。A3 的 8 条改接线包含域内两处 Markdown 渲染槽导入。A4 保留的 14 条包括 13 个页面引用和一个公开请求类型。
+
+首张批次表的后四行是完整 728 的条件上限，须分别满足领域验收。指令仅供实施者。T 的示例过滤词替换为本批列出的词，多个词重复 --tests。全收口加 G。每个 Gradle 调用串行。
 
 ```powershell
 # A
@@ -341,7 +367,7 @@ forbid_inherited_runtime = false
 
 `K/feature/toolbox/weather/` 下 191 条中，185 条在数据和呈现正常方向保留导入，6 条 UI 到实现改走界面端口。另 15 条工具依赖移到装配层。禁止让旧 runtime 工具读取 feature 状态，禁止复制缓存。天气文件没有旧 inherited 记录。细分 domain、data 的网络叶、provider、仓储、ui。`WeatherHttpClient.kt:36,146` 仅持有传输与取消安全结果，不得反向导入 provider。provider 只许该文件两个符号与 domain。data 上层可装配 provider 和 domain，UI 仅 domain、下列端口及原设计控件。非天气工具箱不获此权限。domain 用非空自身根、禁 android/androidx、app、data、runtime、ui 和天气 data/ui。domain → UI 与 provider → WeatherRepository 为 N 反例。
 
-新增 `K/feature/toolbox/weather/domain/WeatherWorkspacePort.kt`，由 `data/WeatherRepository.kt:55` 实现。把默认参数放接口，override 不重写默认值。新增只读三项直接转委托 `WeatherLocationResolver.kt:374,396` 与 `data/provider/WeatherProvider.kt:55`。UI 的 496、516 用 offlineCities/searchOfflineCities，538 用 normalizeAndValidateHost。`WeatherAppScreen.kt:828` 在内层函数，显式向下传列表，保留 take(8) 与城市页 take(18)。`WeatherAppScreen.kt:122` 只在入口通过装配函数取实例，`WeatherCityManageScreen.kt:89`、`WeatherSettingsScreen.kt:88` 改参数。`K/app/shell/KiyoriSoftwareHome.kt:360` 沿用同一实例。
+新增 `K/feature/toolbox/weather/domain/WeatherWorkspacePort.kt`，在 `K/integration/ai/weather/RepositoryWorkspacePort.kt` 新建 `internal class RepositoryWorkspacePort(private val owner: WeatherRepository) : WeatherWorkspacePort`。属性直接 `get() = owner.workspaceState`，其余同名方法逐一用相同位置参数转给 owner，不新增协程或缓存。override 不再写默认值。保留 `data/WeatherRepository.kt:55` 的原签名及 JVM 默认参数桥。新增只读三项直接转委托 `WeatherLocationResolver.kt:374,396` 与 `data/provider/WeatherProvider.kt:55`。UI 的 496、516 用 offlineCities/searchOfflineCities，538 用 normalizeAndValidateHost。`WeatherAppScreen.kt:828` 在内层函数，显式向下传列表，保留 take(8) 与城市页 take(18)。`WeatherAppScreen.kt:122` 只在入口通过装配函数取实例，`WeatherCityManageScreen.kt:89`、`WeatherSettingsScreen.kt:88` 改参数。`K/app/shell/KiyoriSoftwareHome.kt:360` 沿用同一实例。
 
 ```kotlin
 package com.kiyori.feature.toolbox.weather.domain
@@ -397,12 +423,12 @@ import com.kiyori.feature.toolbox.weather.domain.WeatherWorkspacePort
 import com.kiyori.capability.weather.WeatherToolPort
 
 internal fun weatherWorkspace(context: Context): WeatherWorkspacePort =
-    WeatherRepository.getInstance(context.applicationContext)
+    RepositoryWorkspacePort(WeatherRepository.getInstance(context.applicationContext))
 internal fun weatherTool(context: Context): WeatherToolPort =
     RepositoryWeatherTool(context.applicationContext)
 ```
 
-为消除包间环，落地时把端口文件和 `requireWeatherInteger(key: String, raw: Any?, range: IntRange): Int` 的纯实现一起放入 `K/capability/weather/WeatherToolPort.kt`（包 `com.kiyori.capability.weather`）。给该包单独 owner，精确允许 AITool 与 ToolResult，禁止 runtime、feature、app、integration。原工具文件保留整数校验委托供 `WeatherToolRegressionTest.kt:15,32–35`。`K/integration/ai/weather/RepositoryWeatherTool.kt` 实现 `internal class RepositoryWeatherTool(context: Context) : WeatherToolPort`，接收 38–542 的执行、分派与序列化，40 改 override，543 起私有 JSON 扩展随实现走。原工具仅 `private val delegate = weatherTool(context)` 和 `suspend fun execute(tool: AITool): ToolResult = delegate.execute(tool)`。工具 7–20、401 的天气符号只出现在新适配器。断言 16384 边界、30 秒超时、取消透传、schema 2、FREE_ONLY、城市排序和明文凭据不出结果。
+为消除包间环，落地时把端口文件和 `requireWeatherInteger(key: String, raw: Any?, range: IntRange): Int` 的纯实现一起放入 `K/capability/weather/WeatherToolPort.kt`（包 `com.kiyori.capability.weather`）。给该包单独 owner，精确允许 AITool 与 ToolResult，禁止 runtime、feature、app、integration。新装配文件显式导入 `com.kiyori.capability.weather.requireWeatherInteger`。原工具文件保留整数校验委托供 `WeatherToolRegressionTest.kt:15,32–35`。`K/integration/ai/weather/RepositoryWeatherTool.kt` 实现 `internal class RepositoryWeatherTool(context: Context) : WeatherToolPort`，接收 38–542 的执行、分派与序列化，40 改 override，543 起私有 JSON 扩展随实现走。原工具仅 `private val delegate = weatherTool(context)` 和 `suspend fun execute(tool: AITool): ToolResult = delegate.execute(tool)`。工具 7–20、401 的天气符号只出现在新适配器。断言 16384 边界、30 秒超时、取消透传、schema 2、FREE_ONLY、城市排序和明文凭据不出结果。
 
 ### 2.4 A2 设置组件 95
 
@@ -849,7 +875,7 @@ internal fun KiyoriHubSwitchRow(
 internal fun KiyoriHubRowDivider(hasLeadingIcon: Boolean = true): Unit
 ```
 
-**嵌入与外观**。`K/app/ai/components/AppContent.kt:110–120` 的 21 条目标在 `K/ui/components/settings/EmbeddedSettingsNavigation.kt` 创建唯一一组 Local，旧只读属性引用同一实例，保留无宿主行为。`WebToAppAppearanceActivity.kt:15–19,47–63` 删两条外观壳 import，改调 `K/integration/ai/settings/WebAppearanceEntry.kt`。该装配入口直接调用 `KiyoriAppearanceCenterPage.kt:180`，按 `KiyoriApplicationSettingsPages.kt:194–210` 传参并禁止聊天入口，导航仍由主进程持有。webtoapp 精确记录只补该入口，禁止打开 data、runtime。22–23 两条 feature 边在 A5r 处理。
+**嵌入与外观**。`K/app/ai/components/AppContent.kt:110–120` 的 21 条目标在 `K/ui/components/settings/EmbeddedSettingsNavigation.kt` 创建唯一一组 Local，旧内部类型以 typealias 指向新类，旧只读属性引用同一实例，保留无宿主行为。`WebToAppAppearanceActivity.kt:15–19,47–63` 删两条外观壳 import，改调 `K/integration/ai/settings/WebAppearanceEntry.kt`。该装配入口直接调用 `KiyoriAppearanceCenterPage.kt:180`，按 `KiyoriApplicationSettingsPages.kt:194–210` 传参并禁止聊天入口（`showChatAppearanceLink = false`、`onOpenChatAppearance = {}`），导航仍由主进程持有。webtoapp 精确记录只补该入口，禁止打开 data、runtime。22–23 两条 feature 边在 A5r 处理。
 
 ```kotlin
 // com.kiyori.ui.components.settings
@@ -869,7 +895,7 @@ internal val LocalOpenKiyoriGlobalSettingsSearch = compositionLocalOf<(String) -
 ): Unit
 ```
 
-**导航**。`K/app/ai/navigation/AiHostCompositionLocals.kt:19–27` 的五个 Local 移入 `K/ui/components/navigation/AiHostActions.kt`，旧 public val 保留同类型 getter。仅上层提供，保留原 null 分支。`AccountWeb.kt:18–37` 的封闭站点集与 forUrl 移到 `K/ui/components/accounts/AccountSite.kt`。保留私有构造和等值检查，portal 仍只接受 KiyoriAccountRepository 的 originUrl，禁止为复用开放任意 URL。AccountWeb 40–74 实现下方打开接口，页签、最后站点、resume、close 只留该类。76 的 Local 改为只暴露接口，`K/app/KiyoriApp.kt:331,983,1305` 仍提供同一实例。`DeviceCodeActions.kt:17` 和 `LoginBrowserPicker.kt:21–78` 及 LoginBrowser 类型整体下沉到 `K/ui/components/accounts/`，保留敏感剪贴板标记、明确包、HTTPS 校验和先选后建请求。旧同包调用补 import，`AccountWebTest` 继续校验白名单。调用者若需原 web 的更多操作，留在装配层，禁止扩展页面能力。
+**导航**。`K/app/ai/navigation/AiHostCompositionLocals.kt:19–27` 的五个 Local 移入 `K/ui/components/navigation/AiHostActions.kt`，旧 public val 保留同类型 getter。`K/integration/ai/KiyoriBangumiAccountSection.kt:3–4,180,183` 也换到新 AccountSite 与 LocalAccountWeb，这是非报错消费者，不加消减数。`K/app/KiyoriApp.kt:37` 可继续沿用旧 Local getter，避免额外变更根层 import。仅上层提供，保留原 null 分支。`AccountWeb.kt:18–37` 的封闭站点集与 forUrl 移到 `K/ui/components/accounts/AccountSite.kt`。保留私有构造和等值检查，portal 仍只接受 KiyoriAccountRepository 的 originUrl，禁止为复用开放任意 URL。AccountWeb 40–74 实现下方打开接口，页签、最后站点、resume、close 只留该类。76 的 Local 改为只暴露接口，`K/app/KiyoriApp.kt:331,983,1305` 仍提供同一实例。`DeviceCodeActions.kt:17` 和 `LoginBrowserPicker.kt:21–78` 及 LoginBrowser 类型整体下沉到 `K/ui/components/accounts/`，保留敏感剪贴板标记、明确包、HTTPS 校验和先选后建请求。旧同包调用补 import，`AccountWebTest` 继续校验白名单。调用者若需原 web 的更多操作，留在装配层，禁止扩展页面能力。
 
 ```kotlin
 // com.kiyori.ui.components.navigation
@@ -931,7 +957,20 @@ internal object DraftBindings : DraftPort {
 }
 ```
 
-DraftPort 文件单列纯能力角色，仅自身包。用 ViewModel 内部构造接端口，原构造由 DraftBindings 委托。原 `PendingChatDraftHandler.kt:12–32,45–53` 按数据相等及 requestId 判定。保持空稿、并发 claim、请求被替换、写入失败和 finally release 行为（878、893、903）。断言同一请求只提交一次，旧任务不能清空后来请求。额外覆盖 `KiyoriSettingsCrossHostReturnTest`、`KiyoriSettingsRouterLifecycleTest`。
+DraftPort 文件单列纯能力角色，仅自身包。用 ViewModel 内部构造接端口，原构造由 DraftBindings 委托。原 `K/app/ai/PendingChatDraftHandler.kt:12–32,45–53` 按数据相等及 requestId 判定。保持空稿、并发 claim、请求被替换、写入失败和 finally release 行为（878、893、903）。断言同一请求只提交一次，旧任务不能清空后来请求。额外覆盖 `KiyoriSettingsCrossHostReturnTest`、`KiyoriSettingsRouterLifecycleTest`。
+
+**路径型测试联动**。将下列断言按实际职责迁移。若新旧文件各保留部分职责，分别读取并逐一检查。不得连接两个文本伪造消费关系。T/ 是 `apps/android/src/test/java/com/kiyori/`。
+
+| 旧路径引用 | 迁移动作 |
+| --- | --- |
+| `T/app/ai/shell/KiyoriSettingsLayoutRegressionTest.kt:25–27` | Prompts 调用检查留在原页，AssistantSections 的布局断言读共享 workspace 文件 |
+| `T/app/ai/shell/KiyoriSettingsSelectionSheetContractTest.kt:12,25` | 读新 hub 文件，保留 LazyColumn、weight、独立滚动和主题断言 |
+| `T/feature/settings/KiyoriSettingsDesignContractTest.kt:34–43` | 分组和行的源码断言读新 hub 实现 |
+| `T/ui/components/KiyoriBottomDrawerMigrationContractTest.kt:42`、`T/app/ai/shell/KiyoriSettingsPagesTest.kt:406`、`T/app/ai/shell/KiyoriSettingsRebuildTest.kt:471` | 逐项切换抽屉、页面和重建相关实现位置 |
+| `ci/test/test_application_network_proxy_contract.py:248`、`ci/test/test_architecture_boundaries.py:2324,2369,2381` | 按保留或移动的实际符号维护消费断言，旧外观约束不能删除 |
+| `T/app/ai/navigation/AccountWebTest.kt:15,34–38` | 引入新 AccountSite，保留站点白名单和附加 state 的拒绝断言 |
+
+追加 `.\.venv\Scripts\python.exe -B -m unittest discover -s ci/test -p test_application_network_proxy_contract.py`，T 增加 `*KiyoriBottomDrawerMigrationContractTest*`。
 
 ### 2.7 A5i 与 A5u，再消 29
 
@@ -986,6 +1025,23 @@ internal interface BoundedBodyReader {
     fun readBytes(inputStream: java.io.InputStream, contentLength: Long, maxBytes: Int): ByteArray
 }
 ```
+
+A5r 的推理投影字段以 `K/runtime/api/chat/llmprovider/AccountInferenceProfile.kt:18–29` 为准，禁止复制临时凭据、模型配置或 toTransientModelView 方法。保留原运行时数据类。新文件 `K/capability/engines/FrozenInferenceInput.kt` 与 RuntimeInputs 同角色，不增加 TOML 运行时准入。
+
+```kotlin
+package com.kiyori.capability.engines
+
+import com.kiyori.capability.accounts.ConnectionId
+
+internal data class FrozenInferenceInput(
+    val bindingId: BindingId, val connectionId: ConnectionId, val grantEpoch: Long,
+    val modelSlug: String, val displayName: String, val effortId: String?,
+    val supportsVision: Boolean, val supportsTools: Boolean, val supportsWebSearch: Boolean,
+    val officialEndpoint: String,
+)
+```
+
+先在现有装配点逐字段等值转换。BindingId、ConnectionId 使用原类型的显式 import，grantEpoch、真实端点和冻结模型身份禁止重新查默认值。未闭合公开签名与序列化兼容前不把此项计入净减。
 
 **A7 · 20 条**。663 对照 `apps/android/src/main/AndroidManifest.xml` 与检查器 2256–2366 逐项核组件、进程、导出、权限、provider authorities。664–667 核字面量身份，668–676 对照 1956–2041 的 API 多重集，核天气 LEGACY_PREFS_NAME、新 prefs、屏控与终端设置的真实持有者。677–682 六个文件逐个审差异，用旧库副本验证 34→35→36→37、旧备份读取、损坏恢复和事务回滚。无新 Kotlin 包或 TOML 变更。只更新验证通过的单一锁项。
 
@@ -2513,18 +2569,18 @@ internal interface BoundedBodyReader {
 
 | 原号 | 精确定位 | 外部行数 | 终审 | 依据与动作 |
 | --- | --- | --- | --- | --- |
-| S001 | `K/app/ai/shell/KiyoriApplicationSettingsPages.kt:404–441 KiyoriNavigationSettingsPage` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| S002 | `K/feature/chat/components/ChatArea.kt:1917–1923 MessageActionMenuDivider` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| S003 | `K/feature/demo/components/PermissionLevelCard.kt:1253–1267 getPermissionLevelDescription` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
+| S001 | `K/app/ai/shell/KiyoriApplicationSettingsPages.kt:404–441 KiyoriNavigationSettingsPage` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| S002 | `K/feature/chat/components/ChatArea.kt:1917–1923 MessageActionMenuDivider` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| S003 | `K/feature/demo/components/PermissionLevelCard.kt:1253–1267 getPermissionLevelDescription` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
 | S004 | `docs/.META/Legacy/TODO/.gitkeep` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D2，0 B 单文件。只移除该 .gitkeep，不删父目录或历史记录，无测试改动。 |
 
 ### 3.3 Kotlin 声明
 
 | 原号 | 精确定位 | 外部行数 | 终审 | 依据与动作 |
 | --- | --- | --- | --- | --- |
-| V001 | `K/app/ai/shell/KiyoriAccountSheets.kt:129–151 KiyoriConnectedServicesSectionHeader` | 0/0/0/0/0/0/1 | [CONFIRMED_SAFE_DELETE] | 旧说明 docs/TODO/account_center_redesign/index.md:49 非调用，实际 KiyoriApplicationSettingsPages.kt:374–391 已按 Row 组装。 D1，只删此声明和附属注解，无测试需删。 |
-| V002 | `K/app/ai/shell/KiyoriBilibiliAccountSection.kt:118–161 KiyoriBilibiliAccountSummaryCard` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 同文件 71 的 Row 与 165 的详情页保留，真入口 KiyoriApplicationSettingsPages.kt:387。 D1，只删此声明和附属注解，无测试需删。 |
-| V003 | `K/app/ai/shell/KiyoriDoubaoAccountSection.kt:76–114 KiyoriDoubaoAccountSummaryCard` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 保留 KiyoriApplicationSettingsPages.kt:374 的 Row。 D1，只删此声明和附属注解，无测试需删。 |
+| V001 | `K/app/ai/shell/KiyoriAccountSheets.kt:129–151 KiyoriConnectedServicesSectionHeader` | 0/0/0/0/0/0/1 | [CONFIRMED_SAFE_DELETE] | 旧说明 docs/TODO/account_center_redesign/index.md:49 非调用，实际 KiyoriApplicationSettingsPages.kt:374–391 已按 Row 组装。D1，只删此声明和附属注解，无测试需删。 |
+| V002 | `K/app/ai/shell/KiyoriBilibiliAccountSection.kt:118–161 KiyoriBilibiliAccountSummaryCard` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 同文件 71 的 Row 与 165 的详情页保留，真入口 KiyoriApplicationSettingsPages.kt:387。D1，只删此声明和附属注解，无测试需删。 |
+| V003 | `K/app/ai/shell/KiyoriDoubaoAccountSection.kt:76–114 KiyoriDoubaoAccountSummaryCard` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 保留 KiyoriApplicationSettingsPages.kt:374 的 Row。D1，只删此声明和附属注解，无测试需删。 |
 | V004 | `K/capability/engines/ConversationRoute.kt:11 SelectionTimepoint` | 0/0/0/0/0/0/0 | [CONFIRMED_KEEP] | 公开选择时点枚举，6–14 定义新会话、下轮选择与实际执行三种语义，保留 API。 |
 | V005 | `K/capability/engines/ConversationRoute.kt:57 PlanModelStepId` | 0/0/0/0/0/0/0 | [CONFIRMED_KEEP] | 公开执行步骤身份，57 起以 RunId 与 stepOrdinal 标识计划步骤，保留值类型。 |
 | V006 | `K/capability/engines/DelegatedTask.kt:8 DelegatedTaskState` | 0/0/0/0/0/0/0 | [CONFIRMED_KEEP] | 公开委派状态，5–18 明示区别于邮箱投递，保留枚举契约。 |
@@ -2540,19 +2596,19 @@ internal interface BoundedBodyReader {
 | V016 | `K/data/imagegeneration/LocalImageLogSummary.kt:6 LocalImageLogSummary` | 0/0/0/0/0/3/0 | [CONFIRMED_KEEP] | T/data/imagegeneration/LocalImageLogSummaryTest.kt:22 直接使用该符号，删除会破坏现有测试。 |
 | V017 | `K/data/imagegeneration/LocalPromptLibrary.kt:16 LocalPromptLibraryStore` | 0/0/0/0/0/0/0 | [CONFIRMED_KEEP] | 18–34 使用 AtomicFile、读取 schema 1、授权写入与内置词库。持久化与序列化保护。 |
 | V018 | `K/design/theme/KiyoriPressable.kt:269 KiyoriSeparatedFeedbackTarget` | 0/0/0/0/0/0/0 | [CONFIRMED_KEEP] | 266–270 定义可复用触控与视觉反馈分离 API，公开 Compose 签名。 |
-| V019 | `K/design/theme/KiyoriSettingsIconColors.kt:13–17 resolveSettingsIconColors` | 0/0/0/0/0/0/1 | [CONFIRMED_SAFE_DELETE] | 仅文档提到旧名，保留 8 行 resolveKiyoriSettingsIconColors。 D1，只删此声明和附属注解，无测试需删。 |
+| V019 | `K/design/theme/KiyoriSettingsIconColors.kt:13–17 resolveSettingsIconColors` | 0/0/0/0/0/0/1 | [CONFIRMED_SAFE_DELETE] | 仅文档提到旧名，保留 8 行 resolveKiyoriSettingsIconColors。D1，只删此声明和附属注解，无测试需删。 |
 | V020 | `K/feature/chat/components/ChatArea.kt:1871 CompactMessageActionMenuItem` | 0/0/0/0/0/2/0 | [CONFIRMED_KEEP] | T/feature/chat/components/ChatOverlayLayoutTest.kt:53 直接使用该符号，删除会破坏现有测试。 |
-| V021 | `K/feature/chat/components/ChatStatisticsLedgerComponents.kt:80–104 StatisticsCompactRow` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
+| V021 | `K/feature/chat/components/ChatStatisticsLedgerComponents.kt:80–104 StatisticsCompactRow` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
 | V022 | `K/feature/chat/components/engine/EngineActivityPanel.kt:53 EngineActivityPanel` | 0/0/0/0/0/0/1 | [CONFIRMED_KEEP] | 50–55 公开 EngineActivitySnapshot 面板与审批提示合同。 docs/TODO/unified_accounts_and_engines/index.md:470。 |
-| V023 | `K/feature/chat/details/WorkspaceComponents.kt:122–144 WorkspaceHeading` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| V024 | `K/feature/chat/details/WorkspaceComponents.kt:201–275 WorkspaceMetricTile` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| V025 | `K/feature/chat/details/WorkspaceComponents.kt:277–351 WorkspaceDisclosureCard` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| V026 | `K/feature/chat/details/WorkspaceComponents.kt:559–580 WorkspaceFilters` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| V027 | `K/feature/chat/details/WorkspaceComponents.kt:706–778 WorkspaceRow` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| V028 | `K/feature/settings/screens/ContextSummarySettingsScreen.kt:968–1022 ChatRequestLimitSection` | 0/0/0/0/0/0/2 | [CONFIRMED_SAFE_DELETE] | 01_agent_settings_redesign.md:220,445 记录迁移，保留 ApiPreferences。 D1，只删此声明和附属注解，无测试需删。 |
-| V029 | `K/feature/settings/screens/ContextSummarySettingsScreen.kt:1024–1075 SubagentEngineSettingsEntrySection` | 0/0/0/0/0/0/2 | [CONFIRMED_SAFE_DELETE] | 01_agent_settings_redesign.md:289,445 明示去旧入口，保留导航目的地。 D1，只删此声明和附属注解，无测试需删。 |
-| V030 | `K/feature/settings/screens/TokenUsageStatisticsComponents.kt:87–136 UsageSegmentedBar` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| V031 | `K/feature/toolbox/ToolboxPage.kt:935–951 ToolboxMenuAction` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
+| V023 | `K/feature/chat/details/WorkspaceComponents.kt:122–144 WorkspaceHeading` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| V024 | `K/feature/chat/details/WorkspaceComponents.kt:201–275 WorkspaceMetricTile` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| V025 | `K/feature/chat/details/WorkspaceComponents.kt:277–351 WorkspaceDisclosureCard` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| V026 | `K/feature/chat/details/WorkspaceComponents.kt:559–580 WorkspaceFilters` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| V027 | `K/feature/chat/details/WorkspaceComponents.kt:706–778 WorkspaceRow` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| V028 | `K/feature/settings/screens/ContextSummarySettingsScreen.kt:968–1022 ChatRequestLimitSection` | 0/0/0/0/0/0/2 | [CONFIRMED_SAFE_DELETE] | 01_agent_settings_redesign.md:220,445 记录迁移，保留 ApiPreferences。D1，只删此声明和附属注解，无测试需删。 |
+| V029 | `K/feature/settings/screens/ContextSummarySettingsScreen.kt:1024–1075 SubagentEngineSettingsEntrySection` | 0/0/0/0/0/0/2 | [CONFIRMED_SAFE_DELETE] | 01_agent_settings_redesign.md:289,445 明示去旧入口，保留导航目的地。D1，只删此声明和附属注解，无测试需删。 |
+| V030 | `K/feature/settings/screens/TokenUsageStatisticsComponents.kt:87–136 UsageSegmentedBar` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| V031 | `K/feature/toolbox/ToolboxPage.kt:935–951 ToolboxMenuAction` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
 | V032 | `K/integration/ai/KiyoriBangumiAccountSection.kt:60 KiyoriBangumiAccountSummaryCard` | 0/0/0/0/0/0/0 | [CONFIRMED_KEEP] | 59 的 KDoc 明示兼容入口，60–61 单卡投影。 |
 | V033 | `K/integration/ai/KiyoriGitHubAccountSection.kt:73 KiyoriGitHubAccountSummaryCard` | 0/0/0/0/0/0/0 | [CONFIRMED_KEEP] | 72 的 KDoc 明示兼容入口，73–74 单卡投影。 |
 | V034 | `K/integration/ai/accounts/UsagePresentation.kt:72 UsagePresentationBuilder` | 0/0/0/0/0/2/3 | [CONFIRMED_KEEP] | T/integration/ai/engines/ModelDirectoryIdentityTest.kt:242 直接使用该符号，删除会破坏现有测试。 |
@@ -2563,20 +2619,20 @@ internal interface BoundedBodyReader {
 | V039 | `K/platform/engines/market/ExternalEcosystemMarkets.kt:79 CodexPluginMarketClient` | 0/0/0/0/0/4/2 | [CONFIRMED_KEEP] | T/platform/engines/market/ExternalEcosystemMarketsTest.kt:130 直接使用该符号，删除会破坏现有测试。 |
 | V040 | `K/platform/engines/market/ExternalEcosystemMarkets.kt:234 DshPublicMarketClient` | 0/0/0/0/0/1/2 | [CONFIRMED_KEEP] | T/platform/engines/market/ExternalEcosystemMarketsTest.kt:165 直接使用该符号，删除会破坏现有测试。 |
 | V041 | `K/platform/files/KiyoriFilePickerRequests.kt:6 KiyoriFilePickerRequests` | 0/0/0/0/0/7/0 | [CONFIRMED_KEEP] | T/platform/files/KiyoriFilePickerRequestsTest.kt:8 直接使用该符号，删除会破坏现有测试。 |
-| V042 | `K/platform/util/stream/StreamOperators.kt:492–493 TakeCompletedException` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 只移除这一独立私有异常，不动 NoValue、TimeoutException 或 splitByString。 D1，只删此声明和附属注解，无测试需删。 |
+| V042 | `K/platform/util/stream/StreamOperators.kt:492–493 TakeCompletedException` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 只移除这一独立私有异常，不动 NoValue、TimeoutException 或 splitByString。D1，只删此声明和附属注解，无测试需删。 |
 | V043 | `K/runtime/engines/acp/AcpEngineAdapter.kt:67 AcpEngineAdapter` | 0/0/0/0/0/2/9 | [CONFIRMED_KEEP] | T/runtime/engines/acp/AcpTranscriptTest.kt:189 直接使用该符号，删除会破坏现有测试。 |
 | V044 | `K/runtime/engines/dsh/DshProtocolProfile.kt:45 DshConnectionEpochGuard` | 0/0/0/0/0/1/0 | [CONFIRMED_KEEP] | T/runtime/engines/dsh/DshProtocolProfileTest.kt:70 直接使用该符号，删除会破坏现有测试。 |
 | V045 | `K/runtime/engines/dsh/DshProtocolProfile.kt:64 DshProtocolProfile` | 0/0/0/0/0/5/3 | [CONFIRMED_KEEP] | T/runtime/engines/dsh/DshProtocolProfileTest.kt:24 直接使用该符号，删除会破坏现有测试。 |
 | V046 | `K/runtime/tools/system/BundledApkIdentity.kt:7 BundledApkIdentity` | 0/0/0/0/0/6/0 | [CONFIRMED_KEEP] | T/runtime/tools/system/BundledApkIdentityTest.kt:20 直接使用该符号，删除会破坏现有测试。 |
-| V047 | `K/ui/common/markdown/CanvasMarkdownNodeRenderer.kt:72–112 drawOnlyWhenVisible` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 含 72 起专属 KDoc，不碰其余 Markdown 渲染。 D1，只删此声明和附属注解，无测试需删。 |
+| V047 | `K/ui/common/markdown/CanvasMarkdownNodeRenderer.kt:72–112 drawOnlyWhenVisible` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 含 72 起专属 KDoc，不碰其余 Markdown 渲染。D1，只删此声明和附属注解，无测试需删。 |
 | V048 | `K/ui/components/KiyoriBottomBar.kt:280 KiyoriActionBarAction` | 0/0/0/0/0/2/0 | [CONFIRMED_KEEP] | 源码测试直接要求 FileManagerChrome 使用此 action。是约束引用，不能把字符串断言说成生产调用，另复核测试与实现偏差。 T/feature/files/FileManagerDateAndHapticsTest.kt:137。 |
 | V049 | `K/ui/components/KiyoriDshControls.kt:456 KiyoriFloatingTopBar` | 0/0/0/0/0/0/2 | [CONFIRMED_KEEP] | 453–457 顶栏公开复用 API，保留原签名。 .agents/project-memory/2026-12-25-test-parallelism-and-dsh-controls-kit.md:11。 |
 | V050 | `K/ui/components/KiyoriDshControls.kt:533 KiyoriSectionHeader` | 0/0/0/0/0/0/2 | [CONFIRMED_KEEP] | 530–534 外置分组标题公开 API，保留原签名。 .agents/project-memory/2026-12-25-test-parallelism-and-dsh-controls-kit.md:11。 |
 | V051 | `K/ui/components/KiyoriDshLayoutKit.kt:1347 KiyoriBentoMetricTile` | 0/0/0/0/0/1/2 | [CONFIRMED_KEEP] | T/ui/components/KiyoriDshLayoutKitTest.kt:410 直接使用该符号，删除会破坏现有测试。 |
-| V052 | `K/ui/components/KiyoriModalSideDrawer.kt:435–437 rememberSeparatingVerticalFoldLeftPx` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 保留 rememberSeparatingVerticalFoldBoundsPx。 D1，只删此声明和附属注解，无测试需删。 |
-| V053 | `K/ui/engines/RuntimeModelSheet.kt:174–229 RuntimeContextSummaryBar` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] |  D1，只删此声明和附属注解，无测试需删。 |
-| V054 | `K/feature/chat/components/part/ToolResultDisplay.kt:156–285 ToolResultDetailDialog` | 1/0/0/3/0/0/2 | [CONFIRMED_SAFE_DELETE] | ToolExecutionInspectorDrawer.kt:84 明示替代。这里只做 UI 的 JSON 展示，不含持久化模型。apps/web-chat 下 ToolResultDisplay.tsx:129、DialogComponents.tsx:180 保留。 D1，只删此声明和附属注解，无测试需删。 |
-| V055 | `K/feature/settings/screens/ChatHistorySettingsScreen.kt:2083–2117 SectionHeader` | 32/0/0/0/1/0/0 | [CONFIRMED_SAFE_DELETE] | 文件私有。inherited-runtime-symbols.txt:3346 为 settings.components，当前为 settings.screens，异文件同名均不动。 D1，只删此声明和附属注解，无测试需删。 |
+| V052 | `K/ui/components/KiyoriModalSideDrawer.kt:435–437 rememberSeparatingVerticalFoldLeftPx` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | 保留 rememberSeparatingVerticalFoldBoundsPx。D1，只删此声明和附属注解，无测试需删。 |
+| V053 | `K/ui/engines/RuntimeModelSheet.kt:174–229 RuntimeContextSummaryBar` | 0/0/0/0/0/0/0 | [CONFIRMED_SAFE_DELETE] | D1，只删此声明和附属注解，无测试需删。 |
+| V054 | `K/feature/chat/components/part/ToolResultDisplay.kt:156–285 ToolResultDetailDialog` | 1/0/0/3/0/0/2 | [CONFIRMED_SAFE_DELETE] | ToolExecutionInspectorDrawer.kt:84 明示替代。这里只做 UI 的 JSON 展示，不含持久化模型。apps/web-chat 下 ToolResultDisplay.tsx:129、DialogComponents.tsx:180 保留。D1，只删此声明和附属注解，无测试需删。 |
+| V055 | `K/feature/settings/screens/ChatHistorySettingsScreen.kt:2083–2117 SectionHeader` | 32/0/0/0/1/0/0 | [CONFIRMED_SAFE_DELETE] | 文件私有。inherited-runtime-symbols.txt:3346 为 settings.components，当前为 settings.screens，异文件同名均不动。D1，只删此声明和附属注解，无测试需删。 |
 
 ### 3.4 资源和资产
 
@@ -2711,4 +2767,3 @@ internal interface BoundedBodyReader {
 | V172 | `tools/hotbuild` | 0/0/0/0/0/0/8 | [CONFIRMED_SAFE_DELETE] | D3，仅空叶。无跟踪子项、无测试改动。历史 docs/TODO/kiyori_architecture_refactor/index.md:482 提及旧子模块，当前 git ls-files --stage 无该 gitlink，禁止碰实际子模块。 |
 | V173 | `test/internal-cuda-add.onnx` | 0/0/0/0/0/0/0 | [CONFIRMED_KEEP] | git log -1 -- test/internal-cuda-add.onnx 指向 43b4dbe41。101 字节二进制含图名 internal_cuda_add_test 和 Add。保护独立模型夹具，未找到显式调用或自动发现证据。 |
 | V174 | `K/feature/token/webview/JsScripts.kt:45` | 0/0/0/0/3/0/0 | [CONFIRMED_KEEP] | config/architecture/inherited-runtime-sources.txt:753、inherited-runtime-symbols.txt:3466、inherited-dependency-edges.json:7142。工厂为公开入口，五方法无外部直接命中。只按 P0 移除输出和固定值。 |
-
