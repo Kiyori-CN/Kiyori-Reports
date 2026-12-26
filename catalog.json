@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "stats": {
-    "batches": 53,
-    "documents": 95,
-    "files": 152,
-    "originals": 140,
+    "batches": 54,
+    "documents": 197,
+    "files": 254,
+    "originals": 242,
     "restored": 1,
     "excerpts": 3,
-    "issues": 508,
+    "issues": 1287,
     "reviews": 68,
     "generated": 8,
     "relations": 0,
@@ -26,12 +26,12 @@
         "missing": 2,
         "modified": 741,
         "relocated": 363,
-        "unverified": 898
+        "unverified": 3189
       },
-      "references": 2299,
-      "issues": 418
+      "references": 4590,
+      "issues": 1190
     },
-    "suggested": 349,
+    "suggested": 355,
     "independentReviews": 0,
     "changes": 172,
     "references": 206,
@@ -185,6 +185,786 @@
       "bundle": "",
       "nativeIndex": "",
       "receipt": "_catalog/20261226-wave0-deadcode-arch-docs.json"
+    },
+    {
+      "id": "20261226-full-audit",
+      "title": "Kiyori 百篇静态审计与实施路线",
+      "category": "01",
+      "kind": "审查报告",
+      "date": "2026-12-26",
+      "directory": "01-综合审查/2026-12-26_百篇静态审计与实施路线",
+      "source": "本地交接/full-audit-2026-12-26",
+      "sourceHead": "",
+      "tags": [
+        "全仓审计",
+        "实施工单",
+        "验证矩阵",
+        "dsh-Go",
+        "架构",
+        "性能",
+        "AI",
+        "阅读器"
+      ],
+      "summary": "90 篇领域审计和 10 篇综合方案，附总索引与审校台账。第 96 篇按主组去重，第 97 至 100 篇给出排期、冲突、验证和工单。",
+      "note": "按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。",
+      "baseline": "dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac",
+      "expected": 779,
+      "files": 102,
+      "originals": 102,
+      "generated": 0,
+      "excerpts": 0,
+      "restored": 0,
+      "documents": [
+        {
+          "path": "00_MASTER_INDEX.md",
+          "title": "百篇总索引与实施路线",
+          "date": "2026-12-27",
+          "page": "read/20261226-full-audit-01.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/00_MASTER_INDEX.md"
+        },
+        {
+          "path": "reports/01_gradle_build_kapt_dependency.md",
+          "title": "01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-02.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/01_gradle_build_kapt_dependency.md"
+        },
+        {
+          "path": "reports/02_unit_test_parallelism_and_mapping.md",
+          "title": "02 · 单测二阶提速与定向选测补盲",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-03.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/02_unit_test_parallelism_and_mapping.md"
+        },
+        {
+          "path": "reports/03_multiprocess_cold_start_and_init.md",
+          "title": "03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-04.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/03_multiprocess_cold_start_and_init.md"
+        },
+        {
+          "path": "reports/04_cross_process_fusion_and_chrome_sync.md",
+          "title": "04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-05.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/04_cross_process_fusion_and_chrome_sync.md"
+        },
+        {
+          "path": "reports/05_multiprocess_ipc_storage_and_leases.md",
+          "title": "05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-06.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/05_multiprocess_ipc_storage_and_leases.md"
+        },
+        {
+          "path": "reports/06_dsh_go_ui_coverage_gaps.md",
+          "title": "06 · dsh-Go UI 规范长尾盲区复核（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-07.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/06_dsh_go_ui_coverage_gaps.md"
+        },
+        {
+          "path": "reports/07_design_tokens_liquidglass_and_contrast.md",
+          "title": "07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-08.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/07_design_tokens_liquidglass_and_contrast.md"
+        },
+        {
+          "path": "reports/08_edge_to_edge_insets_and_deprecated_apis.md",
+          "title": "08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-09.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/08_edge_to_edge_insets_and_deprecated_apis.md"
+        },
+        {
+          "path": "reports/09_predictive_back_and_back_arbitration.md",
+          "title": "09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-10.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/09_predictive_back_and_back_arbitration.md"
+        },
+        {
+          "path": "reports/10_adaptive_layout_foldable_font_and_rtl.md",
+          "title": "10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-11.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/10_adaptive_layout_foldable_font_and_rtl.md"
+        },
+        {
+          "path": "reports/11_accessibility_talkback_and_touch_targets.md",
+          "title": "11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-12.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/11_accessibility_talkback_and_touch_targets.md"
+        },
+        {
+          "path": "reports/12_error_empty_loading_and_permission_ux.md",
+          "title": "12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-13.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/12_error_empty_loading_and_permission_ux.md"
+        },
+        {
+          "path": "reports/13_audio_focus_mediasession_haptics_and_motion.md",
+          "title": "13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-14.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/13_audio_focus_mediasession_haptics_and_motion.md"
+        },
+        {
+          "path": "reports/14_compose_recomposition_and_stability.md",
+          "title": "14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-15.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/14_compose_recomposition_and_stability.md"
+        },
+        {
+          "path": "reports/15_compose_lifecycle_flow_collection.md",
+          "title": "15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-16.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/15_compose_lifecycle_flow_collection.md"
+        },
+        {
+          "path": "reports/16_structured_concurrency_and_cancellation.md",
+          "title": "16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-17.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/16_structured_concurrency_and_cancellation.md"
+        },
+        {
+          "path": "reports/17_main_thread_io_runblocking_and_anr.md",
+          "title": "17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-18.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/17_main_thread_io_runblocking_and_anr.md"
+        },
+        {
+          "path": "reports/18_memory_leaks_bitmaps_and_trim_memory.md",
+          "title": "18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-19.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/18_memory_leaks_bitmaps_and_trim_memory.md"
+        },
+        {
+          "path": "reports/19_process_death_and_state_restoration.md",
+          "title": "19 · 配置变更、深浅色切换与后台杀进程状态恢复审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-20.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/19_process_death_and_state_restoration.md"
+        },
+        {
+          "path": "reports/20_battery_wakelock_fgs_and_broadcast_compliance.md",
+          "title": "20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-21.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/20_battery_wakelock_fgs_and_broadcast_compliance.md"
+        },
+        {
+          "path": "reports/21_room_schema_indices_and_migrations.md",
+          "title": "21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-22.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/21_room_schema_indices_and_migrations.md"
+        },
+        {
+          "path": "reports/22_objectbox_and_questionbank_sqlite_audit.md",
+          "title": "22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-23.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/22_objectbox_and_questionbank_sqlite_audit.md"
+        },
+        {
+          "path": "reports/23_backup_restore_recovery_and_cred_isolation.md",
+          "title": "23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-24.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/23_backup_restore_recovery_and_cred_isolation.md"
+        },
+        {
+          "path": "reports/24_disk_cache_temp_files_and_storage_quota.md",
+          "title": "24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-25.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/24_disk_cache_temp_files_and_storage_quota.md"
+        },
+        {
+          "path": "reports/25_okhttp_pooling_and_proxy_consistency.md",
+          "title": "25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-26.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/25_okhttp_pooling_and_proxy_consistency.md"
+        },
+        {
+          "path": "reports/26_apk_size_assets_native_and_ondemand_audit.md",
+          "title": "26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-27.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/26_apk_size_assets_native_and_ondemand_audit.md"
+        },
+        {
+          "path": "reports/27_r8_proguard_keep_rules_and_dead_deps.md",
+          "title": "27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-28.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/27_r8_proguard_keep_rules_and_dead_deps.md"
+        },
+        {
+          "path": "reports/28_ai_chat_execution_streaming_and_engines_audit.md",
+          "title": "28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-29.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/28_ai_chat_execution_streaming_and_engines_audit.md"
+        },
+        {
+          "path": "reports/29_subagent_workspace_plan_and_audit_trail.md",
+          "title": "29 · 子智能体编队、对话项目/计划模式与完整审计链路体检",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-30.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/29_subagent_workspace_plan_and_audit_trail.md"
+        },
+        {
+          "path": "reports/30_browser_webview_downloader_and_adblock_audit.md",
+          "title": "30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-31.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/30_browser_webview_downloader_and_adblock_audit.md"
+        },
+        {
+          "path": "reports/31_media_player_music_editor_and_studio_audit.md",
+          "title": "31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-32.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/31_media_player_music_editor_and_studio_audit.md"
+        },
+        {
+          "path": "reports/32_files_docs_qbank_weather_stt_perfmon_audit.md",
+          "title": "32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-33.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/32_files_docs_qbank_weather_stt_perfmon_audit.md"
+        },
+        {
+          "path": "reports/33_accounts_entitlements_screen_control_anime_audit.md",
+          "title": "33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-34.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/33_accounts_entitlements_screen_control_anime_audit.md"
+        },
+        {
+          "path": "reports/34_null_safety_exceptions_and_date_locale_audit.md",
+          "title": "34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-35.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/34_null_safety_exceptions_and_date_locale_audit.md"
+        },
+        {
+          "path": "reports/35_security_components_crypto_and_log_redaction.md",
+          "title": "35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-36.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/35_security_components_crypto_and_log_redaction.md"
+        },
+        {
+          "path": "reports/36_i18n_hardcoded_strings_and_locale_parity.md",
+          "title": "36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-37.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/36_i18n_hardcoded_strings_and_locale_parity.md"
+        },
+        {
+          "path": "reports/37_lint_baseline_702_triage_and_burn_down.md",
+          "title": "37 · apps/android/lint-baseline.xml 全量告警分级清零路线",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-38.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/37_lint_baseline_702_triage_and_burn_down.md"
+        },
+        {
+          "path": "reports/38_dead_code_dead_pages_and_junk_files_triage.md",
+          "title": "38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-39.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/38_dead_code_dead_pages_and_junk_files_triage.md"
+        },
+        {
+          "path": "reports/39_architecture_boundaries_and_monolith_splitting.md",
+          "title": "39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-40.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/39_architecture_boundaries_and_monolith_splitting.md"
+        },
+        {
+          "path": "reports/40_rust_crates_safety_clippy_and_ffi_audit.md",
+          "title": "40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-41.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/40_rust_crates_safety_clippy_and_ffi_audit.md"
+        },
+        {
+          "path": "reports/41_cpp_native_libs_jni_and_16kb_audit.md",
+          "title": "41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-42.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/41_cpp_native_libs_jni_and_16kb_audit.md"
+        },
+        {
+          "path": "reports/42_extensions_js_ts_ecosystem_audit.md",
+          "title": "42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-43.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/42_extensions_js_ts_ecosystem_audit.md"
+        },
+        {
+          "path": "reports/43_webchat_and_companion_runtimes_audit.md",
+          "title": "43 · WebChat 前端与 Codex/Antigravity 配套运行时审计",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-44.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/43_webchat_and_companion_runtimes_audit.md"
+        },
+        {
+          "path": "reports/44_ci_governance_and_contract_guard_blueprint.md",
+          "title": "44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-45.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/44_ci_governance_and_contract_guard_blueprint.md"
+        },
+        {
+          "path": "reports/45_markdown_docs_drift_and_todo_governance.md",
+          "title": "45 · 领域契约与用户指南深度内容漂移核查（增量深挖）",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-46.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/45_markdown_docs_drift_and_todo_governance.md"
+        },
+        {
+          "path": "reports/46_synthesis_dedup_and_conflict_resolution.md",
+          "title": "46 · 跨报告去重、冲突仲裁与全局 Finding 总库",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-47.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/46_synthesis_dedup_and_conflict_resolution.md"
+        },
+        {
+          "path": "reports/47_synthesis_priority_roadmap_and_roi_matrix.md",
+          "title": "47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-48.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/47_synthesis_priority_roadmap_and_roi_matrix.md"
+        },
+        {
+          "path": "reports/48_synthesis_redlines_and_compatibility_audit.md",
+          "title": "48 · 全方案红线、状态所有权与兼容性红队总复核",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-49.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/48_synthesis_redlines_and_compatibility_audit.md"
+        },
+        {
+          "path": "reports/49_synthesis_automated_guards_and_test_matrix.md",
+          "title": "49 · 防退化自动化守卫与最小验证命令总矩阵",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-50.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/49_synthesis_automated_guards_and_test_matrix.md"
+        },
+        {
+          "path": "reports/50_synthesis_execution_work_orders.md",
+          "title": "50 · 面向后续主开发机实施期的《无冲突可执行工单总集》",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-51.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/50_synthesis_execution_work_orders.md"
+        },
+        {
+          "path": "reports/51_reader_pagination_semantic_offsets.md",
+          "title": "51 · 阅读分页、字符边界与语义位置回读",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-52.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/51_reader_pagination_semantic_offsets.md"
+        },
+        {
+          "path": "reports/52_reader_page_turn_state.md",
+          "title": "52 · 阅读翻页手势、仿真卷页与取消结算",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-53.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/52_reader_page_turn_state.md"
+        },
+        {
+          "path": "reports/53_reader_local_import_formats.md",
+          "title": "53 · 本地书籍多格式导入、章节寻址与重开",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-54.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/53_reader_local_import_formats.md"
+        },
+        {
+          "path": "reports/54_reader_rule_extraction.md",
+          "title": "54 · 书源解析、链式规则与分页去重",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-55.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/54_reader_rule_extraction.md"
+        },
+        {
+          "path": "reports/55_reader_offline_queue.md",
+          "title": "55 · 离线章节队列、公平调度与缓存对账",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-56.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/55_reader_offline_queue.md"
+        },
+        {
+          "path": "reports/56_reader_webdav_progress.md",
+          "title": "56 · WebDAV 阅读进度、多端冲突与同步回执",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-57.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/56_reader_webdav_progress.md"
+        },
+        {
+          "path": "reports/57_reader_rss_subscriptions.md",
+          "title": "57 · 订阅源更新、文章去重与已读收藏一致性",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-58.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/57_reader_rss_subscriptions.md"
+        },
+        {
+          "path": "reports/58_reader_manga_session.md",
+          "title": "58 · 漫画跨章加载、双页布局与阅读位置",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-59.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/58_reader_manga_session.md"
+        },
+        {
+          "path": "reports/59_reader_manga_translation.md",
+          "title": "59 · 漫画翻译图层、坐标变换与模型可用性",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-60.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/59_reader_manga_translation.md"
+        },
+        {
+          "path": "reports/60_reader_cast_speech_segments.md",
+          "title": "60 · 多角色朗读、分段音轨与试听缓存",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-61.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/60_reader_cast_speech_segments.md"
+        },
+        {
+          "path": "reports/61_chat_archive_lifecycle.md",
+          "title": "61 · 对话归档、回收站与历史还原",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-62.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/61_chat_archive_lifecycle.md"
+        },
+        {
+          "path": "reports/62_multimodal_attachment_binding.md",
+          "title": "62 · 多模态附件、引用与请求绑定",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-63.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/62_multimodal_attachment_binding.md"
+        },
+        {
+          "path": "reports/63_persona_prompt_activation.md",
+          "title": "63 · 人设、群聊与提示词激活",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-64.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/63_persona_prompt_activation.md"
+        },
+        {
+          "path": "reports/64_provider_quota_scheduling.md",
+          "title": "64 · 推理请求并发、限流与配置换代",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-65.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/64_provider_quota_scheduling.md"
+        },
+        {
+          "path": "reports/65_usage_cost_reconciliation.md",
+          "title": "65 · 令牌计量、费用与统计对账",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-66.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/65_usage_cost_reconciliation.md"
+        },
+        {
+          "path": "reports/66_hosted_search_provenance.md",
+          "title": "66 · 托管搜索引用、来源与证据卡片",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-67.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/66_hosted_search_provenance.md"
+        },
+        {
+          "path": "reports/67_memory_rebuild_autosave.md",
+          "title": "67 · 长期记忆自动保存、重建与增量确认",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-68.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/67_memory_rebuild_autosave.md"
+        },
+        {
+          "path": "reports/68_memory_retrieval_ranking.md",
+          "title": "68 · 记忆检索评分、知识切片与分页稳定性",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-69.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/68_memory_retrieval_ranking.md"
+        },
+        {
+          "path": "reports/69_tool_invocation_ledger.md",
+          "title": "69 · 工具调用登记、同意与结果投递",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-70.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/69_tool_invocation_ledger.md"
+        },
+        {
+          "path": "reports/70_conversation_compaction.md",
+          "title": "70 · 长对话摘要、裁剪与上下文重放",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-71.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/70_conversation_compaction.md"
+        },
+        {
+          "path": "reports/71_workflow_dag_schedule.md",
+          "title": "71 · 工作流依赖、失败传播与定时触发",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-72.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/71_workflow_dag_schedule.md"
+        },
+        {
+          "path": "reports/72_toolpkg_registry_reload.md",
+          "title": "72 · 工具包发现、注册与热重载",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-73.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/72_toolpkg_registry_reload.md"
+        },
+        {
+          "path": "reports/73_toolpkg_hook_delivery.md",
+          "title": "73 · 扩展钩子次序、预算与界面回执",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-74.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/73_toolpkg_hook_delivery.md"
+        },
+        {
+          "path": "reports/74_mcp_session_state.md",
+          "title": "74 · MCP 部署状态、共享连接与工具目录",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-75.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/74_mcp_session_state.md"
+        },
+        {
+          "path": "reports/75_market_install_consistency.md",
+          "title": "75 · 扩展市场下载、安装标识与本地状态",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-76.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/75_market_install_consistency.md"
+        },
+        {
+          "path": "reports/76_workspace_editor_integrity.md",
+          "title": "76 · 工作区文本编辑、差异复核与撤销",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-77.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/76_workspace_editor_integrity.md"
+        },
+        {
+          "path": "reports/77_userscript_lifecycle.md",
+          "title": "77 · 浏览器用户脚本的更新、启停与同步",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-78.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/77_userscript_lifecycle.md"
+        },
+        {
+          "path": "reports/78_browser_bookmarks_merge.md",
+          "title": "78 · 浏览器书签导入、目录合并与回读",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-79.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/78_browser_bookmarks_merge.md"
+        },
+        {
+          "path": "reports/79_office_extension_contract.md",
+          "title": "79 · 办公扩展工具协议与文件往返",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-80.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/79_office_extension_contract.md"
+        },
+        {
+          "path": "reports/80_external_chat_job_settlement.md",
+          "title": "80 · 外部对话任务、排队与流式回执",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-81.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/80_external_chat_job_settlement.md"
+        },
+        {
+          "path": "reports/81_local_model_transfer.md",
+          "title": "81 · 本地生图模型、断点传输与安装确认",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-82.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/81_local_model_transfer.md"
+        },
+        {
+          "path": "reports/82_anima_canvas_runtime.md",
+          "title": "82 · Anima 画布、原生推理与资源复用",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-83.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/82_anima_canvas_runtime.md"
+        },
+        {
+          "path": "reports/83_avatar_renderer_lifecycle.md",
+          "title": "83 · 虚拟形象多后端渲染与情绪状态",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-84.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/83_avatar_renderer_lifecycle.md"
+        },
+        {
+          "path": "reports/84_music_library_roundtrip.md",
+          "title": "84 · 本地音乐扫描、歌单与备份往返",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-85.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/84_music_library_roundtrip.md"
+        },
+        {
+          "path": "reports/85_player_timed_text.md",
+          "title": "85 · 字幕、弹幕时间轴与轨道切换",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-86.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/85_player_timed_text.md"
+        },
+        {
+          "path": "reports/86_bili_catalog_consistency.md",
+          "title": "86 · 哔哩哔哩列表、分集与收藏对账",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-87.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/86_bili_catalog_consistency.md"
+        },
+        {
+          "path": "reports/87_speech_queue_and_relay.md",
+          "title": "87 · 宿主语音合成队列、流式音频与中转",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-88.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/87_speech_queue_and_relay.md"
+        },
+        {
+          "path": "reports/88_floating_voice_handoff.md",
+          "title": "88 · 悬浮对话模式切换与语音转写交接",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-89.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/88_floating_voice_handoff.md"
+        },
+        {
+          "path": "reports/89_vpn_reconfiguration.md",
+          "title": "89 · 代理配置切换、VPN 生命周期与进程回收",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-90.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/89_vpn_reconfiguration.md"
+        },
+        {
+          "path": "reports/90_document_ink_print.md",
+          "title": "90 · 文档批注、印刷坐标与编辑草稿",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-91.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/90_document_ink_print.md"
+        },
+        {
+          "path": "reports/91_file_text_write_semantics.md",
+          "title": "91 · 文件文本窗口、分段替换与原件保护",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-92.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/91_file_text_write_semantics.md"
+        },
+        {
+          "path": "reports/92_search_result_continuation.md",
+          "title": "92 · 代码检索、结果续页与跨端上下文",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-93.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/92_search_result_continuation.md"
+        },
+        {
+          "path": "reports/93_settings_onboarding_recovery.md",
+          "title": "93 · 引导权限、设置检索与来源恢复",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-94.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/93_settings_onboarding_recovery.md"
+        },
+        {
+          "path": "reports/94_chat_lazy_layout_anchor.md",
+          "title": "94 · 长对话自有列表、窗口分页与滚动锚点",
+          "date": "2026-12-27",
+          "page": "read/20261226-full-audit-95.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/94_chat_lazy_layout_anchor.md"
+        },
+        {
+          "path": "reports/95_visual_answer_projection.md",
+          "title": "95 · 可视化回答、结构化渲染与回放",
+          "date": "2026-12-26",
+          "page": "read/20261226-full-audit-96.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/95_visual_answer_projection.md"
+        },
+        {
+          "path": "reports/96_integrated_findings_register.md",
+          "title": "96 · 百篇审计的增量归并与冲突裁决",
+          "date": "2026-12-27",
+          "page": "read/20261226-full-audit-97.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/96_integrated_findings_register.md"
+        },
+        {
+          "path": "reports/97_integrated_priority_roadmap.md",
+          "title": "97 · 跨域优先级、投入与分期验收",
+          "date": "2026-12-27",
+          "page": "read/20261226-full-audit-98.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/97_integrated_priority_roadmap.md"
+        },
+        {
+          "path": "reports/98_integrated_redline_review.md",
+          "title": "98 · 增量方案红线复核及百篇实施约束",
+          "date": "2026-12-27",
+          "page": "read/20261226-full-audit-99.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/98_integrated_redline_review.md"
+        },
+        {
+          "path": "reports/99_integrated_verification_matrix.md",
+          "title": "99 · 百篇证据映射与增量验证矩阵",
+          "date": "2026-12-27",
+          "page": "read/20261226-full-audit-100.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/99_integrated_verification_matrix.md"
+        },
+        {
+          "path": "reports/100_integrated_execution_orders.md",
+          "title": "100 · 百篇实施总工单与最终交接",
+          "date": "2026-12-27",
+          "page": "read/20261226-full-audit-101.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/100_integrated_execution_orders.md"
+        },
+        {
+          "path": "00_PROGRESS_LEDGER.md",
+          "title": "审校台账与交接摘要",
+          "date": "2026-12-27",
+          "page": "read/20261226-full-audit-102.html",
+          "original": "01-综合审查/2026-12-26_百篇静态审计与实施路线/00_PROGRESS_LEDGER.md"
+        }
+      ],
+      "links": [
+        "20260813-web-search",
+        "20260828-browser-logs",
+        "20260905-bili",
+        "20260911-office",
+        "20260911-operit-sep",
+        "20260919-operit-compare",
+        "20261010-onboarding",
+        "20261018-player",
+        "20261027-anima",
+        "20261103-quality",
+        "20261112-nightmare",
+        "20261116-operit-decisions",
+        "20261122-ui-matrix",
+        "20261122-ui-plan",
+        "20261211-enterprise",
+        "20261211-perf",
+        "20261215-tools-early",
+        "20261215-tools-third",
+        "20261217-search-tools",
+        "20261217-subagents",
+        "20261218-full",
+        "20261226-blueprint-a-subprocesses-fusion",
+        "20261226-blueprint-b-arch-deadcode-log",
+        "20261226-blueprint-c-docs-standard",
+        "20261226-blueprint-d-dsh-ui-gaps",
+        "20261226-blueprint-e-perf-apk-security",
+        "20261226-wave0-deadcode-arch-docs",
+        "20261226-wave0-dsh-ui-gaps",
+        "20261226-wave0-perf-startup-apk"
+      ],
+      "entry": "read/20261226-full-audit-01.html",
+      "bundle": "",
+      "nativeIndex": "",
+      "receipt": "_catalog/20261226-full-audit.json"
     },
     {
       "id": "20261226-blueprint-e-perf-apk-security",

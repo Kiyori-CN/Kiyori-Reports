@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/21_room_schema_indices_and_migrations.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L38">2. 现状量化画像与热点分布</a><a href="#L127">3. 制度性与根因诊断</a><a href="#L135">4. 发现清单（Findings）</a><a href="#L164">5. 分阶段打磨与重构方案</a><a href="#L187">6. 兼容性、风险与红线核对表</a><a href="#L198">7. 防退化制度与自动化守卫设计</a><a href="#L207">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L139">F21-01</a><a href="#L140">F21-02</a><a href="#L141">F21-03</a><a href="#L142">F21-04</a><a href="#L143">F21-05</a><a href="#L144">F21-06</a><a href="#L145">F21-07</a><a href="#L146">F21-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html" aria-current="page">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　22 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L38">2. 现状量化画像与热点分布</a><a href="#L127">3. 制度性与根因诊断</a><a href="#L135">4. 发现清单（Findings）</a><a href="#L164">5. 分阶段打磨与重构方案</a><a href="#L187">6. 兼容性、风险与红线核对表</a><a href="#L198">7. 防退化制度与自动化守卫设计</a><a href="#L207">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L139">F21-01</a><a href="#L140">F21-02</a><a href="#L141">F21-03</a><a href="#L142">F21-04</a><a href="#L143">F21-05</a><a href="#L144">F21-06</a><a href="#L145">F21-07</a><a href="#L146">F21-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html" aria-current="page">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">21 Room 数据库（<code>:app</code>/<code>:reader</code>/<code>:webtoapp</code>）索引、查询与全链迁移审计</h1>
+<p id="L23">优先保住升级前后的行和关系，再处理批量读放大，最后以真实查询计划决定是否增加索引。主库 36 条升级边齐全，阅读库有一处历史起点缺口。阅读目录替换和网页打包分类删除都有能在中途分开提交的调用链。</p>
+<p id="L25">导航　<a href="#L29">范围</a> · <a href="#L38">清单及迁移矩阵</a> · <a href="#L127">根因</a> · <a href="#L135">发现</a> · <a href="#L164">工单</a> · <a href="#L187">兼容</a> · <a href="#L198">守卫</a> · <a href="#L207">验收</a></p>
+<h2 id="L29">1. 审计目标、范围、前置基线与扫描方法</h2>
+<ul>
+<li id="L31">仅以 <code>F:\Project\Kiyori</code> 为产品路径基准，前置报告路径相对 <code>F:\Project\Kiyori-Reports</code>。核对双方 AGENTS、产品 <code>CONTEXT.md:32–36、69</code>、<code>docs/doc-src/contracts/ai_execution.md:549、593、626–636</code>、<code>docs/doc-src/contracts/legado_md3_reading.md:106–108</code>、<code>docs/doc-src/contracts/webtoapp_packaging.md:6–8、15–21</code>。本轮仅交接静态审计稿，不改产品、不提交、不执行项目脚本或任何测试。</li>
+<li id="L32">表 21 无指定前置。交叉核过 <code>04-架构与代码质量/2026-12-26_wave0-deadcode-arch-docs/report.md:3</code>、<code>work/20261226-wave0-arch-deadcode-docs/plan.md:114</code>、<code>10-重构与演进方案/2026-12-26_blueprint-c-docs-standard/report.md:66</code>、<code>work/20261226-blueprint-c-docs/blueprint.md:25</code>。契约“当前为 33”纠偏已归 C1-02。本篇只新增注册图、字段与数据断言、实际调用边界和索引决策。ObjectBox、题库双 SQLite 和整包恢复日志分属其他专题。</li>
+<li id="L33"><code>settings.gradle.kts:52–57</code> 对照 <code>apps/android/build.gradle.kts:615–622</code>、<code>libraries/reader/app/build.gradle.kts:66–73</code>、<code>libraries/webtoapp/build.gradle.kts:11–18、34–39</code>。生产源码按 app 的 main + compatibility、阅读 main + comic、网页打包 upstream/app/src/main + src/main 取 Kotlin/Java 并集。网页打包按生成输入计数，另静态核对集成替换，不把上游测试、独立 shell、未生成输出混入分母。</li>
+<li id="L34">用 rg 枚举 <code>^import androidx\.room\.</code>、<code>^\s*@Dao\b</code>，只在 DAO 文件统计 <code>@(get:)?Query\s*\(</code>，包括阅读的 67 个 getter 和 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/stats/AppUsageStatsDao.kt:81</code> 同行注解，排除ChatHistoryManager 的注释。再看 WHERE、排序、LIMIT、事务和调用方。索引、外键按 Room 导入文件中的 <code>Index(</code>、<code>ForeignKey(</code> 计，实体按数据库注册清单，快照按文件名核版本区间并抽查 JSON 内版本及结构。静态语句数不等于执行次数。未跑 SQLite、Room 编译器或采样设备，无法凭源码判定实际索引选择、调用频率和耗时。</li>
+</ul>
+<h2 id="L38">2. 现状量化画像与热点分布</h2>
+<h3 id="L40">2.1 三库分母</h3>
+<p id="L42">按下表口径共 161 个 Room 导入文件、100 个注册实体、65 个 DAO 文件、931 条查询注解。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L44">
+<th>模块及 schema</th>
+<th class="align-right">Room 导入文件</th>
+<th class="align-right">注册实体 / DAO 文件</th>
+<th class="align-right">Query / RawQuery</th>
+<th class="align-right">DAO Transaction 命中 / 文件</th>
+<th class="align-right">Index / ForeignKey</th>
+<th class="align-right">withTransaction / runInTransaction 块</th>
+<th>版本快照</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L46">
+<td>app 37</td>
+<td class="align-right">33</td>
+<td class="align-right">31 / 14</td>
+<td class="align-right">280 / 0</td>
+<td class="align-right">24 / 4</td>
+<td class="align-right">66 / 32</td>
+<td class="align-right">45 / 0</td>
+<td>0，关闭导出</td>
+</tr>
+<tr id="L47">
+<td>reader 133</td>
+<td class="align-right">117</td>
+<td class="align-right">65 / 48</td>
+<td class="align-right">606 / 0</td>
+<td class="align-right">27 / 11</td>
+<td class="align-right">75 / 3</td>
+<td class="align-right">28 / 12</td>
+<td>1–133 共 133，另注册一视图</td>
+</tr>
+<tr id="L48">
+<td>webtoapp 47</td>
+<td class="align-right">11</td>
+<td class="align-right">4 / 3</td>
+<td class="align-right">45 / 0</td>
+<td class="align-right">2 / 1</td>
+<td class="align-right">10 / 2</td>
+<td class="align-right">2 / 0</td>
+<td>上游 36–47 共 12，宿主生成另存</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L50">事务块按方法名后接空白和左花括号匹配。app 的 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/CharacterCard.kt:41</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/PromptTag.kt:9</code> 也标注 Entity，却未列入 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:56–89</code>，不计入 31 表，也不据此认定无用。阅读与打包的末版快照实体索引/外键合计分别为 75/3、10/2，与源码数量相符。app 的 72 处建索引 SQL 含历史退役表和重建前旧索引，不能当作 37 版二级索引数。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L52">
+<th>模块</th>
+<th>DAO 内 ORDER BY / LIKE / JOIN 词次</th>
+<th>调用样本命中 / 文件</th>
+<th>查询声明热点与调用锚点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L54">
+<td>app</td>
+<td>87 / 1 / 19</td>
+<td>320 / 9</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ChatDao.kt:19</code> 59 条，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:61</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ConversationAuditDao.kt:94</code> 各 35 条。样本含 chatDao.getChatById 41、sessionDao.getByRootChatId 11</td>
+</tr>
+<tr id="L55">
+<td>reader</td>
+<td>227 / 147 / 10</td>
+<td>900 / 119</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/dao/BookDao.kt:135</code> 94 条，<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/BookSourceDao.kt:23</code> 53 条、<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/ReadRecordDao.kt:18</code> 49 条。bookDao.getBook 68、bookChapterDao.getChapter 33，含重载</td>
+</tr>
+<tr id="L56">
+<td>webtoapp</td>
+<td>16 / 5 / 1</td>
+<td>40 / 2</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/stats/AppUsageStatsDao.kt:15</code> 21 条，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/dao/WebAppDao.kt:33</code> 20 条，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/dao/AppCategoryDao.kt:10</code> 4 条。webAppDao.getWebAppById 3</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L58">样本按生产 Kotlin <code>\b\w+Dao\.\w+\s*\(</code> 文本统计，可含注释，遗漏 dao 别名、链式调用等。补查取 DAO 的 <code>\.\w+Dao\(\)</code>，主库 91 处 / 21 文件、打包 11 / 3，阅读属性 <code>appDb</code> 的 DAO 属性 按 <code>\bappDb\.\w+Dao\b</code> 有 660 / 90。各口径有重叠，不能相加。以下按具体路径判断。</p>
+<h3 id="L60">2.2 查询与复合索引核对</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L62">
+<th>入口及消费者</th>
+<th>谓词和索引前缀</th>
+<th>判断与反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L64">
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:838–851、1097–1098、1763</code> 的聊天流、追加</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ChatDao.kt:19–28、240–252</code> 全表或父对话筛选后 pinned 降、displayOrder 升，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ChatEntity.kt:10–18</code> 只有 id 主键。消息 MAX(orderIndex) 见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:260–261</code></td>
+<td>现有 messages(chatId,timestamp) 仅覆盖 MAX 的 chatId。先对照 (chatId,orderIndex) 及 chats(pinned DESC,displayOrder ASC)；后者不能同时优先过滤 parentChatId。全实体 Flow 仍会物化所有行</td>
+</tr>
+<tr id="L65">
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ChatContentDao.kt:122–180、318–350、420</code> 正文窗口</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/MessageEntity.kt:9–19</code> 的 (chatId,timestamp) 对齐时间窗和正反排序。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/MessageVariantEntity.kt:18–20</code> 有 (chatId,messageTimestamp,variantIndex) 唯一键</td>
+<td>深 OFFSET 和 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:346</code> 包含匹配要单测，普通前缀索引无法解决前置通配。保留同时间戳多消息、正文分片和 998 个时间戳一批的上限，<code>apps/android/src/test/java/com/kiyori/data/dao/ChatContentDaoBatchTest.kt:15–34</code> 覆盖边界。删除、截断、清空已在 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:289–325</code> 同步清步骤及执行记录</td>
+</tr>
+<tr id="L66">
+<td><code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:788、1704</code> 事件页与近期事件</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ConversationAuditDao.kt:75–121</code> 对照 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ConversationAuditEntities.kt:66–72</code>。单会话按序号倒排有 (chatId,sequenceNumber) 唯一键。可空游标 OR、终态 variantIndex 或 NULL、跨会话 IN 后按 occurredAt 和 sequenceNumber 倒排各有额外条件</td>
+<td>单会话不重复建索引。测试分开首屏和续页。即使新增 (chatId,occurredAt,sequenceNumber)，多 chatId 全局归并仍要验证。现有 limit 限在 1–500</td>
+</tr>
+<tr id="L67">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:2340、2349</code> 取直接成员</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/agent/SubagentStore.kt:349–352、447–454、832–837</code> 根查询有 (rootChatId,createdAt)，父查询只有 parentChatId，无法同时提供时间顺序。步骤 <code>apps/android/src/main/java/com/kiyori/data/agent/ConversationTurnStepStore.kt:38–39、88–102</code> 命中 (chatId,triggerMessageTimestamp,stepIndex)，尾部 startedAt 未同列</td>
+<td>先看同父宽度、步骤并列数。权限继承逐层读取第 796–811 行，不能用旧快照跳过校验。用量已在第 856–861 行按 500 分块</td>
+</tr>
+<tr id="L68">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/dao/BookDao.kt:135、334、747–755、801</code> 书架</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/entities/Book.kt:34–45</code> 的 bookUrl 主键、(name,author)、durChapterTime 各对应精确、书名作者及时间。group 按位与不具普通等值前缀</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/entities/BookChapter.kt:30–40</code> 主键 (url,bookUrl)，另有 bookUrl 和唯一 (bookUrl,index)，删除书籍级联章节。可支持 <code>libraries/reader/app/src/main/java/io/legado/app/data/dao/BookChapterDao.kt:14–43</code> 范围及排序，标题包含匹配、卷计数仍有剩余条件</td>
+</tr>
+<tr id="L69">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt:48–51</code> 两种列表，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/repository/WebAppRepository.kt:22–31</code> 启动候选</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/model/WebApp.kt:46–53</code> 有 updatedAt、categoryId、isActivated、(appType,url)、(appType,iconPath,url)。<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/dao/WebAppDao.kt:36–72、128、149–152</code> 摘要排序对齐 updatedAt，启动候选可先约束类型和空图标，URL 前缀依赖 LIKE 与排序规则，末尾 updatedAt 不能由该复合键保证</td>
+<td>摘要已有轻投影，不能把两个 Flow 声明当成同时订阅。激活过滤 + 时间排序只见两个单列。名称和 URL 子串搜索不承诺 B 树加速。第 88–100、167–171 行已用 DAO 事务保发布身份及批量排序，排序仍逐行 UPDATE</td>
+</tr>
+<tr id="L70">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/stats/AppUsageStatsDao.kt:15–24、67–80</code></td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/stats/AppUsageStats.kt:12–21、56–64</code> 使用统计有 appId 唯一、lastUsedAt、launchCount，健康记录只有独立 appId、checkedAt</td>
+<td>totalUsageMs 排名和单应用最近健康记录纳入计划对照，后者候选 (appId,checkedAt)。<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/dao/AppCategoryDao.kt:10</code> 分类排序无对应组合，先核小表规模</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L71">2.3 主库逐边台账与回归断言</h3>
+<p id="L73"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:90–91、1402–1441</code> 中 CURRENT_SCHEMA_VERSION 为 37，ALL_MIGRATIONS 按 1→2 至 36→37 注册，每条构造参数、符号与注册项一一对应。以下每行均给出定义起点，注册行号为 1404 加起始版本。所有行的断言均待执行，涉及退役表的断言仅在相应中间版本检查。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L75">
+<th>边及符号</th>
+<th>定义</th>
+<th>迁移动作与逐边验收重点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L77">
+<td>1→2 <code>MIGRATION_1_2</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:125</code></td>
+<td>建 chats 与 messages，输入输出默认 0，消息 chatId 索引及删对话级联，核已有同名表结构</td>
+</tr>
+<tr id="L78">
+<td>2→3 <code>MIGRATION_2_3</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1315</code></td>
+<td>chats.group 可空，旧行保 NULL</td>
+</tr>
+<tr id="L79">
+<td>3→4 <code>MIGRATION_3_4</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1324</code></td>
+<td>displayOrder 非空默认 0，旧行回填 updatedAt</td>
+</tr>
+<tr id="L80">
+<td>4→5 <code>MIGRATION_4_5</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1336</code></td>
+<td>workspace 可空，不合成路径</td>
+</tr>
+<tr id="L81">
+<td>5→6 <code>MIGRATION_5_6</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1345</code></td>
+<td>currentWindowSize 默认 0，复核预存同名列</td>
+</tr>
+<tr id="L82">
+<td>6→7 <code>MIGRATION_6_7</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1358</code></td>
+<td>messages.roleName 默认空串</td>
+</tr>
+<tr id="L83">
+<td>7→8 <code>MIGRATION_7_8</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1367</code></td>
+<td>parentChatId 与 characterCardName 可空，不设谱系外键</td>
+</tr>
+<tr id="L84">
+<td>8→9 <code>MIGRATION_8_9</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1378</code></td>
+<td>messages.provider、modelName 默认空串</td>
+</tr>
+<tr id="L85">
+<td>9→10 <code>MIGRATION_9_10</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1389</code></td>
+<td>locked 默认 0，检查异常传播</td>
+</tr>
+<tr id="L86">
+<td>10→11 <code>MIGRATION_10_11</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:165</code></td>
+<td>workspaceEnv 可空，检查部分升级</td>
+</tr>
+<tr id="L87">
+<td>11→12 <code>MIGRATION_11_12</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:178</code></td>
+<td>characterGroupId 可空，保原角色</td>
+</tr>
+<tr id="L88">
+<td>12→13 <code>MIGRATION_12_13</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:190</code></td>
+<td>messages 三个 token 字段和 sentAt、outputDurationMs、waitDurationMs 均默认 0</td>
+</tr>
+<tr id="L89">
+<td>13→14 <code>MIGRATION_13_14</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:220</code></td>
+<td>退役 problem_records，验证聊天不变</td>
+</tr>
+<tr id="L90">
+<td>14→15 <code>MIGRATION_14_15</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:227</code></td>
+<td>selectedVariantIndex 默认 0，建 message_variants，文本空串、计量 0、chatId 级联，三列唯一，旧消息不凭空生成变体</td>
+</tr>
+<tr id="L91">
+<td>15→16 <code>MIGRATION_15_16</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:263</code></td>
+<td>displayMode 默认 NORMAL</td>
+</tr>
+<tr id="L92">
+<td>16→17 <code>MIGRATION_16_17</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:272</code></td>
+<td>非唯一 (chatId,timestamp)，保留重复时间戳</td>
+</tr>
+<tr id="L93">
+<td>17→18 <code>MIGRATION_17_18</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:281</code></td>
+<td>isFavorite 默认 0</td>
+</tr>
+<tr id="L94">
+<td>18→19 <code>MIGRATION_18_19</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:290</code></td>
+<td>messages 和 message_variants 的 completedAt 默认 0</td>
+</tr>
+<tr id="L95">
+<td>19→20 <code>MIGRATION_19_20</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:302</code></td>
+<td>pinned 默认 0</td>
+</tr>
+<tr id="L96">
+<td>20→21 <code>MIGRATION_20_21</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:309</code></td>
+<td>新增执行、事件、消息状态、工具账本四表，核聊天及 execution 级联、远端与本地序号唯一约束</td>
+</tr>
+<tr id="L97">
+<td>21→22 <code>MIGRATION_21_22</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:442</code></td>
+<td>新增审计头、事件、载荷、关联、修订、投影、封印七表，按有无执行回填 PARTIAL/BASIC，序号计数 0，校验 payload RESTRICT 与事件级联</td>
+</tr>
+<tr id="L98">
+<td>22→23 <code>MIGRATION_22_23</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:679</code></td>
+<td>chats、messages、message_variants 各加 9 个 provider 计量列，全部默认 0</td>
+</tr>
+<tr id="L99">
+<td>23→24 <code>MIGRATION_23_24</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:705</code></td>
+<td>三表追加缓存分母默认 0，旧 providerCacheMetricRequestCount 归零，不伪造命中率</td>
+</tr>
+<tr id="L100">
+<td>24→25 <code>MIGRATION_24_25</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:722</code></td>
+<td>三表各加推理与缓存写入覆盖计数，默认 0 表示未知，不反推</td>
+</tr>
+<tr id="L101">
+<td>25→26 <code>MIGRATION_25_26</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:734</code></td>
+<td>账本三项身份空串、attempt 0，旧 RUNNING 转 UNKNOWN 与 TOOL_OWNER_RESTARTED、attempt 1，禁止重发</td>
+</tr>
+<tr id="L102">
+<td>26→27 <code>MIGRATION_26_27</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1301</code></td>
+<td>agent_tasks 引用 chats 级联，查 (chatId,updatedAt)</td>
+</tr>
+<tr id="L103">
+<td>27→28 <code>MIGRATION_27_28</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1279</code></td>
+<td>建项目与聊天关联，项目删除 NO ACTION、聊天删除级联，旧任务 projectId 可空</td>
+</tr>
+<tr id="L104">
+<td>28→29 <code>MIGRATION_28_29</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1260</code></td>
+<td>加 workspaceSource、资料表和时间索引，资料依附关联级联，项目端 NO ACTION</td>
+</tr>
+<tr id="L105">
+<td>29→30 <code>MIGRATION_29_30</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1235</code></td>
+<td>searchGoal 可空，按 rowid 32 行一批，超过 1 MiB 或异常 checkpoint 不造值</td>
+</tr>
+<tr id="L106">
+<td>30→31 <code>MIGRATION_30_31</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:746</code></td>
+<td>退役旧任务及资料，instructions 转 description，createdAt 取 updatedAt，重建项目与关联，归一去重路径，新增 folders、goals、tasks。核关联双端级联和无路径、超 24 路径样本</td>
+</tr>
+<tr id="L107">
+<td>31→32 <code>MIGRATION_31_32</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:872</code></td>
+<td>archived、planModeEnabled 默认 0，archivedAt 默认 NULL</td>
+</tr>
+<tr id="L108">
+<td>32→33 <code>MIGRATION_32_33</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:880</code></td>
+<td>两个子智能体标记默认 0，sessions 只对 childChatId 级联，父、根、根时间、状态四索引</td>
+</tr>
+<tr id="L109">
+<td>33→34 <code>MIGRATION_33_34</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:920</code></td>
+<td>权限默认 workspace_write，旧只读转 read_only，审批 inherit，两清单可空，建 turn_steps 并核计数 0、聊天级联</td>
+</tr>
+<tr id="L110">
+<td>34→35 <code>MIGRATION_34_35</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:976</code></td>
+<td>bindings、runs、items、actions 逐层级联，bindingId 及 runId+ordinal 唯一，nextOrdinal、attempt 为 0</td>
+</tr>
+<tr id="L111">
+<td>35→36 <code>MIGRATION_35_36</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1053</code></td>
+<td>runs 的 localCommitId 可空、projectionRevision 为 0、deliveryState 为 LEGACY_UNKNOWN。artifacts 按 runId 级联，三列唯一</td>
+</tr>
+<tr id="L112">
+<td>36→37 <code>MIGRATION_36_37</code></td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1093</code></td>
+<td>消息及变体 contentRevision 为 0，新建 roots、targets、objects、links、operations，revision/generation 初始 1，状态分别核 ACTIVE、ACTIVE、STAGING、PUBLISHED，target/object 随聊天、link 随 object 级联，roots/operations 不臆造外键</td>
+</tr>
+<tr id="L113">
+<td>迁移有两处重要反证。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li id="L115"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1448–1457、1487–1493、1498–1521</code> 的 validateStagedRoomMigrationCopy 和 getDatabase 共用迁移数组，正式库有维护锁、恢复检查和同步内二次判空。探针逐表查部分外键，<code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:470–539、562</code> 还校验完整性、user_version、身份与必需表，33 及以上有全库外键检查。第 554–562 行仅在 context 非空时复制库与可用 WAL 并调用 Room 探针。不能把 1→2 建表当作恢复器接受缺 chats/messages 的 v1 输入。升级前外键检查也无法证明升级后每条旧关联仍在。</li>
+<li id="L116">测试目录按直接调用 <code>AppDatabase.MIGRATION_*.migrate</code> 加 <code>ALL_MIGRATIONS.single</code> 反查到 <strong>11/36</strong> 条边。20→24 分别见 <code>apps/android/src/androidTest/java/com/kiyori/data/db/AppDatabaseProviderExecutionMigrationAndroidTest.kt:78</code>、<code>apps/android/src/androidTest/java/com/kiyori/data/db/AppDatabaseMigration21To22AndroidTest.kt:95</code>、<code>apps/android/src/androidTest/java/com/kiyori/data/db/AppDatabaseMigration22To23AndroidTest.kt:88</code>、<code>apps/android/src/androidTest/java/com/kiyori/data/db/AppDatabaseMigration23To24AndroidTest.kt:99</code>。24→25 的 <code>apps/android/src/test/java/com/kiyori/data/db/AppDatabaseUsageCoverageMigrationTest.kt:15–24</code> 检查 SQL 字符串，25→26 见 <code>apps/android/src/test/java/com/kiyori/data/db/AppDatabaseToolCoordinatorMigrationTest.kt:26</code>。30→31、32→33、33→34 见 <code>apps/android/src/test/java/com/kiyori/data/agent/AgentProjectTest.kt:461、471、579</code>，35→36、36→37 见 <code>apps/android/src/test/java/com/kiyori/data/engines/RunJournalCrashAndMigrationTest.kt:111</code> 和 <code>apps/android/src/test/java/com/kiyori/data/engines/MessageTargetOwnershipTest.kt:81</code>。剩余 25 条未命中该口径，不能据此排除其他间接覆盖。未找到以所有起点打开正式配置至 37 的测试。</li>
+</ol>
+<h3 id="L118">2.4 另两库注册和导出</h3>
+<ul>
+<li id="L120">阅读 <code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:129–141、164–283</code> 加 <code>libraries/reader/app/src/main/java/io/legado/app/data/DatabaseMigrations.kt:13–25</code> 有 39 条手工、84 条自动，82→83 重叠，去重后 122 条。手工为 10→15 连续、15→17、17→43 连续、82→83、98→99、99→100、102→103、123→124、124→125、127→128。自动为 43→98、100→102、103→123、125→127、128→133 各段连续。1–9 进入既有破坏式回退许可清单，参数 false 不能理解为禁用回退。10–132 中仅 16 无出边。快照 <code>libraries/reader/app/schemas/io.legado.app.data.AppDatabase/16.json:4–5</code> 和 <code>libraries/reader/app/schemas/io.legado.app.data.AppDatabase/17.json:4–5</code> 身份相同，仍需按版本找路径。未证明历史上有安装实际从 16 升级。</li>
+<li id="L121">阅读手工边中的重点见 <code>libraries/reader/app/src/main/java/io/legado/app/data/DatabaseMigrations.kt:36、124、378、566、599、611、730、820</code>。按顺序核正则分组树、readRecord 建表、阅读记录重建、目录规则默认空卷规则、字号偏移 0、设备分区归并、123 两种列集补齐、偏移拆列。82→83 应用有数据的样本验证手工转换确被选中。导出目录见 <code>libraries/reader/app/build.gradle.kts:180</code>。</li>
+<li id="L122">打包 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/database/AppDatabase.kt:20–29、83–90、130–159、1352–1396</code> 共 41 项，8/9/10/11 各到 12，10/11 另直达 13，12→47 的 35 条相邻边连续。旧起点跳边与分步边均要核列。45→46 用 addHomeSortIndex 按 updatedAt、id 双降序编号，第 1070–1073、1402–1409 行。46→47 第 1095–1156 行重建并保留 homeSortIndex 默认 0、重建五索引，核对 <code>libraries/webtoapp/upstream/app/schemas/com.webtoapp.data.database.AppDatabase/47.json:257–305、447、539</code>。第 51–62 行替表还须核对级联统计子表，第 64–81 行通用加列捕获 Exception 后仅告警，需区分重复列和真实失败。</li>
+<li id="L123"><code>tools/webtoapp/integration.py:229–238</code> 通过 replace_once 删除上游两条 destructive 配置，宿主静态设计为不兼容时显式失败。上游原文件存在这两行不能证明宿主会删库。<code>libraries/webtoapp/build.gradle.kts:48</code> 生成到构建目录，未证明与上游快照完全一致。<code>libraries/webtoapp/upstream/app/src/test/java/com/webtoapp/data/dao/WebAppDaoTest.kt:77、127、155</code> 覆盖摘要、排序和回填片段，不能算宿主测试任务已执行。</li>
+</ul>
+<h2 id="L127">3. 制度性与根因诊断</h2>
+<ul>
+<li id="L129">版本号、注册连通性、完整建表结果和旧数据守恒分别需要证据。主库复用迁移列表解决第一层漂移，但关闭导出，无法直接用历史快照证明默认值、索引方向和关联行等价。阅读库虽有快照，却在测试中另造了一份空数组。打包库有源文件锁，宿主实际编译输入还受集成替换影响。</li>
+<li id="L130">事务随实际生成的 DAO 或同一数据库的事务块生效。阅读已封装整本替换，仍有旧入口绕过。打包层把注解放在普通 Repository，新旧调用方都缺跨 DAO 的提交边界。对照主库 <code>apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt:374</code> 的 withTransaction，原 owner 可以直接持有一次完整写操作。</li>
+<li id="L131">查询基线缺少对每次业务操作的 SQL 次数、快照一致性和写放大的联合预算。单行查询都有索引也可能被循环放大。相反，带排序的简单小表不应按缺失组合数批量建索引。</li>
+</ul>
+<h2 id="L135">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L137">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L139">
+<td><code>F21-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:770–810</code> MIGRATION_30_31</td>
+<td>新关联表先指向旧项目表再删除旧父表，外键启用时存在级联清空关联的条件风险</td>
+<td>重建顺序与数据断言</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L140">
+<td><code>F21-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:90–91、165–219、1345–1356、1389–1399</code> exportSchema、旧 ALTER</td>
+<td>主库无导出快照，5 条边共 10 处空捕获，难以区分重复列和真实失败，旧列 SQL 默认值缺对照</td>
+<td>迁移可验证性</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L141">
+<td><code>F21-03</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:130–133</code> appDb、<code>libraries/reader/app/src/androidTest/java/io/legado/app/MigrationTest.kt:19–43</code> migrateAll</td>
+<td>早期回退授权、16 缺边，现有测试从 50 开始且漏生产手工边</td>
+<td>支持矩阵与测试接线</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L142">
+<td><code>F21-04</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/api/controller/BookController.kt:154–185</code> refreshToc、<code>libraries/reader/app/src/main/java/io/legado/app/model/ReadBook.kt:1838–1855</code> upToc、<code>libraries/reader/app/src/main/java/io/legado/app/service/ExportBookService.kt:275–286</code> refreshChapterList</td>
+<td>删除旧目录、插入新目录分开提交，写入失败可留下空目录或错配的书籍元数据</td>
+<td>多入口绕过事务</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L143">
+<td><code>F21-05</code></td>
+<td>P1</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt:1532–1546</code> deleteCategory、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/repository/WebAppRepository.kt:157–161</code> deleteCategoryWithCleanup</td>
+<td>分类解绑后删分类失败可丢失原归属，普通类注解未提供原子性</td>
+<td>事务所有权</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L144">
+<td><code>F21-06</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:742–753、1427–1456</code> inheritAuditForBranch、<code>apps/android/src/main/java/com/kiyori/data/agent/AgentProjects.kt:418–453</code> deleteProject</td>
+<td>分支逐事件再逐引用读元数据，项目级联逐成员和后代复查</td>
+<td>读放大</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L145">
+<td><code>F21-07</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manage/BookshelfManageScreenViewModel.kt:595–609、631–666</code> flushDownloadStatusRefresh</td>
+<td>可见书逐本读取再分两次做章节计数</td>
+<td>聚合粒度</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L146">
+<td><code>F21-08</code></td>
+<td>P2</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:260</code> getMaxOrderIndex、<code>apps/android/src/main/java/com/kiyori/data/agent/SubagentStore.kt:447</code> getByParentChatId、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/dao/WebAppDao.kt:47–72</code> getStartupCandidatesWithoutIcons / getHttpWebApps</td>
+<td>部分聚合排序只对齐前缀，缺目标数据分布和执行计划证据</td>
+<td>索引准入</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L148">关键 P1 的触发条件与反证</h3>
+<ul>
+<li id="L150"><strong>F21-01</strong>　新建 agent_project_chats_v31 外键指向 agent_projects，拷贝时却 JOIN agent_projects_v31。若执行 DROP 时外键已启用，SQLite 对旧父表隐式删除可触发 CASCADE。随后重命名仍可能得到完整结构及空外键违规集。路径回填已在 DROP 前收集，故 <code>apps/android/src/test/java/com/kiyori/data/agent/AgentProjectTest.kt:567、585–595</code> 插入 c1/p1 后只查项目、路径和退役表，可能看不见关联丢失。未确认 Room 正常升级连接在该点开启外键，不能宣称现网已丢行。</li>
+<li id="L151"><strong>F21-02</strong>　空捕获位于 5→6、9→10、10→11、11→12 各 1 处和 12→13 的 6 处。最终 Room 仍可能拒绝结构错误，空捕获会掩盖首个出错点。例 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/MessageEntity.kt:28、45–53</code> 的 roleName、displayMode 仅有 Kotlin 初值，而 contentRevision 明示 SQL 默认。旧 ALTER 赋空串或 NORMAL 无法直接推导新建库 DDL。此处需比对 PRAGMA，不推断必然启动失败。</li>
+<li id="L152"><strong>F21-03</strong>　生产显式注册 DatabaseMigrations.migrations。测试只用空数组与自动迁移，50 起点走到 98 后缺手工 98→99，后续也缺多条。不能据此把生产误标断链。123 曾有两套列定义，单个 JSON 无法代表两者，见 <code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:261–263</code>。</li>
+<li id="L153"><strong>F21-04</strong>　<code>libraries/reader/app/src/main/java/io/legado/app/api/ReaderProvider.kt:153</code>、<code>libraries/reader/app/src/main/java/io/legado/app/service/ExportBookService.kt:234</code>、<code>libraries/reader/app/src/main/java/io/legado/app/model/ReadBook.kt:1568</code> 均有调用。BookController 在本地和网络分支分别三步写。upToc 的 saveRead 在 <code>libraries/reader/app/src/main/java/io/legado/app/model/ReadBook.kt:1899–1921</code> 进入 executor，不能仅在外面包事务就宣称进度同笔提交。反例 <code>libraries/reader/app/src/main/java/io/legado/app/data/repository/BookRepository.kt:260–275</code> 已有 replaceChaptersAndUpdateBook。</li>
+<li id="L154"><strong>F21-05</strong>　VM 先清 categoryId 再委托 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/repository/AppCategoryRepository.kt:21–23</code> 删除。即使将 VM 改调现有 deleteCategoryWithCleanup，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/repository/WebAppRepository.kt:17、157</code> 也非 Room 生成 DAO。分类列在 47 快照中可空且未定义分类外键，外键检查无法发现已解绑的合法 NULL。Koin 的 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/di/AppModule.kt:22–32</code> 已提供同库实例，可沿用。</li>
+</ul>
+<h3 id="L156">批量成本边界</h3>
+<ul>
+<li id="L158"><strong>F21-06</strong>　<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:3452、3495–3500</code> 发起审计继承并在异常时尝试清理。N 个源事件、R 个引用的载荷读取包含 N 次 getEventPayloads、R 次 getPayload 和 R 次文件读取，另算源事件查询、目标追加。对照 <code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:526–532</code> 已有整段元数据读取。项目级联另有锁内预检和事务内复核两轮，复核有必要，减少每轮内部点查即可。</li>
+<li id="L159"><strong>F21-07</strong>　初次遍历跳过本地与已缓存书籍；下载变更路径有可见性过滤。对 N 个可见待刷新 URL，若 K 本存在且章节文件集合非空，当前主要查询为 N 次 getBook 加 2K 次计数。无文件已短路。文件枚举成本需另计。</li>
+<li id="L160"><strong>F21-08</strong>　候选列顺序见 2.2，只有前缀覆盖不足的静态证据。保留重复前缀的历史索引，待对比写入开销后再定。没有收益估值。</li>
+</ul>
+<h2 id="L164">5. 分阶段打磨与重构方案</h2>
+<p id="L166">以下为独立工单的独占写集，拟新增文件均明确标注。跨单复用接口只读，依赖按顺序合并。主库历史边与导出共用一个文件，仅 B 单能改。所有测试均使用合成数据。</p>
+<h3 id="L168">Phase 1（低风险快赢）</h3>
+<ul>
+<li id="L170"><strong>A，F21-01/02，主库测试</strong>　只改 <code>apps/android/src/test/java/com/kiyori/data/agent/AgentProjectTest.kt</code> 与新增 <code>apps/android/src/androidTest/java/com/kiyori/data/db/AppRoomChainTest.kt</code>。扩充 c1/p1、多个聊天、重复规范路径和孤儿旧关联。定义 runFrom(startVersion, fixture, expectedLinks)，比较合法关联集合及项目描述、路径。先接现有可构造起点，B 提供快照后跑完整链。回滚只撤测试，失败基线保留。</li>
+<li id="L171"><strong>C，F21-03，阅读迁移</strong>　仅 <code>libraries/reader/app/src/androidTest/java/io/legado/app/MigrationTest.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/DatabaseMigrations.kt</code>、<code>libraries/reader/app/build.gradle.kts</code>。先让测试复用生产 migrations 和 builder 注册逻辑，核 runner 与 assets，消除空数组。第二阶段在同单内取消早期删库许可并明确拒绝无法迁移的旧库，可信旧格式核清后补无损路径。16→17 仅在实库结构、列、索引、视图与身份都等价时登记校验型边，差异按实际格式转写。保留 82 的手工处理和 123 双样本。失败留原库，禁止恢复静默清库路径。</li>
+<li id="L172"><strong>H，F21-08，计划基线</strong>　只新增 <code>apps/android/src/androidTest/java/com/kiyori/data/db/AppRoomQueryPlanTest.kt</code>、<code>libraries/reader/app/src/androidTest/java/io/legado/app/ReaderRoomQueryPlanTest.kt</code>、<code>libraries/webtoapp/src/test/java/com/webtoapp/embedded/WebRoomQueryPlanTest.kt</code>。在隔离测试库追加候选索引做 A/B，采集后丢弃测试副本。若收益成立再单独评审未来数据 schema 边、实体声明、恢复兼容和导出，不借本单改生产 DDL。</li>
+</ul>
+<h3 id="L174">Phase 2（核心治本）</h3>
+<ul>
+<li id="L176"><strong>B，F21-01/02，主库兼容维护者</strong>　独占 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt</code>、<code>apps/android/build.gradle.kts</code> 及拟新增 <code>apps/android/schemas/com.ai.assistance.operit.data.db.AppDatabase/37.json</code>。按既有 kapt 配置 room.schemaLocation，启用导出并接入测试资产，依当前 Room 版本补齐匹配的 room-testing。先固定未改逻辑的 37 基线，再改 30→31。用无外键暂存关系保存合法键对，父表稳定后按最终名称创建关联表、回填并双向 EXCEPT 比对，差异抛错回滚。对旧 ALTER 用 requireOrAddColumn(table, expected) 核列名、亲和性、可空性、默认值，确实缺失才追加，其余失败传播。历史已完成升级的库不重放旧边、不猜测丢失关系。任何已发布格式差异须单独向前迁移，不能改写旧快照。回滚见第 6 节。</li>
+<li id="L177"><strong>D，F21-04，阅读持久层</strong>　只改 <code>libraries/reader/app/src/main/java/io/legado/app/data/repository/BookRepository.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/api/controller/BookController.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/service/ExportBookService.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/model/ReadBook.kt</code>，新增 <code>libraries/reader/app/src/test/java/io/legado/app/data/repository/ChapterReplaceTransactionTest.kt</code>。把现有替换逻辑收敛为同步数据库核心 replaceTocInTransaction(oldUrl, book, chapters)，挂起入口在 IO 委托，同步入口沿原工作线程调用。取目录与文件解析在事务外，核当前书籍代际与旧 URL，再同笔替换目录和对应书籍元数据，核实际更新行数。提交后才更新 chapterSize、通知与排队保存进度，进度写继续归 ReadBook。异常撤事务，禁发布半成品。</li>
+<li id="L178"><strong>E，F21-05，打包 owner</strong>　只改 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/dao/WebAppDao.kt</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/repository/WebAppRepository.kt</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt</code>、<code>libraries/webtoapp/source-patches.json</code>，新增 <code>libraries/webtoapp/src/test/java/com/webtoapp/embedded/CategoryTransactionTest.kt</code>。让实际 DAO 的 @Transaction suspend fun deleteCategoryAndClearLinks(id: Long) 先解绑再以受影响行数校验分类删除，失败抛错。Repository 委托 DAO，VM 仅在提交后改选择，收掉未调用的普通类注解入口。保持原 revision 和 upstream.json，登记三个受控补丁的路径、校验值和理由。回滚按同一补丁单元撤回，禁止重新导入原库覆盖新项目。</li>
+</ul>
+<h3 id="L180">Phase 3（长尾清债）</h3>
+<ul>
+<li id="L182"><strong>F，F21-06，审计与项目协同</strong>　独占 <code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ConversationAuditDao.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/agent/AgentProjects.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/agent/SubagentStore.kt</code>，新增 <code>apps/android/src/test/java/com/kiyori/data/audit/BranchReadBudgetTest.kt</code>。按固定截止序号分窗，增加 getRefsAndMetadata(eventIds)，按事件及 ordinal 复原，保留空引用、缺载荷失败、取消、父 ID 映射、原 writer 和封印。文件流与等待不进长事务。项目分块取各 root 的谱系并用 ChatDao 现有 IN 批量取锁态，每个阶段独立重新读取。保留谱系锁、取消回调时序及后代优先顺序。若比对不一致，整单退回原顺序，不加运行时双写。</li>
+<li id="L183"><strong>G，F21-07，书架</strong>　只改 <code>libraries/reader/app/src/main/java/io/legado/app/data/dao/BookChapterDao.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manage/BookshelfManageScreenViewModel.kt</code>，新增 <code>libraries/reader/app/src/main/java/io/legado/app/data/repository/ShelfChapterCounts.kt</code> 与 <code>libraries/reader/app/src/test/java/io/legado/app/data/repository/ShelfChapterCountsTest.kt</code>。复用 <code>libraries/reader/app/src/main/java/io/legado/app/data/repository/BookRepository.kt:101–108</code> 的 getBooksByUrls 分批能力。为有文件的书执行按 bookUrl 分组的 COUNT 与 SUM(CASE WHEN isVolume=1 THEN 1 ELSE 0 END)，无行回零。保留 min 截断、空文件短路、取消与可见性。新类只执行查询，无第二套缓存。结果不一致即撤本单。</li>
+</ul>
+<h2 id="L187">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L189">
+<th>核对面</th>
+<th>白名单与执行边界</th>
+<th>回滚与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L191">
+<td>状态与隔离</td>
+<td>原主库单例、维护锁、审计 writer、工具 CAS、原谱系锁；ReaderContext 与阅读 appDb 独立，禁止 reader 反依赖 app；WebToApp 独立库与 shell，禁止混宿主</td>
+<td>只在 owner 内收敛操作，跨进程发现第二 writer 即停止，撤本单</td>
+</tr>
+<tr id="L192">
+<td>持久化</td>
+<td>app_database、legado.db、webtoapp.db；保留历史表意、列名、缺失与零值区分、索引及旧身份。应用固定 0.1.0 / 1，数据版本独立</td>
+<td>先验证一致性副本及兼容备份，失败留原件并显式报错。上线前撤补丁；升级后停止写入，保留故障库和日志，只走验证过的同版本修复或升级前兼容备份恢复。旧备份后新增数据要先核对，禁止直接降版、清库或改 user_version</td>
+</tr>
+<tr id="L193">
+<td>兼容标识</td>
+<td><code>apps/android/src/compatibility/</code> 下 Room 类身份、Java、AIDL、JNI、native 协议、com.ai.assistance.operit 及其 terminal 命名空间、com.kiyori、历史路由、.operit/config.json、BuildConfig.OPERIT_MARKET_COMPAT_VERSION</td>
+<td>只允许上述限定逻辑与契约测试，身份漂移即退回；不动 nightmare 原 MainActivity、HarnessViewModel 或执行器，不混改 libraries/terminal</td>
+</tr>
+<tr id="L194">
+<td>依赖及文档</td>
+<td>ObjectBox 版本、模型与 UID 备份、Office/Ubuntu/FFmpeg/ONNX/Mihomo 离线能力、apps/android/libs/office-runtime-arm64、local.properties、work/ 恢复证据保留</td>
+<td>不删固定输入、不引入联网替代，保留 Kotlin/Compose 和现有 Rust/JNI；不动历史、许可或根双语 README，若另立 README 工单履行五项说明与双语核对</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L198">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L200">CI 解析数据库限定类名和版本、实际注册数组、自动边与工厂参数，分库校验支持起点到当前版本的可达性。主库要求每个相邻对恰一次且探针同源。阅读将 82→83 重叠列成有数据断言的特例，打包保留跳边，对生成后的输入禁 destructive。旧缺口建显式清单，新增缺边、未声明回退或测试空数组阻断。</li>
+<li id="L201">仅用对应历史提交导出物或经核验的脱敏结构夹具，登记来源、版本、identityHash 与完整性摘要。不能拿 37 倒推快照冒充旧库。每个起点同时比 PRAGMA table_info、foreign_key_list、index_list、index_xinfo、sqlite_master、Room 重开与全库 foreign_key_check。按列维护已解释的默认值差异清单，不直接忽略全部默认值。升级前后按稳定键比对集合、计量与级联行为，FK 无异常仍须验证行数。</li>
+<li id="L202">静态规则限定实际 DAO 与数据库接收者，提示普通类 @Transaction、同一调用链 delByBook 后 insert 却没有同库事务、循环内点查。显式识别委托的事务 helper、审计大正文分片与权限逐级读取，先报告后由故障注入测试判定。测试日志只留 SQL 模板类别、计数与耗时，不留绑定内容、正文、文件路径或凭据。</li>
+<li id="L203">计划测试固定 SQLite 版本、样本规模、统计信息、冷热条件及相同参数，比较行集、稳定键、临时排序、查询次数、尾延迟、写入和 WAL 增量。不能用某个 SQLite 版本的 EXPLAIN 文本逐字作为跨设备硬门禁。</li>
+</ol>
+<h2 id="L207">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L209">仅供后续具备合同工具链和本地固定输入的开发机串行执行。新测试名对应第 5 节，尚未创建。先核资产、runner 和任务可用性，设备测试使用隔离测试库。命令从产品根目录运行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L211">
+<th>验证单元</th>
+<th>状态</th>
+<th>建议命令</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L213">
+<td><code>V21-01</code></td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*AgentProjectTest*'</code></td>
+<td>v30 多项目、多聊天、无路径和重复路径，FK ON/OFF 在事务前设置并回读，30→31 合法关联键对双向差集均空，删项目不删聊天。记录正式升级连接实际开关另由 V21-02 取证</td>
+</tr>
+<tr id="L214">
+<td><code>V21-02</code></td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.data.db.AppRoomChainTest</code></td>
+<td>36 单边、36 个历史起点直达 37、新建与同版重开、逐起点副本探针，按 2.3 比结构和数据；恢复器额外验证未来版、坏元数据、孤儿拒绝。缺可信旧样本的格子单列待补，禁止记通过</td>
+</tr>
+<tr id="L215">
+<td><code>V21-03</code></td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :reader:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.legado.app.MigrationTest</code></td>
+<td>10–132 各起点、133 重开，重点 15/16/17、50、82、98、99、102、123 两套、124、127。1–9 与未知高版本在副本证明不丢数据，不支持时显式失败、原文件未替换</td>
+</tr>
+<tr id="L216">
+<td><code>V21-04</code></td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :reader:testDebugUnitTest --tests '*ChapterReplaceTransactionTest*'</code></td>
+<td>本地、远端、导出及阅读刷新，在删除后、插入中、更新前注入异常，重开仍读旧全集。成功后仅新目录、进度代际正确，无提前通知</td>
+</tr>
+<tr id="L217">
+<td><code>V21-05</code></td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :webtoapp:prepareWebToApp :webtoapp:testDebugUnitTest --tests '*CategoryTransactionTest*'</code></td>
+<td>检查生成 builder 及源锁。解绑后故障两表同退，成功只删分类、项目仍在，发布身份、排序、统计不变。测试库内覆盖 8–46 可取样本与 10/11 跳边，45→47 保留项目和统计子行，1–7、降级只拒绝；缺早期夹具单列</td>
+</tr>
+<tr id="L218">
+<td><code>V21-06</code></td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*BranchReadBudgetTest*' --tests '*ChatContentDaoBatchTest*'</code></td>
+<td>0/1/1000 事件、共享与缺失载荷、截断、取消和锁定后代。读取元数据次数随窗口数增长，事件顺序、父链、审计校验和锁定拒绝行为一致</td>
+</tr>
+<tr id="L219">
+<td><code>V21-07</code></td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :reader:testDebugUnitTest --tests '*ShelfChapterCountsTest*'</code></td>
+<td>0/1/999/1000 本、无缓存、全卷和并发取消。逐书值相同，每批至多一次取书和一次聚合，过期结果不发布</td>
+</tr>
+<tr id="L220">
+<td><code>V21-08</code></td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest :reader:connectedDebugAndroidTest :webtoapp:testDebugUnitTest --tests '*WebRoomQueryPlanTest*'</code></td>
+<td>计划套件分别以 1 千、10 万行及倾斜会话执行 EXPLAIN QUERY PLAN，比较原始与候选、首屏/续页和高频写。宿主 JVM 结果另用设备复核，记录 p50/p95、库及 WAL 增量。行集或约定顺序改变、读收益不稳定或写回归未经评审则不新增索引</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L222">可核验源码摘录</h3>
+<h4 id="L224">F21-01 · MIGRATION_30_31 的关联表外键</h4>
+<p id="L226"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:770-775</code></p>
+<pre><code id="L228" class="language-kotlin">                    &quot;&quot;&quot;CREATE TABLE `agent_project_chats_v31` (
+                        `chatId` TEXT NOT NULL,
+                        `projectId` TEXT NOT NULL,
+                        PRIMARY KEY(`chatId`),
+                        FOREIGN KEY(`projectId`) REFERENCES `agent_projects`(`projectId`) ON UPDATE NO ACTION ON DELETE CASCADE,
+                        FOREIGN KEY(`chatId`) REFERENCES `chats`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+</code></pre>
+<p id="L237">新关联表将 projectId 绑定到原名父表，779–783 行却从带 v31 后缀的父表筛出合法键对。迁移前要保留可比的键对集合。</p>
+<h4 id="L239">F21-01 · MIGRATION_30_31 的 DROP 与重命名</h4>
+<p id="L241"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:807-810</code></p>
+<pre><code id="L243" class="language-kotlin">                db.execSQL(&quot;DROP TABLE `agent_project_chats`&quot;)
+                db.execSQL(&quot;DROP TABLE `agent_projects`&quot;)
+                db.execSQL(&quot;ALTER TABLE `agent_projects_v31` RENAME TO `agent_projects`&quot;)
+                db.execSQL(&quot;ALTER TABLE `agent_project_chats_v31` RENAME TO `agent_project_chats`&quot;)
+</code></pre>
+<p id="L250">此次 DROP 早于改名。仅当连接在该处实施外键级联时才可能丢失已复制关系，需分别核对外键状态和双向键差集，不能只验结构。</p>
+<h4 id="L252">F21-02 · AppDatabase 的 exportSchema</h4>
+<p id="L254"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:90-91</code></p>
+<pre><code id="L256" class="language-kotlin">    version = AppDatabase.CURRENT_SCHEMA_VERSION,
+    exportSchema = false
+</code></pre>
+<p id="L261">同文件 1402 行把 CURRENT_SCHEMA_VERSION 定为 37。按 F48-04、W024，先只接原 kapt 导出，冻结未改逻辑的 schema 37、新建库、逐边升级与同版重开对照，之后才试迁移修复。</p>
+<h4 id="L263">F21-02 · MIGRATION_10_11 的 workspaceEnv</h4>
+<p id="L265"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:169-173</code></p>
+<pre><code id="L267" class="language-kotlin">                    try {
+                        db.execSQL(&quot;ALTER TABLE chats ADD COLUMN `workspaceEnv` TEXT&quot;)
+                    } catch (_: Exception) {
+
+                    }
+</code></pre>
+<p id="L275">空捕获无法表明列已存在。逐边比对列的亲和性、空值约束和 SQL 默认值，非等价错误应传播并保留原库。</p>
+<h4 id="L277">F21-02 · Room 与 ObjectBox 的 kapt 接线</h4>
+<p id="L279"><code>apps/android/build.gradle.kts:1618-1622</code></p>
+<pre><code id="L281" class="language-kotlin">    kapt(libs.room.compiler) // 使用kapt代替ksp
+
+    // ObjectBox
+    implementation(libs.objectbox.kotlin)
+    kapt(libs.objectbox.processor)
+</code></pre>
+<p id="L289">W090 的 Room 处理器对照在上述门槛通过后单独进行。保持 ObjectBox 的 kapt、版本和 UID 备份，候选输出不得反写基线。</p>
+<h4 id="L291">F21-03 · appDb 的生产迁移注册</h4>
+<p id="L293"><code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:130-132</code></p>
+<pre><code id="L295" class="language-kotlin">    Room.databaseBuilder(appCtx, AppDatabase::class.java, AppDatabase.DATABASE_NAME)
+        .fallbackToDestructiveMigrationFrom(false, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+        .addMigrations(*DatabaseMigrations.migrations)
+</code></pre>
+<p id="L301">生产显式注册手工迁移并允许特定早期版本破坏性回退。应在副本逐起点核查保留数据的升级路径，不扩大回退范围。</p>
+<h4 id="L303">F21-03 · MigrationTest.ALL_MIGRATIONS</h4>
+<p id="L305"><code>libraries/reader/app/src/androidTest/java/io/legado/app/MigrationTest.kt:19-21</code></p>
+<pre><code id="L307" class="language-kotlin">    private val ALL_MIGRATIONS = arrayOf&lt;Migration&gt;(
+
+    )
+</code></pre>
+<p id="L313">migrateAll 的 33、43 行从 50 创建并传入此空数组。缺少生产的手工边，不能用该测试推断生产链整体不可用。</p>
+<h4 id="L315">F21-04 · BookController.refreshToc 本地分支</h4>
+<p id="L317"><code>libraries/reader/app/src/main/java/io/legado/app/api/controller/BookController.kt:165-168</code></p>
+<pre><code id="L319" class="language-kotlin">                val toc = LocalBook.getChapterList(book)
+                appDb.bookChapterDao.delByBook(book.bookUrl)
+                appDb.bookChapterDao.insert(*toc.toTypedArray())
+                appDb.bookDao.update(book)
+</code></pre>
+<p id="L326">同方法 179–181 行的网络分支也先删再写。分别注入插入和更新失败，原书目与章节须同代保留，异步进度另验。</p>
+<h4 id="L328">F21-05 · MainViewModel.deleteCategory</h4>
+<p id="L330"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/viewmodel/MainViewModel.kt:1536-1538</code></p>
+<pre><code id="L332" class="language-kotlin">                repository.clearCategoryId(category.id)
+
+                categoryRepository.deleteCategory(category)
+</code></pre>
+<p id="L338">清除归属发生在删除前。按 48-C、W028，21-E 原列 DAO、Repository、VM 三处上游仅取证，原直接写集撤销，来源锁与补丁登记不动。</p>
+<h4 id="L340">F21-05 · WebAppRepository.deleteCategoryWithCleanup</h4>
+<p id="L342"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/repository/WebAppRepository.kt:157-161</code></p>
+<pre><code id="L344" class="language-kotlin">    @Transaction
+    suspend fun deleteCategoryWithCleanup(categoryId: Long, categoryDao: AppCategoryDao) {
+        webAppDao.clearCategoryId(categoryId)
+        categoryDao.deleteById(categoryId)
+    }
+</code></pre>
+<p id="L352">普通仓储上的注解不能证明跨 DAO 事务成立。三层整体复核，仅合同内有界适配可交 W028，缺合法入口就停切换并交失败回滚反例，正式补丁须另案获准。</p>
+<h4 id="L354">F21-06 · inheritAuditForBranch 的事件循环</h4>
+<p id="L356"><code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:1453-1456</code></p>
+<pre><code id="L358" class="language-kotlin">        val inheritedEventIds = mutableMapOf&lt;String, String&gt;()
+        sourceEvents.forEach { sourceEvent -&gt;
+            val payloads =
+                loadEventPayloads(sourceEvent.eventId).map { payload -&gt;
+</code></pre>
+<p id="L365">每个源事件调用一次载荷读取。分段批取仍要维持事件次序、截断边界和继承关系。</p>
+<h4 id="L367">F21-06 · loadEventPayloads 的逐引用读取</h4>
+<p id="L369"><code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:742-745</code></p>
+<pre><code id="L371" class="language-kotlin">    suspend fun loadEventPayloads(eventId: String): List&lt;ConversationAuditLoadedPayload&gt; =
+        withContext(Dispatchers.IO) { dao.getEventPayloads(eventId).map { ref -&gt;
+            currentCoroutineContext().ensureActive()
+            val payload = requireNotNull(dao.getPayload(ref.payloadSha256))
+</code></pre>
+<p id="L378">逐事件取引用后又逐引用查元数据，752 行的文件读取另计。保留取消检查和缺载荷时的显式失败。</p>
+<h4 id="L380">F21-06 · deleteProject 的事务内复核</h4>
+<p id="L382"><code>apps/android/src/main/java/com/kiyori/data/agent/AgentProjects.kt:438-442</code></p>
+<pre><code id="L384" class="language-kotlin">                    for (member in dao.getProjectChats(projectId)) {
+                        val chat = database.chatDao().getChatById(member.id) ?: continue
+                        if (chat.locked || chat.isSubagent) continue
+                        val descendants = collectDescendantSubagentIds(
+                            chat.id,
+</code></pre>
+<p id="L392">事务前已有成员预检，事务内要重新确认锁与后代。缩减单轮查询时不能移除复核，也不能越过子智能体删除约束。</p>
+<h4 id="L394">F21-07 · flushDownloadStatusRefresh 的可见性过滤</h4>
+<p id="L396"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manage/BookshelfManageScreenViewModel.kt:641-645</code></p>
+<pre><code id="L398" class="language-kotlin">        val visibleBookUrls = uiState.value.books.mapTo(hashSetOf()) { it.bookUrl }
+        cacheRefreshBookUrls.forEach { bookUrl -&gt;
+            if (visibleBookUrls.contains(bookUrl)) {
+                bookRepository.getBook(bookUrl)?.let { book -&gt;
+                    cacheCounts[bookUrl] = calculateCacheCount(book)
+</code></pre>
+<p id="L406">只在待刷新且可见时逐本取书，不能按整个书架计算查询次数。批取结果也应排除已离开视图的书。</p>
+<h4 id="L408">F21-07 · calculateCacheCount 的空集合短路</h4>
+<p id="L410"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manage/BookshelfManageScreenViewModel.kt:662-666</code></p>
+<pre><code id="L412" class="language-kotlin">        val cacheNames = BookHelp.getChapterFiles(book)
+        if (cacheNames.isEmpty()) return 0
+        val totalCount = bookRepository.getChapterCount(book.bookUrl)
+        val cachedFileCount = cacheNames.count { it.endsWith(&quot;.nb&quot;) }
+        return min(cachedFileCount + bookRepository.getVolumeCount(book.bookUrl), totalCount)
+</code></pre>
+<p id="L420">无文件直接返回零，非空才读取章节和卷数。聚合后须保持 .nb 过滤、卷数与总数上界。</p>
+<h4 id="L422">F21-08 · MessageDao.getMaxOrderIndex</h4>
+<p id="L424"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:260-261</code></p>
+<pre><code id="L426" class="language-kotlin">    @Query(&quot;SELECT MAX(orderIndex) FROM messages WHERE chatId = :chatId&quot;)
+    suspend fun getMaxOrderIndex(chatId: String): Int?
+</code></pre>
+<p id="L431">查询按 chatId 过滤后取 orderIndex 最大值。先用代表性分布核对查询计划与写放大。</p>
+<h4 id="L433">F21-08 · MessageEntity.indices</h4>
+<p id="L435"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/MessageEntity.kt:19-21</code></p>
+<pre><code id="L437" class="language-kotlin">        indices = [Index(&quot;chatId&quot;), Index(value = [&quot;chatId&quot;, &quot;timestamp&quot;])]
+)
+data class MessageEntity(
+</code></pre>
+<p id="L443">声明覆盖 chatId 与时间序列，未列 orderIndex。该差异只决定待测候选，不能据此直接增加索引或改写历史迁移。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

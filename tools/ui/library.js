@@ -238,6 +238,9 @@ function issueDetail(r){
  actions+='<button data-action="brief">交接摘要</button><button data-action="download">导出 JSON ↓</button>';
  if(r.historical)actions+=link(r.historical.url,'后续复核原文');
  if(r.native)actions+=link(r.native,'原版详情');
+ for(const [id,url] of Object.entries(r.auditLinks||{})){
+  actions+=link(url,({G:'主组',W:'工单',V:'待验'})[id[0]]+' '+id);
+ }
  actions+=link(route({mode:'library',open:r.batch},true),'查看本批');
  const hist=r.historical?'<div class="track"><h4>后续报告当时的判定 · '+esc(r.historical.assessment)+'</h4><p>'+esc(r.historical.detail)+'</p></div>':'';
  const events=r.changes.map(c=>'<div class="track"><h4>'+esc(c.at.slice(0,10))+'　'+esc(c.from)+' → '+esc(c.to)+'</h4><p>'+esc([c.note,c.proof,c.task,c.commit].filter(Boolean).join(' · '))+'</p></div>').join('');

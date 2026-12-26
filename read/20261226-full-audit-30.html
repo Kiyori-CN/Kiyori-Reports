@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>29 · 子智能体编队、对话项目/计划模式与完整审计链路体检 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/29_subagent_workspace_plan_and_audit_trail.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L63">3. 制度性与根因诊断</a><a href="#L73">4. 发现清单（Findings）</a><a href="#L100">5. 分阶段打磨与重构方案</a><a href="#L119">6. 兼容性、风险与红线核对表</a><a href="#L130">7. 防退化制度与自动化守卫设计</a><a href="#L137">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L77">F29-01</a><a href="#L78">F29-02</a><a href="#L79">F29-03</a><a href="#L80">F29-04</a><a href="#L81">F29-05</a><a href="#L82">F29-06</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html" aria-current="page">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　30 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L63">3. 制度性与根因诊断</a><a href="#L73">4. 发现清单（Findings）</a><a href="#L100">5. 分阶段打磨与重构方案</a><a href="#L119">6. 兼容性、风险与红线核对表</a><a href="#L130">7. 防退化制度与自动化守卫设计</a><a href="#L137">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L77">F29-01</a><a href="#L78">F29-02</a><a href="#L79">F29-03</a><a href="#L80">F29-04</a><a href="#L81">F29-05</a><a href="#L82">F29-06</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html" aria-current="page">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">29 子智能体编队、对话项目/计划模式与完整审计链路体检</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">本篇追踪四件事：谁能派发、哪一轮消费预算、什么事实持久化、用户此刻操作的是哪一份计划或工作区。建议先修直接续聊沿用旧预算、编排审计写入失败未标记、人工分支继承范围错位。仅完成静态审计。没有读取用户对话、密钥或真实归档，没有运行脚本、构建、测试、Lint 或设备操作。</p>
+<p id="L27">依据两个仓库的 <code>AGENTS.md</code>、产品 <code>CONTEXT.md:61–63</code> 与 <code>CONTEXT.md:83–91</code>、<code>docs/doc-src/contracts/ai_execution.md:578–628</code>、<code>docs/doc-src/dev-core/AI_CONVERSATION_AUDIT.md:130–148</code>，从声明、受理、Room 状态、事件写入到详情投影逆向核对。物理根为 <code>F:\Project</code>，下文源码锚点相对 Kiyori，前置资料相对 Kiyori-Reports。双 HEAD 取自本轮总索引。</p>
+<ul>
+<li id="L29">第 29 题未指定前置施工图。<code>work/20261226-wave0-arch-deadcode-docs/plan.md:1859、1908、1953</code> 已列协调器、审计仓库、计划插件体量。本篇不以文件大小定级。</li>
+<li id="L30"><code>work/full-audit-2026-12-26/reports/12_error_empty_loading_and_permission_ux.md:101–102</code> 已覆盖跨成员读取失败判空、摘要误作正文复制。<code>work/full-audit-2026-12-26/reports/15_compose_lifecycle_flow_collection.md:87</code> 已覆盖隐藏期间审计订阅。本篇核对事件生成与计划提交状态。</li>
+<li id="L31"><code>work/full-audit-2026-12-26/reports/21_room_schema_indices_and_migrations.md:144、146、158</code> 已覆盖分支复制读放大、索引与批量读取。本篇检查应选哪些事件，性能改造须先保留选集语义。</li>
+</ul>
+<h2 id="L33">2. 现状量化画像与热点分布</h2>
+<p id="L35">对下列目录递归 <code>rg --files -g '*.kt'</code>，以 <code>rg -c</code> 加总匹配行数。主源码匹配 <code>\bfun\s+</code>，含局部函数、接口声明及可能的注释。测试源码匹配 <code>^\s*@Test\b</code>，仅统计注解行。表外追踪的兼容层、偏好、消息仓库、权限系统及其他 UI 不计入分母。主目录前缀为 <code>apps/android/src/main/java/com/kiyori/</code>，测试前缀为 <code>apps/android/src/test/java/com/kiyori/</code>。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L37">
+<th>目录</th>
+<th>指标</th>
+<th class="align-right">KT 文件</th>
+<th class="align-right">命中文件</th>
+<th class="align-right">匹配行</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L39">
+<td>主 runtime/extensions/plugins/subagent</td>
+<td>fun</td>
+<td class="align-right">7</td>
+<td class="align-right">6</td>
+<td class="align-right">151</td>
+</tr>
+<tr id="L40">
+<td>主 runtime/extensions/plugins/planmode</td>
+<td>fun</td>
+<td class="align-right">1</td>
+<td class="align-right">1</td>
+<td class="align-right">57</td>
+</tr>
+<tr id="L41">
+<td>主 data/agent</td>
+<td>fun</td>
+<td class="align-right">4</td>
+<td class="align-right">4</td>
+<td class="align-right">161</td>
+</tr>
+<tr id="L42">
+<td>主 data/audit</td>
+<td>fun</td>
+<td class="align-right">18</td>
+<td class="align-right">18</td>
+<td class="align-right">140</td>
+</tr>
+<tr id="L43">
+<td>主 feature/chat/details</td>
+<td>fun</td>
+<td class="align-right">12</td>
+<td class="align-right">12</td>
+<td class="align-right">148</td>
+</tr>
+<tr id="L44">
+<td>主合计</td>
+<td>fun</td>
+<td class="align-right">42</td>
+<td class="align-right">41</td>
+<td class="align-right">657</td>
+</tr>
+<tr id="L45">
+<td>测试 runtime/extensions/plugins/subagent</td>
+<td>@Test</td>
+<td class="align-right">3</td>
+<td class="align-right">3</td>
+<td class="align-right">56</td>
+</tr>
+<tr id="L46">
+<td>测试 data/agent</td>
+<td>@Test</td>
+<td class="align-right">1</td>
+<td class="align-right">1</td>
+<td class="align-right">14</td>
+</tr>
+<tr id="L47">
+<td>测试 data/audit</td>
+<td>@Test</td>
+<td class="align-right">15</td>
+<td class="align-right">15</td>
+<td class="align-right">57</td>
+</tr>
+<tr id="L48">
+<td>测试 feature/chat/details</td>
+<td>@Test</td>
+<td class="align-right">4</td>
+<td class="align-right">4</td>
+<td class="align-right">29</td>
+</tr>
+<tr id="L49">
+<td>测试合计</td>
+<td>@Test</td>
+<td class="align-right">23</td>
+<td class="align-right">23</td>
+<td class="align-right">156</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L51">主源码前五个热点依次为 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:278</code> SubagentRuntimeCoordinator（84 行）、<code>apps/android/src/main/java/com/kiyori/data/agent/SubagentStore.kt:771</code> SubagentRepository 所在文件（63）、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:124</code> NativePlanModePlugin（57）、<code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:155</code> ConversationAuditRepository（49）、<code>apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt:275</code> ConversationWorkspaceRepository（45）。这些数字描述检索面，不代表运行耗时、测试覆盖率或故障率。</p>
+<p id="L53"><strong>五页签逐项对照。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:152–153、539–553</code> 统一枚举和 Pager，成员预览另用作用域键。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L55">
+<th>页签</th>
+<th>数据身份及已核保护</th>
+<th>本篇边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L57">
+<td>工作台</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:555–575</code> 传 resolvedChatId。<code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt:190–195</code> 的 ConversationWorkbench 再按 chatId 筛快照</td>
+<td>目标暂停状态由计划仓库裁定，见 F29-04</td>
+</tr>
+<tr id="L58">
+<td>变更</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:161–180</code> 的 ConversationChangesTab 按对话筛提案，变更列表按对话、路径、环境重置</td>
+<td>撤销确认与列表的键不同，见 F29-06</td>
+</tr>
+<tr id="L59">
+<td>编队</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationSquadTab.kt:227–237、548–552</code> 按根过滤待审批，按 requestId 交协调器，永久许可另行确认</td>
+<td>决策完成和写入审计分离，见 F29-02</td>
+</tr>
+<tr id="L60">
+<td>消息</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:430–449、615–651</code> 的 ConversationDetailsScreen 以谱系生成可选项，预览外部消息时向 AuditConversation 传入编辑禁用条件</td>
+<td>查看成员与真正进入会话分开，人工分支的消息选集见 F29-03</td>
+</tr>
+<tr id="L61">
+<td>审计</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:309–311、463–479、698–717</code> 的 auditWritable 要求当前范围且已加载。全编队最近 250 条、单成员 160 条，外部范围关闭向前翻页</td>
+<td>预览窗口不证明事件完整。永久证据核对父链、根链及各成员链</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L63">3. 制度性与根因诊断</h2>
+<p id="L65"><strong>权限与谱系已有收紧机制。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentToolPolicy.kt:152、170–209、249–279</code> 的 SubagentDispatchPolicyResolver.resolve 把旧只读约束、上级上限和目录交集纳入派发，父对话计划模式不强制只读。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:1325–1345、1361–1404</code> 在创建前处理拒绝并报告零步数。<code>apps/android/src/main/java/com/kiyori/data/agent/SubagentStore.kt:795–826</code> 的 getEffectiveSession 向上查父策略，取较严档位和审批、禁止集合并集及非空许可集合交集，空交集明确转 NO_TOOLS，缺失、环或异根有检查。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/NativeSubagentPlugin.kt:289、367</code> 读取有效会话。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:667–682、693–731</code> 执行侧另取全局开关、当前工作区，并调用工具目录与路径校验。派发回执只说明当时的决策，不给后续调用永久授权。</p>
+<p id="L67"><strong>耗时与用量分列。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:1715–1732</code> 先标记本轮，再排队，取得许可后才读累计基数并启动单调时钟。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/NativeSubagentPlugin.kt:104–124</code> 连接前后台审批。<code>apps/android/src/main/java/com/kiyori/feature/permissions/ToolPermissionSystem.kt:270–299</code> 后台按决策返回，前台 finally 恢复计时。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:1100–1137、1141–1167</code> 后台按起点更新成功后发布，超时拒绝，退出在 NonCancellable 内恢复，只有一次完成胜出。<code>apps/android/src/main/java/com/kiyori/data/agent/SubagentStore.kt:500–535</code> 的更新和清理都校验 activeTurnStartedAt。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentToolPolicy.kt:451–479</code> 用计数合并重叠等待，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:831–845</code> 的 watchTurn 在暂停时等待恢复。总耗时包含等待，活跃时长扣除审批，二者起点不同，不应要求总耗时恒等于活跃加审批。</p>
+<p id="L69"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:645–652</code> 向 recordSubagentModelStep 交付输入、输出、缓存明细。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentToolPolicy.kt:487–532、539–557</code> 区分下一步检查、实际步数累加、无工具收尾及并发预占，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt:913</code> 调用预占。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:2009–2014、2077–2114、2184–2232</code> 比较累计差量与本轮计数，按字段优先正差量，独列缓存与成本告警，内存保留最近 8 轮。零增量与未报告需用合成回执分开验收，静态不能推断供应商账单。</p>
+<p id="L71"><strong>关键差异在状态交接。</strong> 直接续聊在新预算读出之前就绑定计数器。编排事件的调用方允许空结果，审计仓库无法从已存事件反推出未送达的事实。人工分支把消息时间与审计序号当成同一顺序。计划采纳、卡片离场和撤销确认则分别跨越事务、组合生命周期和工作区切换。现有测试已覆盖若干单点，需要把状态变化放在两个步骤之间检验。</p>
+<h2 id="L73">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L75">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L77">
+<td><code>F29-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:967、1003、1038–1043</code> onExternalTurnAdmitted、monitorExternalTurn、launchExternalTurnLifecycle</td>
+<td>用户直接续聊在预算变更后可能整轮沿用旧步数、Token、超时与循环限制</td>
+<td>准入快照时序</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L78">
+<td><code>F29-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:878–924、2193–2206</code> appendOrchestrationAudit、settleTurnOutcome</td>
+<td>编排事件写失败被折为空值，父链可能未呈现记录中断</td>
+<td>审计异常未交回 owner</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L79">
+<td><code>F29-03</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:1438–1456</code> inheritAuditForBranch、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ConversationAuditDao.kt:150–157</code> getLastSequenceAtMessageTimestamp</td>
+<td>晚修订旧消息可能把分支点之后其他消息的事件与正文带进分支</td>
+<td>消息时序与事件序号混用</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L80">
+<td><code>F29-04</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt:650–668</code> approvePlanToConversation、<code>apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt:431–432</code> applyPlanUpdate</td>
+<td>同一暂停目标采纳全完成清单时，推断的完成状态覆盖暂停</td>
+<td>推断值冒充显式状态</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L81">
+<td><code>F29-05</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:1338–1345、1379–1410</code> NativePlanTodoCard</td>
+<td>离开组合取消保存或启动等待，重入同一卡片可能一直显示忙碌</td>
+<td>暂态缓存寿命超过操作</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L82">
+<td><code>F29-06</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:178–189、565–586</code> ConversationChangesTab、<code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:519–531</code> revertFile</td>
+<td>工作区切换后若确认框仍在组合，旧文件选择可能与新工作区配对</td>
+<td>待确认对象缺绑定身份</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L84"><strong>F29-01　新预算更新的是缓存。</strong> <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1248–1255、1417–1419</code> 的两个执行协程都在开跑前调用桥，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/NativeSubagentPlugin.kt:98–103</code> 转发回执。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:300、632–642</code> 初始化默认预算后只连续观察并发数。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:1430、1450、1465、1483</code> 另有四项预算偏好流。两个外部入口各以 cachedDefaultBudget 预挂护栏，后续 freshBudget 更新缓存，但 <code>turn.guardrail ?: ...</code> 对已有护栏不重新取值。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentToolPolicy.kt:411–416</code> 的 policy 是 val，watchTurn 也从该实例读取时限。若初始化后用户修改偏好且没有中间刷新，本次外部回合可能过早结束或执行超过新设上限。普通主对话在 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:1018–1027</code> 判明身份后移除预挂护栏。工具续发在 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:1601–1605、1655–1670</code> 重新取值，不能把本条外推至全部派发。是否在具体设备发生及频率待测。</p>
+<p id="L86"><strong>F29-02　事件缺失不能靠后续封印发现。</strong> 在 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:861、1030、1150、1380、1447、1526、1609、2193、2506</code> 共 9 个调用点，包含根会话审批、上级派发拒绝、成功派发与结算。共同入口将整个追加包进 <code>runCatching</code> 后 <code>getOrNull()</code>，连协程取消也未单独传播。<code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:195–201、1808–1814</code> 的 appendEvent 持生命周期读锁、聊天锁，存入正文后进事务，异常交调用方。<code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:211–225</code> 有仅标记既存根的 markRecordingInterrupted，<code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditProviderAttemptRecorder.kt:164</code> 已有对照。编排入口未调用它。若结算已写入 Room 而审计追加失败，8 轮内存历史无法在重启后补出原始现场。没有证据证明实际发生过缺失。</p>
+<p id="L88">现有保护包括 <code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:1778–1804</code> 的 storePayloads 文本脱敏和 IO 调度，<code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditPayloadStore.kt:32–76、97–112</code> 的 write 加密落盘与 readVerified 读取校验，<code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:693–734、836–846、874–889</code> 的 verifyChain、createExportSnapshot 检查封印及游标，捕获截止位置后验证正文，包括诊断省略内容。上述保护覆盖已提交的内容。此项只治理事件交付状态，保持原载荷、算法和密钥边界。</p>
+<p id="L90"><strong>F29-03　晚发生的修订仍携带旧时间戳。</strong> <code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:2262–2276</code> reviseMessage 和 <code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:305–330</code> 使用原消息 timestamp 创建新事件和前后正文。人工分支 <code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:3435–3457</code> 将同一时间点交给三个查询。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:195–200</code> 与 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageVariantDao.kt:52–57</code> 对每条消息或版本按时间过滤。审计侧先求符合时间条件的最大序号，再由 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ConversationAuditDao.kt:143</code> getEventsThroughSequence 取整个前缀。合成顺序为 A、B、修订 A，消息时间 A 早于 B。在 A 分支时，消息只含 A，事件前缀可包含 B。<code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:1453–1490</code> 对每个入选事件复制正文并映射父 ID，后续再分支须同样检查。该推导针对非空截止点且时序交错的人工分支，不主张已经出现真实用户数据误传。</p>
+<p id="L92">反证包括完整分支无时间剪裁、<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:3458–3461、3495–3515</code> 的目标 seal 与异常清理、父链已记录时追加中止事件。<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:3421</code> 对托管成员来源不挂普通父分支列。委派 FORK 在 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:1417</code> 使用 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentForkProjector.kt:19–40</code> 的 projectSafeForkSnapshot，区分 none、summary 和 full，二者不能共享未经核实的选集规则。</p>
+<p id="L94"><strong>F29-04　计划写入原子，决定状态的读取却在外层。</strong> <code>apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt:374–400、424–432、484–503</code> 对普通更新在事务中保留已有状态，暂停时不做自动完成。采纳入口在进入此事务之前读取 existingGoal 并判定是否复用任务 ID，全部 DONE 或 SKIPPED 时先生成 COMPLETED，再当作 explicitGoalStatus 传入。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:1386–1395</code> 并未显式要求改状态。对同标题暂停目标，这与 <code>docs/doc-src/contracts/ai_execution.md:594</code> 的暂停约定有差异。<code>apps/android/src/test/java/com/kiyori/feature/chat/details/NativePlanModeAndChangesTest.kt:260</code> 已覆盖完成和空清单，<code>apps/android/src/test/java/com/kiyori/data/agent/AgentProjectTest.kt:431</code> 已覆盖目标优先显示，须补两者交叉条件。不同目标替换策略不在此自行改写。</p>
+<p id="L96"><strong>F29-05　保存成功和发起实施是两个事实。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:413–450</code> 按绑定对话和运行槽提交，预览拒绝写入。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:464–472、1303–1325、1338–1345</code> 用组合协程执行，却将 Saving、Dispatching 存在跨组合的卡片桶。保存外层取消直接重抛，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:1668–1676</code> 的仅重试派发路径也依赖组合协程。只要相同身份和版本的桶未被清除，恢复时可能仍为忙碌，首次读取工作台快照没有修正该暂态。对照 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:1031–1033</code> 的 planask 已区分取消后结果未知。不能一律改成失败并自动重发。</p>
+<p id="L98"><strong>F29-06　撤销确认需与当前绑定一起失效。</strong> <code>apps/android/src/main/java/com/kiyori/data/agent/AgentProjects.kt:466–493</code> 的 assignChatToProject 已按原工作区和环境条件更新 ChatEntity，项目内原目录可保持。<code>apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt:289–309</code> 将聊天头、项目和计划组合为观察快照。变更页撤销目标只记住 ChangedFileItem，<code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:519–521、565–586</code> 从当前快照另取模式、路径、环境。<code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:499–531</code> 已拦截未确认的未跟踪文件删除，受跟踪文件及快照撤销使用工作区与相对路径。唯有对话或绑定改变、组合存续且确认仍待处理时才有配对风险。未证明交互现场可达或发生文件损失，按条件性质量项处理。</p>
+<h2 id="L100">5. 分阶段打磨与重构方案</h2>
+<p id="L102">以下每单独占列出的文件。新增测试均为建议名。29C 的两个发现共享一个协调器，必须同单按顺序实施，不可拆给两组同时编辑。涉及 12、15、21 或同波其他工单共用的文件，先在总排期锁定文件、逐单重放差异，不并发落笔。</p>
+<p id="L104"><strong>Phase 1（低风险快赢）</strong></p>
+<ul>
+<li id="L106"><strong>29A · F29-04</strong> 独占 <code>apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/agent/AgentProjectTest.kt</code>。在同一个 withTransaction 内读取目标和任务，把目标身份判定、复用决策、自动状态推导移入共用事务内函数。保留调用方真正传入的 explicitGoalStatus 对所有推导的优先级。同一目标无显式值时先保护 PAUSED，再沿用现有全完成、零步骤、重开和同名任务一对一复用规则。收益为两种写入口对同一暂停目标得出一致结果。</li>
+<li id="L107"><strong>29B · F29-06</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt</code>、拟新增 <code>apps/android/src/test/java/com/kiyori/feature/chat/details/WorkspaceRevertSelectionTest.kt</code>。以不可变的对话 ID、工作区、环境、引擎模式和现有文件身份绑定待确认动作。过滤异 chatId 快照，绑定改变即清空待确认对象，点击时复核当前选中项仍在相同快照且文件状态一致，否则终止并说明需重新选择。复用现有工作区观察与工具，避免形成第二份工作区事实。已有操作的完成提示也按所属绑定投影。</li>
+</ul>
+<p id="L109"><strong>Phase 2（核心治本）</strong></p>
+<ul>
+<li id="L111"><strong>29C · F29-01、02</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/NativeSubagentPlugin.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentPermissionBridge.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentCoordinatorTest.kt</code>、拟新增 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentAuditDeliveryTest.kt</code>。先在现有协调器内把编排写入改为显式区分写入成功、已有根标记中断、标记失败。取消单独处理并传播，已提交业务事实与未完成审计明确分开。追加异常调用原 markRecordingInterrupted，返回 false 或二次失败时交现有错误通道并脱敏，不重放派发、审批或工具，不用虚构成功事件填洞。保留真实准入后才记发送、实际终态才记中断的时序。</li>
+<li id="L112">同一 29C 的第二步把内部桥改为可挂起准入准备 <code>suspend fun prepareExternalTurn(chatId, receipt)</code>。由回执身份共享一次准备结果，监听器与发送协程合流。在 IO 协程、准入锁和 ownershipLock 外判定托管身份、读取现有偏好和累计基数，在首个模型请求前对仍属于本轮的回执发布一次不可变护栏。托管预算读取失败通过现有受理失败与终态清理路径显式结束，不代入旧缓存。普通聊天及已有调度槽不重复计数。保留现有任务取消、审批计数、统计基数和模型路由。收益为新偏好覆盖首步，错误归属可见，旧轮不会重置新轮计数。</li>
+<li id="L113"><strong>29D · F29-03</strong> 独占 <code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt</code>、拟新增 <code>apps/android/src/test/java/com/kiyori/data/audit/ConversationBranchSelectionTest.kt</code>。先确定同一冻结点的目标消息、版本和事件关系，约定内部 <code>selectBranchEvents(cutoff, messageKeys, sourceEvents)</code>。以截止点内消息及其修订、版本和明确关联的回合为依据，按源序号输出。无消息时间的事件须区分会话级事实与回合附属项，交叉父引用或无法证明归属时明确拒绝或中止创建，禁止简单过滤空时间、无声丢父引用或直接整段复制。核对原始来源 ID、父映射和正文引用闭合后再按原 writer 重建并封印。保留原清理与父链中止语义。完整分支及已有链不重写。与 21F 先定选集再优化取数。</li>
+</ul>
+<p id="L115"><strong>Phase 3（长尾清债）</strong></p>
+<ul>
+<li id="L117"><strong>29E · F29-05</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/chat/details/NativePlanModeAndChangesTest.kt</code>。区分保存前取消、提交结果未知、已保存但派发未确认。只缓存可恢复结果，组合内忙碌标志随对应任务退出释放。再进入时按卡片身份与版本校验仓库快照和真实回执，无法证实时明确展示不确定状态，不根据标题相同推断已执行，也不触发重新保存或重发。更新前核对操作身份，迟到取消不能盖掉新卡片。沿用现有只读预览和槽位绑定。</li>
+</ul>
+<h2 id="L119">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L121">
+<th>检查项</th>
+<th>保留项与准入边界</th>
+<th>回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L123">
+<td>状态所有权</td>
+<td>SubagentRepository 独占谱系，协调器管执行，ChatEntity 管工作区，ConversationWorkspaceRepository 管项目与计划，ConversationAuditRepository 管事件、修订、正文和封印。UI 只持选择及任务瞬态</td>
+<td>29A、B、E 分别撤回本单代码，重读现有 owner，不回写旧快照，不撤销已经完成的文件操作</td>
+</tr>
+<tr id="L124">
+<td>回执与审批</td>
+<td>全局 FORBID、ASK、能力交集、路径约束、审批超时拒绝和原权限保存逻辑不改。<code>apps/android/src/main/java/com/kiyori/data/agent/SubagentStore.kt:939–948</code> 的结算起点与状态机校验保留</td>
+<td>29C 若出现错账、重复运行或等待不释放，停止合入，整单撤回桥与调用端，保留既存中断标记</td>
+</tr>
+<tr id="L125">
+<td>持久化与分支</td>
+<td>不改 Room schema、原始数据库备份、历史版本、现存事件与 UID。完整谱系随原库，文本归档不补造成员。禁止重签既有记录、删除共享正文或把历史未报告用量当实测零值</td>
+<td>29D 选集不闭合即停止发布，使用原失败清理。回退代码不删除成功分支，历史疑点单独复核</td>
+</tr>
+<tr id="L126">
+<td>标识、兼容与模块</td>
+<td>自有版本 0.1.0/1。保护 com.kiyori、com.ai.assistance.operit、com.ai.assistance.operit.terminal、<code>apps/android/src/compatibility/</code>、JNI/AIDL、native 协议、历史路由、<code>.operit/config.json</code>、<code>BuildConfig.OPERIT_MARKET_COMPAT_VERSION</code>。原生 Kotlin/Compose 与既有 Rust/JNI 不变</td>
+<td>本批这些路径只读。发现标识或协议差异即退单，不跨模块回退</td>
+</tr>
+<tr id="L127">
+<td>跨进程与第三方</td>
+<td>:reader 不反依赖 :app，:nightmare 保留原 MainActivity、HarnessViewModel、执行器和命名空间，:webtoapp:shell 独立，<code>libraries/terminal</code> 仅父仓引用。ObjectBox 版本与 UID 备份、Office/Ubuntu/FFmpeg/ONNX/Mihomo 离线能力不动</td>
+<td>无需子模块、依赖或进程回滚。新克隆缺 <code>apps/android/libs/office-runtime-arm64</code>、本地 AAR 或 <code>local.properties</code> 需恢复受控输入，不报源码缺陷</td>
+</tr>
+<tr id="L128">
+<td>文档与证据</td>
+<td>不动根 README.md、README.en.md、<code>docs/TODO/history/</code>、许可证与 <code>work/</code> 恢复证据。若后续需改 README，先按五项说明并做双语核对</td>
+<td>本文仅 work 草稿，不投稿、不改历史批次，不把静态完成算成验收通过</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L130">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L132"><strong>回合守卫</strong>　在 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentCoreTest.kt:397、512</code> 的策略收紧和重叠审批测试基础上，将权限档位、全局开关、父策略、空交集、必需能力、工作区是否存在组成表驱动用例。要求子能力始终为上界的子集，拒绝不创建子会话、不消费步骤。注入单调时钟与受控调度器，交错两次审批、排队、取消和同成员新回执。对照 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentCoordinatorTest.kt:382、405</code>，检查暂停并集只扣一次、旧回调不清新轮、失败步骤与已消耗用量不丢失。</li>
+<li id="L133"><strong>证据守卫</strong>　用测试替身分别模拟追加成功、仓库追加异常、根缺失、标记失败及协程取消，断言业务只执行一次，失败与取消不折为空成功。对照事件、会话行、最近结算的 turn_id、步骤、耗时、累计和本轮用量，允许未报告字段缺席。对出口复用已有 verify 与 createExportSnapshot，验证原有成功、失败分支的控制流，不处理真实用户归档。</li>
+<li id="L134"><strong>分支守卫</strong>　固定合成 A、B、修订 A、不同版本、无消息时间的附属事件，分别做完整、截断、兄弟与二次分支。比较允许集合及父关系，禁止用总行数相等代替身份比对。源记录不可变、目标可独立读取，失败时无半成品。若归属不可判断必须得到明确失败。</li>
+<li id="L135"><strong>计划与界面守卫</strong>　对同一目标排列 ACTIVE、PAUSED、COMPLETED，分别喂入显式状态、无显式值、空列表、全部完成、重复标题和阻塞项，断言同一事务快照及任务 ID。控制卡片离场时点与工作区切换，用只计次数的模拟提交器和撤销器，要求旧作用域调用次数为零，未知回执不得自动重发。</li>
+</ol>
+<h2 id="L137">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L139">以下命令仅供获得执行授权、恢复开发输入且完成相应工单后，在源码根目录串行使用。新增测试名见第 5 节。仅运行现有用例不能代替新增断言。设备部分限隔离合成数据，无须实网或真实用户文件。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L141">
+<th>验证单元</th>
+<th>状态</th>
+<th>建议命令</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L143">
+<td>V29-01</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*SubagentCoordinatorTest&quot; --tests &quot;*SubagentCoreTest&quot; --tests &quot;*Wave6SubagentHardeningTest&quot;</code></td>
+<td>F29-01。变更四项偏好后首个直接续聊即采用新值，双入口只准备一次。覆盖两代回执、前后台重叠等待、工具预占与软收尾、权限矩阵、缓存明细和零用量，超过 8 轮仅保留最近 8 次</td>
+</tr>
+<tr id="L144">
+<td>V29-02</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*SubagentAuditDeliveryTest&quot; --tests &quot;*ConversationAuditCompletenessPolicyTest&quot; --tests &quot;*ConversationAuditPayloadStreamingTest&quot;</code></td>
+<td>F29-02。9 个路径覆盖事件类型和归属。追加失败可见，中断状态后续不丢，取消传播，无额外执行。另以隔离设备合成聊天导出并重开，成功样本正文可读且封印游标等于截止头，校验失败不得发布</td>
+</tr>
+<tr id="L145">
+<td>V29-03</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ConversationBranchSelectionTest&quot; --tests &quot;*ConversationAuditPayloadLifecycleContractTest&quot;</code></td>
+<td>F29-03。晚修订条件下 A 分支无 B 专属正文，合法修订和父关系闭合，完整分支无遗漏。兄弟链互不影响，异常清理保留源记录和仍被引用的载荷</td>
+</tr>
+<tr id="L146">
+<td>V29-04</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*AgentProjectTest&quot; --tests &quot;*NativePlanModeAndChangesTest&quot;</code></td>
+<td>F29-04。同目标暂停且无显式状态时全完成仍暂停，显式状态胜出，活动目标自动完成，空清单保留与清除分明，失败时目标和任务一起回滚</td>
+</tr>
+<tr id="L147">
+<td>V29-05</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*NativePlanModeAndChangesTest&quot; --tests &quot;*ConversationDetailsTest&quot;</code></td>
+<td>F29-05。分别在保存中、提交后、等待启动回执时移除并重建卡片。无永久忙碌、无自动重发、无跨会话写入。设备补看主界面和悬浮窗、五页签及成员只读预览</td>
+</tr>
+<tr id="L148">
+<td>V29-06</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*WorkspaceRevertSelectionTest&quot; --tests &quot;*WorkspaceChangesParserTest&quot;</code></td>
+<td>F29-06。两组合成工作区含相同相对路径。确认前切换绑定、环境或模式，旧选择失效，模拟撤销器零调用，同绑定正常确认一次。设备复核切换是否保留组合，禁止对实际文件执行撤销</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L150">可核验源码摘录</h3>
+<h4 id="L152">F29-01 · onExternalTurnAdmitted 预挂护栏</h4>
+<p id="L154"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:966-968</code></p>
+<pre><code id="L156" class="language-kotlin">            ExternalTurn(receipt).apply {
+                guardrail = SubagentTurnGuardrailState(cachedDefaultBudget, clock = monotonicClock)
+            }.also { externalTurns[chatId] = it }
+</code></pre>
+<p id="L162">直接受理先把缓存预算绑定到 ExternalTurn。另一入口在同文件 1002–1004 行也预挂，普通主对话后续会撤销。</p>
+<h4 id="L164">F29-01 · launchExternalTurnLifecycle 启动监视</h4>
+<p id="L166"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:1038-1043</code></p>
+<pre><code id="L168" class="language-kotlin">                val freshBudget = runCatching { turnBudget() }.getOrDefault(cachedDefaultBudget)
+                cachedDefaultBudget = freshBudget
+                val guard = turn.guardrail ?: SubagentTurnGuardrailState(freshBudget, clock = monotonicClock).also {
+                    turn.guardrail = it
+                }
+                val watchdog = watchTurn(chatId, guard)
+</code></pre>
+<p id="L177">刷新缓存后仍优先采用已绑定的护栏。变更偏好后直接续聊，须核对本轮监视和计数使用的同一份策略。</p>
+<h4 id="L179">F29-02 · appendOrchestrationAudit 的事件回执</h4>
+<p id="L181"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:920-924</code></p>
+<pre><code id="L183" class="language-kotlin">                terminalState = terminalState,
+                payloads = payloads,
+            )
+        ).eventId
+    }.getOrNull()
+</code></pre>
+<p id="L191">第 888 行开始的 runCatching 将追加失败折为 null。既有事件的封印仅能验证已入链事实，应分验取消传播和写入中断标识。</p>
+<h4 id="L193">F29-03 · getLastSequenceAtMessageTimestamp 选截止序号</h4>
+<p id="L195"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ConversationAuditDao.kt:150-154</code></p>
+<pre><code id="L197" class="language-kotlin">        SELECT MAX(sequenceNumber)
+        FROM conversation_audit_events
+        WHERE chatId = :chatId
+            AND messageTimestamp IS NOT NULL
+            AND messageTimestamp &lt;= :messageTimestampInclusive
+</code></pre>
+<p id="L205">条件约束的是候选事件的消息时间。若先有 A、B，再修订 A，满足条件的最大序号可以晚于 B。兼容 DAO 只读。</p>
+<h4 id="L207">F29-03 · inheritAuditForBranch 取事件前缀</h4>
+<p id="L209"><code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:1447-1451</code></p>
+<pre><code id="L211" class="language-kotlin">                if (cutoff == 0L) {
+                    emptyList()
+                } else {
+                    dao.getEventsThroughSequence(sourceChatId, cutoff)
+                }
+</code></pre>
+<p id="L219">非零截止序号走整段前缀查询。应对照分支消息选集核对每个事件及正文，完整复制和成员安全投影另验。</p>
+<h4 id="L221">F29-04 · approvePlanToConversation 推断状态</h4>
+<p id="L223"><code>apps/android/src/main/java/com/kiyori/data/agent/ConversationPlanStore.kt:652-657</code></p>
+<pre><code id="L225" class="language-kotlin">        val resolvedExplicitStatus = explicitGoalStatus ?: when {
+            cleanDrafts.isNotEmpty() &amp;&amp; cleanDrafts.all {
+                it.status == ChatTaskStatus.DONE || it.status == ChatTaskStatus.SKIPPED
+            } -&gt; GoalStatus.COMPLETED
+            existingGoal?.goalStatus == GoalStatus.PAUSED &amp;&amp; cleanDrafts.isEmpty() -&gt; GoalStatus.PAUSED
+            else -&gt; null
+</code></pre>
+<p id="L234">未明确指定状态时，非空且全部完成或跳过先命中 COMPLETED。第 664 行将推断当作显式状态传下去，需覆盖同标题已暂停的目标。</p>
+<h4 id="L236">F29-05 · NativePlanTodoCard 缓存派发态</h4>
+<p id="L238"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:1338-1340</code></p>
+<pre><code id="L240" class="language-kotlin">    fun updateCardState(next: PlanTodoCardState) {
+        cardState = next
+        cardIdentity?.let { NativePlanModePlugin.putPlanCardState(it, contentVersion, next) }
+</code></pre>
+<p id="L246">第 1344 行传入 Dispatching，第 1379 行传入 Saving。有卡片身份时二者都按内容版本写入插件缓存。离场重入时需区分已保存事实与仍有效的派发任务。</p>
+<h4 id="L248">F29-05 · NativePlanTodoCard 取消分支</h4>
+<p id="L250"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:1409-1414</code></p>
+<pre><code id="L252" class="language-kotlin">            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                KiyoriLogger.e(&quot;NativePlanMode&quot;, &quot;Failed to save plan&quot;, e)
+                updateCardState(
+                    PlanTodoCardState.SaveFailed(
+</code></pre>
+<p id="L261">取消直接传播，后续普通异常才写 SaveFailed。验收应保留取消语义，确认重入同卡不再显示失效忙态，也不重发已受理操作。</p>
+<h4 id="L263">F29-06 · ConversationChangesTab 暂存撤销对象</h4>
+<p id="L265"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:188-189</code></p>
+<pre><code id="L267" class="language-kotlin">    var inspectingFile by remember { mutableStateOf&lt;Pair&lt;ChangedFileItem, Boolean&gt;?&gt;(null) } // file to openInEditMode
+    var revertTargetFile by remember { mutableStateOf&lt;ChangedFileItem?&gt;(null) }
+</code></pre>
+<p id="L272">撤销选择未按工作区设键。第 178–180 行列表会随上下文重新加载，确认对象可能跨过同一组合内的切换。</p>
+<h4 id="L274">F29-06 · ConversationChangesTab 调用 revertFile</h4>
+<p id="L276"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:580-585</code></p>
+<pre><code id="L278" class="language-kotlin">                        engine.revertFile(
+                            mode = current.mode,
+                            chatId = chatId,
+                            workspacePath = ws,
+                            workspaceEnv = current.workspaceEnv,
+                            file = file,
+</code></pre>
+<p id="L287">此处传入当前工作区与弹窗闭包中的文件。仅在旧选择仍在且当前工作区已变时有错配风险，应用不同根目录下的同名合成文件验证。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

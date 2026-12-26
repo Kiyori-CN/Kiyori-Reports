@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖） · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/03_multiprocess_cold_start_and_init.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L35">2. 现状量化画像与热点分布</a><a href="#L121">3. 制度性与根因诊断</a><a href="#L128">4. 发现清单（Findings）</a><a href="#L166">5. 分阶段打磨与重构方案</a><a href="#L187">6. 兼容性、风险与红线核对表</a><a href="#L198">7. 防退化制度与自动化守卫设计</a><a href="#L205">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L132">F03-01</a><a href="#L133">F03-02</a><a href="#L134">F03-03</a><a href="#L135">F03-04</a><a href="#L136">F03-05</a><a href="#L137">F03-06</a><a href="#L138">F03-07</a><a href="#L139">F03-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html" aria-current="page">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　04 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L35">2. 现状量化画像与热点分布</a><a href="#L121">3. 制度性与根因诊断</a><a href="#L128">4. 发现清单（Findings）</a><a href="#L166">5. 分阶段打磨与重构方案</a><a href="#L187">6. 兼容性、风险与红线核对表</a><a href="#L198">7. 防退化制度与自动化守卫设计</a><a href="#L205">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L132">F03-01</a><a href="#L133">F03-02</a><a href="#L134">F03-03</a><a href="#L135">F03-04</a><a href="#L136">F03-05</a><a href="#L137">F03-06</a><a href="#L138">F03-07</a><a href="#L139">F03-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html" aria-current="page">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">03 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">要解决三个问题。进程因谁而起，谁在首个请求前做了工作，哪些工作放错了时点。优先解决恢复前接触宿主数据、救援依赖故障源、播放器失败释放和 FFmpeg 扫盘。没有实测依据的毫秒数、ANR、实际合并总数和第三方联网行为不作定论。本文完成度仅指只读源码审计。</p>
+<p id="L27">导航　<a href="#L35">量化与矩阵</a> · <a href="#L121">根因</a> · <a href="#L128">发现</a> · <a href="#L166">工单</a> · <a href="#L187">红线</a> · <a href="#L198">守卫</a> · <a href="#L205">待验</a></p>
+<p id="L29"><strong>已有基线覆盖范围</strong>　报告库 <code>10-重构与演进方案/2026-12-26_blueprint-a-subprocesses-fusion/report.md:50</code> RA1、169 NA1、283 WA1、320 WA2、354 WA3、508 XA1 及 <code>work/20261226-blueprint-a-subprocesses/blueprint.md:43</code>、208、343、566、751 已在 68fc7760 上展开阅读配置首读与构造期准入、生成退出取证、工坊语言与首批列表、日志和 Node、跨进程外观及现场分桶。这些保留原单。另核对 <code>work/20261226-wave0-perf-apk/plan.md:312</code> 的 A07/A09，进程名分派已有工单。增量在于两阶段身份解析的旧平台上下文、异常处理器的额外查询、完整 Provider 进程归属、第三方合并证据缺口和四条此前未展开的首次消费链，不计旧方案为收益。</p>
+<p id="L31"><strong>方法</strong>　在 <code>F:\Project\Kiyori</code> 以 <code>rg --files -g AndroidManifest.xml -g '!libraries/terminal/**'</code> 枚举，PowerShell 只读移除 XML 注释，按 <code>&lt;(activity|service|receiver|provider)\s[^&gt;]*&gt;</code> 取起始标签，按属性和类名分组。单列 alias、调试覆盖和生成规则。复核 <code>settings.gradle.kts:26</code>、43 与 <code>apps/android/build.gradle.kts:615</code>、1487、1629 的模块及兼容源集。对 apps、libraries 下除 terminal 与 assets 的 Java/Kotlin 检索 <code>androidx\.startup|:\s*Initializer\s*&lt;|implements\s+Initializer\b|AppInitializer\b|initializeComponent\(</code>，再按实现、入口、配置、依赖、手工初始化、异常和关闭路径逆查。该词法扫描不能证明不存在反射、别名或第三方字节码实现。</p>
+<p id="L33">只读边界见两仓 AGENTS.md 和源码 CONTEXT.md。未运行生成器、构建、检查器或设备命令。未进入 <code>libraries/terminal</code>，父边界为 <code>settings.gradle.kts:45</code> 与 <code>apps/android/build.gradle.kts:1488</code>。未取得可归属于本 HEAD 的 merged manifest、merger blame、已解析依赖图、APK 和 trace。缺少受忽略的本地输入不算缺陷。下文源码路径相对 Kiyori，报告路径相对 Kiyori-Reports。</p>
+<h2 id="L35">2. 现状量化画像与热点分布</h2>
+<h3 id="L37">2.1 清单与来源</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L39">
+<th>模块或目录</th>
+<th>文件数</th>
+<th>四类组件起始标签</th>
+<th>provider</th>
+<th>显式 process</th>
+<th>宿主口径</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L41">
+<td>apps/android/src/main/AndroidManifest.xml</td>
+<td>1</td>
+<td>71</td>
+<td>10</td>
+<td>6</td>
+<td>基础，含一个 Startup 合并节点</td>
+</tr>
+<tr id="L42">
+<td>apps/android/src/debug/AndroidManifest.xml</td>
+<td>1</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>4 个 receiver，逐变体验证</td>
+</tr>
+<tr id="L43">
+<td>libraries/reader 的 app、book、rhino</td>
+<td>3</td>
+<td>29</td>
+<td>2</td>
+<td>29</td>
+<td>全在 app 清单</td>
+</tr>
+<tr id="L44">
+<td>libraries/nightmare/src/main</td>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+<td>5</td>
+<td>另有 1 个指向 MainActivity 的 alias</td>
+</tr>
+<tr id="L45">
+<td>libraries/webtoapp/upstream/app/src/main</td>
+<td>1</td>
+<td>31</td>
+<td>2</td>
+<td>7</td>
+<td>变换后 33 个，全部指定进程</td>
+</tr>
+<tr id="L46">
+<td>dragonbones、fbx、llama、mmd、mnn、quickjs、shower</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>本地清单无四类组件</td>
+</tr>
+<tr id="L47">
+<td>webtoapp 上游 app 的 standard、gplay、fdroid</td>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>生成输入仅取 main 清单</td>
+</tr>
+<tr id="L48">
+<td>nightmare/upstream/app 与 webtoapp/upstream/shell</td>
+<td>3</td>
+<td>22</td>
+<td>2</td>
+<td>1</td>
+<td>原应用 5，独立壳 16+1，均排除</td>
+</tr>
+<tr id="L49">
+<td>apps 下两个配套 runtime 与 tools/shower/app</td>
+<td>3</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>独立 APK</td>
+</tr>
+<tr id="L50">
+<td>apps/android/src/main/assets/templates</td>
+<td>4</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>模板，排除</td>
+</tr>
+<tr id="L51">
+<td>原始总计</td>
+<td>27</td>
+<td>171</td>
+<td>17</td>
+<td>48</td>
+<td>未变换、未合并，不含 alias</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L53">宿主基础四类标签按生成规则推算为 71+29+5+33＝138，加 debug 覆盖为 142。原始 17 个 Provider 去掉 <code>libraries/nightmare/upstream/app/src/main/AndroidManifest.xml:116</code> 和 <code>libraries/webtoapp/upstream/shell/src/main/AndroidManifest.xml:349</code>，留下 <strong>15 个候选声明，分布为主 9、阅读 2、生成 1、工坊 2、救援 1</strong>。无直接声明的进程仍须查传递依赖。主清单上的 <code>android:multiprocess=&quot;false&quot;</code> 仅 1 处，所选输入无显式 initOrder。不得按 XML 行序推断所有 Provider 的相对次序。</p>
+<p id="L55"><code>libraries/webtoapp/build.gradle.kts:35</code> 接生成清单。<code>tools/webtoapp/integration.py:297</code> 取 main，清 application 属性并过滤部分元数据，307 换 FileProvider，311 为无进程组件指定 <code>:webtoapp</code>、为已有后缀加前缀，324 改 authority，325–328 加两个私有服务。150–157 同步替换 Node、三个预览名并注入委托入口。这个规则只覆盖被重写的上游节点，不能把 Maven AAR 的 Provider 一并归入工坊。</p>
+<h3 id="L57">2.2 进程、入口与阶段</h3>
+<p id="L59">Android 通常先构造 Application、调用 attachBaseContext，再在所属进程安装启用的 Provider，随后调用 Application.onCreate 和其他组件生命周期。Provider 发布后可能早到请求，不能靠后置的 onCreate 或 Activity 首帧保护所有访问。远程访问可拉起另一进程，不会把其 Provider 安装到调用者。这里的“0”仅表示选定宿主源码和生成输入没有本地声明。</p>
+<p id="L61"><code>apps/android/src/main/AndroidManifest.xml:104</code> 选择 KiyoriApplication。下表的公共路径来自 <code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:115</code> 的作用域、121/126 的惰性图片和数据库、786–826 的 attach、141–159 的 onCreate 前置分派及 311–384 的后段。两个 UID 判定分别在 789、144，先于包名和进程名；对象字段构造仍早于它们。普通路径在 attach 做 OpenMP 配置、宿主语言和资源覆盖，后段记时、装上下文、绑定日志、再次调用幂等 OpenMP、按身份装异常处理器和 Json。仅主分支做启动恢复、投递代理任务、注册 Activity 生命周期。特殊路径提前返回，不穿过普通后段。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L63">
+<th>进程或判定条件</th>
+<th>基础组件数 / Provider 数</th>
+<th>首个入口举例及清单位置</th>
+<th>attach → onCreate → 首次消费</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L65">
+<td>默认包名</td>
+<td>65 / 9</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:375</code> MainActivity 或任一主 Provider</td>
+<td>普通路径加主分支，首屏前置和完整初始化另触发</td>
+</tr>
+<tr id="L66">
+<td><code>:reader</code></td>
+<td>29 / 2</td>
+<td><code>libraries/reader/app/src/main/AndroidManifest.xml:91</code>、114、126、129</td>
+<td>原 base → 安装设计、网关、WebView、阅读 Context、显式 Splitties、App，保护非 Activity 入口</td>
+</tr>
+<tr id="L67">
+<td><code>:nightmare</code></td>
+<td>5 / 1</td>
+<td><code>libraries/nightmare/src/main/AndroidManifest.xml:15</code>、24、30</td>
+<td>wrap → 代理桥和设计，MainActivity / 服务另行消费；alias 不另计</td>
+</tr>
+<tr id="L68">
+<td><code>:webtoapp</code></td>
+<td>26 / 2</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:199</code>、379、505；另加构建和 Agent 服务</td>
+<td>wrap → 代理、API 28+ 专用 WebView 后缀、委托；工作台有语言、Koin、AppStartupManager</td>
+</tr>
+<tr id="L69">
+<td><code>:webtoapp_previewSystemCa</code></td>
+<td>2 / 0</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:260</code>、270</td>
+<td>wrap → 委托预览信任分支，语言和 Koin 早于预览返回</td>
+</tr>
+<tr id="L70">
+<td><code>:webtoapp_previewSystemAndUserCa</code></td>
+<td>2 / 0</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:282</code>、292</td>
+<td>同一委托，保留系统与用户证书边界</td>
+</tr>
+<tr id="L71">
+<td><code>:webtoapp_previewUserCa</code></td>
+<td>2 / 0</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:304</code>、314</td>
+<td>同一委托，保留仅用户证书边界</td>
+</tr>
+<tr id="L72">
+<td><code>:webtoapp_nodejs</code></td>
+<td>1 / 0</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:421</code> NodeService</td>
+<td>wrap → 委托 Strings → 识别成功时日志后早退；旧系统识别失败需单测</td>
+</tr>
+<tr id="L73">
+<td><code>:player</code></td>
+<td>1 / 0</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:514</code> PlayerRuntimeService，非导出</td>
+<td>普通路径，异常类型 PLAYER_RUNTIME_FATAL → bind → initialize → ready</td>
+</tr>
+<tr id="L74">
+<td><code>:ffmpeg</code></td>
+<td>1 / 0</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:520</code> FFmpegRuntimeService，非导出</td>
+<td>普通路径 → 清理、回调配置 → bind → 请求登记 → worker</td>
+</tr>
+<tr id="L75">
+<td><code>:crash</code></td>
+<td>1 / 0</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:468</code> CrashReportActivity，非导出</td>
+<td>普通路径跳过全局异常处理器 → 工具主题、报告读取</td>
+</tr>
+<tr id="L76">
+<td><code>:repair</code></td>
+<td>2 / 1</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:336</code>、526</td>
+<td>普通 attach → 数据根校验 → 普通后段 → SAF 或导出救援 Activity，不运行主恢复</td>
+</tr>
+<tr id="L77">
+<td><code>:music_script</code></td>
+<td>1 / 0</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:508</code> MusicSourceService，非导出且 isolatedProcess</td>
+<td>非应用 UID 只附加 base，onCreate 在 super 后返回；不读包、语言或代理，不假定设备 PID 名与声明完全相同</td>
+</tr>
+<tr id="L78">
+<td>条件项 Gecko 子进程</td>
+<td>未定 / 未定</td>
+<td><code>libraries/webtoapp/build.gradle.kts:140</code> Gecko AAR</td>
+<td>非应用 UID 优先返回；普通 UID 的 tab 前缀及 gpu、socket、media、gmplugin、utility、ipdlunittest、rdd、crashhelper 可命中工坊，不能从匹配列表推出实际服务数</td>
+</tr>
+<tr id="L79">
+<td>其他新增普通 UID 后缀</td>
+<td>未定 / 未定</td>
+<td>仅为分派反例</td>
+<td>未命中特殊判断则进普通后段，不能视为主进程或断言无开销</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L81">上表前 13 行总数为 138。生成支持位由 <code>libraries/nightmare/src/main/res/values/nightmare_embedded.xml:4</code> 和 <code>libraries/nightmare/src/main/res/values-v31/nightmare_embedded.xml:3</code> 切换。阅读显式安装见 <code>libraries/reader/app/src/main/java/io/legado/app/embedded/LegadoReaderRuntime.kt:15</code>。工坊委托见 <code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppRuntime.kt:13</code>、17 和 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/WebToAppApplication.kt:61</code>、75、96、106、113、223。其自有 AppStartupManager 不计为 AndroidX Initializer。</p>
+<h3 id="L83">2.3 Provider 逐项取证</h3>
+<p id="L85">authority 列省略前缀 <code>${applicationId}.</code>。主表示默认进程。导出与授权列描述源声明，不替代最终安装状态。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L87">
+<th>进程 / authority</th>
+<th>声明锚点与类</th>
+<th>导出与授权</th>
+<th>安装期与首次请求的区别</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L89">
+<td>主 / shizuku</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:268</code> ShizukuProvider</td>
+<td>导出，INTERACT_ACROSS_USERS_FULL，multiprocess=false</td>
+<td>SDK 入口，绑定和回调代价须查库及设备</td>
+</tr>
+<tr id="L90">
+<td>主 / fileprovider</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:277</code> FileProvider</td>
+<td>私有，授 URI</td>
+<td>保留 file_paths，不能据此推断首次安装即有磁盘分享</td>
+</tr>
+<tr id="L91">
+<td>主 / documents.workspace</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:288</code> WorkspaceDocumentsProvider</td>
+<td>导出，MANAGE_DOCUMENTS，授 URI</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/provider/WorkspaceDocumentsProvider.kt:54</code> 先检查并可能建目录，72 起 queryRoots 才消费根</td>
+</tr>
+<tr id="L92">
+<td>主 / reader.documents</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:299</code> ReaderDocumentProvider</td>
+<td>私有，不授 URI</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/ReaderDocumentSource.kt:173</code> 创建返回 true，176 起查询。名字带 reader 仍在主进程</td>
+</tr>
+<tr id="L93">
+<td>主 / documents.memory</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:325</code> MemoryDocumentsProvider</td>
+<td>导出，MANAGE_DOCUMENTS，授 URI</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/provider/MemoryDocumentsProvider.kt:62</code> 空缓存和执行器，69 attachInfo，77 绑定日志，220 查询。无据认定此时已打开 ObjectBox</td>
+</tr>
+<tr id="L94">
+<td>:repair / documents.data</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:336</code> OperitDataDocumentsProvider</td>
+<td>导出，MANAGE_DOCUMENTS，授 URI</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/provider/DataDocumentsProvider.kt:47</code> canonicalFile、isDirectory，65 查根。即使只打开救援页也有根检查</td>
+</tr>
+<tr id="L95">
+<td>主 / androidx-startup</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:349</code> InitializationProvider</td>
+<td>私有，merge</td>
+<td>355 仅删除 WorkManagerInitializer 元数据，其余根、递归依赖与顺序待核</td>
+</tr>
+<tr id="L96">
+<td>主 / account.entitlement</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:498</code> KiyoriEntitlementProvider</td>
+<td>私有，同 UID</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriEntitlementProvider.kt:23</code> 创建返回 true，25 起核 UID 后取账号仓库</td>
+</tr>
+<tr id="L97">
+<td>主 / network.proxy.bridge</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:752</code> KiyoriNetworkProxyBridgeProvider</td>
+<td>私有，同 UID</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyBridgeProvider.kt:19</code> 创建返回 true，21 起才取代理 owner</td>
+</tr>
+<tr id="L98">
+<td>主 / tts.bridge</td>
+<td><code>apps/android/src/main/AndroidManifest.xml:757</code> KiyoriTtsBridgeProvider</td>
+<td>私有，同 UID</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsBridgeProvider.kt:32</code> 创建返回 true，37 在按方法分派前完整初始化</td>
+</tr>
+<tr id="L99">
+<td>:reader / readerProvider</td>
+<td><code>libraries/reader/app/src/main/AndroidManifest.xml:129</code> ReaderProvider</td>
+<td>导出，11 声明 dangerous 的 READER_DATA，不授 URI</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/api/ReaderProvider.kt:38</code> matcher 惰性，61 创建返回 true，126 查询。保留原访问契约</td>
+</tr>
+<tr id="L100">
+<td>:reader / legado.fileProvider</td>
+<td><code>libraries/reader/app/src/main/AndroidManifest.xml:133</code> ReaderShareProvider</td>
+<td>私有，授 URI</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderShareProvider.kt:8</code> 沿用 FileProvider，打开限读，拒绝删除</td>
+</tr>
+<tr id="L101">
+<td>:nightmare / nightmare.share</td>
+<td><code>libraries/nightmare/src/main/AndroidManifest.xml:24</code> NightmareFileProvider</td>
+<td>私有，授 URI，支持位控制</td>
+<td><code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/NightmareFileProvider.kt:5</code> attachInfo 包装独立目录</td>
+</tr>
+<tr id="L102">
+<td>:webtoapp / webtoapp.library.documents</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:379</code> FileLibraryDocumentsProvider</td>
+<td>导出，MANAGE_DOCUMENTS，授 URI</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/host/files/FileLibraryDocumentsProvider.kt:28</code> 惰性库、33 创建返回 true。变换父类在 <code>tools/webtoapp/integration.py:133</code></td>
+</tr>
+<tr id="L103">
+<td>:webtoapp / webtoapp.fileprovider</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:390</code> → WebToAppFileProvider</td>
+<td>私有，授 URI</td>
+<td><code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppRuntime.kt:47</code>、53 两种 Provider 各自包装上下文，不能与宿主合并</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L105">2.4 Startup 与 SDK 证据分级</h3>
+<p id="L107">词法命中自有 AndroidX Initializer 实现和 AppInitializer 调用均为 0，所选清单正向自有根 0、移除请求 1。下表列出需要从解析图和最终 APK 核对的入口，<strong>候选不纳入 15 项计数</strong>。若库无进程覆盖且默认 Provider 可用，按主进程归属验证；若有 process、特殊 UID、directBootAware 或 multiprocess 例外须逐项回填矩阵。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L109">
+<th>链路和入口</th>
+<th>源锚点</th>
+<th>有限结论与反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L111">
+<td>WorkManager</td>
+<td><code>apps/android/build.gradle.kts:1677</code>，<code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:507</code>、667、675</td>
+<td>Configuration.Provider 及 getInstance，异常时尝试 initialize。不能断言只有一次入口或没有提前取实例，另见 <code>apps/android/src/main/java/com/kiyori/runtime/workflows/WorkflowScheduler.kt:48</code> 与 <code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupScheduler.kt:34</code></td>
+</tr>
+<tr id="L112">
+<td>Startup、ProfileInstaller、Splitties</td>
+<td><code>libraries/reader/app/build.gradle.kts:188</code>、223、282，<code>libraries/reader/gradle/libs.versions.toml:76</code>、82、106</td>
+<td>声明版本 1.4.1、3.0.0、1.2.0 分属 ProfileInstaller、Splitties、Startup。查 ProfileInstallerInitializer、Splitties appctx 注册方式及 dependencies，不能删阅读的显式注入</td>
+</tr>
+<tr id="L113">
+<td>Lifecycle、Emoji、相机</td>
+<td><code>apps/android/build.gradle.kts:1529</code>、1589，<code>libraries/webtoapp/build.gradle.kts:91</code></td>
+<td>查 ProcessLifecycleInitializer、EmojiCompatInitializer 及 CameraX 的服务元数据，先证明被引入，Service 或被动配置不直接算 Provider</td>
+</tr>
+<tr id="L114">
+<td>ML Kit、GMS</td>
+<td><code>apps/android/build.gradle.kts:1513</code>、1521–1524，<code>libraries/reader/app/build.gradle.kts:309</code>–312</td>
+<td>两处各声明 4 个 OCR 依赖，不等于 8 次加载。查 MlKitInitProvider、组件发现和注册表，区分安装、SDK 初始化和实际模型首用</td>
+</tr>
+<tr id="L115">
+<td>Firebase、消息</td>
+<td><code>libraries/webtoapp/build.gradle.kts:10</code>、119，<code>apps/android/build.gradle.kts:1496</code>，<code>tools/webtoapp/integration.py:293</code></td>
+<td>isFdroidBuild 固定 false，BoM 33.7.0 和 messaging 在候选图。注释称宿主不初始化不足以排除 FirebaseInitProvider；还要核默认资源、元数据与运行状态。不得由依赖推出已取令牌</td>
+</tr>
+<tr id="L116">
+<td>工坊显式 FCM</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/notification/NotificationFcmManager.kt:135</code>，<code>libraries/webtoapp/upstream/app/src/google/java/com/webtoapp/core/notification/FcmRuntime.kt:16</code>、42</td>
+<td>配置门控后显式初始化并请求 token，NotificationFcmService 的清单经生成重写。须分别核对默认 Provider 与工坊手动流程</td>
+</tr>
+<tr id="L117">
+<td>Shizuku、Gecko、原生及本地依赖</td>
+<td><code>apps/android/build.gradle.kts:1509</code>、1670，<code>libraries/webtoapp/build.gradle.kts:140</code>，<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/WebToAppGeckoTransform.kt:17</code></td>
+<td>Shizuku 已有源声明，合并按实际类与 authority 去重。Gecko 变换和 mpv/FFmpeg 两个 AAR、其余传递依赖、terminal 父边界均纳入最终差异；不假设无 Provider</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L119">四种 build type 见 <code>apps/android/build.gradle.kts:559</code>–600。debug、release、nightly 和 clone 独立出表，clone 的 applicationId 为 com.kiyori.clone。匹配库变体的 matchingFallbacks 不证明源覆盖相同。无须为性能试验更改版本、签名或产品身份。</p>
+<h2 id="L121">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L123"><strong>最早消费者不受恢复契约统一约束。</strong> <code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:490</code> 写明恢复应早于 DataStore owner，但语言发生在 attach，SAF 日志和目录发生在 Provider 安装，独立工具主题在异常现场再访问用户偏好。Activity 延后完整初始化只覆盖一个入口。</li>
+<li id="L124"><strong>进程判别没有贯穿启动全过程。</strong> 位置分散在宿主两道门、工坊判别、崩溃分类和处理器构造。分派、异常类型和首项消费各自取名，进程计时在 311 行才开始，既漏 attach 和安装，也漏提前返回的分支。</li>
+<li id="L125"><strong>绑定、受理、就绪缺少分别验收。</strong> FFmpeg 既有单执行线程约束覆盖 native 会话，却没有排除绑定与同步 Binder 端的目录遍历。播放器把网络诊断加入 ready 前置，且在注册和首次采集均成功后才发布释放句柄。只测 bind 成功会漏掉两类问题。</li>
+<li id="L126"><strong>清单生成与 SDK 传播有两条路径。</strong> <code>apps/android/build.gradle.kts:1371</code> 接入 debug 合并产物，<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/VerifySingleDebugLauncherTask.kt:81</code> 核 launcher，<code>tools/webtoapp/audit_apk.py:49</code> 查模块组件，<code>tools/webtoapp/test_integration.py:110</code> 测生成清单。现有这些检查不能给出四变体全包 Provider 与递归初始化差异。</li>
+</ol>
+<h2 id="L128">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L130">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L132">
+<td><code>F03-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:811</code>；<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:362</code></td>
+<td>语言读取早于主恢复并覆盖两个无窗口服务，镜像未命中可同步等首条并写回</td>
+<td>恢复次序与进程准入</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L133">
+<td><code>F03-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/common/KiyoriUtilityTheme.kt:18</code>；<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:570</code></td>
+<td>崩溃与救援窗口重新订阅同一宿主数据文件，异常偏好可能影响故障处置</td>
+<td>故障隔离</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L134">
+<td><code>F03-03</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:88</code>；<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:799</code></td>
+<td>服务绑定和首提交两次执行保留算法，Binder 还同步建文件及写入器</td>
+<td>首次受理与维护耦合</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L135">
+<td><code>F03-04</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:335</code>；<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerNetworkSnapshot.kt:179</code></td>
+<td>首次采样阻塞 ready 且采样抛错时已注册回调可能失去可释放引用</td>
+<td>注册与释放次序</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L136">
+<td><code>F03-05</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/util/crash/CrashProcessIdentity.kt:21</code>；<code>apps/android/src/main/java/com/kiyori/platform/util/GlobalExceptionHandler.kt:12</code></td>
+<td>低 API 在 attach 依赖尚未就绪的 applicationContext，普通路径重复身份解析</td>
+<td>上下文时点与重复探测</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L137">
+<td><code>F03-06</code></td>
+<td>P2</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/provider/WorkspaceDocumentsProvider.kt:59</code>；<code>apps/android/src/compatibility/java/com/ai/assistance/operit/provider/MemoryDocumentsProvider.kt:80</code></td>
+<td>无 SAF 访问也可能建目录和提前加载诊断开关，创建结果未核实</td>
+<td>组件安装副作用</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L138">
+<td><code>F03-07</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsBridgeProvider.kt:37</code>；<code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:393</code></td>
+<td>TTS 首次 call 在方法分派前进入完整初始化，与首屏共用锁</td>
+<td>非 Activity 首次请求放大</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L139">
+<td><code>F03-08</code></td>
+<td>P2</td>
+<td><code>apps/android/build.gradle.kts:1371</code>；<code>libraries/webtoapp/build.gradle.kts:119</code>；<code>apps/android/src/main/AndroidManifest.xml:349</code></td>
+<td>仅去 Work 根，缺逐变体追溯所有 SDK 自动入口的守卫</td>
+<td>合并证据不足</td>
+<td>中</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L141">4.1 F03-01 至 F03-02：语言命中和主题订阅必须分开</h3>
+<p id="L143"><code>apps/android/src/main/java/com/kiyori/platform/util/LocaleUtils.kt:131</code> → 116 的 getPreferredLanguageCode → <code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:66</code> 创建本进程实例。29 为普通 preferencesDataStore，343 构造偏好流。362 先查内存和确认镜像，命中可避开 runBlocking，但不能据此认定没有对象初始化或 SharedPreferences 读取。未命中在 371 同步等 first，345–347 与 375 各有一次镜像 apply 调用点，不能等同两次物理落盘。主进程恢复要到 <code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:319</code>。原始恢复目标含 files 和 shared_prefs，见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:568</code>、592。存在跨代读取与镜像写回窗口，未证实已发生损坏。不要用后台并发启动恢复换取首帧。</p>
+<p id="L145"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/error/CrashReportActivity.kt:49</code> 与 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/recovery/DataRecoveryActivity.kt:80</code> 都进入 KiyoriUtilityTheme。即使语言镜像命中，两次 collectAsState 仍映射 user_preferences，初值为 false 与浅色；同一文件两个收集者不代表两次物理 IO。若故障源就是偏好损坏，异常可能进入组合协程。尤其 <code>:crash</code> 不装全局处理器，<code>:repair</code> 仍按 APP_FATAL 处理。反证是 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/error/CrashReportViewModel.kt:71</code> 已在 IO 调 markDisplayed，116–123 在交接后才确认解决；<code>apps/android/src/main/java/com/kiyori/feature/recovery/DataRecoveryViewModel.kt:38</code>、45、54 先建状态，用户触发 SQL 后才走 IO。不能将两页都归因为首帧读报告或自动开库。另有 <code>apps/android/src/main/java/com/kiyori/platform/services/floating/ToolPkgFloatingWindowHost.kt:100</code> 共用主题，不得全局撤掉主题订阅。</p>
+<h3 id="L147">4.2 F03-03：把首绑、首提交与真实执行分开计量</h3>
+<p id="L149"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:86</code> 在服务主线程先清日志再清探测文件，100 直接引用 FFmpegKitConfig 注册回调，114 才有 onBind。能确认同步触达类，不能据此宣称已装载全部 so。客户端 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:43</code>、296 为连接等待设 10 秒；194、207 已在 IO 发起远程提交，不能写成主进程 UI 直接遍历。</p>
+<p id="L151">服务端 53 → 300 保留请求 ID → 305 createLogFile → 792–809 保护活动与保留路径并再次 prune，325、897 打开日志流，348 才投递单 worker。在 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeProtocol.kt:90</code> 的算法里，112、128 各 listFiles 一次，133 排序，144、147 反复删列表头和成员，极端积压可出现二次复杂度。目录持续存在且无异常时从冷建服务到首提交可有 <strong>4 次日志 listFiles</strong>，另有 50、60 的探测目录 listFiles 与 list。空目录或不存在应分桶。182–184 的 32 个、32 MiB、48 小时是清理约束，不能当作扫描前必然上限。客户端 244–260 还在进程死亡后保护诊断路径，不得绕开。禁止把探测清理随手改成与正在写入的 probe 并行。</p>
+<h3 id="L153">4.3 F03-04：播放器就绪前已有失败窗口</h3>
+<p id="L155"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt:365</code> 发起 bind，116 接 ready。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:842</code> 启 HandlerThread 和缩略图执行器，304–333 经 handler、代际校验后才初始化 mpv，不能归为 Application 预加载。335–345 将构造与 start 放在赋值右侧的 also 内。若 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerNetworkSnapshot.kt:181</code> 注册成功，183 的 publishSnapshot 在返回前抛 Exception，服务字段尚未赋值。906 的异常清理经 317 到 1026 无从 stop 新实例。该路径需注入复现，不能报成已发生泄漏。</p>
+<p id="L157">另有可单独消除的重复调用。采集函数 58–65 无进程绑定且存在默认网络时，active 和 effective 指向同一网络，两次 getNetworkCapabilities 可复用一次结果。不同绑定仍须分别采集。179–183 初次同步发布，195–199 的 250 ms 合并仅用于后续通知，不可算作固定冷启等待。保留 346 的进程摘要和 352 的 ready 顺序。</p>
+<h3 id="L159">4.4 F03-05 至 F03-08：反证和边界</h3>
+<ul>
+<li id="L161"><code>apps/android/build.gradle.kts:500</code> 最低 API 26。26–27 上 <code>apps/android/src/main/java/com/kiyori/platform/util/crash/CrashProcessIdentity.kt:21</code> 经 context.applicationContext 取服务，若 attach 期间尚为空会在到达 29 的既有 proc 分支前失败。28+ 走 14 的平台 API。普通非 crash 成功路径有 attach、onCreate、isCrashProcess、处理器构造 4 次取名调用，crash 3 次；此外工坊判断两次短路未命中时，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/engine/GeckoRuntimeProvisioner.kt:116</code> 各读一次 cmdline，不含旧 API 的条件读取。未把重复 API 调用都算作磁盘 IO。</li>
+<li id="L162">Workspace 的 mkdirs 返回未核对，Memory 通过 <code>apps/android/src/main/java/com/kiyori/platform/util/AppLogger.kt:29</code> → <code>apps/android/src/main/java/com/kiyori/platform/logging/KiyoriLogger.kt:112</code> 触达 filesDir 和诊断 SP。122 有空值门，后续 bind 不等于再次冷读。救援 Provider 的 canonical 校验承担路径安全职责，保留。</li>
+<li id="L163"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/main/MainActivity.kt:153</code>、192–200 的正常完整初始化排在帧回调后，TTS bridge 没有这个前提。锁内 398–399 先跑前置再走完整初始化，含 445 的 AI 初始化和 511 的 WorkManager 路径。这里只证明同步调用链和潜在竞争，不能认定发生 ANR。其余桥有各自 owner，不能仿照 TTS 无差别加载。</li>
+<li id="L164">Startup 根、SDK 独立 Provider、Service 元数据和类首次触达是四种证据。缺少合并记录时不得删除 InitializationProvider、禁用可疑 SDK 或宣称所有子进程均安装同一列表。</li>
+</ul>
+<h2 id="L166">5. 分阶段打磨与重构方案</h2>
+<p id="L168">以下按文件独占拆单。每单先提交失败用例，后改对应内部实现。新路径均标“新增”，原始上游和生成目录不直接修改。若其他专项也涉及列出的文件，合并到同一所有者串行实施。撤回指逆序撤销对应代码和接线，不动数据、进程名、身份和用户资料。</p>
+<h3 id="L170">Phase 1（低风险快赢）</h3>
+<ul>
+<li id="L172"><strong>03-A，F03-04</strong>。独占 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerNetworkSnapshot.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/runtime/player/runtime/PlayerRuntimeServiceAndroidTest.kt</code>。在 start 内注册成功后保护首次 publish，失败即撤销回调、清待发布任务并向原调用方抛出；清理异常保留为 suppressed。仅在同网络时复用 activeCapabilities。目标为同网能力查询 2→1、失败后有效回调 0，ready 与失败事件互斥。若网络事实、命令序列或关停失真，分别撤回查询复用和注册改动，保留失败用例。</li>
+<li id="L173"><strong>03-B，F03-08</strong>。独占 <code>apps/android/build.gradle.kts</code>、新增 <code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/VerifyProcessStartupTask.kt</code>、新增 <code>buildSrc/src/test/kotlin/com/kiyori/buildlogic/tasks/VerifyProcessStartupTaskTest.kt</code>、新增 <code>ci/android/process-startup-allowlist.json</code>。沿用公开 Variant API 为四种合并产物各注册校验，不复写 launcher 检查。先出逐项来源差异，人审确定基线后阻断未知项。撤回仅解除新任务接线，不回写清单。</li>
+<li id="L174"><strong>03-C，F03-06</strong>。独占 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/provider/WorkspaceDocumentsProvider.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/provider/MemoryDocumentsProvider.kt</code>、新增 <code>apps/android/src/androidTest/java/com/kiyori/provider/ProviderColdEntryTest.kt</code>。只改内部实现。把根的构建和校验集中于所有文件访问必经的 requireWorkspaceRoot，锁内首次检查，目录冲突明确失败。Memory 安装期仅留框架注册，只有证明日志首条可保留且主绑定不晚于首次业务日志时才移走 bind。目标无 SAF 时不因本组 Provider 建目录或读诊断偏好。首次请求、授权和标识不变，出错逐类撤回。</li>
+</ul>
+<h3 id="L176">Phase 2（核心治本）</h3>
+<ul>
+<li id="L178"><strong>03-D，F03-01、05</strong>。独占 <code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/util/crash/CrashProcessIdentity.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/util/GlobalExceptionHandler.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt</code>、<code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppRuntime.kt</code>、新增 <code>apps/android/src/test/java/com/kiyori/app/ProcessStartupPolicyTest.kt</code>。与 Wave 0 A07 合单。仅普通 UID 从已附着能力足够的 base 直接取系统服务；生成不可变 <code>ProcessIdentity(name, role, reportType)</code>，两道门各自保留 UID 判断，后段复用已验证结果，未知身份不得推定主进程。保留 Gecko 已有全部条件，固定上游另有委托内部判定，不宣称消灭所有 proc 读。对主进程用原恢复 owner 在首个持久读取前完成一次 runStartupRecoveryIfNeeded，先证明 base 可取得原路径、恢复日志不反入偏好，后段复用同一结果。恢复被锁时禁止镜像写入和正常 owner 进入，保留已授权救援路径。语言镜像只由既有 owner 发布，去掉重复 apply。两个无窗口服务先审计本地化、原生和异常文本，确认与语言无关才跳过语言读取；保留 OpenMP、日志、上下文、异常和序列化契约。以 4→1 次常规身份解析、恢复前宿主偏好读取 0、已证明无消费者的服务触达偏好 0 为目标。按语言、恢复、身份的逆序分补丁撤回，恢复失败不得解锁。</li>
+<li id="L179"><strong>03-E，F03-02</strong>。独占 <code>apps/android/src/main/java/com/kiyori/ui/common/KiyoriUtilityTheme.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/error/CrashReportActivity.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/recovery/DataRecoveryActivity.kt</code>、新增 <code>apps/android/src/androidTest/java/com/kiyori/feature/recovery/RecoveryPresentationTest.kt</code>。依赖 D 由原偏好 owner 提供 <code>readConfirmedUtilityAppearance()</code> 只读投影，含同一修订的语言、跟随系统与主题模式；救援及崩溃 attach 也只能消费同一投影。先证明冷进程可读、覆盖升级、独立启动、切换和故障语义。缺失、损坏或过期不得静默补默认值或唤醒故障主进程，无法保证原显示契约则不切换。两页通过显式参数渲染，普通浮窗仍订阅原 owner。目标为两页启动直连宿主 DataStore 0。先撤消费再撤 D 中的投影，不改数据库与偏好格式。</li>
+<li id="L180"><strong>03-F，F03-03</strong>。独占 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeProtocol.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/ffmpeg/runtime/FFmpegRuntimeProtocolTest.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/runtime/ffmpeg/runtime/FFmpegRuntimeServiceAndroidTest.kt</code>。先单次枚举保留文件属性，以稳定时间与文件名排序，删除失败仍计容量，保持保护集。再由现有串行执行器排首项 <code>prepareRuntime(generation)</code>，先清旧探测、注册日志，首批日志维护与首请求合并。服务仅绑定无请求时仍须兑现原维护期限。同步受理保留代际、ID 预留和原子文件冲突拒绝，禁止把当前 false 改成先成功再异步失败。保留必要的排他建档，目标是移除 Binder 全目录扫描。并发登记与清理必须共享受保护路径快照及删除前再核验，探测未完成不得派发；旧实例销毁不得撤新回调。连接、提交、首终态分别验收，不能靠拉长超时。若不能证明日志留存、取消、重绑和进程死亡等价，只交算法改造，逆序撤回调度与算法。</li>
+</ul>
+<h3 id="L182">Phase 3（长尾清债）</h3>
+<ul>
+<li id="L184"><strong>03-G，F03-07</strong>。独占 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsBridgeProvider.kt</code>、新增 <code>apps/android/src/androidTest/java/com/kiyori/runtime/api/voice/relay/TtsFirstCallTest.kt</code>。保持同 UID 校验第一位。先按 list、select、synthesize 和未知方法核实依赖及原错误语义，只有证明等价才把完整初始化下沉到实际需要的分支。依赖未闭合时仅保留计时测试，不在 Provider 创建时预热，不增加第二个引擎。目标为无关调用触发完整初始化 0。失败撤回分派改动。</li>
+<li id="L185"><strong>03-H，贯穿验证</strong>。独占新增 <code>docs/TODO/multiprocess_cold_start/index.md</code>、<code>docs/TODO/README.md</code>、<code>docs/CATALOG.md</code>、<code>docs/TODO/catalog.md</code>。正式开发开始时先登记计划，最后归纳实测和守卫接线，按仓库文档流程更新目录。只记录可分享的汇总，不把原日志、APK 或测试私有数据入库。撤回仅移除失效引用，保留带日期的证据。</li>
+</ul>
+<h2 id="L187">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L189">
+<th>保护面</th>
+<th>白名单与不可改变的语义</th>
+<th>切换失败处理</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L191">
+<td>产品与工具链</td>
+<td>自有 APK 0.1.0 / 1，自有库 0.1.0；原生 Kotlin/Compose、既有 Rust/JNI。com.kiyori、com.kiyori.clone、com.ai.assistance.operit 和 com.ai.assistance.operit.terminal 各保持身份</td>
+<td>不改版本、签名或部署方式</td>
+</tr>
+<tr id="L192">
+<td>状态所有者</td>
+<td>主 PlayerSession、:player 的 mpv 与 Surface lease、FFmpegRuntimeClient、主进程唯一代理、账号、语音、偏好、恢复协调器及日志 owner</td>
+<td>不新建并行状态，不静默重试、降级或另起引擎</td>
+</tr>
+<tr id="L193">
+<td>兼容与授权</td>
+<td><code>apps/android/src/compatibility/java</code>、<code>apps/android/src/compatibility/aidl</code>、JNI 签名、native 协议、组件名、进程、authority 大小写、MIME、URI grant、权限、导出、历史路由、<code>.operit/config.json</code> 与 BuildConfig.OPERIT_MARKET_COMPAT_VERSION</td>
+<td>只审有明确证明的内部实现改动，契约不等价即撤</td>
+</tr>
+<tr id="L194">
+<td>存储与诊断</td>
+<td>Room、DataStore、原始快照、恢复日记、ObjectBox 版本及 UID 备份、崩溃记录读写和 FFmpeg 私有日志界限不可改</td>
+<td>不清库、不删凭据、不解锁 RECOVERY_REQUIRED；无迁移方案不改持久格式</td>
+</tr>
+<tr id="L195">
+<td>隔离</td>
+<td>:reader 不反依赖 :app；:nightmare 原 MainActivity、HarnessViewModel、执行器和命名空间；:webtoapp:shell 仅模板；:music_script 保留隔离 UID；terminal 仅父边界</td>
+<td>不向 shell 注入宿主，不把远端 Provider 改到主进程</td>
+</tr>
+<tr id="L196">
+<td>依赖与资料</td>
+<td>保留 Office、Ubuntu、FFmpeg、ONNX、Mihomo、<code>apps/android/libs/office-runtime-arm64</code>、local.properties 和 work/ 证据</td>
+<td>不强制联网，不凭未解析图移除 SDK。不动根双语 README、历史和许可证；若未来改 README 另立五项说明与双语核对</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L198">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L200"><strong>双层清单核对。</strong> B 从 SingleArtifact.MERGED_MANIFEST 解析每个变体的真实包名、Application 默认进程、组件 FQCN、authority 多值、enabled 资源条件、exported、permission、grant、multiprocess、directBootAware、initOrder 与 meta-data。用 merger blame 追根到模块或 AAR 坐标，再对比最终 APK。任何新进程、越权、跨进程移动、authority 冲突或 Startup 根变化都要求明确评审。未知来源不得自动更新白名单。构造 clone、同名 FileProvider 覆盖、库引入独立 Provider、只移 Work 根、额外 initOrder 和无匹配资源六类反例。</li>
+<li id="L201"><strong>根与递归边分开检查。</strong> 解析保留的 androidx.startup 标记，按当前解析版本核查对应 Initializer.dependencies，记录父路径与所属进程。反射或动态依赖保留未决，配套运行期诊断只记录类、阶段、PID 和单调时钟。WorkManagerInitializer 既核根也核间接边，手工 getInstance 与实际创建次数独立计数。保留 <code>apps/android/src/test/java/com/kiyori/app/KiyoriApplicationWorkManagerConfigurationTest.kt:9</code> 的 JobScheduler 区间断言。</li>
+<li id="L202"><strong>身份与恢复时序。</strong> D 的纯 JVM 测试用事件列表注入 API 26/27、28+、隔离 UID、clone、13 个名称、Gecko 全部条件、未知名、空名和重复进入。模拟服务不可用、未附着应用、镜像缺失、损坏日记、正常恢复；断言隔离 UID 无包名查询、无正常数据早读、失败不解锁、异常类型不变。C/E/G 用真实入口补足安装和 Binder 生命周期，测试不能以直接调用 onCreate 替代冷进程创建。</li>
+<li id="L203"><strong>资源与事件序。</strong> A 注入注册前、注册后首次采样、回调发射及 stop 异常，计注册释放相抵和无陈旧回调。F 扩充 <code>apps/android/src/test/java/com/kiyori/runtime/ffmpeg/runtime/FFmpegRuntimeProtocolTest.kt:223</code>、268，覆盖空目录、超过 32 个、超 32 MiB、过期、非匹配文件、删除失败、撞 ID、死亡重绑和取消，断言未碰活跃文件、失败终态单次、同步拒绝不变。性能指标与契约测试分报。</li>
+</ol>
+<h2 id="L205">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L207">以下均为后续有完整输入、构建环境和获准测试设备时的建议，<strong>本轮全部未执行</strong>。命令在产品仓根串行运行。拟新增测试须在相应工单落地后执行，测试过滤为空不作通过。仅使用脱敏、可丢弃的测试资料，不操作用户库，不向非导出组件放宽授权。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L209">
+<th>编号</th>
+<th>状态</th>
+<th>后续命令与操作</th>
+<th>验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L211">
+<td>V03-01</td>
+<td>verification_pending</td>
+<td>对 debug、clone、nightly、release 分别以实际名替换 v，运行 <code>.\gradlew.bat :app:dependencies --configuration vRuntimeClasspath --console=plain</code> 与 <code>.\gradlew.bat :app:dependencyInsight --dependency startup-runtime --configuration vRuntimeClasspath</code>，再查 firebase、mlkit、profileinstaller、splitties、geckoview</td>
+<td>归档选择版本和来源，补齐本地 AAR 与获准的 terminal 合并边界。未解析项不得填零</td>
+</tr>
+<tr id="L212">
+<td>V03-02</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:tasks --all</code> 确认各变体任务，再逐个执行 <code>.\gradlew.bat :app:processDebugMainManifest --no-daemon --console=plain</code> 及 Clone、Nightly、Release 对应任务，留存 merged XML 与 blame</td>
+<td>每个变体给出最终候选、移除、重写、来源与进程，15 项逐项销账，所有新增项有归属</td>
+</tr>
+<tr id="L213">
+<td>V03-03</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:assembleDebug --no-daemon --console=plain</code>，对 <code>build/android/app/outputs/apk/debug/app-debug.apk</code> 运行 <code>apkanalyzer manifest print build/android/app/outputs/apk/debug/app-debug.apk</code>，其他获准变体逐包复核，测试机 <code>adb shell dumpsys package com.kiyori</code>，clone 改包名</td>
+<td>对齐 APK 与安装态，记录 SHA-256、API、enabled、UID、Gecko、生成 authority、Startup 根和递归边。仅有源码计数不得过关</td>
+</tr>
+<tr id="L214">
+<td>V03-04</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*ProcessStartupPolicyTest&quot; --tests &quot;*KiyoriApplicationWorkManagerConfigurationTest&quot;</code>，再在 API 26、27、28、31+ 测试机分次冷启并 <code>adb shell ps -A</code></td>
+<td>隔离服务无宿主访问，旧 API attach 不依赖未就绪 Application，异常分类稳定；主恢复一次且无越序写，损坏日记仍锁定</td>
+</tr>
+<tr id="L215">
+<td>V03-05</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.provider.ProviderColdEntryTest,com.kiyori.runtime.api.voice.relay.TtsFirstCallTest&quot;</code>，补测系统 SAF、授权阅读、分享、账号、代理、TTS 和工坊首次入口</td>
+<td>安装与业务请求分段，权限拒绝一致；无 SAF 不建目录，工作区冲突可诊断，数据根不越界，TTS 同时首屏时无死锁，主体不重复</td>
+</tr>
+<tr id="L216">
+<td>V03-06</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.runtime.player.runtime.PlayerRuntimeServiceAndroidTest&quot;</code>，分别注入采样异常、默认网络、绑定网络与重绑</td>
+<td>不同进程、代际正确，同网一次能力读取，失败后注册余额 0，ready 与失败互斥；记录 bind 到 ready 和首帧</td>
+</tr>
+<tr id="L217">
+<td>V03-07</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*FFmpegRuntimeProtocolTest&quot;</code>，再 <code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.runtime.ffmpeg.runtime.FFmpegRuntimeServiceAndroidTest&quot;</code></td>
+<td>首绑、首提交、首回调、首终态分别计时。复测积压、空目录、probe、死亡、重绑和会话 0，主线程及 Binder 不全扫，旧探测不删新任务，保护与拒绝语义不变</td>
+</tr>
+<tr id="L218">
+<td>V03-08</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.platform.util.crash.CrashReportStoreAndroidTest,com.kiyori.feature.recovery.RecoveryPresentationTest&quot;</code>，隔离样本另用 <code>adb shell am start -W -n com.kiyori/com.ai.assistance.operit.ui.recovery.DataRecoveryActivity</code>，崩溃页走应用内受控入口</td>
+<td>测偏好损坏、镜像缺失、冷主进程、升级、旋转和交接失败，报告可读且不误标解决，救援不自动运行 SQL，语言主题不串代，浮窗行为不变</td>
+</tr>
+<tr id="L219">
+<td>V03-09</td>
+<td>verification_pending</td>
+<td>在受控诊断构建对照 <code>adb shell dumpsys activity providers</code> 和 <code>adb shell ps -A</code>，从 Android Studio 记录各进程冷启动方法跟踪，覆盖主、工具、预览、Node、音乐、真实 Gecko 及 SDK 首用</td>
+<td>补齐每 PID 的安装、Initializer.create、SDK 实例化与首次使用时点，验证 FCM 未配置/已配置及 OCR。实例化不等于联网，未授权实网保持未决。无敏感参数落盘</td>
+</tr>
+<tr id="L220">
+<td>V03-10</td>
+<td>verification_pending</td>
+<td><code>adb shell perfetto -o /data/misc/perfetto-traces/kiyori03.pftrace -t 20s sched freq am wm gfx view binder_driver dalvik</code>，另终端触发合法入口；<code>adb pull /data/misc/perfetto-traces/kiyori03.pftrace</code> 至授权诊断目录。StrictMode 另轮执行</td>
+<td>同机、同温、同数据、同编译状态按全冷、主热子冷、热重入各至少 20 对交替样本，计 attach、Provider、onCreate、bind、ready、首请求与可操作帧。报 p50/p95、失败和慢帧，主指标与慢帧率相对恶化不超 5%，原零保持零。未达样本或只前移绑定无端到端收益，不宣称提速</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L222">静态结果截至上述双 HEAD。没有现场证据支持 P0、真实耗时排名或已完成修复的判断。</p>
+<h3 id="L224">可核验源码摘录</h3>
+<h4 id="L226">F03-01 · KiyoriApplication.attachBaseContext</h4>
+<p id="L228"><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:811-813</code></p>
+<pre><code id="L230" class="language-kotlin">            val code = LocaleUtils.getCurrentLanguage(base)
+            val locale = LocaleUtils.getLocaleForLanguageCode(code, base)
+            val config = LocaleUtils.createLocaleOverrideConfiguration(locale)
+</code></pre>
+<p id="L236">经过前面的进程分流后，这条路径在附加配置时就请求语言。核对时要区分已提前返回的阅读进程和仍进入该段的服务进程。</p>
+<h4 id="L238">F03-01 · UserPreferencesManager.getCurrentLanguage</h4>
+<p id="L240"><code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:371-375</code></p>
+<pre><code id="L242" class="language-kotlin">        val resolved = runBlocking {
+            appLanguage.first()
+        }
+        cachedLanguageCode = resolved
+        runCatching { languageMirrorPrefs.edit().putString(&quot;app_language&quot;, resolved).apply() }
+</code></pre>
+<p id="L250">上方内存与镜像都未返回时才同步等待首值。应将命中、未命中与恢复中三组分别观测，apply 调用无法证明落盘次数。</p>
+<h4 id="L252">F03-02 · KiyoriUtilityTheme</h4>
+<p id="L254"><code>apps/android/src/main/java/com/kiyori/ui/common/KiyoriUtilityTheme.kt:18-21</code></p>
+<pre><code id="L256" class="language-kotlin">    val preferencesManager = remember(context) { UserPreferencesManager.getInstance(context) }
+    val useSystemTheme by preferencesManager.useSystemTheme.collectAsState(initial = false)
+    val themeMode by
+        preferencesManager.themeMode.collectAsState(initial = UserPreferencesManager.THEME_MODE_LIGHT)
+</code></pre>
+<p id="L263">两个主题选择值在组合中各自订阅。即使语言已命中，仍需单独验崩溃及修复窗口的订阅边界，保留普通浮窗的主题更新。</p>
+<h4 id="L265">F03-03 · FFmpegRuntimeService.onCreate</h4>
+<p id="L267"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:86-88</code></p>
+<pre><code id="L269" class="language-kotlin">    override fun onCreate() {
+        super.onCreate()
+        val retention = pruneFfmpegRuntimeLogs(cacheDir)
+</code></pre>
+<p id="L275">仅创建服务就触发一次日志保留检查。单独绑定的基线应计入这次维护。</p>
+<h4 id="L277">F03-03 · FFmpegRuntimeService.createLogFile</h4>
+<p id="L279"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:799-802</code></p>
+<pre><code id="L281" class="language-kotlin">        pruneFfmpegRuntimeLogs(
+            cacheDir = cacheDir,
+            protectedLogPaths = protectedLogPaths,
+        )
+</code></pre>
+<p id="L288">首请求走到日志建档时再次执行，传入保留路径。合并维护须覆盖受理中的请求，不能只统计已开始执行的任务。</p>
+<h4 id="L290">F03-04 · PlayerNetworkSnapshotObserver.start</h4>
+<p id="L292"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerNetworkSnapshot.kt:181-183</code></p>
+<pre><code id="L294" class="language-kotlin">        connectivityManager.registerDefaultNetworkCallback(callback, handler)
+        registered = true
+        publishSnapshot(&quot;initial&quot;)
+</code></pre>
+<p id="L300">初次发布时注册标志已经置位。只有在注册成功后发布抛错，才会进入这里关心的失败窗口。</p>
+<h4 id="L302">F03-04 · PlayerRuntimeService 内的 also 调用</h4>
+<p id="L304"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:345-348</code></p>
+<pre><code id="L306" class="language-kotlin">                                }.also(PlayerNetworkSnapshotObserver::start)
+                            PlayerRuntimeProcessState.update(
+                                applicationContext,
+                                phase = &quot;READY&quot;,
+</code></pre>
+<p id="L313">start 在赋值表达式内执行，成功后才继续发布 READY。应注入初次采样异常，核对旧回调释放与下一代重新注册。</p>
+<h4 id="L315">F03-05 · CrashProcessIdentity.currentProcessName</h4>
+<p id="L317"><code>apps/android/src/main/java/com/kiyori/platform/util/crash/CrashProcessIdentity.kt:19-22</code></p>
+<pre><code id="L319" class="language-kotlin">        val pid = Process.myPid()
+        val activityManager =
+            context.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        activityManager.runningAppProcesses
+</code></pre>
+<p id="L326">API 28 及以上已提前返回。低版本若在 attach 时取不到应用上下文，后面的进程名读取路径也无法补救，应在 26 和 27 分别核验。</p>
+<h4 id="L328">F03-06 · WorkspaceDocumentsProvider.onCreate</h4>
+<p id="L330"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/provider/WorkspaceDocumentsProvider.kt:59-60</code></p>
+<pre><code id="L332" class="language-kotlin">            if (!workspaceRoot.exists()) {
+                workspaceRoot.mkdirs()
+</code></pre>
+<p id="L337">安装组件就可能创建工作目录，未分支处理创建结果。验收应区分已有目录、可创建与创建失败，不能依赖调试记录判断成功。</p>
+<h4 id="L339">F03-07 · KiyoriTtsBridgeProvider.call</h4>
+<p id="L341"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsBridgeProvider.kt:35-38</code></p>
+<pre><code id="L343" class="language-kotlin">        enforceSameUid()
+        val appContext = context?.applicationContext ?: return null
+        (appContext as? MainApplicationInitialization)?.initializeMainApplication()
+        return when (method) {
+</code></pre>
+<p id="L350">同 UID 校验先行，且需存在实现初始化接口的应用上下文。满足条件后才会在分派前触发初始化，应单独观测首次调用与已就绪调用。</p>
+<h4 id="L352">F03-08 · androidx.work.WorkManagerInitializer</h4>
+<p id="L354"><code>apps/android/src/main/AndroidManifest.xml:354-357</code></p>
+<pre><code id="L356" class="language-xml">            &lt;meta-data
+                android:name=&quot;androidx.work.WorkManagerInitializer&quot;
+                android:value=&quot;androidx.startup&quot;
+                tools:node=&quot;remove&quot; /&gt;
+</code></pre>
+<p id="L363">移除目标是这一项元数据。核对各变体合并清单仍需保留同一 Provider 下其他初始化器及独立组件的证据。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

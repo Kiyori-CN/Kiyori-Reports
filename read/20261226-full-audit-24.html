@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/23_backup_restore_recovery_and_cred_isolation.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L32">2. 现状量化画像与热点分布</a><a href="#L88">3. 制度性与根因诊断</a><a href="#L95">4. 发现清单（Findings）</a><a href="#L119">5. 分阶段打磨与重构方案</a><a href="#L146">6. 兼容性、风险与红线核对表</a><a href="#L156">7. 防退化制度与自动化守卫设计</a><a href="#L163">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L99">F23-01</a><a href="#L100">F23-02</a><a href="#L101">F23-03</a><a href="#L102">F23-04</a><a href="#L103">F23-05</a><a href="#L104">F23-06</a><a href="#L105">F23-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html" aria-current="page">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　24 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L32">2. 现状量化画像与热点分布</a><a href="#L88">3. 制度性与根因诊断</a><a href="#L95">4. 发现清单（Findings）</a><a href="#L119">5. 分阶段打磨与重构方案</a><a href="#L146">6. 兼容性、风险与红线核对表</a><a href="#L156">7. 防退化制度与自动化守卫设计</a><a href="#L163">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L99">F23-01</a><a href="#L100">F23-02</a><a href="#L101">F23-03</a><a href="#L102">F23-04</a><a href="#L103">F23-05</a><a href="#L104">F23-06</a><a href="#L105">F23-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html" aria-current="page">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">23 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</h1>
+<p id="L23"><strong>先收紧自动迁移与默认快照的敏感文件范围，再把恢复成功的判据扩展到设备映射和各写入者。</strong> 当前主库有迁移副本预检，恢复事务有预写记录。主要余险来自同一份数据在系统、应用快照和领域导出三条路径上执行不同规则，以及主库换代后仍有本地事实未同步失效。下文的“可入包”只指按当前代码或声明具备纳入条件，未观察真实上传、跨机解密或数据损失。</p>
+<h2 id="L25">1. 审计目标、范围、前置基线与扫描方法</h2>
+<ul>
+<li id="L27">2026-12-26 在 <code>F:\Project</code> 核对两仓 main 和上述 HEAD。遵循双方 <code>AGENTS.md</code>、<code>CONTEXT.md</code>，只读检索受审仓库源代码、资源、契约与测试定义。报告库按本轮授权只交工作草稿，不入库。未打开设备文件、真实日志、账号或备份，未运行脚本、构建、Lint 或测试。completed 仅指本次静态复核。</li>
+<li id="L28">本题无指定的 12 月 26 日前置施工图。回查报告库 <code>01-综合审查/2026-12-18_全产品只读审查/12-Database.md:16–51</code> 和 <code>01-综合审查/2026-12-18_全产品只读审查/13-Snapshots.md:14–160</code>。旧 DB-01 至 03 的提交失败、关库失败和启动回滚留证已有对应分支。旧 SNAP-01 至 06、08 至 12 已有显式选择、主库暂存、题库关闭、限额、进度和回读等不同程度的处理，以下追问剩余文件是否迁移、真正可应用的内容是否存在、写入者和恢复代际能否同步确认。旧保留策略、界面文案与清理问题不重新计分。</li>
+<li id="L29">同包 <code>05_multiprocess_ipc_storage_and_leases.md</code> 的 F05-01、05-D 负责跨进程准入，<code>19_process_death_and_state_restoration.md</code> 的 F19-01 负责界面秘密输入的保存态。本文只计同进程文件写入、归档协议、设备绑定与自愈决策。21 的 Room 迁移链、22 的题库内部事务及 ObjectBox 性能、24 的 GC、25 的网络授权不在本篇重复计分。</li>
+<li id="L30">按“写入 owner → 实际文件域 → 三套系统 XML → 五个原始快照根 → 预检及写入计划 → 崩溃后首读”追踪。用 <code>rg --files -g '*.kt'</code> 取分母，在同目录以 <code>DataMaintenanceCoordinator\.</code> 统计命中行，逐一拆分写租约、开库检查、维护控制与界面观察。用 PowerShell XML 节点逐组比较 domain 与 path，另检索直接调用、测试符号和 manifest。静态零命中只能提示复查调用链。</li>
+</ul>
+<h2 id="L32">2. 现状量化画像与热点分布</h2>
+<h3 id="L34">2.1 准入分布</h3>
+<p id="L36">以下将 <code>apps/android/src/main/java/com/kiyori</code> 记为主源码，<code>apps/android/src/compatibility/java/com/ai/assistance/operit</code> 记为兼容源码。分项为相互独立的子目录，合计行另含未列子目录。测试行单列。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L38">
+<th>模块与目录</th>
+<th class="align-right">Kotlin 文件数</th>
+<th class="align-right">命中文件</th>
+<th class="align-right">直接引用行</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L40">
+<td>主源码 data/backup</td>
+<td class="align-right">8</td>
+<td class="align-right">3</td>
+<td class="align-right">6</td>
+<td>含协调器自身的恢复状态变更</td>
+</tr>
+<tr id="L41">
+<td>兼容源码 data/backup</td>
+<td class="align-right">2</td>
+<td class="align-right">1</td>
+<td class="align-right">2</td>
+<td>原始恢复进入排他、标记替换</td>
+</tr>
+<tr id="L42">
+<td>兼容源码 data/db</td>
+<td class="align-right">2</td>
+<td class="align-right">2</td>
+<td class="align-right">6</td>
+<td>主库及 ObjectBox 开库、删除</td>
+</tr>
+<tr id="L43">
+<td>主源码 data/preferences</td>
+<td class="align-right">43</td>
+<td class="align-right">1</td>
+<td class="align-right">1</td>
+<td>ModelConfigManager 的挂起写租约</td>
+</tr>
+<tr id="L44">
+<td>兼容源码 data/preferences</td>
+<td class="align-right">11</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td>单独核对旧凭据迁移</td>
+</tr>
+<tr id="L45">
+<td>主源码 feature/anime</td>
+<td class="align-right">39</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td>资料与同步凭据分别落盘</td>
+</tr>
+<tr id="L46">
+<td>主源码 feature/toolbox/screens/ffmpegtoolbox/studio</td>
+<td class="align-right">16</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td>工程保存自有锁</td>
+</tr>
+<tr id="L47">
+<td>主源码 feature/toolbox/screens/questionbank</td>
+<td class="align-right">18</td>
+<td class="align-right">1</td>
+<td class="align-right">2</td>
+<td>两个开库断言</td>
+</tr>
+<tr id="L48">
+<td>主源码 platform/accounts</td>
+<td class="align-right">18</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td>先看文件是否参与替换，不能据此认定漏接</td>
+</tr>
+<tr id="L49">
+<td>两生产根总计</td>
+<td class="align-right">2634</td>
+<td class="align-right">10</td>
+<td class="align-right">27</td>
+<td>含另外两处 HTTP 作业和设置页</td>
+</tr>
+<tr id="L50">
+<td>apps/android/src/test/java/com/kiyori/data/backup</td>
+<td class="align-right">2</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td>5 个测试注解，另有跨域回归套件</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L52">27 行分为普通写租约 9、挂起写租约 1、开库断言 7、独占 3、标记替换 2、要求恢复 3、界面读取 2。热点 <code>apps/android/src/main/java/com/kiyori/integration/http/ExternalChatAsyncJobStore.kt:153–379</code> 占 8 个普通写租约。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:15–47</code> 和 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1500–1512</code> 各 3 行。<code>apps/android/src/main/java/com/kiyori/data/preferences/ModelConfigManager.kt:149–154</code> 的 editConfigs 仅一行即可统一多处写入，引用次数不等同于覆盖率。</p>
+<h3 id="L54">2.2 按渠道与数据域核查</h3>
+<p id="L56"><code>apps/android/src/main/AndroidManifest.xml:106–108</code> 明确启用备份。<code>apps/android/src/main/res/xml/backup_rules.xml:10–59</code>、<code>apps/android/src/main/res/xml/data_extraction_rules.xml:7–62</code> 和 <code>apps/android/src/main/res/xml/data_extraction_rules.xml:63–114</code> 三组各 46 条 exclude，逐对比对无差异。每组 file 18、root 13、sharedpref 14、external 1、database 0。GitHub 旧档、model_configs、api_settings、external_http_api_preferences 各覆盖两根与主文件、.tmp、.bak，共 24 条。另有 WebView、Nightmare、下载任务、诊断、损坏副本及恢复目录排除。三组一致仍可共同遗漏新文件。</p>
+<p id="L58">“候选”指该域没有对应显式排除，实际受系统平台、配额、传输实现和文件是否存在影响。“免”指 noBackupFilesDir。“原始”仅讨论应用快照，默认模式包括修复入口。Room 两种模式均只存主数据库，矩阵只判断 owner 的原始存储，无法据此排除用户自己输入到聊天正文的内容。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L60">
+<th>数据域</th>
+<th>Room 定时 / 手动</th>
+<th>原始默认 / 显式含模型</th>
+<th>原始恢复</th>
+<th>旧系统规则</th>
+<th>云</th>
+<th>设备转移</th>
+<th>领域路径与证据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L62">
+<td>主库及谱系</td>
+<td>单库 / 单库</td>
+<td>存在则暂存 / 同左</td>
+<td>隔离迁移验证后替换</td>
+<td>候选</td>
+<td>候选</td>
+<td>候选</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupManager.kt:51–98</code> 的 backupIfNeeded 区分日期和手动唯一名，<code>docs/doc-src/contracts/ai_execution.md:603</code> 规定普通文本归档只导主对话</td>
+</tr>
+<tr id="L63">
+<td>题库双库、ObjectBox</td>
+<td>无 / 无</td>
+<td>文件遍历 / 同左</td>
+<td>题库另验，ObjectBox 文件覆盖</td>
+<td>候选</td>
+<td>候选</td>
+<td>候选</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/storage/KiyoriPaths.kt:39</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:25–33</code>。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:953–955</code> 跳过特定 lock.mdb</td>
+</tr>
+<tr id="L64">
+<td>GitHub 新档及旧档</td>
+<td>无 / 无</td>
+<td>免及排除 / 同左</td>
+<td>旧档按规范路径跳过</td>
+<td>免及排除</td>
+<td>同左</td>
+<td>同左</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/github/GitHubAccountStore.kt:18</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/GitHubAuthPreferences.kt:59–70</code> 和 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:62–64</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:765–776</code></td>
+</tr>
+<tr id="L65">
+<td>Bilibili、Kiyori、压缩密码库</td>
+<td>无 / 无</td>
+<td>免 / 免</td>
+<td>五根之外</td>
+<td>免</td>
+<td>免</td>
+<td>免</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountStore.kt:56</code>、<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountSecurity.kt:64</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/ArchivePasswordVault.kt:49</code></td>
+</tr>
+<tr id="L66">
+<td>Bangumi 与 WebDAV 同步凭据</td>
+<td>无 / 无</td>
+<td>密文候选 / 同左</td>
+<td>可覆盖本机密文</td>
+<td>候选</td>
+<td>候选</td>
+<td>候选</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeBangumiAccount.kt:108</code> 委托 <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt:48–80</code>。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRepository.kt:172–179</code> 的番剧专用导出只编码资料状态</td>
+</tr>
+<tr id="L67">
+<td>模型配置与密钥池</td>
+<td>无 / 无</td>
+<td>排除 / 纳入</td>
+<td>未核对模型标志</td>
+<td>排除</td>
+<td>排除</td>
+<td>排除</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ModelConfigData.kt:106–120</code> 和 <code>apps/android/src/main/java/com/kiyori/data/preferences/ModelConfigManager.kt:93</code>。独立 JSON 导出另有明确确认</td>
+</tr>
+<tr id="L68">
+<td>环境变量含天气 Key</td>
+<td>无 / 无</td>
+<td>候选 / 候选</td>
+<td>随共享偏好覆盖</td>
+<td>候选</td>
+<td>候选</td>
+<td>候选</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/weather/data/WeatherConfigStore.kt:83–86</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/EnvPreferences.kt:51–60</code></td>
+</tr>
+<tr id="L69">
+<td>外部 HTTP 令牌新档及迁移前旧档</td>
+<td>无 / 无</td>
+<td>免及旧档候选 / 同左</td>
+<td>旧偏好可能回填</td>
+<td>免及排除</td>
+<td>同左</td>
+<td>同左</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/ExternalHttpApiPreferences.kt:32–48</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/ExternalHttpApiPreferences.kt:185–219</code>。旧字段仅在迁移窗口存在时成立</td>
+</tr>
+<tr id="L70">
+<td>设备注册与引擎映射</td>
+<td>无 / 无</td>
+<td>免 / 免</td>
+<td>必须另做映射失效</td>
+<td>免</td>
+<td>免</td>
+<td>免</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/secure/DeviceRegistrationStore.kt:138</code> 和 <code>apps/android/src/main/java/com/kiyori/platform/engines/LocalEngineLinkStore.kt:176–204</code></td>
+</tr>
+<tr id="L71">
+<td>番剧资料、剪辑工程</td>
+<td>无 / 无</td>
+<td>候选 / 同左</td>
+<td>同名文件覆盖</td>
+<td>候选</td>
+<td>候选</td>
+<td>候选</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRepository.kt:45</code>、<code>apps/android/src/main/java/com/kiyori/platform/storage/KiyoriPaths.kt:35–36</code></td>
+</tr>
+<tr id="L72">
+<td>Room 暂存及回滚证据</td>
+<td>非正式条目</td>
+<td>数据库根遍历时可能遇到 / 同左</td>
+<td>不应参与业务恢复</td>
+<td>候选</td>
+<td>候选</td>
+<td>候选</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:62–67</code>、<code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:362–365</code> 为动态子目录。原始恢复证据 <code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:515–517</code> 优先免备份，异常时使用 files 下已有系统排除的目录</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L74"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ChatBackupSettingsScreen.kt:1052–1062</code> 在调用 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/backup/BackupSettingsHelpers.kt:40–46</code> 前显示警告，后者将 <code>apps/android/src/main/java/com/kiyori/data/preferences/ModelConfigManager.kt:996–1008</code> 的完整快照写为 JSON。<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ChatBackupSettingsScreen.kt:1108–1128</code> 明示原始快照的公开下载位置和未加密性质，第 170、723、1144–1148 行默认关闭、重置并传递模型选项。<code>apps/android/src/main/java/com/kiyori/feature/recovery/DataRecoveryViewModel.kt:103</code> 使用默认选项。上述主动导出和默认入包风险应分开验收。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RoomDatabaseBackupWorker.kt:20–25</code> 将调度任务交给同一 backupIfNeeded。<code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupPreferences.kt:44–45</code> 规定每日备份缺省行为。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:34</code> 的 api_settings 单凭名称不能推断存有 API 密钥。<code>apps/android/src/main/java/com/kiyori/data/preferences/ModelConfigManager.kt:359–378</code> 的损坏副本优先放免备份区，只有落到 files 的异常分支需要额外防护。</p>
+<h3 id="L76">2.3 校验、故障阶段与自愈矩阵</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L78">
+<th>时间点</th>
+<th>Room 路径</th>
+<th>原始快照路径</th>
+<th>失败后的现行处置与待核验边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L80">
+<td>采集、发布</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupManager.kt:137–166</code> 验 SQLite、压缩包大小及主条目，再原子发布。<code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupManager.kt:177–264</code> 优先 VACUUM INTO，旧引擎独占、核检查点及前后 WAL</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:195–242</code> 五根，主库复用一致性副本。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:371–398</code> 跳过已暂存主库的在线文件组，结束后同步</td>
+<td>主库只代表采集时点。原始遍历以 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:902–911</code> 的读前长度记预算，源文件变化和压缩比仍需回读核对</td>
+</tr>
+<tr id="L81">
+<td>隔离解包</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:371–436</code> 限 32 项，输入、单项、展开合计各 2 GiB。识别主库和可选 WAL，忽略项也计预算</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:74–78</code> 和 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:696–835</code> 限 10 万项、输入 4 GiB、单项 2 GiB、总量 8 GiB、清单 512 KiB，检查重复名、路径、版本、包标识和非空计数</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/storage/ArchiveExtractionBudget.kt:89–135</code> 检查声明、实际字节与压缩比。失败应留在线代不变。非零解包量未必等价于可恢复计划</td>
+</tr>
+<tr id="L82">
+<td>候选预检</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:475–565</code> 检查物理结构、版本、核心表、Room 身份、33/34 新列和外键，再调用 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1448–1494</code> 迁移副本及校验新表，版本 37 见第 1402 行</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:463–489</code> 对主库复用同一入口，对题库逐库检查。<code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:805–905</code> 校验 SQLite 和 WAL 帧对齐，普通库目录仅枚举直属文件</td>
+<td>不把纯 JVM 的 SQLite 桩分支视作引擎通过。逐库完整性无法证明目录内所有文件属于同一代</td>
+</tr>
+<tr id="L83">
+<td>排空、预写</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:439–458</code> 排他并关闭主库，关库失败即停。第 70–119 行先列出主库、WAL、SHM 和原摘要，再写 preparing</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:538–563</code> 关闭 Room、ObjectBox、题库，先写 preparing。第 1054–1083、1126–1168 行复制、同步、复核旧文件摘要并先记 swapping 再改动</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:251–292</code> 先拒绝新写再拿写锁，挂起租约排空限 5 秒，非全程超时。<code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:425–451</code> 同步临时文件后移动，断电持久性需实测</td>
+</tr>
+<tr id="L84">
+<td>替换或异常</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:121–151</code> 移走旧代，记录 swapping 后放新库、可选 WAL，SHM 交 SQLite 重建。第 152–242 行回滚并比对原摘要</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:565–622</code> 依次处理五根，按已存在来源覆盖，未列出的目标通常保留，另有旧 sidecar 清理。第 634–674 行对已记账项逆序回滚</td>
+<td>确认回滚才按失败退出。回滚不全、终态写失败或 Error 见 <code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:304–333</code>，保持 RECOVERY_REQUIRED。仅对已接入的 writer 有效</td>
+</tr>
+<tr id="L85">
+<td>终态与重启</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:245–257</code> 写 committed 才清理，随后第 459–463 行另行轮换映射</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:623–633</code> 成功写 committed，或第 638–652 行已回滚且确认后也写 committed</td>
+<td>committed 表示文件处理终结，不能据此区分换入与完整回滚。成功后 <code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:293–301</code> 保持 RESTART_REQUIRED。清理失败有返回值，不能推断每次都能重试</td>
+</tr>
+<tr id="L86">
+<td>冷启再判</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:315–325</code> 主进程先调用，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1500–1512</code> 开库再核</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:497–512</code> 先 Room 后原始，前者拒绝即停止。第 534–655 行区分损坏、已提交、逆序恢复、终态持久化失败</td>
+<td>损坏记录保留并关闸。committed 只清理，否则缺副本要有原摘要匹配。第 664–673 行分别尝试删回滚目录和记录，目录失败但记录已删时可能留下未索引副本。主进程记录拒绝后仍继续部分初始化，不能假设全局停机</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L88">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L90"><strong>同一 owner 存在多种迁移边界。</strong> <code>CONTEXT.md</code> 的唯一事实和敏感信息约束、<code>docs/doc-src/contracts/github_account.md:61–68</code>、<code>docs/doc-src/contracts/bilibili_account.md:17</code>、<code>docs/doc-src/contracts/kiyori_account.md:7</code> 与 <code>docs/doc-src/architecture/kiyori_file_manager.md:699</code> 已有正向实现。<code>docs/doc-src/contracts/kazumi_anime.md:284</code> 保护番剧专用路径。新增 owner 选择存储时缺少同时声明系统迁移、普通快照和历史回灌策略的门禁。用密码学保护本机数据不能代替备份范围决策。</li>
+<li id="L91"><strong>主库的文件终态和业务终态分离。</strong> <code>docs/doc-src/contracts/unified_accounts_and_engines.md:47</code> 规定恢复后立即使本机映射失效。当前两个入口只共享候选验证。<code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:355–382</code> 的交易事实没有区分成功替换和完整回滚的后置义务。单看 committed 无法可靠补偿。</li>
+<li id="L92"><strong>维护协调器按调用者自愿接入。</strong> <code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:191–233</code> 的同步与挂起租约覆盖临界区。领域锁只对参与该锁的读写有效，目录遍历、恢复和领域后台写各走自己的临界区。<code>docs/doc-src/contracts/ai_execution.md:633–636</code> 规定的迁移预检已有实现，但无法为其他数据根提供一致性。</li>
+<li id="L93"><strong>“可解包、可应用、可自愈”需要三种判据。</strong> 现有预算保护解包资源，SQLite 检查个别候选，事务记录处理覆盖和回滚。缺少应用前的受理计划、分组副本验证和按交易确认后置动作。建议保留原 owner，使用不可变计划传递范围与结果，不另建业务状态。</li>
+</ol>
+<h2 id="L95">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L97">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L99">
+<td><code>F23-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/EnvPreferences.kt:51–60</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:347–355</code></td>
+<td>已保存的天气 Key 具备进入系统迁移和默认公开快照的条件，旧 HTTP 令牌另有迁移前窗口</td>
+<td>敏感文件策略分裂</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L100">
+<td><code>F23-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:459–463</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:616–633</code></td>
+<td>主库换入后映射失效无共同成功条件，旧本机绑定可能仍通过代际检查</td>
+<td>提交边界</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L101">
+<td><code>F23-03</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:563–578</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:1180–1193</code></td>
+<td>自愈先用副本覆盖再验摘要，坏副本可能破坏仍完好的原代</td>
+<td>回滚证据使用顺序</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L102">
+<td><code>F23-04</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRepository.kt:75–90</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaStudioPersistence.kt:116–169</code></td>
+<td>资料与工程写入只有域内锁，同进程恢复后旧内存仍可能覆盖新文件</td>
+<td>维护准入</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L103">
+<td><code>F23-05</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:214–235</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:54–63</code></td>
+<td>题库双库采集、关闭缺少成功确认，单文件体检难以识别混代</td>
+<td>采集和关闭协议</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L104">
+<td><code>F23-06</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt:48–80</code></td>
+<td>本机加密凭据可进入三个系统规则覆盖范围和原始快照，换机可用性及本机覆盖待验</td>
+<td>密文存放边界</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L105">
+<td><code>F23-07</code></td>
+<td>P2</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:808–836</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:1098–1123</code></td>
+<td>解包计数并非可应用条目数，模型开关和控制文件未纳入统一受理计划</td>
+<td>清单语义</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L107"><strong>F23-01</strong>　<code>apps/android/src/main/java/com/kiyori/data/preferences/EnvPreferences.kt:15–16</code>、第 107 行将应用环境变量写在普通 env_preferences。天气 owner 把用户配置的 Key 传给 updateEnvs，经 putString 与 apply 写入，未见字段脱敏投影。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:944–994</code> 的路径过滤有 GitHub 和模型分支，未覆盖该共享偏好，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:589–604</code> 也会覆盖偏好根。仅来自 System.getenv 且未持久化的值不能据此认定入包。外部 HTTP 当前令牌在免备份区，风险限旧字段仍在且尚未成功清除。禁止把“旧字段可能存在”扩大为当前所有令牌都有明文备份。</p>
+<p id="L109"><strong>F23-02</strong>　<code>apps/android/src/main/java/com/kiyori/platform/engines/LocalEngineLinkStore.kt:183–204</code> 的当前代存在时沿用，readBindingLink 在第 215–222 行比较代际。Room 事务的终态已写且证据已清后，调用者使用未消费结果的 runCatching 轮换。原始恢复写入 databases 后直接确认。若恢复发生在同一设备，历史记录与尚存的本机映射身份相符，不能仅凭当前代比较断言已失效。其他注册、修订和授权检查仍有效，未认定实际误连或执行。避免对无主库的恢复、回滚成功或只有普通偏好的恢复无条件轮换。</p>
+<p id="L111"><strong>F23-03</strong>　预写后并非每个目标都已发生变化。原始路径先存全部回滚副本，某个未覆盖目标仍可能与记录摘要一致。启动恢复有副本时先调用 restoreAction，再检查目标。<code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:697–704</code> 的 copyWithSync 直接打开目标输出流。若副本在初验后发生存储损伤，可能在发现不一致前已丢失完整原件。无副本分支反而会先认可同摘要原件。检查顺序应同时覆盖即时和启动回滚。不得把“目标摘要不符”自动解释为可以无条件覆盖或删除。</p>
+<p id="L113"><strong>F23-04</strong>　番剧仓库 update 经 Mutex、NonCancellable 和 AtomicFile 完成保存及内存发布。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaStudioWorkspace.kt:2599–2615</code> 的 persistNowSafe 调用 saveProject，第 2653 行确认目录来源。工程有防倒退修订与原子移动，但它们未读协调器的 RESTART_REQUIRED。既有 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ChatBackupSettingsScreen.kt:185–186</code> 只是设置页观察者。两组路径均在原始 files 覆盖范围内，必须在真实保存生命周期获取租约，不能只锁 UI。<code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupPreferences.kt:94–118</code> 的成功、失败、保留数量写同属需要核对的 DataStore 写端。</p>
+<p id="L115"><strong>F23-05</strong>　<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:28–29</code> 分别定位 catalog.sqlite3 和 study_state.sqlite3。原始导出只对题库检查点游标执行 moveToFirst，未消费 busy、总页和完成页，异常记录后继续。稍后才遍历文件，空闲检查点也无法冻结后续写入。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt:2291–2299</code> 已请求停止索引、取消三个作业并关库，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:65–70</code>、第 116–121 行在取得缓存连接前也检查了准入。但 close 捕获两个关闭结果后即清引用，不能证明关闭成功。对象库已有 closeAll 和锁文件过滤，普通文件遍历未证明得到事务快照，作为相同采集契约的验证项，不另计发现。</p>
+<p id="L117"><strong>F23-06 与 F23-07</strong>　独立番剧备份不携带账号，设备密文被普通 files 收集是另一条路径。原始清单 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:97–109</code> 有兼容默认值，实际导出默认关闭模型。解包在 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:765–780</code> 先处理 GitHub，随后以解出的 payload 文件数判断非空。恢复计划还会排除保留的终端目录，只消费五个根。当前未见按 includes 与 includeModelCredentials 对最终可应用集合做一致性确认。混入未支持的旧域、仅保留项或控制目录时可能无有效替换却要求重启。历史快照缺字段不能直接视为用户同意迁移设备凭据。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:371–388</code> 对 databases 的跳过集合只列在线主库组，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:878–898</code> 递归遍历。若上轮清理未尽，Room 暂存目录与内部恢复材料均需从可应用计划独立剔除。</p>
+<h2 id="L119">5. 分阶段打磨与重构方案</h2>
+<p id="L121">下表为后续工单，所有目标均为源码仓相对路径，新增项明确标注。本篇不改变应用。每个文件只有一个工单可写，后续批次调用已发布的接口。涉及协调器和 Raw 的改动排在 05-D 合并后，重读其租约合同。22 若已调整题库生命周期，由 23-E 在其合并后接续，禁止并行改同一文件。</p>
+<h3 id="L123">Phase 1（低风险快赢）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L125">
+<th>工单与发现</th>
+<th>唯一写入清单</th>
+<th>接口、收益与回退</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L127">
+<td>23-A / 01、06、07</td>
+<td><code>apps/android/src/main/res/xml/backup_rules.xml</code>、<code>apps/android/src/main/res/xml/data_extraction_rules.xml</code>、<code>apps/android/src/main/java/com/kiyori/data/backup/BackupEntryPolicy.kt</code>（拟新增）、<code>apps/android/src/test/java/com/kiyori/data/backup/BackupEntryPolicyTest.kt</code>（拟新增）</td>
+<td>将三组系统排除同步扩至 env_preferences 及伴随文件、番剧密文主件和原子伴随件。建立纯函数 classify(root, relativePath, purpose, explicitModelChoice) 返回允许、保留本机或拒绝。覆盖两种 DataStore 根、旧 HTTP、诊断与本机控制文件，保留普通配置和明确选择的模型语义。系统 XML 增补固定的 Room 记录名及 23-D 规划的固定私有事务子目录排除，不能以字符串通配符替代路径匹配。先做比较测试，23-F 接线之前不宣称应用快照已修正。回退保留敏感排除，撤销有争议的非敏感分类</td>
+</tr>
+<tr id="L128">
+<td>23-B / 06</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/anime/AnimeSyncCredentialsTest.kt</code></td>
+<td>在原类和同一锁内迁移至 noBackupFilesDir。优先已确认新档，新档缺失且无已迁移标记时才读取旧 AtomicFile，写入、回读并确认后再标记，退出也保留空态事实。旧密文无法读则保留、显式失败。回退使用能识别新位置的兼容读版本，不把密文移回可备份根</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L130">Phase 2（核心治本）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L132">
+<th>工单与发现</th>
+<th>唯一写入清单</th>
+<th>接口、收益与回退</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L134">
+<td>23-C / 02、03</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/backup/RestoreCommitProtocol.kt</code>（拟新增）、<code>apps/android/src/main/java/com/kiyori/platform/engines/LocalEngineLinkStore.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/backup/RestoreCommitProtocolTest.kt</code>（拟新增）</td>
+<td>定义 prepareRollback(entries) 对全部原件和副本先分类，再在同卷临时文件校验后替换。原件匹配即保留，无可证副本即锁定，旧记录缺摘要走显式兼容核验。用 ensureRestoreGeneration(txId) 幂等确认设备映射换代。增加可区分前向提交与已回滚的持久标志及待办，先部署读取支持，再允许写新字段。未确认阶段重启先完成义务或锁定，绝不因清理失败重复轮换。回退先清空未决事务，再回退写端，保留兼容读端</td>
+</tr>
+<tr id="L135">
+<td>23-D / 02、03</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/backup/BackupCompatibilityAndAtomicityTest.kt</code></td>
+<td>在数据库同一文件系统内为新增暂存和回滚目录设置固定排除父目录，旧记录及未决文件仍按旧路径读取。将现有文件交换的成功确认委托给 23-C，在可恢复的提交决定落盘后、清理前确认换代。回滚成功单独记终态。任何事后动作失败不放行开库，不用裸异常退出独占区。回退在维护窗口内依据原记录先完成恢复，禁止清记录强开</td>
+</tr>
+<tr id="L136">
+<td>23-E / 05</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/backup/DomainCaptureTest.kt</code>（拟新增）</td>
+<td>由原 owner 提供 captureForBackup(stageDir) 和 closeForRestoreOrThrow()，共享域内写序，题库两库在同一静默时段确认检查点和封存，核对现有 schema_meta 及关键表。异步作业先在可挂起阶段确认停止，再进同步替换，避免持维护锁等待依赖该锁的任务。ObjectBox 按 profile 使用当前依赖已验证的备份能力或经验证的静默副本。无法确认时显式中止整包，保留上一可用备份。回退禁发布未验证新包，原库原位不变</td>
+</tr>
+<tr id="L137">
+<td>23-F / 01、02、03、05、06、07</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/backup/RawRestorePlanTest.kt</code>（拟新增）</td>
+<td>唯一原始入口接线工单。先接 23-A 的双向分类，再接 23-C、E。导出只用已确认副本，按实际读量复核预算。planRestore(manifest, stagedEntries) 先规范化、检查冲突、排除在用暂存及控制文件、逐库绑定 sidecar，再得到非空可执行清单。清单外文件不应用。无主库不换代。失败回退到保留排除与预检的读端，停止未确认的写入，不静默遗漏数据或误报成功</td>
+</tr>
+<tr id="L138">
+<td>23-G / 04</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRepository.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaStudioPersistence.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaStudioWorkspace.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupPreferences.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/backup/OwnerMaintenanceTest.kt</code>（拟新增）</td>
+<td>复用 withSuspendWriteAccess 覆盖资料提交到 owner 发布、偏好 edit 完成，withWriteAccess 覆盖工程保存、删除、还原和移动。统一先取租约再取领域锁，禁止跨挂起持线程锁。拒绝写入须向现有状态报告，Boolean false 不得标 SAVED。回退时未证明静默则拒绝原位恢复，保留本机数据</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L140">Phase 3（长尾清债）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L142">
+<th>工单与发现</th>
+<th>唯一写入清单</th>
+<th>接口、收益与回退</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L144">
+<td>23-H / 01、07 及全链验收</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseBackupManager.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/data/backup/BackupRestoreContractTest.kt</code>（拟新增）、<code>docs/doc-src/contracts/unified_accounts_and_engines.md</code></td>
+<td>主库发布前复用已有预算核验展开大小和压缩比，失败不更新成功时间、不清旧包。补全设备验收、两种主库恢复及回滚对引擎代际的约束。回退仅撤新发布逻辑，保留兼容读取和历史样本。汇总测试先按阶段落地，生产切换须等关联验证通过</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L146">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L148">
+<th>边界</th>
+<th>保留项和约束</th>
+<th>回滚前提</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L150">
+<td>所有权与秘密</td>
+<td>GitHubAuthPreferences、BilibiliAccountRepository、AnimeSyncCredentials、EncryptedKiyoriAccount、EnvPreferences、ModelConfigManager、ArchivePasswordVault、LocalEngineLinkStore 各自持有事实。分类器只看元数据。敏感字段不能写入诊断、测试快照或报告</td>
+<td>先保留可信本机记录，旧包不覆盖设备身份。凭据迁移失败不清旧档、不假装空态</td>
+</tr>
+<tr id="L151">
+<td>备份协议</td>
+<td>保留 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:53–59</code> 历史包标识、v1 清单、旧数据库名与 WAL 兼容、原有按路径覆盖和终端显式选择。不自动扫描、合并或清除 Download/Operit。子会话谱系仍随原始主库</td>
+<td>先验证历史副本。旧 journal 未决时不切读端，不用新库降级覆盖上一兼容备份，不删恢复凭据</td>
+</tr>
+<tr id="L152">
+<td>多进程</td>
+<td>排他基础归 05-D。本篇要求 owner 确认。:reader 不反向依赖 :app，:nightmare 保留原版 MainActivity、HarnessViewModel、执行器、命名空间及 XML 排除，:webtoapp:shell 不带宿主，libraries/terminal 只核父仓引用</td>
+<td>未取得静默确认拒绝交换。不同数据根不得私设第二套排他机制</td>
+</tr>
+<tr id="L153">
+<td>持久身份与离线能力</td>
+<td>保留 com.kiyori、com.ai.assistance.operit 及其 .terminal、src/compatibility 的 Java/AIDL 和 Kotlin 稳定入口、JNI、native 协议、.operit/config.json、BuildConfig.OPERIT_MARKET_COMPAT_VERSION。原生 Kotlin/Compose 与现有 Rust/JNI 不变，自有 APK 固定 0.1.0 / 1</td>
+<td>不升级 ObjectBox，不改 UID 及备份。Office、Ubuntu、FFmpeg、ONNX、Mihomo 保留。快照排除不代表删除离线能力</td>
+</tr>
+<tr id="L154">
+<td>资料、工程输入与验证</td>
+<td>不改两份根 README。若另案修改须五项说明并双语核对。不改 docs/TODO/history、许可证、work 恢复证据。新克隆缺 local.properties、AAR、apps/android/libs/office-runtime-arm64 不算缺陷</td>
+<td>按原工程合同补足受保护输入后再做设备验证。未给出实测证据的项维持待验</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L156">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L158"><strong>现有守卫先保留。</strong> <code>apps/android/src/test/java/com/kiyori/data/backup/BackupCompatibilityAndAtomicityTest.kt:20–60</code> 保护 GitHub、包名与原子替换，<code>apps/android/src/test/java/com/kiyori/data/backup/RoomDatabaseBackupPreferencesTest.kt:11</code> 保护未设置时默认关闭和历史选择。<code>apps/android/src/test/java/com/kiyori/integration/http/Round2AuditVerificationTest.kt:84–232</code> 已覆盖流同步、回滚留档、旧引擎检查点与错误候选，<code>apps/android/src/test/java/com/kiyori/integration/http/Round3AuditVerificationTest.kt:112–270</code> 已有重启屏障、竞争维护、首移前记录、损坏及缺副本、SQLite 结构检测。这是测试定义的核对，未执行。</li>
+<li id="L159"><strong>准入表驱动。</strong> 23-A 在 JVM 读取合并前 XML，将每条规则展开为渠道、domain、path 三元组，逐项比对 owner 清单要求和三组对称性。不把 46 当永久阈值。合成普通值与敏感标记各一组，默认包、显式包、旧文件、临时副本、恢复计划逐项验收。新增资料目录或账号持久化路径必须给出正反例。仅用变量名或关键词不得自动判定为秘密。</li>
+<li id="L160"><strong>恢复状态机。</strong> 23-C 与 23-D 对文件读取、复制、同步、移动、终态持久化、轮换和清理注入可控失败。逐点重入两次，比较原代、新代、设备映射代际、可写状态和剩余证据。断言仅允许已验证原代、后置动作已确认的新代，或持证锁定。坏副本遇完好原件时目标写次数为零。事务终态与后置动作不得依赖 UI 回调。</li>
+<li id="L161"><strong>领域守卫。</strong> 23-E、F、G 以闩锁冻结受控写入，依次观察 ENTERING_MAINTENANCE、QUIESCENT、REPLACING、RESTART_REQUIRED、RECOVERY_REQUIRED。完成前不能换入，禁写时不得更新成功修订。归档类测试比对实际读量、受理条目、被保留条目和已写目标，只有明确可应用内容才允许关库。不把调用点数量当作通过门槛。</li>
+</ul>
+<h2 id="L163">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L165">以下全为后续建议。在授权开发环境、受保护输入齐全、仅含合成资料的隔离测试设备上串行执行。新增测试名以第 5 节工单实现为前提。设备项共用 23-H 的 BackupRestoreContractTest，采用 AndroidJUnitRunner 的方法筛选。仅保留类别、计数、状态和通过与否，不记录值、文件正文、账号或用户日志。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L167">
+<th>验证单元</th>
+<th>状态</th>
+<th>建议命令</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L169">
+<td>V23-01</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BackupEntryPolicyTest&quot; --tests &quot;*BackupCompatibilityAndAtomicityTest&quot; --tests &quot;*RoomDatabaseBackupPreferencesTest&quot;</code></td>
+<td>三组系统规则同步，旧 GitHub、旧 HTTP、天气偏好、同步密文、恢复目录在默认包和模型包均不迁移。显式模型选择只改变约定的模型配置，普通资料与历史合法包名保留</td>
+</tr>
+<tr id="L170">
+<td>V23-02</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.data.backup.BackupRestoreContractTest#systemTransfer&quot;</code></td>
+<td>API 30 与 31 以上隔离设备，在批准的测试传输环境分别核对旧版、云及设备迁移。测试前后由 owner 返回合成标记是否存在。普通对照能恢复，设备档、环境变量及原子伴随件不迁移。缺实际传输环境时只记声明核验，继续待验</td>
+</tr>
+<tr id="L171">
+<td>V23-03</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*RestoreCommitProtocolTest&quot; --tests &quot;*Round2AuditVerificationTest&quot; --tests &quot;*Round3AuditVerificationTest&quot;</code></td>
+<td>覆盖 preparing 到 committed 及 needs_recovery，原件完好副本损坏时零覆盖，证据不足保持锁定。清理失败后二次启动不反向恢复已提交代</td>
+</tr>
+<tr id="L172">
+<td>V23-04</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.data.backup.BackupRestoreContractTest#restoreGeneration&quot;</code></td>
+<td>Room 旧版升级至 37 及同版、含主库的原始快照均在正常访问前换代一次。提交后中止、设备存储不可写、再启动不得暴露旧映射。纯资料包及完整回滚不误换代</td>
+</tr>
+<tr id="L173">
+<td>V23-05</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*OwnerMaintenanceTest&quot; --tests &quot;*AnimeSyncCredentialsTest&quot;</code></td>
+<td>番剧、工程、偏好写端纳入排空，租约超时不进入替换，成功后旧驻留任务不能覆盖新代。凭据迁移中止、已退出、旧档残留时不复活旧账号</td>
+</tr>
+<tr id="L174">
+<td>V23-06</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DomainCaptureTest&quot; --tests &quot;*RawRestorePlanTest&quot;</code></td>
+<td>题库忙、关库失败或任一配对成员未确认时不发成功包。空有效计划、未声明域、模型选项冲突、恢复控制文件不会形成写入。兼容旧档和非敏感正常条目有正例</td>
+</tr>
+<tr id="L175">
+<td>V23-07</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.data.backup.BackupRestoreContractTest#roundTrip&quot;</code></td>
+<td>以真实 Android SQLite 与现有 ObjectBox 做并发写下定时、手动和原始导出再导入，按 profile、题库目录和练习状态核对合成代次。覆盖空间不足、预算边界、WAL、进程中断和冷启。只允许可重开的一致副本或明确失败且上一代可读。设备断电和厂商传输没有独立现场证据前不关闭对应验收</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L177">可核验源码摘录</h3>
+<h4 id="L179">F23-01 · EnvPreferences.updateEnvs</h4>
+<p id="L181"><code>apps/android/src/main/java/com/kiyori/data/preferences/EnvPreferences.kt:54-57</code></p>
+<pre><code id="L183" class="language-kotlin">        variables.forEach { (key, value) -&gt;
+            val name = key.trim()
+            if (name.isNotEmpty()) {
+                if (value.isBlank()) editor.remove(name) else editor.putString(name, value)
+</code></pre>
+<p id="L190">该分支把非空配置交给共享偏好写入。仅从环境读取且未保存的值不在这条证据内。</p>
+<h4 id="L192">F23-01 · RawSnapshotBackupManager.exportToBackupDir</h4>
+<p id="L194"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:349-354</code></p>
+<pre><code id="L196" class="language-kotlin">                            addDirToZip(
+                                zos = zos,
+                                dir = sharedPrefsDir,
+                                entryPrefix = ENTRY_SHARED_PREFS,
+                                includeModelCredentials = options.includeModelCredentials,
+                                exportBudget = exportBudget
+</code></pre>
+<p id="L205">导出枚举共享偏好目录。需联查逐项过滤和系统迁移规则，单凭模型凭据开关不能证明天气配置已排除。</p>
+<h4 id="L207">F23-02 · restoreFromBackupFileInternal 与 rotateRestoreGeneration</h4>
+<p id="L209"><code>apps/android/src/main/java/com/kiyori/data/backup/RoomDatabaseRestoreManager.kt:460-463</code></p>
+<pre><code id="L211" class="language-kotlin">                runCatching {
+                    com.kiyori.platform.engines.LocalEngineLinkStore(context.applicationContext)
+                        .rotateRestoreGeneration()
+                }
+</code></pre>
+<p id="L218">主库换入后未消费轮换结果。验收应让轮换失败可见，并证明旧绑定在重新核对前不能复用。</p>
+<h4 id="L220">F23-03 · recoverPendingJournalStrict</h4>
+<p id="L222"><code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:570-575</code></p>
+<pre><code id="L224" class="language-kotlin">                        restoreAction(backup, target)
+                        if (!target.isFile) {
+                            allRestored = false
+                            lastErr = IOException(&quot;Restored target missing after copy: ${target.absolutePath}&quot;)
+                        } else if (entry.originalSha256 != null &amp;&amp; sha256Hex(target) != entry.originalSha256) {
+                            allRestored = false
+</code></pre>
+<p id="L233">有副本分支先恢复后校验目标。应覆盖原件完好而副本已损的情形，并保留可核对的原件和日记。</p>
+<h4 id="L235">F23-04 · AnimeRepository.update</h4>
+<p id="L237"><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRepository.kt:82-85</code></p>
+<pre><code id="L239" class="language-kotlin">            currentCoroutineContext().ensureActive()
+            withContext(NonCancellable + ioDispatcher) {
+                persist(next)
+                val collectionChanged = mutable.value.library != next.library
+</code></pre>
+<p id="L246">这里保护一次提交免受中途取消。恢复互斥应覆盖从准入到内存发布的整个保存周期。</p>
+<h4 id="L248">F23-04 · MediaStudioPersistence.saveProject</h4>
+<p id="L250"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaStudioPersistence.kt:120-123</code></p>
+<pre><code id="L252" class="language-kotlin">        val prevRev = lastSavedRevisions[project.id]
+        if (!force &amp;&amp; prevRev != null &amp;&amp; project.revision &lt; prevRev) {
+            return false
+        }
+</code></pre>
+<p id="L259">域内修订可拒绝倒退。还需证明恢复换代后，先前进程内持有的工程不能凭较大修订继续覆盖磁盘。</p>
+<h4 id="L261">F23-05 · exportToBackupDir 的 wal_checkpoint</h4>
+<p id="L263"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:226-228</code></p>
+<pre><code id="L265" class="language-kotlin">                                    db.rawQuery(&quot;PRAGMA wal_checkpoint(TRUNCATE)&quot;, null).use { cursor -&gt;
+                                        cursor.moveToFirst()
+                                    }
+</code></pre>
+<p id="L271">只移动游标，未读取忙状态和页数。两库要有同次冻结、检查点及采集证据。</p>
+<h4 id="L273">F23-05 · QuestionBankDatabase.close</h4>
+<p id="L275"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:54-58</code></p>
+<pre><code id="L277" class="language-kotlin">    fun close() = lock.withLock {
+        runCatching { catalogConn?.close() }
+        runCatching { stateConn?.close() }
+        catalogConn = null
+        stateConn = null
+</code></pre>
+<p id="L285">任一关闭抛错，仍会清空两个引用。需独立确认两端关闭均成功才能放行替换。</p>
+<h4 id="L287">F23-06 · AnimeSyncCredentials.file</h4>
+<p id="L289"><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt:48-49</code></p>
+<pre><code id="L291" class="language-kotlin">internal class AnimeSyncCredentials(context: Context, private val keyProvider: () -&gt; SecretKey = ::key) {
+    private val file = AtomicFile(File(context.filesDir,&quot;anime/sync-secrets.bin&quot;))
+</code></pre>
+<p id="L296">本机密文位于 files 域。应核对整机迁移和原始快照的排除规则，不能据此推断专用番剧备份含凭据或密文可在另一台设备解开。</p>
+<h4 id="L298">F23-07 · extractZipToWorkDir</h4>
+<p id="L300"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:829-831</code></p>
+<pre><code id="L302" class="language-kotlin">        if (extractedPayloadFiles &lt;= 0) {
+            throw IllegalArgumentException(&quot;Invalid backup zip: archive contains no restorable payload files&quot;)
+        }
+</code></pre>
+<p id="L308">这里拒绝未解出载荷的归档。还需核对后续实际可替换的条目数。</p>
+<h4 id="L310">F23-07 · replaceDirContentsWithRollback</h4>
+<p id="L312"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:1112-1116</code></p>
+<pre><code id="L314" class="language-kotlin">                val relNormalized = rel.replace(File.separatorChar, '/')
+                val top = relNormalized.substringBefore('/', missingDelimiterValue = relNormalized)
+                if (preservedTopLevelDirNames.contains(top)) {
+                    return@forEach
+                }
+</code></pre>
+<p id="L322">保留目录在替换计划阶段跳过。仅含保留项的载荷应在关闭数据库和进入重启流程前识别。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

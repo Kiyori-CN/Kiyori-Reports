@@ -55,7 +55,10 @@ def legacy_references(rec, files, row):
         return row["references"]
     found = []
     kind = rec["parser"]
-    if kind == "product-v1":
+    if kind == "full-audit-20261226":
+        # Only explicit path:range citations from the source table, never prose or work orders.
+        found = re.findall(r"(?<![\w./-])([\w./-]+\.[\w-]+):(" + RANGES + ")", row["details"]["原表定位"])
+    elif kind == "product-v1":
         for s in row["locations"]:
             m = re.fullmatch(r"([A-Za-z0-9_./-]+):(" + RANGES + ")", s)
             if m:

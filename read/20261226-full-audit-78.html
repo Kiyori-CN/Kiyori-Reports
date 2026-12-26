@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>77 · 浏览器用户脚本的更新、启停与同步 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/77_userscript_lifecycle.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L49">3. 制度性与根因诊断</a><a href="#L71">4. 发现清单（Findings）</a><a href="#L91">5. 分阶段打磨与重构方案</a><a href="#L120">6. 兼容性、风险与红线核对表</a><a href="#L129">7. 防退化制度与自动化守卫设计</a><a href="#L136">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L75">F77-01</a><a href="#L76">F77-02</a><a href="#L77">F77-03</a><a href="#L78">F77-04</a><a href="#L79">F77-05</a><a href="#L80">F77-06</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html" aria-current="page">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　78 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L49">3. 制度性与根因诊断</a><a href="#L71">4. 发现清单（Findings）</a><a href="#L91">5. 分阶段打磨与重构方案</a><a href="#L120">6. 兼容性、风险与红线核对表</a><a href="#L129">7. 防退化制度与自动化守卫设计</a><a href="#L136">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L75">F77-01</a><a href="#L76">F77-02</a><a href="#L77">F77-03</a><a href="#L78">F77-04</a><a href="#L79">F77-05</a><a href="#L80">F77-06</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html" aria-current="page">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">77 浏览器用户脚本的更新、启停与同步</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">沿正常用户检查更新、确认、启停、切换页面、同步值和删除项目检查当前修订、状态与标签页副本。只读核对双库 main、双方 AGENTS、产品 CONTEXT、<a href="../read/20261226-full-audit-01.html">总索引</a> 和已归档课题。完成状态仅指静态审计，未运行脚本、构建、测试、Lint、安装、联网或设备操作。不审网页通信安全、权限、网络策略或脚本执行技术。</p>
+<p id="L27"><code>docs/doc-src/contracts/browser.md:220-221,266-269</code> 与 <code>docs/doc-src/architecture/browser_extension_development.md:113-115</code> 区分会话挂接与 AI 写入约束。<code>docs/doc-src/architecture/browser_plugin_platform.md:52-53,105-115,182-188,323-325</code> 区分内置插件与可删除项目，要求完整源、只读检查、逐项确认、匹配诊断、定向分发与项目清理。第 91–99 行为历史快照，按后文和 HEAD 复核。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L29">
+<th>前置基线</th>
+<th>本篇处理</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L31">
+<td><code>20260828-browser-logs</code> 的 <code>07-专项问题调查/2026-08-28_浏览器与播放器交接复核/16_browser_runtime_diagnostics_and_menu_optimization.md:29-55</code>，<code>20261226-wave0-deadcode-arch-docs</code> 对应 <code>work/20261226-wave0-arch-deadcode-docs/plan.md:1866,1980,2052,2126</code></td>
+<td>前者查 provider 诊断，后者列大文件。旧 UI 清单只列抽屉和行数。检索 A–E 施工图，B 的网页日志、D 的操作覆盖和 E 的体积不提供本篇状态结论。</td>
+</tr>
+<tr id="L32">
+<td><a href="../read/20261226-full-audit-09.html">08</a> F08-03 → <a href="../read/20261226-full-audit-47.html">46</a> G058 → <a href="../read/20261226-full-audit-51.html">50</a> W079</td>
+<td>编辑器符号栏与 IME 保持原单。09 的选择器、13 的静音、14 的 Compose 计数、24 的磁盘调用、34 的语法清单仅交叉，未转计。</td>
+</tr>
+<tr id="L33">
+<td><a href="../read/20261226-full-audit-26.html">25</a> F25-05 → G196 → W012，<a href="../read/20261226-full-audit-31.html">30</a> F30-01 → G225 → W060</td>
+<td>第 50 篇第 655 行已将管理器交 W012。这里只交管理器差量与断言。30 的规则回调、WebView 退役和 Profile 发布前回收留原单，本篇即使标签保持打开也可观察。</td>
+</tr>
+<tr id="L34">
+<td><a href="../read/20261226-full-audit-49.html">48</a> R48-01 至 R48-10</td>
+<td>以唯一所有者、旧代不得覆盖、失败可见和文件互斥为准。先查 50 逐路径表，再按拟改文件名查 51–76 各篇第 5 章，除 W012 外未命中。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L36">2. 现状量化画像与热点分布</h2>
+<p id="L38"><code>git ls-files 'apps/android/src/*[Uu]serscript*.kt'</code> 返回 47 个跟踪文件。按路径分组，<code>rg -n</code> 查调用和分支，<code>rg --count '^'</code> 计物理行，测试按 <code>@Test</code> 出现行统计。47 个文件做清单与关键字筛查，6 个指定入口按本题路径追踪，共 4,330 行。另 41 个按调用和反证选段，未逐行全审。无同名路径的宿主和工具入口另查，不并入分母。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L40">
+<th>区域</th>
+<th>分母与热点</th>
+<th>核查边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L42">
+<td>main/runtime 下 userscript</td>
+<td>23 个。其中管理器 2,893 行、仓库 1,196 行，合计占六入口 4,089/4,330</td>
+<td>查候选、提交、启停、页面基线、跨标签事件和删除。</td>
+</tr>
+<tr id="L43">
+<td>同目录其余指定入口</td>
+<td>解析器 109 行、导入协调器 79 行、通知器 23 行、标签状态 30 行，均含在上行 23 个内</td>
+<td>查版本与四组匹配字段、导入汇合点、通知字段和清理键。</td>
+</tr>
+<tr id="L44">
+<td>main/feature 与 compatibility</td>
+<td>6 个界面文件、4 个兼容文件</td>
+<td>读列表展示与更新计数、模型、持久化边界。未审布局或改变兼容入口。</td>
+</tr>
+<tr id="L45">
+<td>test</td>
+<td>运行时 13、界面 1，共 73 行命中 <code>@Test</code></td>
+<td>计源码标注，未统计成功率。未覆盖其他命名的集成测试。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L47">已有反证包括 <code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/UserscriptMatcherTest.kt:11-24,230-248</code> 的无正向规则及排除优先、<code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/UserscriptPageStatusPolicyTest.kt:16-55</code> 的单次状态、<code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/UserscriptManagementPolicyTest.kt:19-78,145-161</code> 的更新分类与逐项删除、<code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/storage/UserscriptStorageTransactionTest.kt:10-26</code> 的修订恢复。这些断言无法直接判定第二次状态合并、迟到检查或另一个活动标签的读值。</p>
+<h2 id="L49">3. 制度性与根因诊断</h2>
+<h3 id="L51">更新、确认与最终提交</h3>
+<p id="L53"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserWebViewSupport.kt:2072-2105</code> 将单项和多项操作交同一管理器。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/install/UserscriptImportCoordinator.kt:26-44,67-76</code> 用 requestId 结算选择、取消和超时。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:715-755</code> 收到本地结果才创建 LOCAL_FILE 预览，用户确认后才写入。取消选择不更改旧脚本。</p>
+<p id="L55"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/UserscriptMetadataParser.kt:16-32,54-77</code> 从元数据块取名称、版本和两个 URL，缺版本记 0。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:162-199,374-390,1113-1135</code> 按 updateUrl、downloadUrl、sourceUrl 选第一个非空引用，实际只读一个响应。比较器按数字段和字符串段比较，检查仅接受更高版本。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/UserscriptManagementPolicy.kt:103-155</code> 计算候选差异，管理器第 916–924、950–975 行分别走待确认或直接应用。仓库第 202–229、249–262、292–352 行防旧修订、降版和身份变化，校验暂存哈希，提交异常中止事务。这些检查没回答预览是否只有更新说明。</p>
+<p id="L57">人工启停走仓库第 393–425 行，启用前检查兼容性。手动更新默认沿用原 enabled，见第 318–320 行。<code>apps/android/src/main/java/com/kiyori/runtime/browser/extension/BrowserDevelopmentTools.kt:140-141,157-158,184-186</code> 明确关闭新提交的 AI 脚本，启停或删除后同步。不得把 AI 默认关闭推广到所有人工安装。</p>
+<h3 id="L59">筛选和当前页反馈</h3>
+<p id="L61"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/UserscriptMatcher.kt:47-104</code> 的 matches 委托 diagnose，先核子框架、空地址和两类排除，再判断无正向规则、match、include。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:654-683</code> 与 <code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/UserscriptPageStatusPolicy.kt:17-56,74-77</code> 共用判据，后者只诊断顶层。保持相同 URL、顶层上下文和支持条件比较，不能把子框架差异当作筛选错误。</p>
+<p id="L63"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserWebViewSupport.kt:943-943,1146-1155</code> 分别触发新文档强制重置、有效历史更新。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:273-305,2671-2705</code> 强制重置会清空状态，同文档变更则重算后合并。<code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionUserscriptSheet.kt:441-449,815-823,867-882</code> 优先展示管理器提供的非空状态，即使规则计算正确也会显示旧结果。</p>
+<h3 id="L65">跨标签值与项目退出</h3>
+<p id="L67"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:146-149,1788-1852,2088-2144,2774-2806</code> 将四种单键或批量写删放入 IO 协程，每键先取旧值、再提交、再向其他会话发送。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptStorageNotifier.kt:5-22</code> 封装脚本 ID、键、前后值和 remote。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptBootstrapScript.kt:179-202,338-338,441-458,952-970</code> 本地先写副本再通知，远端事件只触发监听。磁盘、事件、读取三处需分别验收。</p>
+<p id="L69"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/userscript/storage/UserscriptJsonStore.kt:310-325</code> 删除注册项、资源索引、值、关联草稿和日志。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:447-459</code> 再处理修订目录，失败时只有警告，不能据成功提示判定物理目录已清空。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:602-638,801-817,1016-1054</code> 分开处理关标签与删项目。删除项目不应要求关闭仍供其他脚本使用的标签。</p>
+<h2 id="L71">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L73">
+<th>编号</th>
+<th>等级</th>
+<th>证据与符号</th>
+<th>影响</th>
+<th>根因</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L75">
+<td>F77-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:374-390,255-262</code> checkForUpdate、install</td>
+<td>更新地址仅返回更高版本的元数据时，确认后可能把只有头部的文件设为活动修订</td>
+<td>检查响应直接充当安装正文，暂存校验只证明字节一致</td>
+<td>中</td>
+<td>保留已安装修订和来源，不自动换源</td>
+</tr>
+<tr id="L76">
+<td>F77-02</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:2671-2691</code> rebuildSessionBaseline</td>
+<td>停用再启用或同页地址由排除转匹配，列表仍可显示停用或未匹配</td>
+<td>新基线匹配时无条件复用同 ID 的旧状态</td>
+<td>中</td>
+<td>不自动刷新页面，不伪造成功</td>
+</tr>
+<tr id="L77">
+<td>F77-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptBootstrapScript.kt:194-202,338-338,952-966</code> dispatchHostEvent、getValue</td>
+<td>远端监听收到新值，回调中读取或枚举仍见旧副本，删除也会残留</td>
+<td>接收只通知，读取闭包未同步</td>
+<td>中</td>
+<td>不改 GM 签名与定向事件</td>
+</tr>
+<tr id="L78">
+<td>F77-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:447-459,784-818</code> deleteUserscript、persistValue；<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:2094-2097,2114-2117</code></td>
+<td>并发同键写删可能报告错误旧值，已受理写入晚于删除完成时可能重新创建孤立值文件</td>
+<td>逐次存取互斥，读取、提交、通知入队与卸载未共同排序</td>
+<td>高</td>
+<td>不改值文件、兼容存储或旧数据</td>
+</tr>
+<tr id="L79">
+<td>F77-05</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptTabStateStore.kt:6-29</code> saveTab、removeSession</td>
+<td>删除脚本而标签继续使用时，该项目标签快照留在进程内</td>
+<td>清理仅按 sessionId，缺删除项目维度</td>
+<td>低</td>
+<td>不删除同标签其他项目，不清停用项</td>
+</tr>
+<tr id="L80">
+<td>F77-06</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/ui/WebSessionUserscriptUiStateStore.kt:166-193</code> setUpdateCandidate、retainInstalledState</td>
+<td>检查返回晚于删除或修订切换，旧候选可重新进入更新数与批量清单</td>
+<td>写入未核对发起检查的修订及当前检查轮次</td>
+<td>中</td>
+<td>保留最终提交冲突检查</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L82">触发条件、反证和边界</h3>
+<ul>
+<li id="L84"><strong>F77-01</strong> 已装完整 v1，维护者的版本检查地址仅发 v2 元数据，下载地址另存完整源码。若管理页接受候选，仓库第 312–325 行记录 v2，之后同版本检查返回空。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/UserscriptSourceTools.kt:58-74</code> 已区分空正文，仓库第 537–565 行草稿提交走此校验，远程更新未走。单地址直接给完整脚本可正常工作。旧修订仍有历史，未断言永久丢失。</li>
+<li id="L85"><strong>F77-02</strong> 在匹配页等停用状态可见再启用，策略返回 MATCHED，旧 DISABLED 被写回。相同问题适用于旧 NOT_MATCHED。新文档已清空旧表，本页运行中、成功或失败也有合理保留场景。仅将同一有效文档与修订下的真实运行结果留给合并。</li>
+<li id="L86"><strong>F77-03</strong> 两个已打开的标签 A、B 运行同一项目，A 改键后 B 已收到事件。第 179–189、618–629 行监听表只保存回调和键等信息，第 494–505 行批读仍取原对象。即使只有单写者、没有消息乱序也成立。新文档经仓库第 700–702、745–747 行重读持久值，可能掩盖差异。</li>
+<li id="L87"><strong>F77-04</strong> 两次操作都读到 0，随后先后写 1 和 2，第二条旧值可能仍是 0。另一时序是合法写入已排队，用户先删项目，写入后落盘。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/userscript/storage/UserscriptJsonStore.kt:153-182,862-875</code> 对单次 I/O 加锁，缺文件返回空状态，insertValue 不同于第 328–334 行草稿保存，未查项目仍存在。未重现实际调度。</li>
+<li id="L88"><strong>F77-05</strong> 第 2164–2177 行管理器保存标签快照，只有第 638 行退出标签时清理。列表变化时第 220–225、558–600 行更新界面和菜单，但未清标签快照。兼容仓库第 244–248 行对新项目推进数值 ID，仅判残留，未推断重装后可读或永久泄漏。</li>
+<li id="L89"><strong>F77-06</strong> 管理器第 823–828、860–877 行先取旧项再等待检查，若等待期间已执行第 222 行过滤，返回后依旧可追加。<code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionUserscriptSheet.kt:336-336,479-503</code> 空搜索展示全部候选并统计。管理器第 1312–1317 行应用草稿主动清候选，仍挡不住更迟的检查。仓库第 208–212 行终检拒绝旧修订，本条只计错误展示和无效重试。</li>
+</ul>
+<h2 id="L91">5. 分阶段打磨与重构方案</h2>
+<p id="L93">每行一名持有人，同表文件不交叉。W012 仅接收差量，其文件不派给本篇。测试除标明扩展外均为拟建。前一阶段的接口先与 W012 对齐，配对提交通过对应 V 后才合入，未通过则整对回退。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L95">
+<th>单号与唯一负责人</th>
+<th>独占文件</th>
+<th>差量、回滚和验收</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L97">
+<td>77-A 仓库维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/UserscriptMetadataParser.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/storage/UserscriptUpdateSourceTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/storage/UserscriptValueCommitTest.kt</code></td>
+<td>F77-01、04，另为 02、06 提供既有 activeRevisionId 的只读投影。分开回撤完整性检查与值提交排序，保留已提交数据。V77-01、04，联验 02、06。</td>
+</tr>
+<tr id="L98">
+<td>77-B 状态策略维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/UserscriptPageStatusPolicy.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/UserscriptPageStatusPolicyTest.kt</code>（扩展）</td>
+<td>F77-02 合并纯函数，V77-02。与调用点同步撤回，保留原匹配器和运行状态枚举。</td>
+</tr>
+<tr id="L99">
+<td>77-C 脚本值读取维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptBootstrapScript.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptStorageSyncTest.kt</code></td>
+<td>F77-03 仅同步已有值副本，V77-03。失败撤本次读端调整，保留持久值、既有监听和发送协议。</td>
+</tr>
+<tr id="L100">
+<td>77-D 标签状态维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptTabStateStore.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptTabStateStoreTest.kt</code></td>
+<td>F77-05 增加按已删除项目回收的内部方法，V77-05。回退只撤该清理与调用，不恢复已删数据。</td>
+</tr>
+<tr id="L101">
+<td>77-E 更新列表维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/ui/WebSessionUserscriptUiStateStore.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/browser/userscript/ui/WebSessionUserscriptUiStateStoreTest.kt</code></td>
+<td>F77-06 约束候选更新、计数和检查结束，V77-06。回退撤本次入表条件与配套调用，保留仓库冲突检查。</td>
+</tr>
+<tr id="L102">
+<td>W012 原负责人</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt</code></td>
+<td>F77-02、04、05、06 只交下述调用差量及同号 V。F77-01、03 只送断言。保留原网络、取消、视图归属和既有合并顺序。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L104">第一阶段　固定更新输入和检查有效期</h3>
+<p id="L106">77-A 复用元数据块边界，按现有编辑器的正文非空标准识别只有头部的 UPDATE 响应。限于已有本地正文、更新响应仅剩头部且无外部依赖正文的明确退化。历史仅靠 @require 工作或原本仅含元数据的项目不据此一刀切，应按既有样本验证，不能改变其安装资格。候选生成前拒绝，install 进入暂存前复核，复用检查失败反馈，不能显示“已是最新”。保持既有单响应完整脚本路径，不静默请求另一地址，不改变本地导入和版本排序。仅从同一仓库快照配对 <code>(item, activeRevisionId)</code>，不得把 version、updatedAt 当修订。</p>
+<p id="L108">77-E 与 W012 将单项、全部检查接到相同的 <code>begin(id, revision) → finish(ticket, result)</code>。发起票据逐项目递增，结果、空结果、失败以及 finally 只结算对应轮次。已安装快照变更与过滤候选在同一状态更新内完成。若项目已不存在、候选基准不同或票据过期，拒绝入表并不计入可用数。保留确认前最后的仓库校验。</p>
+<h3 id="L110">第二阶段　按提交顺序同步值</h3>
+<p id="L112">77-A 在原仓库内提供 <code>mutateValue(id, key, change, enqueue)</code>。用同一值操作互斥区串行核实项目、读旧值、沿原 store 写删并按提交顺序入队，四个入口逐键走它。删除持 installMutex 后进入相同互斥区完成注销，值操作不反取安装锁，避免下载期间阻塞所有值写入。W012 在接收时按原顺序排入同一消费者，替代独立调度后争抢先后。持锁仅提交和安排非阻塞通知，禁止等待界面。删除先行则报告操作已失效，写入失败不发成功事件，取消向上传播，不重试未知提交。回退先停止受理并排空，禁止重放。</p>
+<p id="L114">77-C 让当前文档已有 storage 对象按项目 ID 可被接收函数定位，收到变更时先写同一对象或移除键，再调用原监听。以字段缺失表示删除，保留字符串形式的 JSON null，未注册监听也更新副本，不回发远端事件。对象随原文档退出，不另建持久库。先验证单写者，再交叉核对并发结果，不能仅以回调次数判同步成功。</p>
+<h3 id="L116">第三阶段　收束状态合并和卸载</h3>
+<p id="L118">77-B 只在同一文档、同一修订、连续可运行且新基线匹配时保留 QUEUED、RUNNING、SUCCESS 或 ERROR，其余使用新基线及原因。W012 串行发布页面快照，重置或修订切换丢弃旧运行结果，不新增自动运行。77-D 以仓库确认删除的 ID 为准，在同一管理器顺序中与 saveTab 互斥，删除对应外层键，拒收已退役项目的晚到保存。单删、批删、工具删除共同消费有效安装快照，不能将尚未加载、临时筛选、停用或失败项当成删除。保留关标签时按 session 清理。回滚按消费者、提供者逆序，停止未通过的发布，不改旧存储。</p>
+<h2 id="L120">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L122">
+<th>对照</th>
+<th>必须保持</th>
+<th>阻断或回退条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L124">
+<td>R48-01、04、05</td>
+<td>自有应用及辅助 APK 0.1.0/1、库 0.1.0，包名、命名空间、历史路径、路由、协议、兼容入口、AIDL/JNI 不变。reader 不反依赖 app，Nightmare 原执行器与命名空间不动，webtoapp:shell 独立，WebToApp 上游与来源锁只读，terminal 仅父仓引用</td>
+<td>出现跨域修改或市场兼容版本漂移即撤。</td>
+</tr>
+<tr id="L125">
+<td>R48-02、03</td>
+<td>浏览器持有页面，仓库持有修订和持久值，管理器只投影，标签存储只管会话数据。手动与 AI 的启用约定分别保留</td>
+<td>禁止自动刷新、静默换源、失败改成功、复制仓库和自动降级。</td>
+</tr>
+<tr id="L126">
+<td>R48-06、07</td>
+<td>注册表、数值 ID、不可变修订、草稿、日志、日记、GM 数据格式、ObjectBox 版本及 UID 备份原样保护。保留离线能力及受保护输入</td>
+<td>旧件不明停写并保留，禁止清库、追扫历史目录或补删用户文件。未跟踪本机输入缺失不计缺陷。</td>
+</tr>
+<tr id="L127">
+<td>R48-08 至 10</td>
+<td>两语 README、许可、署名、历史证据、生成物与来源保持不变。当前工作只交草稿</td>
+<td>仅合成数据。禁止记录脚本正文、真实页面、用户值或凭据。合并前复核新增课题路径和原工单锁。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L129">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L131">更新表驱动测试以检查前后的活动修订、事务开始次数、候选集合和可用数为判据。完整更新成立，头部响应和过期回执不得写入。将同版不同 revision、取消后重查、批量部分失败列为必测。</li>
+<li id="L132">对页面状态做连续转换断言。相同输入下比较匹配器结果、基线、已展示状态和原因。保留同文档真实结果，同时让禁用、排除、重启用和新文档分别覆盖旧基线。回归若只比较单次 resolve 则不能放行。</li>
+<li id="L133">值操作用可控调度器与屏障固定先后，逐键核对提交前后值、通知序列、接收端回调中读取、删除后文件存在性。双标签与双脚本互为负对照。无真实设备结果只标单元证据，不能据此关闭 V77-03。</li>
+<li id="L134">变更审查按 77-A 至 E 和 W012 的文件清单触发同号用例，管理器变更联跑六项。缺样本、跳过、命令无匹配或结果不齐均保持待验。仅存合成编号、状态枚举、事件顺序和计数。</li>
+</ol>
+<h2 id="L136">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L138">以下命令均未执行。共用前提为另获测试授权、产品根目录、既有 Android 工具链和依赖可用，先落实对应工单与拟建用例。设备项另需专用测试设备及安装授权，使用受控离线样本。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L140">
+<th>编号</th>
+<th>状态</th>
+<th>前提与建议命令</th>
+<th>样本、通过与失败</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L142">
+<td>V77-01</td>
+<td>verification_pending</td>
+<td>F77-01 / 77-A，拟建测试与本地响应替身。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*UserscriptUpdateSourceTest&quot; --tests &quot;*UserscriptManagementPolicyTest&quot;</code></td>
+<td>已装 v1，完整 v2、仅头 v2、历史仅外部依赖样本、同版、降版、已换修订、取消本地导入。合法完整更新确认后切换一次，原有纯依赖行为保持，完整源退化为仅头时明确失败且旧源不动。上述退化进入候选、静默换源或误提交均失败。</td>
+</tr>
+<tr id="L143">
+<td>V77-02</td>
+<td>verification_pending</td>
+<td>F77-02 / 77-B、W012，扩展方法尚不存在。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*UserscriptPageStatusPolicyTest&quot; --tests &quot;*UserscriptMatcherTest&quot;</code></td>
+<td>同一页停启、历史地址从排除到匹配、同 URL 换修订、纯重算、强制新页。重启用为 MATCHED，同代真实成功保留，旧停用或跨代成功覆盖即失败。</td>
+</tr>
+<tr id="L144">
+<td>V77-03</td>
+<td>verification_pending</td>
+<td>F77-03 / 77-C，拟建设备测试，支持现有用户脚本的 WebView，双标签。<code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.runtime.browser.userscript.runtime.UserscriptStorageSyncTest&quot;</code></td>
+<td>A 单写与批写、删除、JSON null，B 有监听和无监听各一次。读值、批读、键列表与当前提交一致，监听中立即读到新值，来源不回响。只在刷新后正确、重复通知或误删 null 均失败。</td>
+</tr>
+<tr id="L145">
+<td>V77-04</td>
+<td>verification_pending</td>
+<td>F77-04 / 77-A、W012，拟建可控调度和隔离存储替身。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*UserscriptValueCommitTest&quot; --tests &quot;*UserscriptStorageTransactionTest&quot;</code></td>
+<td>固定 0→1→2、写后删、删后迟写、写失败及批量交错。通知旧值逐个衔接，删除后不重建，其他项目完整。失序、孤立文件或失败通知成成功均失败。</td>
+</tr>
+<tr id="L146">
+<td>V77-05</td>
+<td>verification_pending</td>
+<td>F77-05 / 77-D、W012，拟建内存测试。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*UserscriptTabStateStoreTest&quot;</code></td>
+<td>两脚本两标签，先停用再删除其中一项，另测批删部分失败、工具删除、关单标签。仅已删项目跨标签清空，停用和失败项保留。晚到保存复活、残留或误清即失败。</td>
+</tr>
+<tr id="L147">
+<td>V77-06</td>
+<td>verification_pending</td>
+<td>F77-06 / 77-E、77-A、W012，拟建延迟返回夹具。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*WebSessionUserscriptUiStateStoreTest&quot;</code></td>
+<td>单查与全部检查乱序，等待时删除、同版改修订、新检查先返回。仅当前票据可改列表与检查标记，空搜索及批量计数一致。旧候选复现、旧 finally 提前结束新检查或误清新结果即失败。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L149">可核验源码摘录</h3>
+<h4 id="L151">F77-01 · checkForUpdate 的 updateTarget</h4>
+<p id="L153"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:376-380</code></p>
+<pre><code id="L155" class="language-kotlin">        val updateTarget = entity.updateUrl ?: entity.downloadUrl ?: entity.sourceUrl ?: return null
+        val preview =
+            fetchRemotePreview(
+                rawUrl = updateTarget,
+                sourceType = UserscriptInstallSourceType.UPDATE
+</code></pre>
+<p id="L163">这里只取一个地址。更高版本若仅含元数据，应在发布可安装候选前报错。</p>
+<h4 id="L165">F77-01 · install 暂存 preview.rawSource</h4>
+<p id="L167"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:255-259</code></p>
+<pre><code id="L169" class="language-kotlin">                    val stagedSourceFile = File(stagedRevisionDir, &quot;source.user.js&quot;)
+                    writeSyncedBytes(
+                        stagedSourceFile,
+                        preview.rawSource.toByteArray(Charsets.UTF_8),
+                    )
+</code></pre>
+<p id="L177">待安装字节直接来自预览，哈希通过只证明这些字节成功写入。检查完整性须早于切换活动修订。</p>
+<h4 id="L179">F77-02 · rebuildSessionBaseline 的状态保留条件</h4>
+<p id="L181"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:2681-2688</code></p>
+<pre><code id="L183" class="language-kotlin">            val baseline = pageState.scriptStatuses[scriptId] ?: return@forEach
+            if (baseline.state == UserscriptPageRuntimeState.MATCHED ||
+                baseline.state == UserscriptPageRuntimeState.QUEUED ||
+                baseline.state == UserscriptPageRuntimeState.RUNNING ||
+                baseline.state == UserscriptPageRuntimeState.SUCCESS ||
+                baseline.state == UserscriptPageRuntimeState.ERROR
+            ) {
+                pageState.scriptStatuses[scriptId] = status
+</code></pre>
+<p id="L194">完整条件只比较新基线。须同时核对旧状态类型及其所属文档和修订，否则旧 DISABLED 会覆盖刚算出的 MATCHED。</p>
+<h4 id="L196">F77-03 · dispatchHostEvent 的 storage_changed 分支</h4>
+<p id="L198"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptBootstrapScript.kt:194-201</code></p>
+<pre><code id="L200" class="language-kotlin">                        case &quot;storage_changed&quot;:
+                            runtime.emitValueChange(
+                                Number(payload.scriptId || 0),
+                                String(payload.key || &quot;&quot;),
+                                runtime.parseJsonValue(payload.oldValueJson, undefined),
+                                runtime.parseJsonValue(payload.newValueJson, undefined),
+                                !!payload.remote
+                            );
+</code></pre>
+<p id="L211">这里把解析后的前后值送进监听函数，下一行即返回。验收需在回调内部同步检查当前文档读到的值。</p>
+<h4 id="L213">F77-03 · GM.getValue 与 GM_getValue</h4>
+<p id="L215"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptBootstrapScript.kt:952-955</code></p>
+<pre><code id="L217" class="language-kotlin">                    if (hasGrant(&quot;GM.getValue&quot;)) {
+                        gmObject.getValue = function(key, defaultValue) { return Promise.resolve(runtime.normalizeValue(storage[key], defaultValue)); };
+                        legacy.GM_getValue = function(key, defaultValue) { return runtime.normalizeValue(storage[key], defaultValue); };
+                    }
+</code></pre>
+<p id="L224">两个读端共用 storage，返回 Promise 也直接取当前副本。更新与删除都应在触发监听前落实到这个对象。</p>
+<h4 id="L226">F77-04 · persistValueAndBroadcast 的读写顺序</h4>
+<p id="L228"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:2094-2097</code></p>
+<pre><code id="L230" class="language-kotlin">        val oldValueJson = repository.readValueJson(scriptId, key)
+        repository.persistValue(scriptId, key, valueJson)
+        broadcastStorageChange(
+            sourceSessionId = sourceSessionId,
+</code></pre>
+<p id="L237">这里顺序约束一次调用中的三个步骤。并发提交还需保证前一条新值对应后一条旧值。</p>
+<h4 id="L239">F77-04 · UserscriptJsonStore.insertValue</h4>
+<p id="L241"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/userscript/storage/UserscriptJsonStore.kt:161-165</code></p>
+<pre><code id="L243" class="language-kotlin">    suspend fun insertValue(value: UserscriptValueEntity) {
+        mutex.withLock {
+            val state = readValueState(value.userscriptId)
+            val nextValues = state.values.filterNot { it.storageKey == value.storageKey } + value
+            writeValueState(value.userscriptId, state.copy(values = nextValues))
+</code></pre>
+<p id="L251">互斥保护本次值文件改写，未在此重查项目存在性。兼容层只读，由仓库在卸载与写入共同的临界区核实。</p>
+<h4 id="L253">F77-05 · UserscriptTabStateStore.removeSession</h4>
+<p id="L255"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/UserscriptTabStateStore.kt:24-27</code></p>
+<pre><code id="L257" class="language-kotlin">    fun removeSession(sessionId: String) {
+        stateByScript.values.forEach { tabs -&gt; tabs.remove(sessionId) }
+        stateByScript.entries.removeIf { it.value.isEmpty() }
+    }
+</code></pre>
+<p id="L264">关闭单标签只会移走该 session 的快照。卸载后应只移除指定项目的外层键，其他项目继续使用原标签。</p>
+<h4 id="L266">F77-06 · checkForUpdate 的异步候选发布</h4>
+<p id="L268"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:823-828</code></p>
+<pre><code id="L270" class="language-kotlin">                val current = repository.getInstalledScript(scriptId)
+                val preview = repository.checkForUpdate(scriptId)
+                if (current != null &amp;&amp; preview != null) {
+                    uiStore.setUpdateCandidate(
+                        UserscriptManagementPolicy.buildUpdateCandidate(current, preview),
+                    )
+</code></pre>
+<p id="L279">current 取自等待之前。返回时必须核实该项的修订与检查轮次仍有效，避免晚到结果参与统计。</p>
+<h4 id="L281">F77-06 · setUpdateCandidate 的键覆盖</h4>
+<p id="L283"><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/ui/WebSessionUserscriptUiStateStore.kt:166-171</code></p>
+<pre><code id="L285" class="language-kotlin">    fun setUpdateCandidate(candidate: UserscriptUpdateCandidate?) {
+        candidate ?: return
+        mutableState.update { current -&gt;
+            current.copy(
+                updateCandidates =
+                    current.updateCandidates + (candidate.scriptId to candidate),
+</code></pre>
+<p id="L294">原子更新按 ID 放入非空候选，无法单靠之前执行的过滤阻止旧项重新进入。应在相同状态更新内判断有效期。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

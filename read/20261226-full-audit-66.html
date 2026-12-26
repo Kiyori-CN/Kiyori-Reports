@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>65 · 令牌计量、费用与统计对账 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/65_usage_cost_reconciliation.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L44">2. 现状量化画像与热点分布</a><a href="#L75">3. 制度性与根因诊断</a><a href="#L103">4. 发现清单（Findings）</a><a href="#L118">5. 分阶段打磨与重构方案</a><a href="#L148">6. 兼容性、风险与红线核对表</a><a href="#L159">7. 防退化制度与自动化守卫设计</a><a href="#L167">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L107">F65-01</a><a href="#L108">F65-02</a><a href="#L109">F65-03</a><a href="#L110">F65-04</a><a href="#L111">F65-05</a><a href="#L112">F65-06</a><a href="#L113">F65-07</a><a href="#L114">F65-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html" aria-current="page">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　66 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L44">2. 现状量化画像与热点分布</a><a href="#L75">3. 制度性与根因诊断</a><a href="#L103">4. 发现清单（Findings）</a><a href="#L118">5. 分阶段打磨与重构方案</a><a href="#L148">6. 兼容性、风险与红线核对表</a><a href="#L159">7. 防退化制度与自动化守卫设计</a><a href="#L167">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L107">F65-01</a><a href="#L108">F65-02</a><a href="#L109">F65-03</a><a href="#L110">F65-04</a><a href="#L111">F65-05</a><a href="#L112">F65-06</a><a href="#L113">F65-07</a><a href="#L114">F65-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html" aria-current="page">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">65 令牌计量、费用与统计对账</h1>
+<p id="L23">按三桶互斥约定，一笔合成的 ToolPkg 用量可以在消息中留下 90 个输入，在全量模型统计只留下 30 个输入。按相同价格重算，放大到一万次时两处估值相差 6.60 元。先修供应商适配器和读侧口径，再核定价保存。下述差额均为代码推导，无法据此认定供应商实际扣款。</p>
+<p id="L25"><a href="#L29">范围</a> · <a href="#L44">热点</a> · <a href="#L75">账单</a> · <a href="#L103">发现</a> · <a href="#L118">实施</a> · <a href="#L148">限制</a> · <a href="#L159">守卫</a> · <a href="#L167">验证</a> · <a href="#L184">摘录</a></p>
+<h2 id="L29">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L31">两库 main 以页首提交为准。核双方 AGENTS、产品 CONTEXT、报告库入口与目录、<a href="../read/20261226-full-audit-01.html">总索引</a>、<a href="../read/20261226-full-audit-47.html">46 主库</a>、<a href="../read/20261226-full-audit-49.html">48 红线</a>、<a href="../read/20261226-full-audit-51.html">50 写集</a>。依据 <code>docs/doc-src/contracts/ai_execution.md:189-207,616-617,668-671</code> 区分请求、回合、累计、估算和覆盖，<code>docs/doc-src/contracts/android_rust_runtime_boundary.md:32-34,48-53</code> 核确认后更新，<code>docs/doc-src/contracts/unified_accounts_and_engines.md:45,54,107-108</code> 核额度窗口，<code>docs/doc-src/dev-core/AI_CONVERSATION_AUDIT.md:314-348</code> 核归档。仅静态读取，未执行代码、测试、安装、联网或接触用户历史。</p>
+<p id="L33">在产品根以 <code>git ls-files 'apps/android/src/**/*.kt'</code> 分源集，<code>git grep -l -E</code> 对 HEAD 同路径做一次文件去重，表达式如下。以 <code>rg -n</code> 追加追踪方法声明、所有生产调用、字段赋值和测试断言。分母不含其他模块、Rust、资源及文档，补查不并入命中。匹配包含注释、测试字符串和类型引用，不代表调用数。</p>
+<pre><code id="L35" class="language-text">ProviderUsageNumbers|ProviderUsageAggregate|MessageTokenStatistics|TokenStatisticsDelegate|UsagePresentation|BillingMode|toProviderUsageAggregate|withProviderUsageAggregate|messageTokenStatistics|getAiUsageRecordsSince|TokenUsageStatisticsScreen
+</code></pre>
+<ul>
+<li id="L39"><code>20260919-operit-compare</code> 的 <code>02_plus6_delivery.md:26</code>、<code>03_v1_12_2_integration.md:80</code> 已保留原统计所有者。<code>20261217-subagents</code> 的 <code>Kiyori-Subagent-R1-R3-Gemini-20261217.md:231,421-425</code> 覆盖预算与后台保存。沿用其边界，不重做预算或调度。旧 B 图 <code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:1605,2614</code> 及前置 <code>work/20261226-wave0-arch-deadcode-docs/plan.md:189,1296-1299</code> 涉及 UI 依赖和 V034 保留裁决。下文只核算术与消费语义，绝不删该符号。按相关文件名对 A、C、D、E 施工图交叉检索，未取得替代本题对账的依据。</li>
+<li id="L40">F21-08/G168 只取查询计划，21-H 测试与本题历史字段取值分开。F28-04/G216/W029 已处理外部引擎跨轮沿用，F40-06、F45-13/G315/W064 已处理 Rust 字段白名单与限制归属。均不再计。F61-01/02/08 与 W030 负责导入冲突、原子性和进度，65 只核成功前后两类统计。62、63、64 的附件、提示、并发换代不承接。每条下文工单仅限本篇写集。</li>
+</ul>
+<h2 id="L44">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L46">
+<th>源集</th>
+<th class="align-right">跟踪 Kotlin 文件</th>
+<th class="align-right">命中</th>
+<th class="align-right">未命中</th>
+<th>重点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L48">
+<td>main</td>
+<td class="align-right">2433</td>
+<td class="align-right">20</td>
+<td class="align-right">2413</td>
+<td>运行时、服务与设置，另追踪 ToolPkg 和缓存计数器</td>
+</tr>
+<tr id="L49">
+<td>compatibility</td>
+<td class="align-right">215</td>
+<td class="align-right">9</td>
+<td class="align-right">206</td>
+<td>消息、快照映射、偏好与 DAO 均只读</td>
+</tr>
+<tr id="L50">
+<td>test</td>
+<td class="align-right">1183</td>
+<td class="align-right">12</td>
+<td class="align-right">1171</td>
+<td>另按测试名追踪解析、价格、同 hop 替换</td>
+</tr>
+<tr id="L51">
+<td>androidTest</td>
+<td class="align-right">60</td>
+<td class="align-right">0</td>
+<td class="align-right">60</td>
+<td>不能由字面零命中断言完全没有设备测试</td>
+</tr>
+<tr id="L52">
+<td>总计</td>
+<td class="align-right">3891</td>
+<td class="align-right">41</td>
+<td class="align-right">3850</td>
+<td>生产命中 29，测试 12</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L54">2.1 逐来源核对</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L56">
+<th>来源</th>
+<th>行段与实际分支</th>
+<th>可入账范围及反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L58">
+<td>Chat / Responses</td>
+<td><code>crates/kiyori_core/src/assistant/usage.rs:232-263,310-362</code>，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:295-302,351-393</code></td>
+<td>Rust 按输入字段选 details，推理限定在输出内。Kotlin 只留一次消费的快照，未报输出不会写成已报零。已确认重复事件不另加，失败也可能带已知数</td>
+</tr>
+<tr id="L59">
+<td>Claude</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ProviderUsageNumbers.kt:7-29</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/ClaudeProvider.kt:93-147,150-201</code></td>
+<td>present 区分缺失/null 与 0，精确非负整数才有效，解析异常 -1 不入账。直接 input 是普通桶，prompt 路径扣读写。写总值优先，缺时仅合计 5m、1h 两桶。缓存矛盾标 INVALID，推理超已知输出剔除</td>
+</tr>
+<tr id="L60">
+<td>Gemini</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt:64-116,1666-1711</code></td>
+<td>prompt 含读取，候选加 thoughts 得输出，thoughts 同时保留为细分。缓存超 prompt 不计命中，缺缓存不冒充显式零</td>
+</tr>
+<tr id="L61">
+<td>ToolPkg</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/AIServiceFactory.kt:465-476</code> 按注册选服务，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgJsAiProviderService.kt:43-108,166-181,237-261,625-686</code></td>
+<td>中间及终态共用稀疏合并。普通、读、写三桶互斥。快照本身保全三桶，旧计数和无效字段的覆盖见 F65-01/02</td>
+</tr>
+<tr id="L62">
+<td>本地估计、未报、部分报告</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ProviderUsageSnapshot.kt:15-42,69-84,139-177</code></td>
+<td>每个闭合 hop 请求数 +1。仅 PROVIDER 且输入输出双报才累加供应商用量。仅报一端保留最近已知端。有效只写有独立覆盖，读缺失不进命中分母。无效缓存保留总输入在未分类桶。LOCAL_ESTIMATE 和 UNAVAILABLE 均不增报告数</td>
+</tr>
+<tr id="L63">
+<td>外部引擎与账号</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/accounts/UsagePresentation.kt:61-90,96-140,143-181</code></td>
+<td>额度不是 Token。四项证据同组取最新，缺百分比保留 null。Codex 线程累计、ACP 上下文与本轮量独立，不相加或换算费用。缺窗口仍有百分比的纯函数例外见 F65-08</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L65">2.2 写入与读出</h3>
+<ol>
+<li id="L67"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:854-870,1648-1668,1760-1808,3067-3087,3173-3217</code> 对初始和工具后续分别开 hop，在 finally 闭合，缺报告造 UNAVAILABLE。子任务不并入主回合。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ProviderUsageSnapshot.kt:95-125</code> 按 localExecutionId 同值不加，变化重折，缺上下文时由服务生成独立号。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3508,3841-3850,4091,4144,4702-4712</code> 有请求内部重试分支。一轮初始请求即便发生两次 HTTP 尝试，外层只闭合一次，工具续问再闭合一次才是 2。不能由 2 推出真实发包数或扣款次数。内存替换不等同于 DataStore 跨调用幂等。</li>
+<li id="L68"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:835-855,857-881,887-947</code> 分三路。功能调用可同写旧计数和请求数。主链 finally 把请求数与报告覆盖在同次 edit 写入，后续正常执行才另写旧三元组，异常跳出时后者可缺。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:419,527-534</code> 和 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:278,779</code> 也写旧计数，模型累计范围不能约化为主消息总和。</li>
+<li id="L69"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:2738-2780,3214-3246</code> 同时携带旧计数和本轮 aggregate。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ProviderUsagePersistence.kt:5-69</code> 四个方向各映射 12 字段。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ProviderUsageAggregate.kt:30-109,112-169</code> 约束覆盖、三桶与饱和相加，总量只取输入加输出。命中率取有效读量除有效缓存报告请求的输入，缺覆盖或分子越界为 null，明确零且分母零为 0.0。构造器未替所有来源检查推理小于等于输出。</li>
+<li id="L70"><code>apps/android/src/main/java/com/kiyori/platform/services/core/TokenStatisticsDelegate.kt:87-122,230-260,276-310,343-357</code> 以 chatKey 隔离，按服务身份拒迟到，后台首次补基数，旧输入输出与供应商累计分别保存。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:728-744,1375</code> 使用目标 chatId。<code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt:829,1174-1181</code> 恢复与保存。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatStatisticsSheet.kt:1655-1670</code> 按覆盖展示。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/MessageTokenStatistics.kt:15-30</code> 有请求无覆盖即未知，无请求但有旧量才标估算，旧缓存不作命中。实际消费见 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/AiMessageActionBar.kt:421</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatArea.kt:2164</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/components/MessageInfoDialog.kt:76</code>。</li>
+<li id="L71"><code>apps/android/src/main/java/com/kiyori/app/ai/screens/AiScreens.kt:2358</code> 进入设置页。<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:162-195,238-243,269-285,331-405,425-473</code> 中全部累计来自偏好，今日/7 日/30 日来自按本地日界查询的 AI 消息，全部页趋势仍限近 30 日，Top 8 来自会话。模型明细搜索不能改变总计。<code>apps/android/src/main/java/com/kiyori/data/collects/ScrapedModelPricingRowsCollect.kt:8,38</code> 为两种定价实例，按竖线包围的模式字面量逐行计 TOKEN 453、COUNT 95，共 548 行，不推定唯一模型或线上现价。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/BillingMode.kt:9-33</code> 未识别值按 TOKEN 解释。</li>
+</ol>
+<h2 id="L75">3. 制度性与根因诊断</h2>
+<h3 id="L77">3.1 同一个 input 有两种契约</h3>
+<p id="L79"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/AIService.kt:31-38</code> 明写输入仅新增。ToolPkg 回调据此可给出「普通+写」与「读」。但 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:337-342,373-384</code> 取 <code>apps/android/src/main/java/com/kiyori/platform/util/TokenCacheManager.kt:38-41,81-84</code> 的总输入。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:1795-1808,3205-3217</code> 将 getter 原样写旧键。<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:294-322,353-371,457-463</code> 假定第一列已含缓存读，再按 min(读,输入) 拆价。故问题成立在生产者与消费者的组合处，不能统一更改接口或给每个输入再加缓存。</p>
+<p id="L81">合成价格统一为每百万普通输入 20 元、缓存读 2 元、输出 40 元。沿用当前公式将写按普通输入估算，<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/ToolPkgApiV2DomainTools.kt:99-109</code> 也没有独立写价。令金额分子为普通×20+读×2+输出×40，除以一百万得元。不考虑浮点末位和 UI 两位小数舍入。每个样本独立，模型键相同、无别的功能调用、单一已关闭成功请求，窗口内保留一条消息。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L83">
+<th>样本与读面</th>
+<th>输入 / 缓存读 / 输出</th>
+<th>计价分拆及分子</th>
+<th class="align-right">一万次估值</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L85">
+<td>A 三桶契约，普通20、读60、写10、输出9其中推理4</td>
+<td>90 / 60 / 9</td>
+<td>30×20+60×2+9×40=1080</td>
+<td class="align-right">¥10.80</td>
+</tr>
+<tr id="L86">
+<td>A 的旧键及全部页</td>
+<td>30 / 60 / 9</td>
+<td>读被裁到30，普通0，0+30×2+360=420</td>
+<td class="align-right">¥4.20</td>
+</tr>
+<tr id="L87">
+<td>B 示例若上游 prompt_tokens=90 已含顶层 cached_tokens=60，输出9，未另报写，按原意</td>
+<td>90 / 60 / 9</td>
+<td>30×20+60×2+360=1080</td>
+<td class="align-right">¥10.80</td>
+</tr>
+<tr id="L88">
+<td>B 的实际示例三元组进入 Kotlin，快照和窗口</td>
+<td>150 / 60 / 9</td>
+<td>90×20+60×2+360=2280</td>
+<td class="align-right">¥22.80</td>
+</tr>
+<tr id="L89">
+<td>B 的旧键及全部页</td>
+<td>90 / 60 / 9</td>
+<td>30×20+60×2+360=1080</td>
+<td class="align-right">¥10.80</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L91">A 源于 <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgUsagePayloadAdapterTest.kt:10-31</code>。供应商总量 99，命中率 60/90，推理 4 不再加。旧模型行的比率 60/30 经 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:86-88,1147</code> 限到 100%，少估 6.60 元。B 的快照命中率 60/150=40%，旧键为 60/90，窗口多估 12 元。若 A 的输入单价改为 30，其余价格不变，历史窗口同一万次重估为 (900+120+360)×0.01=13.80 元，比原价多 3 元。没有证据说明服务商补扣。若另假设写价 50，只为展示估值边界，则 A 应再差 10×(50−20)×0.01=3 元，不能把此假设写入产品。</p>
+<p id="L93">B 只在启用示例且上游满足条件时成立。<a href="../read/20261226-full-audit-43.html">42 的清单</a> 第 112 行将它列在正式 14 项之外。<code>extensions/custom_ai_provider/README.md:1-18</code>、<code>extensions/custom_ai_provider/manifest.json:5</code> 指向可选示例和 dist。<code>extensions/custom_ai_provider/src/main.ts:222-228</code> 的 extractUsage 没有调用点。真正路径为同文件 368-408 的流式 sendMessage → 307-318 的 SSE 处理 → 267-289 的初始零与 mergeUsage → 中间结果和最终 usage，<code>extensions/custom_ai_provider/dist/main.js:188-215,294</code> 对应。只读顶层别名，嵌套读量不一定被取到，缺字段可能被初始化为零，后帧零还可能因逻辑或保留旧正值。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgJsAiProviderService.kt:236-262,613-686</code> 在中间和最终都更新同一快照，服务闭合时只消费最后一份。不能凭 B 断言全部插件有此行为，或把 A 的差额外推到内建模型。</p>
+<h3 id="L95">3.2 稀疏报告、重试和历史</h3>
+<ul>
+<li id="L97">账例 C 依次为 A、有效输入 110 输出 11 未报缓存的请求、仅输入 7、无报告失败、各项均明确为 0 的完整报告。分母 5，完整 3，有效读覆盖 2，读分母 90，输入 200=130+60+10，输出 20，总量 220。推理和写均假设仅 A 与全零项上报，则覆盖各 2，值 4 和 10。有效读率 66.67%，误除所有输入会得到 30%。若 A 收到相同终帧重放仍为 5。每 hop 假设 ¥0.25，按记录数估 ¥1.25，不能把完整报告数 3 当成次数，也不能从失败或内部重试反推实付。</li>
+<li id="L98">账例 D 将一条完整 AI 消息的供应商输入、读、输出设为 100、0、0，覆盖各 1，旧列为 100、70、5。消息详情保留零，窗口按独立正值选列得到 100、70、5，分子从 2000 变成 940，每万条少 10.60 元。全零且无旧量的行直接被过滤。仅旧量且请求数为 0 的行反被算一次。若合成两行的输入/读分别为 30/60 与 90/0，则逐行裁读共 30，按模型先汇总再裁读为 60，同一窗口日趋势与模型额相差 30×18/百万。上述均为合法结构的合成读入，不断言每个提供商会产生这样的旧值。</li>
+<li id="L99"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ChatArchive.kt:8-17,32-43,66-77,106-120,212-224</code> 的 v4 保存会话、变体的用量和覆盖。<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:394-437,448-465,1030-1036</code> 对带审计的同 ID 拒绝覆盖，无审计按已有或新增处理，旧历史重建审计。成功导入走历史保存，未见重放模型偏好写入。导入空设备的近期消息可使窗口出现 D，全部模型累计仍空。导回同 ID 不应直接再加一笔本机请求。早期格式缺覆盖保持未知，超 30 日记录不会进入近期趋势。不得以导入、删除、复制、切变体或重置为由追补服务商账。<code>apps/android/src/test/java/com/kiyori/data/model/ProviderUsagePersistenceTest.kt:22-58,165-205,231-294</code> 是映射反证，不能证明跨进程恢复和 UI 金额已一致。</li>
+</ul>
+<h2 id="L103">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L105">
+<th>编号</th>
+<th>优先级</th>
+<th>位置与符号</th>
+<th>触发及影响</th>
+<th>根因与现有保护边界</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L107">
+<td>F65-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgJsAiProviderService.kt:658-685</code> applyUsage，<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:311-317,353-361</code> computeCostAndSavingsCny，<code>extensions/custom_ai_provider/src/main.ts:267-289</code> mergeUsage</td>
+<td>读量为正时 A、B 分别产生少计和重复计入，命中率与费用错位</td>
+<td>兼容 getter、新三桶与示例总数混用。上限裁剪不能恢复来源</td>
+<td>高</td>
+<td>R48-03/05，冻结协议与旧值</td>
+</tr>
+<tr id="L108">
+<td>F65-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgJsAiProviderService.kt:60-74,91-107,639-655,679-685</code> readCount/applyUsage，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ProviderUsageSnapshot.kt:139-145,174-177</code></td>
+<td>输入 -5、输出 9 被当完整 0/9，或输入 20 输出 9 推理 12 被累计为有覆盖的 12</td>
+<td>非法字段被裁整并只标缓存 INVALID，覆盖按非空判断。推理未核输出上界，合并后也未复核</td>
+<td>中</td>
+<td>R48-03/05，不丢正文、不改公开 DTO</td>
+</tr>
+<tr id="L109">
+<td>F65-03</td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:353-384</code> getAiUsageRecordsSince，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ChatDao.kt:385-405</code> getTopChatsByTokenUsage，<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:364-372,457-463,1341-1352</code></td>
+<td>D 的零被估算顶替，旧消息推断一次，全零真请求漏列，明细和趋势裁读次序不同</td>
+<td>两条查询按正数替代覆盖。DTO 已失去来源，后端合法的 0 无法靠 UI 猜回</td>
+<td>高</td>
+<td>R48-05/06，只读既有表，不写历史</td>
+</tr>
+<tr id="L110">
+<td>F65-04</td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:1046-1066,1229-1246</code>，<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:163-168,188-196,239-243,319-322,353-361</code></td>
+<td>COUNT 模型只有请求无正数 token 时整行遗漏。页面打开后同模型从 2 到 3 次，单价 0.25 时可能保持 0.50 而非 0.75</td>
+<td>仅用有量键驱动已知模型和行，请求数只读取一次。事务内已写请求不能使页面自动同步</td>
+<td>中</td>
+<td>R48-02/03，不把 HTTP 重试另计</td>
+</tr>
+<tr id="L111">
+<td>F65-05</td>
+<td>P2</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:110-111,917-920,950-966,1084-1108,1135</code> resetAllProviderModelTokenCounts</td>
+<td>全清前有缓存分母 90，清后总输入 0、分母仍 90，构造聚合违反 require。再录 20 有效输入后为 110/20 仍非法</td>
+<td>清理前缀漏 provider_cache_metric_prompt_，单模型清理正确。未见生产调用此聚合 getter，不能报当前页面必崩</td>
+<td>中</td>
+<td>R48-05/06，禁止越权修键或清库</td>
+</tr>
+<tr id="L112">
+<td>F65-06</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:788-789,858-880,979-1007</code> 定价保存，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:1181-1197,1277-1302</code></td>
+<td>A 保存挂起期间打开 B，后续写价可能落到 B。中途失败或取消会留下部分更新，页面先关</td>
+<td>协程重复读可变 selectedModel，模式和三价分次挂起，内存先发。数字校验不保护目标身份</td>
+<td>中</td>
+<td>R48-02/03/05，拒绝跨目标与伪成功</td>
+</tr>
+<tr id="L113">
+<td>F65-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:147-150,210-235,343-351,425-435,1328-1330</code>，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/BillingMode.kt:28-33</code></td>
+<td>明设零价离页再开可恢复非零默认价。无模式键的内置 COUNT 可被 TOKEN 覆盖。改价、改汇率后历史随当前值重估</td>
+<td>读取把缺值与零合并，remember 只保护当前组合，模型和趋势没有历史价格输入。重估是现状，不能标作历史实付</td>
+<td>中</td>
+<td>R48-05/06，保留价格键，不追写快照</td>
+</tr>
+<tr id="L114">
+<td>F65-08</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/accounts/UsagePresentation.kt:65-69,96-105,148-170</code> UsagePresentationBuilder.build</td>
+<td>缺窗口却有 35 时，未合并组仍给出 35% 和剩余 65%</td>
+<td>窗口只参与合并资格，未参与数值资格。生产仅检到定义，直接调用见测试，限契约风险</td>
+<td>低</td>
+<td>R48-02/03，保留 V034，不扩接线</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L118">5. 分阶段打磨与重构方案</h2>
+<p id="L120">以下均是后续建议。新增名称仅用于内部投影和测试，全部尚未创建。先锁样本，再接线，按 65D → 65C → 65B → 65A 逆序可独立撤回。65D 可并行。没有本地账单服务、迁移或新设置项。</p>
+<h3 id="L122">阶段一　固定协议输入与判别证据</h3>
+<p id="L124"><strong>65A，ToolPkg 适配维护者，F65-01/02 → V65-01/02。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgJsAiProviderService.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgUsageFold65Test.kt</code>（拟增）。保留现有 readCount 的兼容解析值与 INVALID 标志，另在本次内存观察中区分分字段的 Absent、Invalid、Reported(n)。缺字段保留前帧，非法字段撤该字段的报告资格，显式零覆盖前帧。合并后仅当有合法输出且推理在 0 到输出间才给推理覆盖，迟到输出可再核。非法输入/输出不得使整笔获得双报资格。维持原消息、回调、同 hop 关闭与错误处理。不要在 getter 无条件加读或更改接口语义。以 A、B 固定两端数值，A 的读侧修正归 65B。B 应由示例来源维护者按明确的上游总数语义在入桥前扣除已含读取、保留缺失和零；当前只交跨端断言，不修改示例、生成件或推测第三方的字段约定。未明确上游时不签发精确金额。若合法稀疏上报丢失，撤适配改动，保留样本。</p>
+<h3 id="L126">阶段二　形成同源读数，保护旧存储</h3>
+<p id="L128"><strong>65B，统计数据维护者，F65-01/03/04/05 → V65-01/03/04/05/09/10。</strong> 独占拟增 <code>apps/android/src/main/java/com/kiyori/data/repository/UsageReadProjection65.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/repository/UsageReadProjection65Test.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/data/repository/UsageStorage65Test.kt</code>。只从现有 AppDatabase 与 ApiPreferences 读取，不持久化另一份账。</p>
+<ul>
+<li id="L130">Room 侧在原实例、原读事务内做仅含数值、时间、会话及模型键的参数化窄列投影，取 <code>sender='ai'</code> 和日期下界，不先以 token 正数过滤。与已有表和访问边界复核后才接入，禁止新开库、读取正文、按时间戳逐行反查或改兼容 DAO。以 <code>requestCount&gt;0 → 使用覆盖与互斥桶，否则保留本地估算标识</code> 归一化；未上报请求不借旧量，兼容消息无确证次数不补 1。Top 会话消费同一覆盖规则，先判每笔再分组，趋势、总计、Top 共用有效读和写。按日期对照重导入后的窗口，禁反向修复模型累计。</li>
+<li id="L131">偏好侧以现有 allProviderModelTokensFlow 每次发射作为失效信号，取消过时代，重新取 getAllProviderModelRequestCounts，键取并集。对可比模型只读 getProviderUsageAggregateForModel，用同代完整覆盖的供应商三桶核 A；有缺口则按有证据部分标估，旧三元组与完整量不得相加，不以覆盖数相等断言没有功能调用。COUNT 直接按已记录次数估，含只有请求键的模型。getter 为多次读取，前后请求数与覆盖冲突、并发重置、畸形聚合均返回不可核对，不把新量配旧价，不将独立 first() 声称为原子快照。重读须由现有数据变化触发，禁止忙等或新消费者写回。</li>
+<li id="L132">F65-05 先将全清与单清两条路径做成兼容性门禁。完整通过要求旧分母归零且新写后分母只含新样本。当前全清不能由外部跨事务补写保证原子性，不遍历模型逐一补删，不另建 DataStore，禁止按前缀越权修复。无法证明全清结果时 65C 走既有错误通道，保留重置后不一致证据。清理键集合与读写键一致性列为原所有者后续兼容审议条件，本题不发放受保护实现写权。若审议未决，该项不验收。若投影出现多读、范围扩大、同 ID 合并或主线程回归，先撤接线再撤读类，旧数据原样保留。</li>
+</ul>
+<h3 id="L134">阶段三　绑定选择与发布时点</h3>
+<p id="L136"><strong>65C，设置页维护者，F65-01/03/04/05/06/07 → V65-01/03/04/05/06/07/09。</strong> 唯一既有写文件 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt</code>，另独占拟增 <code>apps/android/src/test/java/com/kiyori/feature/settings/screens/UsagePricing65Test.kt</code>。65B 提供只读数据。所有行、汇总、趋势与 Top 使用同一代输入；用已有估算、未知及错误展示方式明确范围。重置完成后重新核对，不能只清内存请求数。</p>
+<ol>
+<li id="L138">在点击返回前捕获不可变 <code>modelKey, mode, currency, exchangeRate, validatedPrices, generation</code>，所有挂起点只用该快照。一次只允许一个提交，先完成目标价、后提交模式，核读同一目标后再发布并关闭；取消传播，部分保存失败时保留已证实状态并明确失败，禁止自动重写。旧加载结果不得覆盖后续用户保存。原 setter 多次 edit，顺序调整不能保证断电原子性。</li>
+<li id="L139"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:33-34,1163-1177,1266-1269,1290-1292</code> 的私有存储和非空 getter 无法证明零价是否设置过。<code>apps/android/src/main/java/com/kiyori/data/collects/ModelPricingDefaultsCollect.kt:41-56,118-130,204-232</code> 的内置价及币种可作当前参考。例如 <code>apps/android/src/main/java/com/kiyori/data/collects/ScrapedModelPricingRowsCollect.kt:38</code> 的 COUNT 每次 USD 0.18，未保存模式经 getter 得 TOKEN，3 次从参考 USD 0.54 变为零。与明确自定义 TOKEN 不能仅靠同值判别。保留当前明确设置，重入时歧义展示为当前参考估算或未确认，不宣称恢复了自定义价。只有原所有者能提供存在性证据后才能验收完整跨进程恢复。禁止用第二份标记、改默认值或写历史账解决。</li>
+<li id="L140"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:385-402,425-435,681,1164,1314-1326</code> 已用现价和现汇，继续同一模型同一时间窗重估且仅在最后舍入。原值输入 0.25、价格变更、汇率变更分别验收，不能用新价解释服务商旧扣款。若切换模型时旧代覆盖、双写或误标历史费用，撤当前页改动，保留已写价格供核对，禁止批量改回。</li>
+</ol>
+<p id="L142"><strong>65D，账号展示维护者，F65-08 → V65-08。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/integration/ai/accounts/UsagePresentation.kt</code> 和拟增 <code>apps/android/src/test/java/com/kiyori/integration/ai/accounts/QuotaWindow65Test.kt</code>。未合并分支先核非空白窗口，再允许已知百分比对外投影。缺窗口时已用、剩余都置未知，复用已有未知文案；有窗口且报告 0 保留。若影响同池取最新或不同工作区隔离，只撤资格判断，不移除 Builder。</p>
+<p id="L144">按完整文件核 50、61–63，未见上述写集重复。W020 的 MessageProcessingDelegate、W029 的 ExternalEngineTurnRunner、W030/61A 的 ChatHistoryManager、W052 的 ChatViewModel、W064 的 usage.rs、63-C/D 的 MessageCoordinationDelegate 与 AIMessageManager 只提供断言协作。64 保持调度写权，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/RateLimitedAIService.kt:18-27</code> 只核快照转发。旧 B 的同文件 UI 依赖整理交 65C 串行合入，先保留 V034。若后续另有正式文件锁，测试断言交原持有人合并，禁止平行改同一文件。</p>
+<h2 id="L148">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L150">
+<th>约束</th>
+<th>核对与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L152">
+<td>R48-01/04</td>
+<td>自有 APK 0.1.0/1、库 0.1.0，冻结身份、namespace、旧路由。reader 不依赖 app，Nightmare 原执行器和包、独立 webtoapp:shell、上游与来源锁不动。terminal 只核父仓</td>
+</tr>
+<tr id="L153">
+<td>R48-02/03</td>
+<td>Rust 原解析与流确认、Kotlin 快照、Room 历史、原偏好、账号额度各自唯一。拒绝静默补量、盲重试、切模型、重投递。未决不变成功，无真实凭据或正文日志</td>
+</tr>
+<tr id="L154">
+<td>R48-05/06</td>
+<td>整个 compatibility 只读，保留 ProviderUsageAggregate、ProviderUsagePersistence 的公开符号和存储，保留 Java、AIDL/JNI、Parcelable、ToolPkg/MCP、旧分桶、归档 v1–v4、Room 37、ObjectBox 5.4.2 及模型与备份 UID。缺失的覆盖与价格不回填。若兼容读者不能判别则阻断精确结论</td>
+</tr>
+<tr id="L155">
+<td>R48-07 至 10</td>
+<td>不改离线能力、许可、署名、双语 README、历史证据、品牌和生成路径。不把本机缺输入计问题，不动上游、dist、CI 或重置真实账本。样本仅在隔离环境</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L159">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L161">对 <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/ProviderUsageSnapshotTest.kt:31-83</code> 同 hop、估算和零，<code>apps/android/src/test/java/com/kiyori/data/model/ProviderUsagePersistenceTest.kt:59-164</code> 饱和及有效分母，<code>apps/android/src/test/java/com/kiyori/data/model/MessageTokenStatisticsTest.kt:10-31</code> 来源与零，增加跨层等值断言。固定 A、B、C、D，按输入顺序和稀疏帧分片回放。同一替换前后核 12 字段，禁止只比总数。正例 0、缺失、只报写；反例负数、非整数、越界、推理超输出、显式零覆盖前值。</li>
+<li id="L162">让读侧按记录、模型、日期独立求和，先比较未舍入分子，再核展示精度。相同可比集合要求守恒；合入功能调用、导入旧聊天、重置、不同时间窗时明确列差，不要求强平。价格保存用可暂停假偏好在每次写后切换目标并注入失败。断言传入参数、目标、回读、最终发布代和无隐式重放。</li>
+<li id="L163">以空隔离偏好对同一模型写满 12 字段，逐一比全清与单清后重读，保留无关模型、偏好和定价的对照。单模型重置只动目标，全清应覆盖全部模型统计。任何非法快照、未识别来源静默变零或异常吞掉均停。未通过 V65-05/07 不允许以 UI 防护替代存储验收。</li>
+</ul>
+<h2 id="L167">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L169">下列均未执行。U 前提为后续授权、产品根 Windows Gradle/JDK/SDK 及项目既有离线输入齐备。D 另需空白隔离 Debug 设备、专用假数据与可重开库，绝不指向日用安装。带 65 的测试及分支均拟建、尚不存在；测试类归属见第 5 章。没有样本或测试未选中按待核，不能报通过。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L171">
+<th>编号</th>
+<th>状态</th>
+<th>关联、前提及建议命令</th>
+<th>样本与通过标准</th>
+<th>失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L173">
+<td>V65-01</td>
+<td>verification_pending</td>
+<td>F65-01 → 65A/B/C，U，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolPkgUsageFold65Test*bucket*&quot; --tests &quot;*ToolPkgUsagePayloadAdapterTest&quot; --tests &quot;*UsageReadProjection65Test*cost*&quot;</code></td>
+<td>A 分子 1080、总量 99。B 用实际流式字段对照先记录上游 90，再判 150 不可当作精确数。已证实并规范到互斥桶后应为 90</td>
+<td>A 仍计 420，B 被无条件加读，示例源端未证实却宣布闭合</td>
+</tr>
+<tr id="L174">
+<td>V65-02</td>
+<td>verification_pending</td>
+<td>F65-02 → 65A，U，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolPkgUsageFold65Test*valid*&quot; --tests &quot;*ProviderUsageSnapshotTest&quot;</code></td>
+<td>-5/9、0/9、20/9/12、缺输出后补 9、推理 0、缓存只写。首组无完整覆盖，第二组有，超额推理无覆盖，合法稀疏值保留</td>
+<td>错报零、超输出入账、漏合法更新或丢正文</td>
+</tr>
+<tr id="L175">
+<td>V65-03</td>
+<td>verification_pending</td>
+<td>F65-03 → 65B/C，U，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*UsageReadProjection65Test*window*&quot; --tests &quot;*MessageTokenStatisticsTest&quot;</code></td>
+<td>D 两种旧值、全零、仅本地值、跨本地午夜、超出 30 日及逐行裁剪反例。D 分子 2000，旧请求未知，日期和模型按相同输入守恒</td>
+<td>出现 940、旧缓存命中、漏零次数或跨窗混算</td>
+</tr>
+<tr id="L176">
+<td>V65-04</td>
+<td>verification_pending</td>
+<td>F65-04 → 65B/C，U，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*UsageReadProjection65Test*count*&quot;</code></td>
+<td>仅次数模型 2→3、无 token、同 token 不同次数、旧代迟到。0.25 元时结果 0.50→0.75，失败闭合计入已记录分母</td>
+<td>行消失、次数停旧值、网络尝试另加</td>
+</tr>
+<tr id="L177">
+<td>V65-05</td>
+<td>verification_pending</td>
+<td>F65-05 → 65B/C，D，<code>./gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.data.repository.UsageStorage65Test#reset</code></td>
+<td>两模型先分别写分母 90 和 40，单清只清目标，全清重开两者均为零，再写 20 得 20，定价未动</td>
+<td>构造失败、残留 90/110、删定价、用另一次补删掩盖错误</td>
+</tr>
+<tr id="L178">
+<td>V65-06</td>
+<td>verification_pending</td>
+<td>F65-06 → 65C，U，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*UsagePricing65Test*save*&quot;</code></td>
+<td>假写者每次挂起时改选 B、返回、取消或抛错，只有 A 可能更新。完成且回读一致才发布，残留部分更新可见</td>
+<td>B 键变化、旧读取覆盖新价、失败提前关闭并表示成功</td>
+</tr>
+<tr id="L179">
+<td>V65-07</td>
+<td>verification_pending</td>
+<td>F65-07 → 65C，U，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*UsagePricing65Test*price*&quot; --tests &quot;*SettingsScreenLogicTest&quot;</code></td>
+<td>自定义三零、每次零、无模式的 COUNT、有意 TOKEN、改价与改汇率。区分已知零与无法判别，A 重估 13.80 原量不动。完整恢复需另有原持有人存在性证据</td>
+<td>缺键直接号称免费，默认价冒充已保存，旧量被改，或把现价当历史扣款</td>
+</tr>
+<tr id="L180">
+<td>V65-08</td>
+<td>verification_pending</td>
+<td>F65-08 → 65D，U，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*QuotaWindow65Test&quot; --tests &quot;*ModelDirectoryIdentityTest&quot;</code></td>
+<td>窗口缺失、空白各配 35%，返回两项 null。5h 配 0 须保留；同池 30→35 取 35，异工作区独立</td>
+<td>无窗口仍显示 35/65、有效零消失或同池相加</td>
+</tr>
+<tr id="L181">
+<td>V65-09</td>
+<td>verification_pending</td>
+<td>F65-03/04/07 → 65B/C，D，<code>./gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.data.repository.UsageStorage65Test#archive</code></td>
+<td>旧无覆盖与 v4 双零、变体、同 ID 审计冲突、空设备导入再重开。窗口按时间和内容变化，全部模型键和历史用量不因导入或改价重写</td>
+<td>覆盖丢失、重报请求、冲突后出现额外行、越界时间计入</td>
+</tr>
+<tr id="L182">
+<td>V65-10</td>
+<td>verification_pending</td>
+<td>F65-01/02/04 → 65A/B，U，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*UsageReadProjection65Test*hop*&quot; --tests &quot;*ProviderUsagePersistenceTest&quot; --tests &quot;*TokenStatisticsDelegateTest&quot;</code></td>
+<td>C、同 hop 替换、内部两次尝试、另起工具 hop、切会话与后台二次补基数。C 得 5/3/2，总 220，命中 60/90</td>
+<td>重加终帧、分母变 200、已确认零遗失或后台覆盖前台</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L184">可核验源码摘录</h3>
+<h4 id="L186">F65-01 · applyUsage 的旧输入</h4>
+<p id="L188"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgJsAiProviderService.kt:658-662</code></p>
+<pre><code id="L190" class="language-kotlin">        val reportedCacheRead = if (cacheMetricState == ProviderCacheMetricState.REPORTED) cachedInputTokens else 0L
+        currentInputTokenCount =
+            (uncachedInputTokens + cacheWriteTokens + cachedInputTokens - reportedCacheRead)
+                .coerceAtMost(Int.MAX_VALUE.toLong())
+                .toInt()
+</code></pre>
+<p id="L198">有效读量从旧输入剔除，缓存读另列。对三桶 A 可得到 30 和 60，不能把第一列直接当含读总数。</p>
+<h4 id="L200">F65-01 · computeCostAndSavingsCny 的 TOKEN 分拆</h4>
+<p id="L202"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:311-315</code></p>
+<pre><code id="L204" class="language-kotlin">                val clampedCached = cached.coerceIn(0L, input)
+                val nonCached = (input - clampedCached).coerceAtLeast(0L)
+                val costNative = (nonCached / 1_000_000.0 * pricing.first) +
+                    (output / 1_000_000.0 * pricing.second) +
+                    (clampedCached / 1_000_000.0 * pricing.third)
+</code></pre>
+<p id="L212">这里把缓存限定在输入以内再扣读。两列各自合法，组合后 A 的普通桶降到 0。</p>
+<h4 id="L214">F65-01 · 示例 mergeUsage 的流式字段</h4>
+<p id="L216"><code>extensions/custom_ai_provider/src/main.ts:285-289</code></p>
+<pre><code id="L218" class="language-typescript">  return {
+    input: Number(nextUsage.prompt_tokens || nextUsage.input_tokens || nextUsage.input || current.input || 0),
+    cachedInput: Number(nextUsage.cached_tokens || nextUsage.cached_input_tokens || nextUsage.cachedInput || current.cachedInput || 0),
+    output: Number(nextUsage.completion_tokens || nextUsage.output_tokens || nextUsage.output || current.output || 0)
+  };
+</code></pre>
+<p id="L226">仅限可选示例。若 prompt_tokens 已含顶层命中，Kotlin 按互斥桶相加会把读量再计一次；不能用这个示例定义所有插件。</p>
+<h4 id="L228">F65-02 · readCount 的非法值</h4>
+<p id="L230"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgJsAiProviderService.kt:91-97</code></p>
+<pre><code id="L232" class="language-kotlin">            if (decimal == null) {
+                return ParsedCount(value = 0, invalid = true)
+            }
+            val invalid =
+                decimal.signum() &lt; 0 ||
+                    decimal.stripTrailingZeros().scale() &gt; 0 ||
+                    decimal &gt; java.math.BigDecimal.valueOf(Int.MAX_VALUE.toLong())
+</code></pre>
+<p id="L242">无法转为十进制数时仍有非空的 0；负数和非整数另有 invalid 标记。需要保留解析证据并独立判断每项覆盖。</p>
+<h4 id="L244">F65-02 · applyUsage 的报告标志</h4>
+<p id="L246"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgJsAiProviderService.kt:681-685</code></p>
+<pre><code id="L248" class="language-kotlin">                source = ProviderUsageSource.PROVIDER,
+                inputTokensReported = usage.input != null || previous?.inputTokensReported == true,
+                outputTokensReported = usage.output != null || previous?.outputTokensReported == true,
+                reasoningTokensReported = usage.reasoning != null || previous?.reasoningTokensReported == true,
+                cacheWriteTokensReported = usage.cacheWrite != null || previous?.cacheWriteTokensReported == true,
+</code></pre>
+<p id="L256">非空决定本帧上报，先前覆盖又可沿用。需在稀疏合并后检查本次值是否有效以及推理是否超过输出。</p>
+<h4 id="L258">F65-03 · MessageDao.getAiUsageRecordsSince</h4>
+<p id="L260"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/MessageDao.kt:361-364</code></p>
+<pre><code id="L262" class="language-sql">            CASE WHEN providerTotalInputTokens &gt; 0 THEN providerTotalInputTokens ELSE CAST(inputTokens AS INTEGER) END AS inputTokens,
+            CASE WHEN providerOutputTokens &gt; 0 THEN providerOutputTokens ELSE CAST(outputTokens AS INTEGER) END AS outputTokens,
+            CASE WHEN providerCacheReadTokens &gt; 0 THEN providerCacheReadTokens ELSE CAST(cachedInputTokens AS INTEGER) END AS cachedInputTokens,
+            CASE WHEN providerRequestCount &gt; 0 THEN providerRequestCount ELSE 1 END AS requestCount
+</code></pre>
+<p id="L269">四列分别以正值决定来源。显式零、未知和旧估算在返回 DTO 前已混合；金额投影不能事后还原。</p>
+<h4 id="L271">F65-04 · allProviderModelTokensFlow 的入表条件</h4>
+<p id="L273"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:1058-1062</code></p>
+<pre><code id="L275" class="language-kotlin">                    val cachedInputTokens =
+                            readTokenCount(preferences, getTokenCachedInputKey(providerModel).name)
+                    if (inputTokens &gt; 0L || outputTokens &gt; 0L || cachedInputTokens &gt; 0L) {
+                        result[providerModel] = Triple(inputTokens, outputTokens, cachedInputTokens)
+                    }
+</code></pre>
+<p id="L283">三项都不为正的模型不会进入这个映射。即使偏好里单独有正的请求次数也不会产生行。</p>
+<h4 id="L285">F65-04 · TokenUsageStatisticsScreen 的请求数快照</h4>
+<p id="L287"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:239-243</code></p>
+<pre><code id="L289" class="language-kotlin">    LaunchedEffect(Unit) {
+        val requestCounts = withContext(Dispatchers.IO) { apiPreferences.getAllProviderModelRequestCounts() }
+        providerModelRequestCounts.clear()
+        providerModelRequestCounts.putAll(requestCounts)
+    }
+</code></pre>
+<p id="L297">Unit 为键只触发一次读取。在此组合持续存活时，另一次写入没有让这个 effect 重新执行的键。</p>
+<h4 id="L299">F65-05 · getProviderCacheMetricPromptTokensKey</h4>
+<p id="L301"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:110-111</code></p>
+<pre><code id="L303" class="language-kotlin">        fun getProviderCacheMetricPromptTokensKey(providerModel: String) =
+                longPreferencesKey(&quot;provider_cache_metric_prompt_${providerModel.replace(&quot;:&quot;, &quot;_&quot;)}&quot;)
+</code></pre>
+<p id="L308">缓存有效输入分母有独立键。核全清名单时，应与缓存指标请求数和缓存读写量分别比对。</p>
+<h4 id="L310">F65-05 · resetAllProviderModelTokenCounts 的匹配条件</h4>
+<p id="L312"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:1094-1099</code></p>
+<pre><code id="L314" class="language-kotlin">                    keyName.startsWith(&quot;provider_usage_request_count_&quot;) ||
+                    keyName.startsWith(&quot;provider_cache_metric_request_count_&quot;) ||
+                    keyName.startsWith(&quot;provider_total_input_&quot;) ||
+                    keyName.startsWith(&quot;provider_uncached_input_&quot;) ||
+                    keyName.startsWith(&quot;provider_cache_read_&quot;) ||
+                    keyName.startsWith(&quot;provider_cache_write_&quot;) ||
+</code></pre>
+<p id="L323">这里匹配缓存请求数、总输入和缓存读写，完整条件 1089–1102 中找不到分母前缀。单模型路径 1135 显式清零，是反证。</p>
+<h4 id="L325">F65-06 · 定价保存协程的首次挂起</h4>
+<p id="L327"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:979-983</code></p>
+<pre><code id="L329" class="language-kotlin">                    onClick = {
+                        scope.launch {
+                            modelBillingMode[selectedModel] = billingMode
+                            apiPreferences.setBillingModeForProviderModel(selectedModel, billingMode)
+                            if (billingMode == BillingMode.TOKEN) {
+</code></pre>
+<p id="L337">协程启动后直接读取外层选择，先更新内存模式并调用挂起写入。应在启动前冻结目标和换算输入。</p>
+<h4 id="L339">F65-06 · 定价保存协程的后续三次写入</h4>
+<p id="L341"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:991-995</code></p>
+<pre><code id="L343" class="language-kotlin">                                    explicitTokenPricing[selectedModel] = true
+                                    modelPricing[selectedModel] = Triple(inVal, outVal, cacheVal)
+                                    apiPreferences.setModelInputPrice(selectedModel, inVal)
+                                    apiPreferences.setModelOutputPrice(selectedModel, outVal)
+                                    apiPreferences.setModelCachedInputPrice(selectedModel, cacheVal)
+</code></pre>
+<p id="L351">后续每次仍从 selectedModel 取键。用假写者停在第一次挂起处切换选择，断言 B 的全部键没有被 A 更新。</p>
+<h4 id="L353">F65-07 · 加载按次单价</h4>
+<p id="L355"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/TokenUsageStatisticsScreen.kt:224-228</code></p>
+<pre><code id="L357" class="language-kotlin">                modes[providerModel] = apiPreferences.getBillingModeForProviderModel(providerModel)
+                if (explicitCountsSnapshot[providerModel] != true) {
+                    val savedPricePerRequest = apiPreferences.getPricePerRequestForProviderModel(providerModel)
+                    perReq[providerModel] = if (savedPricePerRequest &gt; 0.0) savedPricePerRequest else defaults.pricePerRequest
+                }
+</code></pre>
+<p id="L365">读到零价时若已失去本次显式标记，会取默认按次价。区分离开组合与同一页面内重算。</p>
+<h4 id="L367">F65-07 · getPricePerRequestForProviderModel</h4>
+<p id="L369"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:1290-1293</code></p>
+<pre><code id="L371" class="language-kotlin">    suspend fun getPricePerRequestForProviderModel(providerModel: String): Double {
+        val preferences = context.apiDataStore.data.first()
+        return preferences[getPricePerRequestKey(providerModel)]?.toDouble() ?: 0.0
+    }
+</code></pre>
+<p id="L378">缺键与显式保存的 0.0 返回相同值。只有原存储所有者能证明存在性，外层不应推定。</p>
+<h4 id="L380">F65-08 · UsagePresentationBuilder.build 未合并分支</h4>
+<p id="L382"><code>apps/android/src/main/java/com/kiyori/integration/ai/accounts/UsagePresentation.kt:148-150</code></p>
+<pre><code id="L384" class="language-kotlin">        for (rec in unmerged) {
+            val pct = rec.usedPercent?.coerceIn(0, 100)
+            val wsText = rec.workspaceLabel?.takeIf { it.isNotBlank() }?.let { &quot; · $it&quot; }.orEmpty()
+</code></pre>
+<p id="L390">未合并记录对百分比仅作范围限制。必须单测窗口缺失且百分比有效的组合，测试调用不能证明当前生产 UI 已接线。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

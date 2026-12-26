@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>57 · 订阅源更新、文章去重与已读收藏一致性 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/57_reader_rss_subscriptions.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L45">2. 现状量化画像与热点分布</a><a href="#L71">3. 制度性与根因诊断</a><a href="#L83">4. 发现清单（Findings）</a><a href="#L110">5. 分阶段打磨与重构方案</a><a href="#L150">6. 兼容性、风险与红线核对表</a><a href="#L161">7. 防退化制度与自动化守卫设计</a><a href="#L169">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L87">F57-01</a><a href="#L88">F57-02</a><a href="#L89">F57-03</a><a href="#L90">F57-04</a><a href="#L91">F57-05</a><a href="#L92">F57-06</a><a href="#L93">F57-07</a><a href="#L94">F57-08</a><a href="#L95">F57-09</a><a href="#L96">F57-10</a><a href="#L97">F57-11</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html" aria-current="page">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　58 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L45">2. 现状量化画像与热点分布</a><a href="#L71">3. 制度性与根因诊断</a><a href="#L83">4. 发现清单（Findings）</a><a href="#L110">5. 分阶段打磨与重构方案</a><a href="#L150">6. 兼容性、风险与红线核对表</a><a href="#L161">7. 防退化制度与自动化守卫设计</a><a href="#L169">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L87">F57-01</a><a href="#L88">F57-02</a><a href="#L89">F57-03</a><a href="#L90">F57-04</a><a href="#L91">F57-05</a><a href="#L92">F57-06</a><a href="#L93">F57-07</a><a href="#L94">F57-08</a><a href="#L95">F57-09</a><a href="#L96">F57-10</a><a href="#L97">F57-11</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html" aria-current="page">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">57 订阅源更新、文章去重与已读收藏一致性</h1>
+<p id="L23">同一个链接在分类页、收藏夹和阅读记录里分别对应三种主键。首页重刷、续页判重和正文回写又各自选择了不同的键。优先保护用户已改过的来源和收藏，再修复漏页、跨搜索串页和旧正文覆盖新列表。所有方案沿用现有阅读库和协议。</p>
+<p id="L25"><a href="#L29">范围</a> · <a href="#L45">画像</a> · <a href="#L71">诊断</a> · <a href="#L83">发现</a> · <a href="#L110">施工</a> · <a href="#L150">红线</a> · <a href="#L161">守卫</a> · <a href="#L169">待验</a> · <a href="#L191">摘录</a></p>
+<h2 id="L29">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L31">核对双方 main 与页首提交、双方 AGENTS、产品 <code>CONTEXT.md:69</code>、<code>docs/doc-src/contracts/legado_md3_reading.md:14-23,47-54,70-75,100-112</code>、<code>docs/TODO/legado_md3_reading/index.md:63-65,169</code>。阅读进程拥有来源、数据与阅读会话。正文样式、嵌入顶部栏和历史页面入口保留。completed 仅指静态审计完成，无构建、联网、脚本、测试或设备观测。路径默认从产品仓根起，另标报告库的路径除外。</p>
+<p id="L33">生产分母取 <code>git ls-files</code> 对 <code>libraries/reader/app/src/main/java/io/legado/app/*Rss*.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/*RuleSub*.kt</code> 和 <code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/*.kt</code> 的并集，按 UTF-8 文本行含空行统计。对全部 56 文件定位符号与引用，以 <code>rg -n</code> 正查 OpenRule、saveEdit、getArticlesAwait、ruleNextPage、loadMoreSuccess、read、addFavorite，反查 insertRecord、updateOrigin、clearOld、flowByOriginSort、rssStarDao、deleteRssSources。按命中分支复读实体、DAO、仓库、路由和回调。分母外补看 DI、导航、备份、进度写者与 HTTP 地址工具，不评价整个 WebView、媒体播放、调试会话和脚本引擎。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L35">
+<th>前置</th>
+<th>已覆盖及边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L37">
+<td>报告库 <code>05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.md:1401-1409</code>、<code>work/20261226-wave0-perf-apk/plan.md:364-370</code>、<code>10-重构与演进方案/2026-12-26_blueprint-e-perf-apk-security/report.md:64</code>、<code>work/20261226-blueprint-e-perf-apk/blueprint.md:14</code></td>
+<td>B04 涉及书源导入读流和二维码。A 的 <code>work/20261226-blueprint-a-subprocesses/blueprint.md:43,77-85</code> 涉及进程准备，B–D 未命中本题核心解析和数据符号。旧批次不为 RSS 状态正确性背书</td>
+</tr>
+<tr id="L38">
+<td><a href="../read/20261226-full-audit-18.html">17</a> F17-04/G128/W055，<a href="../read/20261226-full-audit-22.html">21</a> F21-03、04/G163、164/W025</td>
+<td>管理页文件读取、阅读库升级和书籍目录事务沿原单。此处从预览编辑到订阅表行为取证。旧迁移覆盖缺口不能用新 DAO 测试抵销</td>
+</tr>
+<tr id="L39">
+<td><a href="../read/20261226-full-audit-08.html">07</a> F07-03/G052，<a href="../read/20261226-full-audit-31.html">30</a> F30-01/G225/W060、正文第 46 行，<a href="../read/20261226-full-audit-36.html">35</a> F35-01/G271/W007</td>
+<td>正文禁采样、共享浏览器生命周期及阅读网络信任另案。57 只处理阅读订阅入口到本地写入的地址和结果，绝不改变跳转授权</td>
+</tr>
+<tr id="L40">
+<td><a href="../read/20261226-full-audit-35.html">34</a> 第 3213、3338、3527-3528、3768-3774 行，<a href="../read/20261226-full-audit-55.html">54</a> F54-01 至 03</td>
+<td>词法命中、通用多段规则和书籍目录/正文分页已覆盖。AnalyzeRule、AnalyzeUrl 与书籍链由 54 持有，57 只改 RSS 具体调用和落库</td>
+</tr>
+<tr id="L41">
+<td><a href="../read/20261226-full-audit-47.html">46</a> G 表、<a href="../read/20261226-full-audit-49.html">48</a> 第 6 章、<a href="../read/20261226-full-audit-51.html">50</a> 第 827、1050、1178、1198 行</td>
+<td>不增算旧单，按完整路径单写。F14-01/G105/W074 的书架与导航文件保持原归属。<a href="../read/20261226-full-audit-03.html">02</a> F02-09/G018 限定选测证据，P2 不另造旧 W</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L45">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L47">
+<th>模块</th>
+<th class="align-right">文件 / 行</th>
+<th>复核重点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L49">
+<td>data/dao、data/entities、data/repository</td>
+<td class="align-right">5 / 303、6 / 468、7 / 360</td>
+<td>5 张表、7 个数据入口含导入器。快照、重复策略和事务</td>
+</tr>
+<tr id="L50">
+<td>model/rss、help/source</td>
+<td class="align-right">3 / 442、1 / 57</td>
+<td>两个解析器、请求和分类缓存</td>
+</tr>
+<tr id="L51">
+<td>feature/rss/source、ui/rss/subscription</td>
+<td class="align-right">2 / 498、2 / 454</td>
+<td>规则地址、选中项、导入确认</td>
+</tr>
+<tr id="L52">
+<td>ui/main/rss、ui/rss/article</td>
+<td class="align-right">3 / 687、6 / 1484</td>
+<td>普通入口与分类、刷新、搜索、续页</td>
+</tr>
+<tr id="L53">
+<td>ui/rss/read、ui/rss/favorites</td>
+<td class="align-right">7 / 2041、2 / 437</td>
+<td>正文、跳转、收藏、分组。WebView 渲染仅回查交接处</td>
+</tr>
+<tr id="L54">
+<td>ui/rss/source 下 debug、edit、manage</td>
+<td class="align-right">4 / 363、4 / 377、2 / 840</td>
+<td>保存、删源、导入分支。调试只定位入口</td>
+</tr>
+<tr id="L55">
+<td>api/controller 与 web/socket</td>
+<td class="align-right">1 / 77、1 / 58</td>
+<td>查旁路写者和调试边界</td>
+</tr>
+<tr id="L56">
+<td>合计</td>
+<td class="align-right">56 / 8946</td>
+<td>ui/rss 占 27 文件。数量不代表调用频次或全行覆盖</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L58">测试分母为 <code>libraries/reader/app/src/test/</code> 和 <code>libraries/reader/app/src/androidTest/</code> 下跟踪的 485 个 Kotlin 文件，区分大小写查 RssArticle、RssStar、RssReadRecord、RssSource、RuleSub、RssSort、ReadRss、RssParser、RssFavorite 子串，命中 2 文件。<code>libraries/reader/app/src/test/java/io/legado/app/help/config/DefaultDataMigrationMarkTest.kt:37-63</code> 校验默认数据标记，<code>libraries/reader/app/src/test/java/io/legado/app/ui/book/video/VideoPlaySessionTest.kt:297-343,439-452</code> 触及视频进度和菜单。未命中两个解析器名或读记录类名。间接覆盖、其他语言和黑盒操作未计。</p>
+<p id="L60"><code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:129-146,312-320</code> 注册阅读库 v133。<code>libraries/reader/app/src/main/java/io/legado/app/di/appDatabaseModule.kt:52,73-83</code> 与 <code>libraries/reader/app/src/main/java/io/legado/app/di/appModule.kt:555-561,610,626-632</code> 连接同库 DAO、单例仓库与各界面 ViewModel。阅读库各表的判别条件如下。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L62">
+<th>状态</th>
+<th>键、写入与正常保护</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L64">
+<td>规则地址及来源</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/entities/RuleSub.kt:9-26</code> 的 id 与 url 分开。<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RuleSubDao.kt:19-29</code> 按 URL 查、按实体保存。<code>libraries/reader/app/src/main/java/io/legado/app/data/entities/RssSource.kt:14-27,124-138</code> 按 sourceUrl 定位，equals 只比地址</td>
+</tr>
+<tr id="L65">
+<td>文章</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/entities/RssArticle.kt:10-40</code> 是 origin、link、sort 三元键。<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssArticleDao.kt:14-36</code> 有精确读，首页 REPLACE，续页 IGNORE，清旧限来源及分类</td>
+</tr>
+<tr id="L66">
+<td>收藏</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/entities/RssStar.kt:11-33,43-56</code> 是 origin、link 二元键，保存分类、描述、用户分组与进度。转回文章未赋 order。<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssStarDao.kt:19-38</code> 精确读删，不同来源同链接可共存</td>
+</tr>
+<tr id="L67">
+<td>已读</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/entities/RssReadRecord.kt:8-26</code> 的唯一主键是 record，origin 为非唯一索引。<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssReadRecordDao.kt:9-19</code> 冲突忽略，按 readTime 倒序取全库，可显式全清。全局已读属于现有行为，不能静默改为按源隔离</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L71">3. 制度性与根因诊断</h2>
+<p id="L73"><strong>规则更新与文章刷新是两条链。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RuleSubscriptionRepository.kt:7-14</code> 管理规则清单。<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/subscription/RuleSubViewModel.kt:82-113</code> 的删项只删 RuleSub，保存会检查 URL，但检查和写入分开，不能据此断言数据库强制 URL 唯一。<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/subscription/RuleSubScreen.kt:75-94,103-105</code> 分四类，RSS_SOURCE 打开预览。<code>libraries/reader/app/src/main/java/io/legado/app/feature/rss/source/RssSourceImportDialog.kt:41-63,101-104,124-130,146-160</code> 接入加载、编辑和确认。没有凭 autoUpdate 字段推断后台定时刷新，也不新增调度。<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/source/manage/RssSourceViewModel.kt:251-269</code> 另走管理页导入，<code>libraries/reader/app/src/main/java/io/legado/app/api/controller/RssSourceController.kt:27-52,70-74</code> 另有外部保存和批删，不能把预览保护外推到全入口。</p>
+<p id="L75"><strong>列表、正文与跳转使用不同地址。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/ui/main/rss/RssViewModel.kt:155-191</code> 分普通分类、起始 HTML、单地址。<code>libraries/reader/app/src/main/java/io/legado/app/help/source/RssSourceExtensions.kt:12-54</code> 用源和分类表达式生成缓存键，脚本结果可缓存，未解析出分类时正常分支可取源地址。<code>libraries/reader/app/src/main/java/io/legado/app/model/rss/Rss.kt:35-84,137-159</code> 把搜索变量、页号交给 AnalyzeUrl，经登录检查，列表传请求和响应地址，正文另设跳转地址。checkRedirect 只记录跳转。<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/RssReadWebController.kt:144-158,299-342</code> 才是网页导航判定，不能修正已经入库的文章键。</p>
+<p id="L77"><strong>任务隔离未延伸至最终写入。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/ui/main/MainNavGraph.kt:1396-1444</code> 为搜索新开分类路由，含特殊脚本标记的链接走分类，其余传 title、origin、link、openUrl。<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortRouteScreen.kt:60-80,172-189</code> 按搜索词区分页面模型，但读取和清理仍共用同一分类。<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesCompose.kt:107-125,138-151,187-189,227-229,267-280</code> 初载、下拉与三种滚动检测均可进入同一加载类。单次 IO 调度无法替代跨页面提交互斥。</p>
+<p id="L79"><strong>删除需要区分对象。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/source/manage/RssSourceViewModel.kt:326-336</code> → <code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssRepository.kt:74-83</code> → <code>libraries/reader/app/src/main/java/io/legado/app/help/source/SourceHelp.kt:89-107</code>。批删用事务移除源、文章及源变量，单删直接调内部方法，二者均未删收藏和阅读记录。清文章看 <code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortViewModel.kt:106-114</code>，范围是整个来源。清记录看同文件 123-135 行，范围是全库。保留无源收藏有离线价值，不将其定为孤儿清理对象。</p>
+<h2 id="L83">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L85">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L87">
+<td>F57-01</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/rss/source/RssSourceImportViewModel.kt:146-154,175-203,237-253</code> saveEdit、confirm</td>
+<td>预览把 A 地址改到已有 B，保留选项可把 A 的分组或启用状态写到 B</td>
+<td>编辑只换 sources 槽位，originals 仍按旧下标。状态和勾选未按新目标核准</td>
+<td>中</td>
+<td>保留显式确认及原导入限制</td>
+</tr>
+<tr id="L88">
+<td>F57-02</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssSourceEditRepository.kt:22-33</code> save，<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssStarDao.kt:31-32</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssArticleDao.kt:41-42</code> updateOrigin</td>
+<td>改源地址时目标已有同键行，可能旧源已删、星标已迁而文章失败。目标无行冲突时也可替换另一来源</td>
+<td>多表写入无外层事务，未先判目标占用</td>
+<td>高</td>
+<td>不覆盖历史来源或用户收藏</td>
+</tr>
+<tr id="L89">
+<td>F57-03</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/model/rss/RssParserByRule.kt:39-48,57-66,124-130</code> parseXML、getItem，<code>libraries/reader/app/src/main/java/io/legado/app/model/rss/RssParserDefault.kt:41-46,89-97</code></td>
+<td>跳转后相对链接或下页指向旧目录，缺链接的多条默认条目还可能合为一个空键</td>
+<td>来源身份、请求页与响应页混用，默认解析只取原文，条目缺有效键检查</td>
+<td>中</td>
+<td>冻结历史链接与特殊规则</td>
+</tr>
+<tr id="L90">
+<td>F57-04</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesViewModel.kt:62-73,90-97,118-149</code> loadMoreSuccess，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssArticleRepository.kt:12-23</code></td>
+<td>续页首尾旧、中部新时整页丢弃，其他分类的首尾也能触发。首页无下页仍可报告有更多</td>
+<td>双端命中替代全页三元键判断，首屏看规则配置，续页看结果</td>
+<td>中</td>
+<td>保留 PAGE、逆序与同链多分类</td>
+</tr>
+<tr id="L91">
+<td>F57-05</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortViewModel.kt:54-59</code> loadSorts，<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesCompose.kt:111-124</code>，<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssArticleDao.kt:20-36</code></td>
+<td>同源连续搜索两个不同词，无分页时可混入前词文章，分页时可清掉另一页结果</td>
+<td>页面实例含词，库中的分类固定为“搜索”，订阅与清旧均未区分词</td>
+<td>高</td>
+<td>不落盘新搜索词或改变表键</td>
+</tr>
+<tr id="L92">
+<td>F57-06</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesViewModel.kt:53-87,99-115,140-149</code> loadArticles、loadMore，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssArticleRepository.kt:17-32</code></td>
+<td>先发后到的结果可夺回下一页、覆盖新标题或在清理后回填。首页写成而清旧失败时两代并存</td>
+<td>页号、order 和游标是共享可变字段，无批次核验，写入和清旧分开</td>
+<td>高</td>
+<td>不以清库处理失败</td>
+</tr>
+<tr id="L93">
+<td>F57-07</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortViewModel.kt:95-103</code> read，<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortRouteScreen.kt:139-163</code> onOpenReadRecord</td>
+<td>A 的文章从 B 的历史打开时，可误用 B 的来源上下文。重读也不会修正首次空来源</td>
+<td>普通点击只填三字段，冲突 IGNORE，未记录来源时按查看页借用</td>
+<td>中</td>
+<td>保留链接级已读和旧空来源记录</td>
+</tr>
+<tr id="L94">
+<td>F57-08</td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/entities/RssArticle.kt:36-41</code> equals，<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesCompose.kt:111-121,322-332</code> RssArticleItem</td>
+<td>键序不变时已读色、同键标题可能不随库更新</td>
+<td>实体相等仅比主键，整个列表直接交给 Compose 状态，展示值变化可被结构相等过滤</td>
+<td>低</td>
+<td>不改公用 equals 与主键</td>
+</tr>
+<tr id="L95">
+<td>F57-09</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/ReadRssViewModel.kt:117-135,188-199</code> initData、loadContent，<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssArticleDao.kt:14-18,29-30</code></td>
+<td>同源同链两个分类存在时可能读错条目，已有收藏时旧描述抢先。收藏取正文还能把列表排序写为零</td>
+<td>路由缺 sort，优先用星标重建整行，没有按字段限定回写</td>
+<td>高</td>
+<td>历史路由参数、收藏离线正文保留</td>
+</tr>
+<tr id="L96">
+<td>F57-10</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/ReadRssViewModel.kt:188-199,228-261</code>，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssFavoriteRepository.kt:13-20</code>，<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssStarDao.kt:25-38</code></td>
+<td>加载正文期间另一窗口删星或改组，旧星标可能被重新插入或覆盖。删除后编辑可显示并未写成的收藏</td>
+<td>单次查找的可变快照长期驻留，内容写用整行 REPLACE，编辑不核影响行数</td>
+<td>高</td>
+<td>只有明确添加能创建收藏，保留进度</td>
+</tr>
+<tr id="L97">
+<td>F57-11</td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/favorites/RssFavoritesViewModel.kt:44-65,91-112</code>，<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssStarDao.kt:13-17,40-44</code></td>
+<td>收藏追加乙组后，原甲组查询不再包含它，分组菜单可能出现“甲,乙”组合项</td>
+<td>写入按逗号拆分，菜单与筛选按整串比较</td>
+<td>中</td>
+<td>不能把整组删除扩展为所有包含该组的行</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L99">触发条件和反证</h3>
+<ol>
+<li id="L101"><strong>F57-01、02。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssSourceImporter.kt:27-54,57-73</code> 的本地数组只看首项是否空地址，网络条目逐个检查键存在。<code>libraries/reader/app/src/main/java/io/legado/app/help/source/SourceHelp.kt:116-125</code> 有原导入筛选，放行项到 <code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssSourceDao.kt:104-111</code> 采用 REPLACE。选择“保留名称”时，改址前本地 A 名称可进入 B，即使已展示 B 的新地址。取消预览会撤加载，不能覆盖已确认后的目标变化。独立编辑器 <code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditViewModel.kt:85-111</code> 有非空检查和错误回报，但无事务撤销。构造两源、互异收藏和同链同分类文章，收藏迁移可先成功，随后文章主键相撞。即使同址保存，旧行删除和插入也分开。</li>
+<li id="L102"><strong>F57-03。</strong> 合成源在目录 /a/，请求分类在 /b/，最终列表在 /c/。规则字段返回相对 x、next，getItem 用来源，下一页用 sortUrl，均未用 /c/。<code>libraries/reader/app/src/main/java/io/legado/app/utils/NetworkUtils.kt:166-194</code> 已保留绝对地址，空相对串交给 URL 拼接时还可能还原为基址。默认 XML 条目 link 缺失时沿用实体空串，同分类两个空键在首页 REPLACE 下只剩最后一项，点击又走 <code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/ReadRssViewModel.kt:117-154</code> 的非文章分支。有效绝对链接和 PAGE 模板不属于这一反例。</li>
+<li id="L103"><strong>F57-04 至 06。</strong> 页二为甲、乙、丙，仅乙新，两个端点都命中即在 append 前返回。只查首尾不足以证明下一页也无新增。首页同键重复时最后一条替换，续页冲突时第一条保留。默认 XML 在 <code>libraries/reader/app/src/main/java/io/legado/app/model/rss/RssParserDefault.kt:101-113</code> 返回 null 游标，若来源仍配有下一页规则，hasMore 可真而 loadMore 立即返回。搜索甲先完成、搜索乙后完成，即使无并发也可串页。另看普通分类页，在续页飞行时下拉刷新，旧成功可接管新游标，旧错误可递减新页号。loadMore 的忙标志保护同类重入，loadArticles 没有对称检查。首页若成功返回空集合且配置翻页，仍执行 clearOld。网络抛错走 onError，不等价于空集合。</li>
+<li id="L104"><strong>F57-07、08。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssArticleDao.kt:20-27</code> 按 link 连接 record，跨源同链同时变已读符合现有全局键。问题在跳转所需来源未填。<code>libraries/reader/app/src/main/java/io/legado/app/data/entities/RssArticle.kt:66-76</code> 已有完整 toRecord，<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/RssJsExtensions.kt:149-172</code> 在有星、仅文章和二者皆无时都能给出来源。普通点击若先占位，后者的完整记录也会被忽略。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssReadRecordRepository.kt:12-22</code> 未再合并。即使 DAO 重发列表，旧新列表等长、同序、同键时仍可相等，删除或插入导致键序变化是反证。实际重组仍待观测。</li>
+<li id="L105"><strong>F57-09、10。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/MainRouteRssRead.kt:6-13</code> 没有分类。<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/favorites/RssFavoritesScreen.kt:216-245</code> 和分类页传相同四参数。若有星且描述非空则直接显示，若为空且有正文规则则下载，星转文章默认 order 为 0。来源仍在但文章已清时 REPLACE 会新建文章。<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/RssReadRouteScreen.kt:371-376,556-569</code> 打开编辑面板即调用添加，提交和删除另行执行。另一窗口操作见 <code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/favorites/RssFavoritesViewModel.kt:106-115</code>。读页没有持续观察该行，删后原对象仍可非空。列表读 Flow 可见删除，不能约束迟到的写入。未声称一次打开必然触发网络或恢复已删收藏。</li>
+<li id="L106"><strong>F57-11。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/favorites/RssFavoritesScreen.kt:77-110,146-179</code> 把 groups 同时用作添加、移除建议和筛选。追加乙后，整串建议也无法匹配单个待移除标签。单组行及分别精准删除星标是正常路径。当前 deleteByGroup 是整行删除，修复筛选时禁止直接放宽删除条件。</li>
+</ol>
+<h2 id="L110">5. 分阶段打磨与重构方案</h2>
+<h3 id="L112">独占写集与依赖</h3>
+<p id="L114">各行指定唯一写手，测试文件均为拟增。跨行接口先约定返回值再由所在行实现，调用者只改自己的文件。同路径不派第二人。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L116">
+<th>阶段、工单和负责人</th>
+<th>追溯</th>
+<th>互斥文件清单</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L118">
+<td>一，57-A，订阅导入维护人</td>
+<td>F57-01 → V57-01</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/rss/source/RssSourceImportViewModel.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssSourceImporter.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/feature/rss/source/RssImportTargetTest.kt</code></td>
+</tr>
+<tr id="L119">
+<td>一，57-B，订阅来源维护人</td>
+<td>F57-02 → V57-02，提供 F57-06 的来源变更通知</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssSourceEditRepository.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssSourceDao.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditViewModel.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/data/repository/RssOriginTransactionTest.kt</code></td>
+</tr>
+<tr id="L120">
+<td>一，57-C，订阅解析维护人</td>
+<td>F57-03 → V57-03、04</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/model/rss/Rss.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/model/rss/RssParserByRule.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/model/rss/RssParserDefault.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/model/rss/RssAddressTest.kt</code></td>
+</tr>
+<tr id="L121">
+<td>二，57-D，文章仓库维护人</td>
+<td>F57-04、05、06 → V57-05、06、07，供 F57-08、09 使用</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssArticleRepository.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssArticleDao.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesViewModel.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/data/repository/RssPageCommitTest.kt</code></td>
+</tr>
+<tr id="L122">
+<td>二，57-E，分类与已读维护人</td>
+<td>F57-07、08 → V57-08、09，接入 F57-05、09</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesCompose.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortViewModel.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortRouteScreen.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssReadRecordRepository.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssReadRecordDao.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/ui/rss/article/RssReadProjectionTest.kt</code></td>
+</tr>
+<tr id="L123">
+<td>三，57-F，订阅正文维护人</td>
+<td>F57-09 → V57-10，消费 F57-10 的提交结果</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/ReadRssViewModel.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/RssReadRouteScreen.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/ui/rss/read/RssDetailIdentityTest.kt</code></td>
+</tr>
+<tr id="L124">
+<td>三，57-G，收藏维护人</td>
+<td>F57-10、11 → V57-11、12</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssStarDao.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssFavoriteRepository.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/favorites/RssFavoritesViewModel.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/favorites/RssFavoritesScreen.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/ui/rss/favorites/RssFavoriteCommitTest.kt</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L126">阶段一，冻结目标与响应身份</h3>
+<ul>
+<li id="L128"><strong>57-A。</strong> saveEdit 按新 sourceUrl 重新查原件，绑定当前输入代、槽位和目标。过期查询不发布。目标变化后重算状态、取消旧勾选并要求按原界面重新选择。confirm 对所有选中行检查空白与重复地址，事务内复读目标的保留字段和规则快照，变化则退回预览并明确报错。不能用 RssSource.equals 证明版本一致。原 SourceHelp 导入筛选继续生效，写后逐目标核对结果，缺项不得发 Complete。不可扩大事务至网络或界面提示。</li>
+<li id="L129"><strong>57-B。</strong> 通过已有 Koin singleOf 构造注入同一 AppDatabase，沿用原 DAO 和 IO。save 在同库事务中复查原件及新键，同址按原键更新。异址先查目标来源及既有收藏、文章、关联变量冲突，无法无损归属则整笔拒绝。无冲突再插目标、迁收藏及文章、按原约定处理源变量、移除旧源。只更新明确指向旧源的非空历史 origin，空来源不猜测，SQL 由 57-E 提供。现有分类缓存与脚本作用域失效移到成功提交后。来源更新或删除时，B 在 DAO 的实际写入口通知 D 作废相关在途请求，包括同址替换。事务失败可多作废一次请求，不能假报成功。</li>
+<li id="L130"><strong>57-C。</strong> 既有公开解析签名保留，内部增加带响应地址的 XML 解析路径。Rss.kt 的内部请求结果把本次实际请求标识、最终响应地址和下一页候选交给 D，原 Pair 调用者保持兼容。原始 sourceUrl 只作来源键，普通相对路径用最终响应目录解析，已绝对、带请求选项、脚本或 PAGE 模板保持原语义。拼接前检查原始空白，拼接后再验结果。无键或无法确定身份时报告错误并保留上批，不能发成功空页。历史相对键采用同源同分类下可证明唯一的原值关联，遇歧义停止覆盖，不批改旧收藏和历史，不剥查询项。先用旧夹具冻结有意依赖源根的既有规则，不能区分时阻止该变更进入发布。</li>
+<li id="L131"><strong>回滚。</strong> A、B、C 各自撤调用与实现，若 B 已接 D/E 则先撤消费者。已成功迁移的数据按现有格式保留，出现冲突时停止该批并保全前后副本，禁止用反向改址覆盖后续用户编辑。</li>
+</ul>
+<h3 id="L133">阶段二，按请求提交页面并投影状态</h3>
+<ul>
+<li id="L135"><strong>57-D。</strong> 文章仓库持有每个来源、分类的写入代和请求序号。启动时冻结来源规则、分类、请求地址或 PAGE 参数、词所在的临时会话及预期页。返回后先按完整三元键归并全页并固定首见位置，明确重复字段策略，保留首页末值和续页既有项。只要中间有新键就要提交。普通页按已访问的具体请求与响应判环，PAGE 以页号和输出键序列判停，不按相同模板串停。无游标终止。仅首尾相等或某一整页重叠但仍有新游标时不可直接吞后页。重复无进展链应有限停止并暴露原因。</li>
+<li id="L136"><strong>57-D 的提交边界。</strong> 简化顺序为 <code>begin → fetch → checkActive → lock(key) → transaction(recheckSource, checkTicket, mergeRows, clearEligibleOld) → publishIfCurrent</code>。锁只跨本地结算，登记、清缓存和提交共用同一顺序，旧错误也要校验序号。用提交前的候选键集定位旧项，避免时钟回拨或同毫秒刷新误删。非翻页源保留原累积语义。另测本机时钟回拨、同毫秒两次重刷和配置不变但分类缓存失效的情况。成功空页、解析失败和被取消分别结算，不能仅因解析器返回空集合清掉原页。失败保留旧页号和游标供原重试。正文更新只发精确键及预期字段的条件 UPDATE，返回实际影响数。</li>
+<li id="L137"><strong>57-D/E 的搜索边界。</strong> 保留现有搜索分类和存储格式。每次搜索只持有该会话已确认的有序键及对应展示快照，页面存在期间由原模型管理，销毁释放。不按整份“搜索”分类显示，不跨会话执行大范围清旧。只把当前有效请求交给原缓存写者，失效页不可夺回新页。同链多词快照的正文打开必须带请求归属，无法证明时明确提示重载。不从历史无词行推断归属，也不新存检索词。普通同名分类按现有来源和分类读取，须与搜索会话分支隔开。</li>
+<li id="L138"><strong>57-E。</strong> 普通点击传现有 toRecord，插入仍按链接首次命中。旧空来源仅在用户重新明确点击且可唯一归属时补足，不改已有非空来源、全局已读标记和首次时间。历史打开不能借当前源，旧来源缺失时保留记录并明确说明。先把 DAO 行转换成不可变显示值，至少包含三元键、标题、日期、图、已读、布局所需字段及本次点击身份，再交给状态收集。不得把原可变实体嵌入后仍按它的 equals 判断。清记录后按数据库完成结果更新弹层。</li>
+<li id="L139"><strong>回滚。</strong> 先停止该来源新请求，废弃在途回调，按 E、D 顺序撤消费者及写入封装。B 的通知与 D 一起撤。旧分页缓存不重排，不回放旧请求。降级导致搜索串页或旧回调仍可写时停止候选交付。</li>
+</ul>
+<h3 id="L141">阶段三，正文和收藏只改各自拥有的字段</h3>
+<ul>
+<li id="L143"><strong>57-F。</strong> 分类点击由 E 输出精确键，收藏点击由 G 输出星标键。历史路由原样保留。若需跨页交接，<code>libraries/reader/app/src/main/java/io/legado/app/ui/main/MainNavGraph.kt</code> 只由原 W074 写手合并订阅回调，使用既有导航条目作用域传递临时点击身份，限定本次来源、链接及条目生命周期，消费一次，不用全局“最后点击”。不得改 MainRouteRssRead 序列化字段和外部 Intent。无该信息的旧入口沿用星标读取和唯一候选，多个候选不能任选一行写回。收藏入口保留离线描述，分类入口用对应分类行与星标元数据分开投影。正文到达只更新仍命中的描述字段，不用转出的星标整行 REPLACE。按当前来源代和页面代确认显示，已删列表不补插。</li>
+<li id="L144"><strong>57-G。</strong> 按 origin、link 观察收藏事实，界面不再把本地快照当写入确认。添加、更新、删除在同一单例仓库按键结算，保留现有点击时点。只有显式添加可插入，已有星不可被重复添加重置。标题、组、正文分别按键、原星标时间及预期值做条件更新。删除、重建或分组批操作作废旧请求，不能单靠毫秒值。零行重读并显式报告冲突。正文和文章若要一并更新，由 D 的同库事务调用 G 的字段方法，两者各判存在性，禁止在事务内等待另一把锁。</li>
+<li id="L145"><strong>与媒体写者的边界。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/model/VideoPlay.kt:269-285,516-527</code> 读取精确文章、二元星标，进度整行调用 update。保留该调用和签名。G 先把本域用户编辑迁至具名字段更新，复核剩余 update 消费者，仅在唯一余者确为 RSS 进度时把 DAO 该入口限制为进度字段写。否则交原媒体负责人另审，不修改播放器或宣称并发已闭合。</li>
+<li id="L146"><strong>分组与回滚。</strong> 观察和增删成员共用现有逗号规则和精确标签集合，不把甲乙当甲。保留原串、空分组及全选语义，删组仍只按已确认的原精确目标，涉及混合归属时停止并解释，禁止把筛选成员集直接当删除集。撤销时先断临时交接与观察，再撤字段写。保留现有星标和进度，不从缓存重造已删行。</li>
+</ul>
+<h2 id="L150">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L152">
+<th>红线</th>
+<th>落实与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L154">
+<td>R48-01、02、04、05</td>
+<td>自有应用 0.1.0/1、库 0.1.0、com.kiyori、io.legado.app、历史包名、路由、兼容入口、AIDL/JNI 与协议冻结。reader 不依赖 app。Nightmare 原命名空间、执行器和存储保留。webtoapp:shell 独立，上游与来源锁只读。terminal 只认父仓引用</td>
+</tr>
+<tr id="L155">
+<td>R48-03、06</td>
+<td>不改表、索引、主键或数据库版本，禁止重建、降级、静默代用来源。ObjectBox 5.4.2、模型及 UID 备份保持。取消向上传播，失败不得推进游标、假报完成或复制新写者</td>
+</tr>
+<tr id="L156">
+<td>R48-07、08</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/storage/Backup.kt:173-177,190-191</code> 与 <code>libraries/reader/app/src/main/java/io/legado/app/help/storage/Restore.kt:192-203,224-227</code> 按配置保存和恢复 rssSources.json、rssStar.json、sourceSub.json。此路径未证明文章和已读也能恢复，禁止以备份存在为由清表。保留离线输入、许可、README 双语、历史证据和本机忽略项</td>
+</tr>
+<tr id="L157">
+<td>R48-09、10</td>
+<td>只取合成数据，无真实账号、链接、正文或凭据。通用解释器归 54，W025 的 AppDatabase、W055 的 RssSourceScreen、W073 的 AppScaffold、W060 的共享浏览器均不改，W074 的回调按原单合并，未经兼容验证不得放行</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L161">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L163">每个写手将下章用例放进自己的测试文件。以 <code>libraries/reader/app/src/test/java/io/legado/app/data/dao/BookPrivateAccessQueryTest.kt:26-52</code> 的阅读专用 Robolectric runner 和独立 Room 内存库为参照。每个测试关闭库、恢复调度器、释放订阅，测试输入不得引用用户配置。先对照现行行为留下失败断言，再核修正。历史夹具重开另用隔离的同版文件库副本。</li>
+<li id="L164">在测试替身给“请求已发、清理完成、提交前”设置可控暂停点，主动调换完成顺序。每次断言来源、文章、收藏、历史的键和值，加上排序、页号、错误状态和实际写入行数。正常刷新且旧回调未到达为正例，删除后同键迟到和失败中断为反例。无需依赖睡眠或真实网络。</li>
+<li id="L165">把同一键序列仅改一个展示字段的输入分别送给投影和 Compose 测试。DAO 已发但画面未更新仍失败。合入前对照历史 JSON 键、库结构和路由序列化样本，任一变化阻断。禁止将“编译成功”登记为数据验收。每个 V 同时要求非零执行数、无跳过和断言结果，未满足保持待验。</li>
+</ol>
+<h2 id="L169">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L171">以下 12 项均未执行，7 个拟增测试类及所列方法当前均不存在。逐行共同前提为先实现对应工单、夹具和测试方法，在产品根具备 Android SDK、JDK、Gradle 及离线依赖后运行。U 为隔离阅读 runner 和合成响应，D 为 U 加独立 Room，C 为 D 加 Compose 测试时钟。<code>libraries/reader/app/build.gradle.kts:130-145,171-175,190-194</code> 区分定向过滤与常规分池。每项定向通过后还需无过滤执行 <code>./gradlew.bat :reader:testDebugUnitTest --offline</code>，比对冷、热池用例身份和结果，不以定向运行替代分池验收。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L173">
+<th>单元</th>
+<th>状态</th>
+<th>追溯与前提</th>
+<th>建议命令</th>
+<th>样本、通过及失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L175">
+<td>V57-01</td>
+<td>verification_pending</td>
+<td>F57-01 → 57-A，D</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssImportTargetTest.retarget&quot;</code></td>
+<td>本地 A 与 B 保留字段相反，预览 A 改 B，再测未改址、重复 B、尾项空键。通过须重算且重新选择后只保留 B 字段，原址正常，冲突批无写。继承 A 或假完成失败</td>
+</tr>
+<tr id="L176">
+<td>V57-02</td>
+<td>verification_pending</td>
+<td>F57-02 → 57-B，D</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssOriginTransactionTest.rename&quot;</code></td>
+<td>同址、空目标、目标星标重合、文章迁移前注入失败。通过须成功时源和关联键同代，失败时逐表与操作前一致，旧空来源不变。任一半迁或覆盖目标失败</td>
+</tr>
+<tr id="L177">
+<td>V57-03</td>
+<td>verification_pending</td>
+<td>F57-03 → 57-C，U</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssAddressTest.redirect&quot;</code></td>
+<td>源、请求、响应三个目录，分别测普通相对、绝对、带选项链接和 PAGE。通过须普通相对项及下页在响应目录，来源键和模板保留。回旧目录、改写协议字段失败</td>
+</tr>
+<tr id="L178">
+<td>V57-04</td>
+<td>verification_pending</td>
+<td>F57-03 → 57-C，D</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssAddressTest.xmlIdentity&quot;</code></td>
+<td>默认 XML 两条缺链、规则条目有标题但无链、合法相对项及畸形 XML。通过须缺键可诊断、旧页未清、有效独立样本按序入库。合并空键、借源作文章或静默空页失败</td>
+</tr>
+<tr id="L179">
+<td>V57-05</td>
+<td>verification_pending</td>
+<td>F57-04 → 57-D，D</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssPageCommitTest.overlap&quot;</code></td>
+<td>页二甲乙丙，首尾仅另一分类或本分类已有，补同页重复、逆序、空游标和 PAGE 重页。通过须乙一次、各分类独立，真终页停止。误停、漏页、无进展反复提交失败</td>
+</tr>
+<tr id="L180">
+<td>V57-06</td>
+<td>verification_pending</td>
+<td>F57-05 → 57-D、57-E，C</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssPageCommitTest.search&quot;</code></td>
+<td>同源先搜甲再搜乙，交换完成顺序，覆盖有无翻页及同名普通分类。通过须两会话各见本次键序，空乙不借甲，普通分类不删。串页或持久化新词失败</td>
+</tr>
+<tr id="L181">
+<td>V57-07</td>
+<td>verification_pending</td>
+<td>F57-06 → 57-D，D</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssPageCommitTest.late&quot;</code></td>
+<td>迟到续页成功与错误分别跨下拉、清缓存、删源再导入，另在插入后清旧前抛错。通过须新代独占游标与写权，旧错误不扰页，异常整批撤销。旧行复现或混代失败</td>
+</tr>
+<tr id="L182">
+<td>V57-08</td>
+<td>verification_pending</td>
+<td>F57-07 → 57-E，D</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssReadProjectionTest.history&quot;</code></td>
+<td>A、B 同链，普通点击和脚本入口互换先后，再查旧空源、失效源和清记录失败。通过须全局只一条，首次有效来源保留，不借查看源，清理失败可见。错源或假空失败</td>
+</tr>
+<tr id="L183">
+<td>V57-09</td>
+<td>verification_pending</td>
+<td>F57-08 → 57-E，C</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssReadProjectionTest.sameKeys&quot;</code></td>
+<td>同键同序依次只改已读、标题、图片，再插新键作对照。通过须持续收集时逐次投影及可见行同步更新。需退出页面才变或点击旧行失败</td>
+</tr>
+<tr id="L184">
+<td>V57-10</td>
+<td>verification_pending</td>
+<td>F57-09 → 57-F，D</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssDetailIdentityTest.sort&quot;</code></td>
+<td>两分类同链不同描述与顺序，另有自定义星标，覆盖列表、收藏、旧路由及无源离线打开。通过须命中所点分类、星标仍可读、order 不变。歧义写回或清后重插失败</td>
+</tr>
+<tr id="L185">
+<td>V57-11</td>
+<td>verification_pending</td>
+<td>F57-10 → 57-G、57-F，D</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssFavoriteCommitTest.lateBody&quot;</code></td>
+<td>正文暂停，另一窗口依次试删星、改组、更新进度、删后同键重加，另测无并发添加。通过须仅当前行的允许字段变，零行不能显示已写。复活、覆盖用户字段或重复重置失败</td>
+</tr>
+<tr id="L186">
+<td>V57-12</td>
+<td>verification_pending</td>
+<td>F57-11 → 57-G，C</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --offline --tests &quot;*RssFavoriteCommitTest.groups&quot;</code></td>
+<td>甲追加乙、另有甲乙、空组、仅甲及旧混合串。通过须甲乙两个标签分别可筛、移除乙保留甲，原整组删除不扩大。组合项代替成员、子串误选或混合收藏丢失失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L191">可核验源码摘录</h3>
+<h4 id="L193">F57-01 · RssSourceImportViewModel.saveEdit</h4>
+<p id="L195"><code>libraries/reader/app/src/main/java/io/legado/app/feature/rss/source/RssSourceImportViewModel.kt:183-187</code></p>
+<pre><code id="L197" class="language-kotlin">        sources[editor.index] = updated
+        _state.value = state.copy(
+            editor = null,
+            items = state.items.mapIndexed { index, item -&gt;
+                if (index == editor.index) updated.toUi(updated.importStatus(originals[index]), item.selected)
+</code></pre>
+<p id="L205">编辑后仍用同一下标的旧快照。地址变化时应按新目标核对。</p>
+<h4 id="L207">F57-01 · RssSourceImportViewModel.confirm</h4>
+<p id="L209"><code>libraries/reader/app/src/main/java/io/legado/app/feature/rss/source/RssSourceImportViewModel.kt:195-198</code></p>
+<pre><code id="L211" class="language-kotlin">        if (state.phase != ImportPhase.Ready || state.items.none { it.selected }) return
+        val selected = sources.mapIndexedNotNull { index, source -&gt;
+            source.takeIf { state.items[index].selected }?.withImportOptions(originals[index], state)
+        }
+</code></pre>
+<p id="L218">确认仍按原下标施加保留选项，需验证勾选时的目标与实际落点一致。</p>
+<h4 id="L220">F57-02 · RssSourceEditRepository.save</h4>
+<p id="L222"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/RssSourceEditRepository.kt:24-29</code></p>
+<pre><code id="L224" class="language-kotlin">            val originChanged = oldSource != null &amp;&amp; oldSource.sourceUrl != source.sourceUrl
+            oldSource?.let { sourceDao.delete(it) }
+            if (originChanged) {
+                starDao.updateOrigin(source.sourceUrl, oldSource.sourceUrl)
+                articleDao.updateOrigin(source.sourceUrl, oldSource.sourceUrl)
+                cacheDao.deleteSourceVariables(oldSource.sourceUrl)
+</code></pre>
+<p id="L233">先删旧源再逐表更新。以文章迁移中断后能否读回旧源和原收藏作为事务判据。</p>
+<h4 id="L235">F57-03 · RssParserByRule.parseXML</h4>
+<p id="L237"><code>libraries/reader/app/src/main/java/io/legado/app/model/rss/RssParserByRule.kt:62-65</code></p>
+<pre><code id="L239" class="language-kotlin">                    nextUrl = analyzeRule.getString(rssSource.ruleNextPage)
+                    if (nextUrl.isNotEmpty()) {
+                        nextUrl = NetworkUtils.getAbsoluteURL(sortUrl, nextUrl)
+                    }
+</code></pre>
+<p id="L246">普通下页拼接使用 sortUrl。响应目录变化时要与 PAGE 模板分开验。</p>
+<h4 id="L248">F57-03 · RssParserByRule.getItem</h4>
+<p id="L250"><code>libraries/reader/app/src/main/java/io/legado/app/model/rss/RssParserByRule.kt:125-128</code></p>
+<pre><code id="L252" class="language-kotlin">        rssArticle.link = NetworkUtils.getAbsoluteURL(sourceUrl, analyzeRule.getString(ruleLink))
+        Debug.log(sourceUrl, &quot;└${rssArticle.link}&quot;, log)
+        if (rssArticle.title.isBlank()) {
+            return null
+</code></pre>
+<p id="L259">文章链接按来源拼接，此处排除空标题，需另验原始链接。</p>
+<h4 id="L261">F57-03 · RssParserDefault.parseXML</h4>
+<p id="L263"><code>libraries/reader/app/src/main/java/io/legado/app/model/rss/RssParserDefault.kt:93-97</code></p>
+<pre><code id="L265" class="language-kotlin">                insideItem = false
+                currentArticle.origin = sourceUrl
+                currentArticle.sort = sortName
+                articleList.add(currentArticle)
+                currentArticle = RssArticle()
+</code></pre>
+<p id="L273">默认解析在 item 结束时直接追加。缺失 link 时要在写入前判别。</p>
+<h4 id="L275">F57-04 · RssArticlesViewModel.loadMoreSuccess</h4>
+<p id="L277"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesViewModel.kt:126-131</code></p>
+<pre><code id="L279" class="language-kotlin">        val firstArticle = articles.first()
+        val dbFirstArticle = repository.findByLink(firstArticle.origin, firstArticle.link)
+        val lastArticle = articles.last()
+        val dbLastArticle = repository.findByLink(lastArticle.origin, lastArticle.link)
+
+        val shouldStop = dbFirstArticle != null &amp;&amp; dbLastArticle != null
+</code></pre>
+<p id="L288">首尾查询都没有分类，也没有检查中间键。两个端点均已存在仍需验证乙能否入库。</p>
+<h4 id="L290">F57-05 · RssSortViewModel.loadSorts</h4>
+<p id="L292"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortViewModel.kt:55-58</code></p>
+<pre><code id="L294" class="language-kotlin">        if (searchKey != null) {
+            return rssSource?.searchUrl?.takeIf { it.isNotBlank() }?.let {
+                listOf(&quot;搜索&quot; to it)
+            }.orEmpty()
+</code></pre>
+<p id="L301">搜索词有值时分类名固定，同源异词不能靠分类名隔离。</p>
+<h4 id="L303">F57-05 · RssArticlesPage 的 articleFlow</h4>
+<p id="L305"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesCompose.kt:113-117</code></p>
+<pre><code id="L307" class="language-kotlin">        if (origin.isBlank()) {
+            flowOf(emptyList())
+        } else {
+            appDb.rssArticleDao.flowByOriginSort(origin, sortName)
+        }.catch {
+</code></pre>
+<p id="L315">来源为空时已有空列表保护。有效来源只按分类名订阅，看不到具体检索词。</p>
+<h4 id="L317">F57-06 · RssArticlesViewModel.loadArticles</h4>
+<p id="L319"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssArticlesViewModel.kt:65-70</code></p>
+<pre><code id="L321" class="language-kotlin">            articles.forEach { rssArticle -&gt;
+                rssArticle.order = order--
+            }
+            repository.insert(*articles.toTypedArray())
+            if (!rssSource.ruleNextPage.isNullOrEmpty()) {
+                repository.clearOld(rssSource.sourceUrl, sortName, order)
+</code></pre>
+<p id="L330">回调递减共享 order，插入和清旧分为两次仓库调用。故障样本必须检查共同结果。</p>
+<h4 id="L332">F57-07 · RssSortViewModel.read</h4>
+<p id="L334"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortViewModel.kt:97-102</code></p>
+<pre><code id="L336" class="language-kotlin">            val rssReadRecord = RssReadRecord(
+                record = rssArticle.link,
+                title = rssArticle.title,
+                readTime = System.currentTimeMillis()
+            )
+            readRecordRepository.insert(rssReadRecord)
+</code></pre>
+<p id="L345">普通点击未传 origin，历史记录不能可靠识别原来源。</p>
+<h4 id="L347">F57-07 · RssSortRouteScreen 的 onOpenReadRecord</h4>
+<p id="L349"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/article/RssSortRouteScreen.kt:153-157</code></p>
+<pre><code id="L351" class="language-kotlin">        onOpenReadRecord = { record -&gt;
+            showReadRecordSheet = false
+            val openOrigin = record.origin.ifBlank {
+                viewModel.rssSource?.sourceUrl ?: sourceUrl.orEmpty()
+            }
+</code></pre>
+<p id="L359">空来源会借用查看页，应用跨源同链接和不同链接分别验证，保留旧空行。</p>
+<h4 id="L361">F57-08 · RssArticle.equals</h4>
+<p id="L363"><code>libraries/reader/app/src/main/java/io/legado/app/data/entities/RssArticle.kt:38-41</code></p>
+<pre><code id="L365" class="language-kotlin">    override fun equals(other: Any?): Boolean {
+        other ?: return false
+        return if (other is RssArticle) origin == other.origin &amp;&amp; link == other.link &amp;&amp; sort == other.sort else false
+    }
+</code></pre>
+<p id="L372">实体相等排除了 read 与 title。测试须固定键序，只改展示值。</p>
+<h4 id="L374">F57-09 · ReadRssViewModel.initData</h4>
+<p id="L376"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/ReadRssViewModel.kt:119-124</code></p>
+<pre><code id="L378" class="language-kotlin">                _rssStarState.value = favoriteRepository.find(args.origin, link)
+                rssArticle = _rssStarState.value?.toRssArticle()
+                    ?: articleRepository.findByLink(args.origin, link)
+                val article = rssArticle ?: return@execute
+                if (!article.description.isNullOrBlank()) {
+                    _contentState.value = article.description!!
+</code></pre>
+<p id="L387">有星时先用收藏投影，无星仅用来源和链接。分类与收藏入口要各读自己的内容。</p>
+<h4 id="L389">F57-10 · ReadRssViewModel.loadContent</h4>
+<p id="L391"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/read/ReadRssViewModel.kt:192-197</code></p>
+<pre><code id="L393" class="language-kotlin">                rssArticle.description = body
+                articleRepository.insert(rssArticle)
+                _rssStarState.value?.let {
+                    it.description = body
+                    favoriteRepository.insert(it)
+                }
+</code></pre>
+<p id="L402">异步回调按内存对象写两张表。即使另一窗口已删星，旧快照仍可能非空。</p>
+<h4 id="L404">F57-10 · RssStarDao.insert</h4>
+<p id="L406"><code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssStarDao.kt:25-26</code></p>
+<pre><code id="L408" class="language-kotlin">    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insert(vararg rssStar: RssStar)
+</code></pre>
+<p id="L413">该入口能重建行，不能承担仅更新现存收藏正文的职责。</p>
+<h4 id="L415">F57-11 · RssFavoritesIntent.AddSelectedToGroup</h4>
+<p id="L417"><code>libraries/reader/app/src/main/java/io/legado/app/ui/rss/favorites/RssFavoritesViewModel.kt:92-95</code></p>
+<pre><code id="L419" class="language-kotlin">            is RssFavoritesIntent.AddSelectedToGroup -&gt; mutateSelected { star -&gt;
+                val groups = (star.group.split(',').filter(String::isNotBlank) + intent.group)
+                    .distinct().joinToString(&quot;,&quot;)
+                repository.update(star.copy(group = groups))
+</code></pre>
+<p id="L426">选中项可组成多标签串。添加后需逐标签验证原组和新组成员。</p>
+<h4 id="L428">F57-11 · RssStarDao.flowByGroup</h4>
+<p id="L430"><code>libraries/reader/app/src/main/java/io/legado/app/data/dao/RssStarDao.kt:16-17</code></p>
+<pre><code id="L432" class="language-kotlin">    @Query(&quot;select * from rssStars where `group` = :group order by starTime desc&quot;)
+    fun flowByGroup(group: String): Flow&lt;List&lt;RssStar&gt;&gt;
+</code></pre>
+<p id="L437">读取要求整串相等。修订筛选时仍须单独核对整组删除的原始范围。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

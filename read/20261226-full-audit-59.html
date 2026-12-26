@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>58 · 漫画跨章加载、双页布局与阅读位置 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/58_reader_manga_session.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L39">2. 现状量化画像与热点分布</a><a href="#L76">3. 制度性与根因诊断</a><a href="#L86">4. 发现清单（Findings）</a><a href="#L103">5. 分阶段打磨与重构方案</a><a href="#L125">6. 兼容性、风险与红线核对表</a><a href="#L136">7. 防退化制度与自动化守卫设计</a><a href="#L144">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L90">F58-01</a><a href="#L91">F58-02</a><a href="#L92">F58-03</a><a href="#L93">F58-04</a><a href="#L94">F58-05</a><a href="#L95">F58-06</a><a href="#L96">F58-07</a><a href="#L97">F58-08</a><a href="#L98">F58-09</a><a href="#L99">F58-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html" aria-current="page">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　59 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L39">2. 现状量化画像与热点分布</a><a href="#L76">3. 制度性与根因诊断</a><a href="#L86">4. 发现清单（Findings）</a><a href="#L103">5. 分阶段打磨与重构方案</a><a href="#L125">6. 兼容性、风险与红线核对表</a><a href="#L136">7. 防退化制度与自动化守卫设计</a><a href="#L144">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L90">F58-01</a><a href="#L91">F58-02</a><a href="#L92">F58-03</a><a href="#L93">F58-04</a><a href="#L94">F58-05</a><a href="#L95">F58-06</a><a href="#L96">F58-07</a><a href="#L97">F58-08</a><a href="#L98">F58-09</a><a href="#L99">F58-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html" aria-current="page">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">58 漫画跨章加载、双页布局与阅读位置</h1>
+<p id="L23"><a href="#L27">范围</a> · <a href="#L39">链路</a> · <a href="#L76">诊断</a> · <a href="#L86">发现</a> · <a href="#L103">工单</a> · <a href="#L125">红线</a> · <a href="#L136">守卫</a> · <a href="#L144">待验</a> · <a href="#L165">摘录</a></p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">目标是从指定书籍到重新打开，核对读者看到的原图与记录的章页是否一致。首要问题是尚未取得真实页数就写入末页占位数，以及刷新已就绪章节时先撤页面、随后没有加载任务。均可由现行分支推导，设备上的发生频率、停留时长和实际历史记录受损情况未知。只读审计完成，未执行任何构建或验证命令。</p>
+<p id="L31">两库 main 对应页首 HEAD。按 <code>CONTEXT.md:69,136-144</code>、<code>docs/doc-src/contracts/legado_md3_reading.md:14-21,72-83,175</code>、<code>docs/TODO/legado_md3_reading/index.md:155-167,276</code>，阅读进程持有书籍位置，漫画沿用 main + comic。以产品根 <code>rg -n 'MangaReaderSession|MangaChapterPageLoader|LocalMangaLoader|buildMangaSpreads|MangaWebtoonRow|VisiblePageChanged|PromoteVisibleChapter|durChapterPos' libraries/reader/app/src</code> 反向核对调用者和测试，再按下表固定清单用 PowerShell UTF-8 读取各文件、计物理行与行首忽略缩进后的 <code>@Test</code>。分母按职责选定，13 份生产文件均追相关分支，6 份测试核对名称与关键断言。未逐行审无关页面绘制、翻译结果、解码器、所有书源规则、系统文档提供方和其他测试，计数不代表执行覆盖率。</p>
+<p id="L33"><strong>去重。</strong> 对照总索引、46 的 G 表、48 的 R48-01 至 10、50 高优组和路径表，检索六个指定符号及漫画关键词。旧 A 的 <code>10-重构与演进方案/2026-12-26_blueprint-a-subprocesses-fusion/report.md:46,90</code>、<code>work/20261226-blueprint-a-subprocesses/blueprint.md:142-149,803-805</code> 覆盖阅读隔离、交互和卡片清单，D 的 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md:78-82</code> 是样式、详情和筛选，按 RA3 交 W074。B、C、E 与 Wave 0 未定位相同章页判据。02 的 R27 是导航测试隔离，F02-06、09 / G015、018 补充 W090 验收，P2 不强配高优 W。24 的 751-754 行与 34 的 3164-3169 行是文件索引。F21-04 / G164 / W025 的目录事务追加漫画仓库 95-97、105-113 两处样本，F24-04 / G188 / W031 管 ACache，F35-01 / G271 / W007 管共享客户端。上述问题不另计。</p>
+<p id="L35">51、52 的正文字符和翻页不适用原图索引。53 第 65 行已区分归档导入和目录可达性，本篇核从已有 Book 重开与释放。54 管规则，55 第 63 行已列离线网关，56 的 F56-02、04 负责同步决议，本篇接收既有候选并核本地页号。59 管翻译和缓存，本文仅追阅读页面、原图动作和 VM 交接。</p>
+<h2 id="L39">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L41">
+<th>分层</th>
+<th>文件与物理行</th>
+<th>关键检查</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L43">
+<td>会话与两类源</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt</code> 447、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/LocalMangaLoader.kt</code> 129、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaChapterPageLoader.kt</code> 86</td>
+<td>有序命令、章令牌、本地和在线页序</td>
+</tr>
+<tr id="L44">
+<td>阅读投影</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt</code> 1515、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaPageSpread.kt</code> 98、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaWebtoonRow.kt</code> 143</td>
+<td>以上六个指定文件共 2418 行，查真实页、双页和分段</td>
+</tr>
+<tr id="L45">
+<td>持久化与动作</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt</code> 269、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderActionRepository.kt</code> 260、<code>libraries/reader/app/src/main/java/io/legado/app/domain/model/manga/MangaReaderSessionModels.kt</code> 154</td>
+<td>开书、进度、刷新、状态类型</td>
+</tr>
+<tr id="L46">
+<td>入口与交互</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderRouteScreen.kt</code> 350、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt</code> 2493、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderInteraction.kt</code> 376、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderContract.kt</code> 420</td>
+<td>总计 6740 行。其中 Screen 与 VM 合计 4008 行，重点核对各端接受的是何种索引</td>
+</tr>
+<tr id="L47">
+<td>会话、本地与导航测试</td>
+<td><code>libraries/reader/app/src/test/java/io/legado/app/data/repository/manga/DefaultMangaReaderSessionTest.kt</code> 389 行 12 例、<code>libraries/reader/app/src/test/java/io/legado/app/data/repository/manga/LocalMangaLoaderTest.kt</code> 43 行 1 例、<code>libraries/reader/app/src/test/java/io/legado/app/ui/book/manga/MangaReaderViewModelNavigationTest.kt</code> 405 行 10 例</td>
+<td>前者 26-110、185-299 验旧书拒收、重试、双向提升与越界。目录测试 13 起直接调用加载器，导航 260-275 预置 300 页</td>
+</tr>
+<tr id="L48">
+<td>视口测试</td>
+<td><code>libraries/reader/app/src/test/java/io/legado/app/ui/book/manga/MangaReaderScreenLayoutTest.kt</code> 541 行 12 例、<code>libraries/reader/app/src/test/java/io/legado/app/ui/book/manga/MangaReaderInteractionTest.kt</code> 819 行 50 例、<code>libraries/reader/app/src/test/java/io/legado/app/ui/book/manga/MangaWebtoonRowTest.kt</code> 156 行 8 例</td>
+<td>6 文件共 2353 行、93 个注解。覆盖 300 页前插、拆图、配对与手势，未见从未就绪末页写库到重开的联验</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L50">2.1 书籍、章节与原图</h3>
+<p id="L52"><code>libraries/reader/app/src/main/java/io/legado/app/ui/main/MainNavGraph.kt:1200-1229</code> 按书键获取 VM，外部目录返回传 index、position。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderRouteScreen.kt:114-118,208-241,329-339</code> 转初始化、暂停和目录选择。<code>libraries/reader/app/src/main/java/io/legado/app/di/appModule.kt:461-472</code> 为每次创建提供独立仓库与会话，状态调度器为 Default，加载为 IO。VM 的 369-384 对相同 Initialize 去重。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt:62-152</code> 补详情、建目录，按模拟或实际章数限制初始章号，原进度只先限非负。</p>
+<ul>
+<li id="L54">本地。<code>libraries/reader/app/src/main/java/io/legado/app/model/localBook/LocalBook.kt:293,384-407,444-466</code> 既有目录和含图片归档均可形成图片书。<code>libraries/reader/app/src/main/java/io/legado/app/constant/AppPattern.kt:48</code> 包括 ZIP、CBZ、RAR、7z，专用加载器只明确接 ZIP、CBZ、目录。其他普通文件走通用分派，<code>libraries/reader/app/src/main/java/io/legado/app/model/localBook/LocalBook.kt:134-156</code> 未命中专用格式时进入 TextFile。未推定 RAR、7z 图片书已可读，也不新增格式。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/LocalMangaLoader.kt:24-63,87-109</code> 自然排序，以父路径分组，根用书名，若每组均一图则合一章，读时重新按章下标取组。空图抛错。分组来源改变时需防旧目录下标指向不同组。</li>
+<li id="L55">在线。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaChapterPageLoader.kt:24-48,72-84</code> 先按书键和章号取驻留结果，再走 <code>libraries/reader/app/src/main/java/io/legado/app/help/book/BookHelp.kt:883-903</code> 缓存，缺失才凭来源与下一章地址取内容。<code>libraries/reader/app/src/main/java/io/legado/app/help/book/BookHelp.kt:352-359</code> 将图转绝对地址，连续相同地址才合并，A、A、B、A 得 A、B、A 三个零基索引。非卷空图报错，空卷合法。命中缓存不证明成功解码，也不能据此改变旧书图序。</li>
+<li id="L56">会话。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:57-80,148-201,278-328</code> 单个命令循环处理，换书取消加载；同书外部已改章时不抢写旧页。<code>libraries/reader/app/src/main/java/io/legado/app/domain/model/manga/MangaReaderSessionModels.kt:42-84</code> 校验会话、修订和书键，章结果按距当前 -1、0、1 入槽。当前章 Ready 后再裁页。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:613-725</code> 异步查源后重核整个快照，滑动中推迟结构替换，按章页找锚点；<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderInteraction.kt:53-81</code> 先按键、再按章页重定位未完请求。旧回调另受 navigationId 检查。</li>
+</ul>
+<h3 id="L58">2.2 三类预取与跨章</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L60">
+<th>分支</th>
+<th>边界与反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L62">
+<td>相邻元数据</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:106-116,232-255,342-356</code> 前五页触发上一章，末五页触发下一章，方向计数大于零才提前加载。数量为零仍可由 WAITING 卡或隐藏提示下的边界手势按需取邻章。提升保留刚离开的内容，清另一端。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:248-263,920-927,1255-1260,1559-1565</code> 分别有入口</td>
+</tr>
+<tr id="L63">
+<td>自动整章离线</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:118-127,1449-1452</code> 方向数量来自共享阅读设置。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:258-276</code> 先向后再向前，过滤越界并核令牌。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt:155-165</code> 本地退出，在线 ReadPreload 交旧队列。关闭自动离线不等于关掉邻章元数据</td>
+</tr>
+<tr id="L64">
+<td>原图数据</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:473-516</code> 漫画 preDownloadCount 非正时清队列，正值按 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderInteraction.kt:228-232,271-299</code> 优先最近 12 页，然后相邻两端各最多 8 页，再排当前章其余页。<code>libraries/reader/app/src/main/java/io/legado/app/help/coil/MangaPrefetchRequests.kt:27-69</code> 两个后台任务、失败记本轮已处理，显式重试修订重新准备。条漫可跟页脚预取，不据此提交阅读位置</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L66">2.3 布局和保存的坐标</h3>
+<p id="L68"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:329-343,1160-1177,1281-1287,1339-1345,2491-2493</code> 仅左右翻用 spread。横屏自动模式要求宽大于高，反向排列由右翻与 doublePageInvert 异或决定，滑动反向只看右翻。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaPageSpread.kt:43-92</code> 两张同章窄图才配对。五页从零起普通为 [0,1] [2,3] [4]，封面单显或错位为 [0] [1,2] [3,4]，两开关同时开也只留一次首图。四页留封面后 3 落单。宽图比例大于 1，拆分优先于封面，两个半幅共享同一原图下标。新尺寸到达等停滑，优先保留左右半幅键。垂直分页 1500-1584 直接按 item 和实测键定位。</p>
+<p id="L70"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaWebtoonRow.kt:43-58,92-143</code> 长条按可表示高度和三倍缩放预留分段，所有段映射回同一 item，偏移按段起点转换。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:843-904,944-988</code> 匹配实测行键、等滚动终止或确认程序目标。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderInteraction.kt:145-171</code> 当前章仍在屏取本章最后可见页，离屏后向后取首张、向前取末张，过渡卡仍可见则推迟提升。画面重排不会单独被记为滚动。原图页内像素、双页槽和半幅键均未进入历史格式。</p>
+<p id="L72"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:1257-1316</code> 按顺序送提升、可见页，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:135-142,371-397,436-445</code> 普通可见页首写后按 3000 毫秒节流，暂停和关闭主动写。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt:176-189,195-214,257-264</code> 写 durChapterIndex、durChapterPos、时间和可查标题，暂停按开关同步。重新打开读取 120-141 行，约定是章内原图索引，不是展示页数、列表下标或正文字符。</p>
+<h2 id="L76">3. 制度性与根因诊断</h2>
+<p id="L78"><strong>书键与资源寿命。</strong> F58-01 的 lastReadBook 查询要求文本位，<code>libraries/reader/app/src/main/java/io/legado/app/constant/BookType.kt:21,36</code> 将其与图片位分开。给定失效的显式书键 A、最近读过正文 B，查询可拿到 B，若 B 无图则加载失败；即使失败，状态已绑定 B，暂停路径仍可能改动 B 的阅读时间或位置。没有最近书则明确失败。F58-02 的文件存在探测会返回真实流，<code>libraries/reader/app/src/main/java/io/legado/app/help/book/BookExtensions.kt:187-197</code> 只关闭内部快速探测流，后续另开的流无人接收。普通文件目录不能按文件流打开，树 URI 支持还取决于提供方，目录单元测试绕过了开书探测。F58-03 的每会话提取映射只隔离内存，同一书键与归档名在磁盘仍指向同一路径。旧会话异步关闭与新会话重开重叠时，旧清理可能删除新图。未证实该时间窗口的实际频率。</p>
+<p id="L80"><strong>加载和提交。</strong> F58-04 上一章未 Ready 时取末页的请求值为 2147483647。会话先写再加载，失败、暂停或受阻时无有效末页代替。成功后只改内存，真实页回调或下一次保存才纠正；已知 300 页的导航测试仅断言命令传 299。56 的同步候选还需在同一门内验章页。VM 147 行先记原始章，session 359-368 行先应用后裁章，超范围候选会令 450-454 行拒收修正后的章，此项补给 F56-04，不另计。F58-05 在线章节为 Ready、菜单刷新、删除内容成功，RetryChapter 仍被 Ready 短路。无后续状态变化时加载遮罩持续存在；即使强行重走 load，内存命中仍早于内容读取。另有开书本身失败时 Retry 调用 requireNotNull，须回原 Open；普通 Failed 到重试有正向路径。F58-10 的 shutdown 复用普通命令异常处理，一旦 persist 或 pause 抛非取消异常，循环捕获后继续等，关闭命令的后续资源释放不再执行。正常关闭亦先释放才取消加载，需处理晚到任务。</p>
+<p id="L82"><strong>展示和导航。</strong> F58-06 对 [2,3] 请求 3，首个有效回调选 3，VM 清请求后观察结果退到 2。若再次从停稳布局发出回调，2 会替代 3 并参与节流写。左右互换不改变逻辑首项，切至单页才容易看到差异。F58-07 在宽图第一半按音量下一页，PageStep 按原图查找下一项，会越过第二半；逆行进入拆图也总取第一个包含项。手势可逐半滑动，重排保键无法补回按键目标。F58-08 长按单独封面、落单尾页、横屏选项下的竖屏或条漫，未传同屏伙伴时仍可按同章邻页补一张，只有再点整幅动作才影响输出，单图操作不受影响。F58-09 显式目录跳到无图卷名，Ready 变 ChapterEdge。Pager 跳过非图，条漫强制上报也拒绝非图；显式门闩仍在等待本章 Page。向邻章滑动时又被门闩拒绝。再次显式选择其他章可绕开，不能推论所有导航失效。</p>
+<h2 id="L86">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L88">
+<th>编号</th>
+<th>等级</th>
+<th>位置与符号</th>
+<th>触发与影响</th>
+<th>根因</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L90">
+<td><code>F58-01</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt:62-72,120-141</code> openBook，<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/BookDao.kt:827-828</code> lastReadBook</td>
+<td>显式键找不到时可能绑定另一本文本书并参与暂停写入</td>
+<td>无键和指定键未命中共用 Elvis 分支</td>
+<td>低</td>
+<td>显式失败，保留无键历史入口</td>
+</tr>
+<tr id="L91">
+<td><code>F58-02</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt:70-72,266-269</code> localBookExists，<code>libraries/reader/app/src/main/java/io/legado/app/model/localBook/LocalBook.kt:93-116</code> getBookInputStream，<code>libraries/reader/app/src/main/java/io/legado/app/utils/UriExtensions.kt:223-237</code> inputStream</td>
+<td>目录可能在专用加载前被拒，成功开文件则探测流未确定关闭</td>
+<td>文件探测套用目录，丢弃流只取成功位</td>
+<td>中</td>
+<td>保持现有授权和历史 URI，不扫其他目录</td>
+</tr>
+<tr id="L92">
+<td><code>F58-03</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/LocalMangaLoader.kt:58-72,118-122</code> extract 与 close，<code>libraries/reader/app/src/main/java/io/legado/app/utils/ArchiveUtils.kt:103-109</code> getCacheFolderFileDoc</td>
+<td>同书两个会话交叠时旧 close 可能删掉新会话图；异常退出后同址余件也需核对</td>
+<td>磁盘根按书键，删除责任按实例</td>
+<td>中</td>
+<td>只清本次拥有且不再使用的派生文件</td>
+</tr>
+<tr id="L93">
+<td><code>F58-04</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:1215-1224</code> openRelativeChapter，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:204-219,309-317</code> moveTo、chapterLoaded，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt:176-185</code> persistProgress</td>
+<td>上章未就绪时末页占位数先入库，失败、退出或暂停可保留非页值</td>
+<td>请求目标兼作可提交值</td>
+<td>高</td>
+<td>原进度单位、旧库和既有显式确认不变</td>
+</tr>
+<tr id="L94">
+<td><code>F58-05</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:264-272,730-739</code> RefreshChapter，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderActionRepository.kt:129-134</code> invalidateChapter，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:278-289,330-340</code> retryChapter，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaChapterPageLoader.kt:29-32</code> load</td>
+<td>已就绪章刷新先清显示并尝试删缓存，随后无新任务，可能长期停在加载层</td>
+<td>刷新误用失败重试，驻留与内容失效脱节</td>
+<td>高</td>
+<td>离线旧件保留，不重复支付或发送</td>
+</tr>
+<tr id="L95">
+<td><code>F58-06</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:1218-1254</code> HorizontalMangaPager，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:1299-1315</code> updateVisibleItem</td>
+<td>滑杆、重开或跳页落在第二张时，清请求后的同屏回调可把进度改到第一张</td>
+<td>无请求时首槽覆盖已确认焦点</td>
+<td>中</td>
+<td>不写展示组号，保留右翻与反转</td>
+</tr>
+<tr id="L96">
+<td><code>F58-07</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaPageSpread.kt:53-66</code> buildMangaSpreads，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:1226-1242</code> requestPageStep，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:1272-1279</code> HorizontalMangaPager</td>
+<td>宽图拆分后点击、音量或自动步进可能漏半幅，章尾可提前换章</td>
+<td>两个展示目标共用同一 item，定位总取首个</td>
+<td>中</td>
+<td>半幅仅属本次视口，历史仍按原图</td>
+</tr>
+<tr id="L97">
+<td><code>F58-08</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:343-353,1109-1118,1165-1175</code> findSpreadCompanion，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderSheets.kt:236-255</code> hasSpread</td>
+<td>无同屏搭档时仍可能提供双图保存、分享、复制并夹入邻图</td>
+<td>用设置值和列表邻接猜测实测槽位</td>
+<td>中</td>
+<td>不默补邻图，不改变单图动作或外发授权</td>
+</tr>
+<tr id="L98">
+<td><code>F58-09</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaChapterPageLoader.kt:36-46</code> load，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:489-497,1264-1285,1313-1315</code> updateVisibleItem，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:855-863,1262-1264,1566-1568</code></td>
+<td>目录进入空卷后没有 Page 完成显式定位，后续滑入相邻页仍被拒</td>
+<td>卷名有合法终态，导航只承认可见原图</td>
+<td>中</td>
+<td>保留卷名，不伪造图片、页数和进度</td>
+</tr>
+<tr id="L99">
+<td><code>F58-10</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:57-74,405-414,432-446</code> shutdown，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:784-786</code> onCleared</td>
+<td>关闭保存或暂停抛错时释放与取消可被跳过，旧加载或资源滞留</td>
+<td>清理排在可失败操作之后，未先排空加载</td>
+<td>中</td>
+<td>单一会话释放，保留失败证据，不重发未知提交</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L103">5. 分阶段打磨与重构方案</h2>
+<p id="L105">以下均为拟议，零新增入口。每行唯一写手，阶段按 A/B → C/D → E 顺序集成，跨阶段接口用同一候选提交联验，未接齐不发布。各阶段只在下列文件落地，测试名带“拟建”的文件尚不存在。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L107">
+<th>阶段与主单</th>
+<th>唯一负责人及独占文件</th>
+<th>落地与回滚</th>
+<th>映射</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L109">
+<td>一 · 58-A</td>
+<td>漫画数据仓库维护者。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/domain/gateway/MangaReaderDataGateway.kt</code>、拟建 <code>libraries/reader/app/src/test/java/io/legado/app/data/repository/manga/MangaReaderOpenTest.kt</code></td>
+<td>分开显式与无键查询，按 B 的分类检查可读性，文件流 use 关闭。接纳 56 的明确结果，持久化只消费 C 已验证位置。撤仓库接线时停止未确认写，保留原书</td>
+<td>F58-01、02、04、05 → V58-01、02、04、05、11</td>
+</tr>
+<tr id="L110">
+<td>一 · 58-B</td>
+<td>漫画源维护者。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/LocalMangaLoader.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaChapterPageLoader.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderActionRepository.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/data/repository/manga/LocalMangaLoaderTest.kt</code>、拟建 <code>libraries/reader/app/src/test/java/io/legado/app/data/repository/manga/MangaChapterRefreshTest.kt</code></td>
+<td>统一文件、单文档与树目录分类，树只从已有目录授权识别。每次提取分配实例私有临时子目录，按书串行，完成后发布目录快照；close 只移除自身已排空子目录。在线刷新按旧章令牌跳过驻留，取回有效页再更替，失败保留旧件并显错。回退取消候选，不清共享根</td>
+<td>F58-02、03、05、10 → V58-02、03、05、10</td>
+</tr>
+<tr id="L111">
+<td>二 · 58-C</td>
+<td>漫画会话维护者。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/domain/model/manga/MangaReaderSessionModels.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/data/repository/manga/DefaultMangaReaderSessionTest.kt</code></td>
+<td>章目标与可写位置分离，串行受理刷新和关闭，资源先排空再释放。回退撤未决目标和调度变化，旧进度只读核验</td>
+<td>F58-04、05、09、10 → V58-04、05、09、10、11</td>
+</tr>
+<tr id="L112">
+<td>二 · 58-D</td>
+<td>阅读 VM 维护者。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderContract.kt</code>、拟建 <code>libraries/reader/app/src/test/java/io/legado/app/ui/book/manga/MangaPositionCommitTest.kt</code></td>
+<td>唯一翻页与动作入口。按书、导航代次和实测身份验收定位，刷新、开书重试、失败章重试分流。撤意图时同步撤 E 消费端，拒过期动作</td>
+<td>F58-04 至 09 → V58-04 至 09、11</td>
+</tr>
+<tr id="L113">
+<td>三 · 58-E</td>
+<td>阅读视口维护者。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderInteraction.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaPageSpread.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/ui/book/manga/MangaReaderInteractionTest.kt</code>、拟建 <code>libraries/reader/app/src/test/java/io/legado/app/ui/book/manga/MangaViewportCommitTest.kt</code></td>
+<td>提交实测焦点、拆分页与卷名回执。保留原 Webtoon 行键和 resize 算法。回退按 E、D、C、B/A 倒序，未消费回执作废</td>
+<td>F58-06 至 09 → V58-06 至 09、11</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L115"><strong>一，确认书和来源。</strong> 指定非空键只查该书，缺失返回原 no_book；仅原有无键调用可用原查询。目录按原 URI 或 File 形态检查可列举性，普通 content 文档不得直接当树解析。B 记录提取完成前后的本地来源版本，目录重扫章组不匹配走既有重建或明确失败，不冒用旧标题。W025 负责目录事务设计，A 在本文件内接同一事务边界。B 将显式刷新与普通缓存读取分开，不能仅移除 Ready 条件。<code>libraries/reader/app/src/main/java/io/legado/app/help/book/BookHelp.kt:957-964</code> 当前会尝试删除新旧章文件；不在成功取得替换前调用破坏性失效，不改 53 持有的文件。若既有在线取得路径不能保证失败保留旧件，先由原缓存维护者验证替换边界，未证实前不放行该分支。</p>
+<p id="L117"><strong>二，提交条件。</strong> C 接收 <code>目标(书, 修订, 章, 指定原图或末页)</code>。同书同代 Ready 且非空才把末页解析为 lastIndex，历史越界按原逻辑仅作内存定位，实际显示后再提交。保存函数只读上次确认值，加载中或失败时不得把占位目标作为新位置提交。远端候选先验来源、实际章界和页界，超界不安装门闩，不用裁剪值覆盖旧记录。空卷用已测卷名完成导航，不写假页。保留同书外部目录已提交的权威选择。刷新需冻结调用时的书、章与修订，尚未打开时重试原初始化请求，明确刷新进入新修订而普通恢复不重复请求。关闭先停止入队、取消并等待本会话加载和预取、排空展示观察，再尝试保存、结束记录、释放各资源，任一步失败都走独立 finally 并报告脱敏类别；未确认保存不能触发新上传，传播取消。不得同步阻塞主线程。</p>
+<p id="L119"><strong>三，交互判据。</strong> D 把现有 PageStep 委托 E 按已测 spread 顺序找上一个或下一个真实槽组，跳过卡片，窗口无目标才请求跨章。目标带原图键、可选半幅和导航代次。焦点优先级为本次请求、同组仍在的已确认项、首次进入新组的逻辑首项。翻向反转重新排序，尺寸晚到沿用可匹配半幅，切到单页或条漫仍以原图定位。卷名回执只接同代同章实测 ChapterEdge，排除 loading、failed、过渡卡。单双页长按只取已测同组的真实伙伴，执行时重验两键，伙伴失效则拒绝整幅动作，不能缩成单图执行。</p>
+<p id="L121"><strong>写锁。</strong> 50 未给上述漫画生产文件分配同名高优主单。W003 独占选测器，W090 保留分池，02/R27 既有测试只读，W074 保留旧交互范围。56 的同步空值决议只交 A，D 接本地确认。59 的 VM、Screen 集成分别汇入 D、E，不另改翻译仓库和路由。若后继出现同文件分配，以旧写手合并差异并保留双验收。回滚不写反向远端记录，不覆盖既有历史和同名本地书。</p>
+<h2 id="L125">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L127">
+<th>约束</th>
+<th>本题执行和停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L129">
+<td>R48-01、04、05</td>
+<td>固定自有 0.1.0/1、库 0.1.0、com.kiyori、com.ai.assistance.operit 与 io.legado.app 身份、历史路由、AIDL/JNI 和协议。reader 不依赖 app。Nightmare 原命名空间与执行器、独立 webtoapp:shell、WebToApp 上游及来源锁只读，终端只核父仓引用。有差异整批退回</td>
+</tr>
+<tr id="L130">
+<td>R48-02、03、06</td>
+<td>单会话持状态，原书库持事实。不建第二套进度、不改数据库、偏好和备份格式，保留 ObjectBox 版本、模型 UID 和备份。旧数据范围异常要核原图，拒绝猜测、静默换书、自动重发及清库</td>
+</tr>
+<tr id="L131">
+<td>R48-07、08</td>
+<td>离线章节与本地归档不因刷新或失败被清空。保留受保护输入、许可、双语 README、上游归属及历史证据，本机忽略输入缺失不记问题。诊断不输出真实地址、图像、内容和凭据</td>
+</tr>
+<tr id="L132">
+<td>R48-09、10</td>
+<td>不改 CI、来源锁或冻结批次。生成物、真机、远端结论须分别核验。原始测试未命中、样本不完整或写权重叠则停止放行</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L136">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L138">58-A/B/C 的替身网关只记录合成书标识、修订、章、原图数、写入值、资源领取释放次序。用可控挂起点排列 A 晚于 B、上一章晚于暂停、释放晚于重开、存储抛错。断言每笔新写都有同书同代有效页且无末页占位数，旧令牌不得发布或清新实例目录。取消、失败和明确空卷分别建样。</li>
+<li id="L139">58-D/E 将 1、2、4、5 页与首图单显、错位、左右翻、反转、横竖屏交叉。先独立列出期望展示顺序，再比手势、音量、点击和自动前进的实际槽键序列；每个原图一次，拆图恰两半，空卷零张。加入已确认第二槽清请求、前插 300 页、比例晚到、旧 navigationId 和仅页脚改变的负例。每一步同时核命令、实测键、数据库重开，不能只截最终画面。</li>
+<li id="L140">真实入口为 <code>:reader:testDebugUnitTest</code>。独立核对测试 XML 中类名、方法和失败数，空集、全部跳过、重复套件或不一致视为缺证。定向通过不能替代无过滤运行。未来由原测试维护者接入既有门禁，不新增脚本或并行分池规则。</li>
+</ol>
+<h2 id="L144">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L146">均未执行。前提是后续获准使用匹配 HEAD 的 Android 开发环境、Gradle Wrapper、JDK、SDK 和 reader 依赖，在产品根串行执行。下列拟建类和新增场景当前不存在。只用合成图片、隔离数据库与本地替身，不访问真实书源、账号或系统分享目标。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L148">
+<th>编号</th>
+<th>状态</th>
+<th>前提、对应与建议命令</th>
+<th>样本和通过、失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L150">
+<td>V58-01</td>
+<td>verification_pending</td>
+<td>F58-01，A 拟建开书替身。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*MangaReaderOpenTest&quot;</code></td>
+<td>显式 A 存在、A 缺而文本 B 存在、无键。命中 A 或按原无键契约处理，显式缺失只报错。触碰 B 的进度失败</td>
+</tr>
+<tr id="L151">
+<td>V58-02</td>
+<td>verification_pending</td>
+<td>F58-02，A/B 拟建可计数流及目录替身。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*LocalMangaLoaderTest&quot; --tests &quot;*MangaReaderOpenTest&quot;</code></td>
+<td>文件、树、单文档、无权目录、2 与 10 自然顺序。有效来源页序正确，拒权显错，每次开流均关闭，混用目录与文件失败</td>
+</tr>
+<tr id="L152">
+<td>V58-03</td>
+<td>verification_pending</td>
+<td>F58-03，B 扩展现有目录套件，拟建解压替身。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*LocalMangaLoaderTest&quot;</code></td>
+<td>同书双实例、新实例读图时旧实例退出、同址减页和提取中断。新图完整且无旧尾页，跨根删除或残件入页失败</td>
+</tr>
+<tr id="L153">
+<td>V58-04</td>
+<td>verification_pending</td>
+<td>F58-04，A/C/D 拟建写入轨迹。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*DefaultMangaReaderSessionTest&quot; --tests &quot;*MangaPositionCommitTest&quot;</code></td>
+<td>上一章 300 页已知、未知、失败、暂停后晚到。成功重开 299，失败保留上一有效值。任何中间写入最大整数、错章或过界失败</td>
+</tr>
+<tr id="L154">
+<td>V58-05</td>
+<td>verification_pending</td>
+<td>F58-05，A/B/C/D 拟建两层缓存替身。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*MangaChapterRefreshTest&quot; --tests &quot;*DefaultMangaReaderSessionTest&quot;</code></td>
+<td>Ready 刷新换图、Failed 重试、开书失败重试、刷新期间切书。每次有效刷新仅一轮，新图或明确错误结束遮罩。旧章回填、离线件丢失或无任务却等待失败</td>
+</tr>
+<tr id="L155">
+<td>V58-06</td>
+<td>verification_pending</td>
+<td>F58-06，D/E 拟建 Compose 和 VM 联验。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*MangaViewportCommitTest&quot; --tests &quot;*MangaPositionCommitTest&quot;</code></td>
+<td>[2,3] 请求 3，停稳清请求，反转、切单页并重开。仍是 3，通过实际翻动才改变，自动写 2 失败</td>
+</tr>
+<tr id="L156">
+<td>V58-07</td>
+<td>verification_pending</td>
+<td>F58-07，D/E 拟建步进样本。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*MangaReaderInteractionTest&quot; --tests &quot;*MangaViewportCommitTest&quot;</code></td>
+<td>宽封面、章中和章末宽图、奇数尾图，左右翻加反转。正反步进与滑动顺序相同，跨章前两半均可达。漏半、重复、按半幅写进度失败</td>
+</tr>
+<tr id="L157">
+<td>V58-08</td>
+<td>verification_pending</td>
+<td>F58-08，D/E 拟建动作替身。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*MangaPositionCommitTest&quot;</code></td>
+<td>普通双图、单封面、尾图、竖屏横屏限定、条漫、动作前重排。仅真实两槽可按显示顺序交付两图，未显示邻图或失效后仍交付失败</td>
+</tr>
+<tr id="L158">
+<td>V58-09</td>
+<td>verification_pending</td>
+<td>F58-09，C/D/E 拟建卷名实测键。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*MangaViewportCommitTest&quot; --tests &quot;*MangaReaderScreenLayoutTest&quot;</code></td>
+<td>目录选空卷，邻章迟到，横翻、竖翻、长条有无间隔。卷名可退出且邻页能提升。占位被当真页、空卷卡住或过渡卡误提升失败</td>
+</tr>
+<tr id="L159">
+<td>V58-10</td>
+<td>verification_pending</td>
+<td>F58-10，B/C 扩展关闭故障替身。<code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*DefaultMangaReaderSessionTest&quot;</code></td>
+<td>延迟加载后关闭，分别让保存、暂停、释放出错并重复 close。各资源恰好结算、失败可追踪，残活任务、晚写和自动补传失败</td>
+</tr>
+<tr id="L160">
+<td>V58-11</td>
+<td>verification_pending</td>
+<td>F58-04、06、09，A/C/D/E 接齐及 56 补证后。<code>.\gradlew.bat :reader:testDebugUnitTest --no-daemon</code></td>
+<td>无过滤复核 XML。线上替身和本地章各做前插 300 页、长条分段转双页、清请求重开；过界同步候选不得装门闩。匹配原图且无误写通过，零命中、跨章错位或旧回调覆盖失败。真实设备旋转、SAF 及离线重启仍须另取现场证据</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L165">可核验源码摘录</h3>
+<h4 id="L167">F58-01 · openBook 的显式书键</h4>
+<p id="L169"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt:67-69</code></p>
+<pre><code id="L171" class="language-kotlin">        val book = bookUrl?.takeIf(String::isNotEmpty)?.let(database.bookDao::getBook)
+            ?: database.bookDao.lastReadBook
+            ?: throw NoStackTraceException(application.getString(R.string.no_book))
+</code></pre>
+<p id="L177">指定键查询返回空也会走第二行。需与原先未传书键的入口分开判定。</p>
+<h4 id="L179">F58-01 · BookDao.lastReadBook</h4>
+<p id="L181"><code>libraries/reader/app/src/main/java/io/legado/app/data/dao/BookDao.kt:827-828</code></p>
+<pre><code id="L183" class="language-kotlin">    @get:Query(&quot;SELECT * FROM books where type &amp; ${BookType.text} &gt; 0 ORDER BY durChapterTime DESC limit 1&quot;)
+    val lastReadBook: Book?
+</code></pre>
+<p id="L188">最近记录只要求文本位，不能证明就是传入的漫画。用既有正文记录作负例。</p>
+<h4 id="L190">F58-02 · localBookExists</h4>
+<p id="L192"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaReaderDataRepository.kt:266-268</code></p>
+<pre><code id="L194" class="language-kotlin">    private fun localBookExists(book: Book): Boolean = runCatching {
+        LocalBook.getBookInputStream(book)
+    }.isSuccess
+</code></pre>
+<p id="L200">此处只保留成功位，未关闭成功返回的流。目录和文件的可用性应分别验证。</p>
+<h4 id="L202">F58-03 · LocalMangaLoader.extract</h4>
+<p id="L204"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/LocalMangaLoader.kt:66-69</code></p>
+<pre><code id="L206" class="language-kotlin">    private fun extract(book: Book): File {
+        val base = File(cacheRoot, MD5Utils.md5Encode16(book.bookUrl)).apply { mkdirs() }
+        extractedRoots += base
+        val files = ArchiveUtils.deCompress(book.bookUrl, base.path) { path -&gt;
+</code></pre>
+<p id="L213">缓存基目录由书键派生。两个加载器同时打开同一归档时，它们各自登记同一基目录。</p>
+<h4 id="L215">F58-03 · LocalMangaLoader.close</h4>
+<p id="L217"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/LocalMangaLoader.kt:118-121</code></p>
+<pre><code id="L219" class="language-kotlin">    override fun close() {
+        extractedRoots.forEach { it.deleteRecursively() }
+        extractedRoots.clear()
+        extractedBooks.clear()
+</code></pre>
+<p id="L226">关闭遍历实例记录的整个目录集合。应能证明每个删除目标只归当前已结束的使用者。</p>
+<h4 id="L228">F58-04 · openRelativeChapter</h4>
+<p id="L230"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:1215-1220</code></p>
+<pre><code id="L232" class="language-kotlin">    private fun openRelativeChapter(direction: Int) {
+        val targetChapter = readerSession.state.value.chapterIndex + direction
+        val targetPage = if (direction &lt; 0) {
+            (readerSession.state.value.previousChapter as? MangaChapterState.Ready)?.chapter?.pages?.lastIndex
+                ?: Int.MAX_VALUE
+        } else {
+</code></pre>
+<p id="L241">上一章未就绪才产生特殊值。已知 300 页时直接取 299，两条路径都要验。</p>
+<h4 id="L243">F58-04 · moveTo</h4>
+<p id="L245"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:215-218</code></p>
+<pre><code id="L247" class="language-kotlin">            nextChapter = MangaChapterState.Empty,
+        )
+        if (persist) persistProgress()
+        loadWindow(chapterIndex)
+</code></pre>
+<p id="L254">持久化排在发起加载之前。下界限制无法消除正的末页占位值，验收要核中间写入。</p>
+<h4 id="L256">F58-05 · RefreshChapter</h4>
+<p id="L258"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:266-271</code></p>
+<pre><code id="L260" class="language-kotlin">                launchAction {
+                    showLoading()
+                    invalidateCurrentChapter()
+                    readerSession.execute(
+                        MangaSessionCommand.RetryChapter(readerSession.state.value.chapterIndex)
+                    )
+</code></pre>
+<p id="L269">刷新先撤画面并失效缓存，再走重试。此处要验证的是原本已就绪的章节。</p>
+<h4 id="L271">F58-05 · loadChapter 的 Ready 分支</h4>
+<p id="L273"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:281-286</code></p>
+<pre><code id="L275" class="language-kotlin">        when (state.chapterStateAt(chapterIndex)) {
+            is MangaChapterState.Loading,
+            is MangaChapterState.Ready -&gt; return
+            MangaChapterState.Empty,
+            is MangaChapterState.Failed -&gt; Unit
+            null -&gt; return
+</code></pre>
+<p id="L284">已就绪与加载中均提前返回。普通失败章可重试，不能用该正例替刷新背书。</p>
+<h4 id="L286">F58-05 · MangaChapterPageLoader.load</h4>
+<p id="L288"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/MangaChapterPageLoader.kt:29-32</code></p>
+<pre><code id="L290" class="language-kotlin">        val key = ChapterKey(book.bookUrl, chapter.index)
+        retainedChapters[key]?.let { return it.content }
+        val content = BookHelp.getContent(book, chapter)
+            ?: RemoteChapterContentLoader(application, database).load(book, chapter)
+</code></pre>
+<p id="L297">驻留项判断先于磁盘读取，刷新需同时校验内存版本。</p>
+<h4 id="L299">F58-06 · HorizontalMangaPager 的 itemIndex</h4>
+<p id="L301"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:1224-1226</code></p>
+<pre><code id="L303" class="language-kotlin">            val indices = spread?.itemIndices.orEmpty()
+            val itemIndex = reader.scrollRequest?.itemIndex?.takeIf { it in indices }
+                ?: indices.firstOrNull()
+</code></pre>
+<p id="L309">请求清除后未再读取本组中已确认的第二项。测试应等待快照再次收集，再切回单页核对。</p>
+<h4 id="L311">F58-06 · updateVisibleItem 的 scrollRequest</h4>
+<p id="L313"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:1305-1309</code></p>
+<pre><code id="L315" class="language-kotlin">                currentPage = item.pageIndex,
+                pageCount = item.pageCount,
+                scrollRequest = it.scrollRequest?.takeUnless { request -&gt;
+                    request.itemIndex == itemIndex
+                },
+</code></pre>
+<p id="L323">写入当前页和清请求发生在同一次更新。收到下一次同组停稳回调时不能退回组首。</p>
+<h4 id="L325">F58-07 · buildMangaSpreads 的 slice</h4>
+<p id="L327"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaPageSpread.kt:59-63</code></p>
+<pre><code id="L329" class="language-kotlin">            slices.forEach { slice -&gt;
+                result += MangaPageSpread(
+                    key = &quot;spread:${first.key}:$slice&quot;,
+                    slots = listOf(MangaPageSlot(index, slice)).toImmutableList(),
+                )
+</code></pre>
+<p id="L337">不同半幅有独立键，但原图下标相同。方向变化只改变展示次序。</p>
+<h4 id="L339">F58-07 · HorizontalMangaPager 的 spreadIndex</h4>
+<p id="L341"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderScreen.kt:1272-1277</code></p>
+<pre><code id="L343" class="language-kotlin">    LaunchedEffect(state.scrollRequest?.id, spreads) {
+        state.scrollRequest?.let {
+            val spreadIndex = spreads.indexOfFirst { spread -&gt; it.itemIndex in spread }
+            if (spreadIndex &gt;= 0) {
+                if (it.animated) pagerState.animateScrollToPage(spreadIndex)
+                else pagerState.scrollToPage(spreadIndex)
+</code></pre>
+<p id="L352">仅按原图定位时，两个半幅中总是首先匹配前一项。逐步导航需要在当前布局中区别两者。</p>
+<h4 id="L354">F58-08 · findSpreadCompanion</h4>
+<p id="L356"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:1167-1172</code></p>
+<pre><code id="L358" class="language-kotlin">        if (state.settings.doublePageMode == 0) return null
+        val pages = state.pages.filterIsInstance&lt;MangaReaderItemUi.Page&gt;()
+        val index = pages.indexOfFirst { it.key == key }
+        val selected = pages.getOrNull(index) ?: return null
+        pages.getOrNull(index + 1)?.takeIf { it.chapterIndex == selected.chapterIndex }
+            ?.let { return it.key to false }
+</code></pre>
+<p id="L367">配置非零后按过滤列表推断下一页，并未证明它属于屏上同组。核对单封面和横屏限定下的竖屏。</p>
+<h4 id="L369">F58-09 · chapterItems 的空卷分支</h4>
+<p id="L371"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:489-494</code></p>
+<pre><code id="L373" class="language-kotlin">        fun chapterItems(chapter: io.legado.app.domain.model.manga.MangaChapterContent) =
+            if (chapter.isVolume &amp;&amp; chapter.pages.isEmpty()) {
+                listOf(
+                    MangaReaderItemUi.ChapterEdge(
+                        key = &quot;volume:${chapter.chapterIndex}&quot;,
+                        message = chapter.chapterTitle,
+</code></pre>
+<p id="L382">合法无图卷名投影为边缘项，无法产生本章原图回执。占位、过渡卡与真实卷名须分开。</p>
+<h4 id="L384">F58-09 · updateVisibleItem 的显式章条件</h4>
+<p id="L386"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/manga/MangaReaderViewModel.kt:1282-1285</code></p>
+<pre><code id="L388" class="language-kotlin">        if (!acceptsMangaVisibleItem(requestedItemIndex, itemIndex)) return
+        if (pendingExplicitChapterIndex != null &amp;&amp;
+            item.chapterIndex != readerSession.state.value.chapterIndex
+        ) return
+</code></pre>
+<p id="L395">显式目标仍在等待时会拒绝异章可见页。确认卷名后才允许后续正常跨章。</p>
+<h4 id="L397">F58-10 · shutdown</h4>
+<p id="L399"><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/DefaultMangaReaderSession.kt:439-444</code></p>
+<pre><code id="L401" class="language-kotlin">        persistProgress()
+        _state.value.book?.let {
+            withContext(ioDispatcher) { dataGateway.pause(it.bookUrl, it.inBookshelf) }
+        }
+        withContext(ioDispatcher) { dataGateway.releaseAllChapterResources() }
+        commands.close()
+</code></pre>
+<p id="L410">保存和暂停都在资源释放之前。逐步注入异常，确认清理不会被提前退出截断。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

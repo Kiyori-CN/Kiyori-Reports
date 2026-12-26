@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>87 · 宿主语音合成队列、流式音频与中转 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/87_speech_queue_and_relay.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L38">2. 现状量化画像与热点分布</a><a href="#L63">3. 制度性与根因诊断</a><a href="#L71">4. 发现清单（Findings）</a><a href="#L97">5. 分阶段打磨与重构方案</a><a href="#L127">6. 兼容性、风险与红线核对表</a><a href="#L136">7. 防退化制度与自动化守卫设计</a><a href="#L144">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L75">F87-01</a><a href="#L76">F87-02</a><a href="#L77">F87-03</a><a href="#L78">F87-04</a><a href="#L79">F87-05</a><a href="#L80">F87-06</a><a href="#L81">F87-07</a><a href="#L82">F87-08</a><a href="#L83">F87-09</a><a href="#L84">F87-10</a><a href="#L85">F87-11</a><a href="#L86">F87-12</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html" aria-current="page">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　88 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L38">2. 现状量化画像与热点分布</a><a href="#L63">3. 制度性与根因诊断</a><a href="#L71">4. 发现清单（Findings）</a><a href="#L97">5. 分阶段打磨与重构方案</a><a href="#L127">6. 兼容性、风险与红线核对表</a><a href="#L136">7. 防退化制度与自动化守卫设计</a><a href="#L144">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L75">F87-01</a><a href="#L76">F87-02</a><a href="#L77">F87-03</a><a href="#L78">F87-04</a><a href="#L79">F87-05</a><a href="#L80">F87-06</a><a href="#L81">F87-07</a><a href="#L82">F87-08</a><a href="#L83">F87-09</a><a href="#L84">F87-10</a><a href="#L85">F87-11</a><a href="#L86">F87-12</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html" aria-current="page">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">87 宿主语音合成队列、流式音频与中转</h1>
+<p id="L23"><strong>先验证一条四句消息。</strong> 第一句播放时按暂停，前三句已经提交，第四句还在调用方。当前暂停会取消补交第四句的任务，继续按钮只恢复引擎。即使队列严格按序播放，用户也可能听不到消息末尾。另一个优先检查点是跨客户端接管。旧文档的失败清理可能停止刚接管的聊天语音。</p>
+<p id="L25"><a href="#L29">范围</a> · <a href="#L38">调用链</a> · <a href="#L71">发现</a> · <a href="#L97">工单</a> · <a href="#L144">验证</a></p>
+<h2 id="L29">1. 审计目标、范围、前置基线与扫描方法</h2>
+<ul>
+<li id="L31">两库 main 与表头一致，产品工作区干净。遵循两库 <code>AGENTS.md</code>、产品 <code>CONTEXT.md:136-149</code> 和 <code>docs/doc-src/contracts/speech_synthesis.md:9-13,21-54</code>。按 <code>docs/doc-src/contracts/ai_interaction.md:146-147</code> 区分整条消息预取与流式自动朗读。仅用 Git 只读清单、rg 和 PowerShell UTF-8 文本定位，未执行脚本、构建、测试、Lint、网络或设备操作。</li>
+<li id="L32">在产品根按 <code>git ls-files 'apps/android/src/main/java/com/kiyori/runtime/api/voice/*.kt'</code> 取含 relay 的 28 文件，平行 test 树 6 文件。检索声明、enqueueSentence、enqueueReadingSentence、synthesizeToAudioFile、stop、onClosed 和文件发布点，向外追踪到 UI、消息回调、共享工厂和文档控制器。全查 6 个指定对象和 4 种中转来源，按调用分支抽核实现。未逐一核对每个厂商的音色、计费及真实服务状态，未审 STT、浏览器独立朗读、阅读分角或媒体焦点政策。</li>
+<li id="L33">复核正式批次 <code>20261211-perf/D04</code>（报告库 <code>05-性能与包体优化/2026-12-11_性能包体与生命周期/Kiyori-performance-size-audit-2026-12-11.txt:313-323</code>）。现 <code>apps/android/src/main/java/com/kiyori/ui/speech/TtsRelayViewModel.kt:135-155</code> 已有试听代、独立临时文件和 IO 准备，旧项仅作对照。检索三批 Wave 0、施工图 A–E，<code>work/20261226-blueprint-a-subprocesses/blueprint.md:110,709</code> 涉阅读服务和路由，不作队列依据。</li>
+<li id="L34">核过总索引及 <a href="../read/20261226-full-audit-47.html">46</a>、<a href="../read/20261226-full-audit-49.html">48</a>、<a href="../read/20261226-full-audit-51.html">50</a>。F03-07/G025 保留首次调用，F13-03/G099 与 F20-01/G152 留 W050 处理系统暂停及前台超时，F13-08/G104 留试听焦点，F24-06/G190 留骤停暂存，25 的连接池与代理另验。<a href="../read/20261226-full-audit-61.html">60</a> 的 F60-05 处理同 ID 修订的缓存复用，本篇只查未命中明确配置时本次实际路由。没有挪用 37 的 Lint 存量。</li>
+</ul>
+<h2 id="L38">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L40">
+<th>边界与分母</th>
+<th>静态行为和反证</th>
+<th>未覆盖的转换</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L42">
+<td>宿主 voice 目录 22 个直接文件、relay 6 个。6 个类声明 QueuedSpeechService</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedSpeechService.kt:12-32</code> 约定句柄对应真实结束。<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/HttpVoiceProvider.kt:104,241-249</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OfficialVoiceProvider.kt:52-59,73-80</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/DoubaoWebVoiceProvider.kt:36-42,60-65</code> 直接建同型队列。另有 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/MiniMaxVoiceProvider.kt:105-128</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/MimoVoiceProvider.kt:113-136</code> 经 HTTP 委托及 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/VitsVoiceProvider.kt:188-189,213-246,321-341</code> 的独立两级队列</td>
+<td>VITS 有单槽播放缓冲，不套用公共队列计数推导。工厂在 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/VoiceServiceFactory.kt:68-82,101-106</code> 将普通 OpenAI 交 Official，Realtime 单列，不能按文档举例认定两者都不排队</td>
+</tr>
+<tr id="L43">
+<td>预取 1 个整条消息调用处，文档另有窗口</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatScreenContent.kt:338,794-826</code> 连接朗读和控制。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:2402-2435</code> 逐块回调，仅首块打断。<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:629,4088-4099,4128-4155</code> 每次另启 Job，只按引擎能力选择预取。文档 HTTP 在 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentNarrationPlayer.kt:105-139</code> 也先投至多三句</td>
+<td>三句是每个调用的窗口。自动朗读多次回调可有多个 Job，当前单字段只记录最近者。FIFO 只保证实际提交顺序，无法证明不同 Job 的提交先后</td>
+</tr>
+<tr id="L44">
+<td>公共队列 1 个调度循环、1 个播放循环</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:44-45,70-84,115-198</code> 并发默认 3，夹至 1–4，prepared 容量 4，先启动再发送。每次按队头 await，准备逆序完成仍顺播。<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:317-353</code> 播放器禁隐式重试，开始通知仅一次，finally 卸监听</td>
+<td>requests 不限长，准备许可只保住执行中的合成，并不限制已收文本和返回的流。不能把 4 当全部在途上限，更无实测内存结论</td>
+</tr>
+<tr id="L45">
+<td>文件工作台 4 种后缀、2 种成品</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsDocumentInput.kt:20-55,83-104</code> 拷贝限 25 MiB，PDF 权限与 500 页，DOCX 正文 16 MiB，文本严格解码。<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsAudioFiles.kt:9-29,32-38</code> 最多 50,000 UTF-16 单元，默认切 400，避代理对。非尾段最短 201，故最多 248 个非尾段加尾段，低于 400 段</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/speech/TtsWorkbenchViewModel.kt:46-108,112-140,143-168</code> 独立 profile、非空段串行、24 kHz 单声道 PCM16、单段 32 MiB 和合计 256 MiB、完整 WAV 或 MP3 后主线程改名发布。SAF 固定文件，取消不主动换掉上次成功结果。未验外部写端或实际解码</td>
+</tr>
+<tr id="L46">
+<td>语音目录测试 6 文件、24 个 @Test</td>
+<td><code>apps/android/src/test/java/com/kiyori/runtime/api/voice/BoundedSpeechPrefetchTest.kt:20-98</code> 5，<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/QueuedTtsPlaybackTest.kt:14-35</code> 1，<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/TtsStreamingAudioTest.kt:18-35</code> 1，<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/HttpTtsRateParameterTest.kt:8-31</code> 3，<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/TtsSynthesisContractTest.kt:13-81</code> 10，<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngineTest.kt:13-69</code> 4</td>
+<td>当前 stop 用例先等旧请求收尾才提新句，标准 WAV 测精确载荷，模板测试只验 JSON。未见下文的跨代交错、格式回读和拒收矩阵。以上为源码注解数</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L48">2.1 流确认的有效保护</h3>
+<p id="L50"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OfficialTtsAudioStream.kt:12-34</code> 对火山要求码 20000000，对阿里要求 stop，均须非空且限制解码后总量。<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OfficialVoiceProvider.kt:172-204,228-255</code> 对普通 HTTP 累计字节，流分支逐行限长，遇完成即停读。[DONE] 提前结束仍须经过 finish，不能把普通 EOF 写成成功。解析器能拒绝完成后再喂帧，但外层已 break，不能声称验证了后续帧。讯飞核状态 2 和非空。豆包网页在 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/DoubaoWebVoiceProvider.kt:98,113-129</code> 累积 AAC，核 finish、正常关闭码和非空。上述保护均不能替另一协议确认终态。</p>
+<h3 id="L52">2.2 中转四个实际调用点</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L54">
+<th>来源</th>
+<th>调用实参</th>
+<th>输出与所有权</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L56">
+<td>系统</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayService.kt:139-158</code> 请求 voice 或已装载 voice，系统 rate、pitch 除 100 后显式传，拒自递归</td>
+<td>原格式文件再解码投递 PCM，未省略调速参数</td>
+</tr>
+<tr id="L57">
+<td>HTTP</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriHttpTtsRelayServer.kt:150-192,245-270</code> 可传 profile 或 voice、速率、音高，速率大于 4 另作映射，拒自递归</td>
+<td>三个合成分支共用 handleSynthesize，只有 mp3 置 preferMp3</td>
+</tr>
+<tr id="L58">
+<td>内置阅读</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsBridgeProvider.kt:126-151</code> 仅在 Bundle 有键时取 rate、pitch，传 profileId，两个布尔量均 false</td>
+<td>返回 URI、MIME 与实际配置 ID。此处不推断 reader 每次都传倍率，桥消费仍归 60-E</td>
+</tr>
+<tr id="L59">
+<td>试听</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/speech/TtsRelayViewModel.kt:144-152</code> 传非空固定 ID，未传 rate、pitch，两个布尔量均 false</td>
+<td>试听自行管理文件。不能把强制 WAV 套到这三个非 HTTP 调用</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L61">四路均在 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:180-212</code> 按本次配置清洗，缺省才取 profile 倍率，夹至 0.4–3.0 和 0.4–2.5，经工厂创建独立引擎、限时初始化与合成、finally shutdown。与聊天、文档共用单例的区别见 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/VoiceServiceFactory.kt:113-145</code>。</p>
+<h2 id="L63">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L65"><strong>引擎持有已入队语句，调用方持有未提交余文。</strong> 取消调用方会丢余文，异常退出也不会自动撤销引擎独立作用域中的已提交句。自动朗读每次新 Job 又清暂停标志。需要在同一播放代下处理新块、暂停、补交与失败。</li>
+<li id="L66"><strong>句柄结算和当前代状态是两个判据。</strong> 旧句必须完成一次，但不能再扣新代计数，也不能重新取最新单例执行旧清理。队列入口、并发准备、已就绪音频和 HTTP 客户端各自占用资源，单个信号量覆盖不了这些阶段。</li>
+<li id="L67"><strong>音频数据、协议完成、格式验证与接收确认各有失败条件。</strong> 收到字节不能替代请求确认，格式猜测不能证明可播放，开始回调也无法证明末块已接收。工作台已有分段与原子发布，优先让薄弱路径满足相同的完整性判据，保留不同出口的编码约定。</li>
+</ol>
+<h2 id="L71">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L73">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L75">
+<td>F87-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:4131-4148,4227-4260</code> pauseSpeaking、resumeSpeaking，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/BoundedSpeechPrefetch.kt:35-51</code></td>
+<td>手动暂停后仅能恢复已提交窗口，剩余句无人再投。若 pause 返回 false，生产者也已取消</td>
+<td>将暂停当作结束生产</td>
+<td>中</td>
+<td>W052 收口，保留 G099</td>
+</tr>
+<tr id="L76">
+<td>F87-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:176-195</code> failRequest 调用，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/BoundedSpeechPrefetch.kt:43-49</code>，<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:4183-4204</code></td>
+<td>首句准备或播放抛普通异常，界面提示失败后同批后句仍可出声</td>
+<td>仅 false 分支停播，异常经 await 跳出，队列继续</td>
+<td>中</td>
+<td>不重发，不停新代</td>
+</tr>
+<tr id="L77">
+<td>F87-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentNarrationPlayer.kt:79,127-131,145-151,268-289</code> requestStop，<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:4018-4023,4143-4148,4214-4216</code></td>
+<td>聊天打断文档，旧文档收到 false 后反过来停止聊天。换配置后重新取服务也可能停错实例</td>
+<td>本地导航代无法仲裁共享输出</td>
+<td>高</td>
+<td>唯一服务，88 交接</td>
+</tr>
+<tr id="L78">
+<td>F87-04</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:95-112,125-128,210-224,242-262</code> completeRequest、stop</td>
+<td>旧句已被调度器取走，停播归零后新句入队，旧句迟到结算可把新句准备期标空闲</td>
+<td>单句一次完成未隔离跨代扣减</td>
+<td>中</td>
+<td>W050 合并</td>
+</tr>
+<tr id="L79">
+<td>F87-05</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/util/TtsSegmenter.kt:37-53,56-77,100-115</code> splitAdaptive，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OfficialVoiceProvider.kt:86-90</code></td>
+<td>清洗后 1,025 个连续无标点汉字可整串入队，官方引擎直接拒绝</td>
+<td>长度仅决定可以切出，返回整个缓冲</td>
+<td>低</td>
+<td>保留原文及小数规则</td>
+</tr>
+<tr id="L80">
+<td>F87-06</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/HttpVoiceProvider.kt:267-269,471-482,675</code>，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsStreamingAudio.kt:17-34</code> readAt</td>
+<td>文档启用直接流式播放且解码器持续前读时，临时文件可越过单段 32 MiB</td>
+<td>16 KiB 限单次缓冲，绕开非流式累计限制</td>
+<td>中</td>
+<td>保留回读和一次请求</td>
+</tr>
+<tr id="L81">
+<td>F87-07</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OpenAIRealtimeVoiceProvider.kt:172-178,213-218,248-264,304-310,339-350</code> requestAudio</td>
+<td>非空音频子事件先结束，后续整次响应失败或提前关闭已无法推翻交付</td>
+<td>两层 done 竞争同一个成功句柄</td>
+<td>中</td>
+<td>保留两组事件别名</td>
+</tr>
+<tr id="L82">
+<td>F87-08</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsDocumentInput.kt:53-81,95-97</code> read，<code>apps/android/src/main/java/com/kiyori/ui/speech/TtsWorkbenchViewModel.kt:42-45</code></td>
+<td>DOCX 正文含合法转义字符或 CDATA，分词器分开发令牌时仅普通文字留下，仍能通过非空检查</td>
+<td>使用 nextToken，仅消费 TEXT</td>
+<td>低</td>
+<td>保留声明拒绝及限额</td>
+</tr>
+<tr id="L83">
+<td>F87-09</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayPreferences.kt:19-26</code>，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:126-157,184-204</code> resolveProfile</td>
+<td>明确指定的 ID 已删除，当前配置有效时可用另一引擎处理文本，固定本地配置可能变成网络合成</td>
+<td>未指定与未命中共用 current</td>
+<td>中</td>
+<td>不修改历史偏好或协议</td>
+</tr>
+<tr id="L84">
+<td>F87-10</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriHttpTtsRelayServer.kt:42-46,68-82,95-125,251-270</code> acceptLoop、handleSynthesize</td>
+<td>旧监听退出可清新监听状态，已接入的旧客户端独立继续合成。慢客户端并存会各自整文件读入</td>
+<td>客户端不属于监听 Job，缺同代检查与在途上限</td>
+<td>高</td>
+<td>仅服务端请求，不重计 G152</td>
+</tr>
+<tr id="L85">
+<td>F87-11</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriHttpTtsRelayServer.kt:249-265,292-298</code>，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:192-198,212-233,452-486</code> detectAudioMime</td>
+<td>请求 WAV 可原样得到压缩音频。AAC 等也可能被视作 MP3，跳过所需转码</td>
+<td>目标格式压成一个布尔值，弱签名和未知扩展名当作 MPEG</td>
+<td>高</td>
+<td>兼容模板与原格式出口</td>
+</tr>
+<tr id="L86">
+<td>F87-12</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:277-292,328-357</code> tryStreamWavPcm16，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayService.kt:159-199</code> onSynthesizeText</td>
+<td>声明长于实载的 WAV 可交付前缀。首块后异常可能从头重解，拒收后仍走 done</td>
+<td>探测、已投递与失败未分开，未验完整度和 start 返回值</td>
+<td>高</td>
+<td>保持 Android 回调契约</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L88">4.1 可控时序及判断边界</h3>
+<ul>
+<li id="L90"><strong>01–03。</strong> 固定四句、窗口三，第一句未结束时暂停。若已全部提交则不能复现丢尾。用普通异常替换首句 false，可区分引擎返回失败和抛错。跨端另取同一个 HTTP 实例，文档句柄在聊天 interrupt 后才恢复执行，文档的 check(false) 进入 requestStop，等待中的旧 stop 只与本控制器串行。浮窗 <code>apps/android/src/main/java/com/kiyori/feature/floating/voice/SpeechInteractionManager.kt:506-515,547-556</code> 已有自身身份锁，文档和聊天并不通过此锁。</li>
+<li id="L91"><strong>04–06。</strong> 调度器取 A、挂在主线程登记前，主线程 stop 并登记 B，随后 A 见代已变走第 153 行 false，从 B 的 1 扣至 0。B 尚未发声才观察到空闲。消费方 <code>apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/viewmodel/FloatingFullscreenModeViewModel.kt:475-485</code> 还核本地任务集合，不据此断言界面必然提前结束。长句例限整条消息，工作台已分段。直接流式播放的反例须启用文档流式且无响应处理链，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsStreamingAudio.kt:57-61</code> 已在关闭时先关网络再删文件，缺口在活跃期间。</li>
+<li id="L92"><strong>07–09。</strong> Realtime 第 214 行跳过完成后消息，故先来 audio.done 再来失败响应，与反向顺序结果不同。各兼容服务实际发帧次序待验。DOCX 取左右有字的转义与 CDATA，只有解析器独立上报时触发，禁止放开文档声明。配置反例取无 hint、固定 ID 已不存在且 current 有效，或已删除的带前缀系统 voice。空配置跟随当前属合法行为，保留 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayService.kt:92-119</code> 的默认名称语义。</li>
+<li id="L93"><strong>10–12。</strong> 旧 accept 阻塞，stop 关闭监听后新 start 已令 running 为真，旧循环退出的 compareAndSet 可能改掉新值。监听积压参数 32 不限制已接入的合成。客户端断开不保证被立即察觉，不能据此声称已取消计费。格式例分别用真实 MP3 请求 WAV、ADTS 头的 AAC 请求 MP3，后者也能通过高位掩码。系统路径声明 8 字节、实际仅 4 字节仍可进入 onFormat。已交付后抛错被 getOrDefault(false) 变成再试 MediaCodec，能否重放取决于解码器。audioAvailable 非成功会置停止位，本地接着调用 done，Android 最终怎样分派需实机确认。</li>
+</ul>
+<h2 id="L97">5. 分阶段打磨与重构方案</h2>
+<p id="L99">按完整路径先查 50，再查已归档 51 起各篇第 5 章。每行一个写者。W052 已有 F15-02/G114、61B、62-B、63-C，原持有人增量合并；W050 保持 W023 前置。各新增测试类尚不存在。先用隔离夹具锁定失败序列，再交接消费者，最后验实际媒体。</p>
+<h3 id="L101">5.1 第一阶段，保住消息尾部和当前播放代</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L103">
+<th>持有人与对应关系</th>
+<th>独占文件</th>
+<th>实施和撤回</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L105">
+<td>87-B 共享服务持有人，F87-02/03 → V87-02/03</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/VoiceServiceFactory.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentNarrationPlayer.kt</code>，拟增 <code>apps/android/src/test/java/com/kiyori/runtime/api/voice/SpeechClient87Test.kt</code></td>
+<td>在现有 serviceOwner 旁给当前播放签发仅内存票据，绑定实例、调用方和播放代，reset 作废。串行执行接管、授权提交与 stopIfCurrent，交接先撤旧提交权、等原服务停稳再放新提交，不能持锁等整句结束。文档启动时捕获，pause、resume、异常、shutdown 只用原票。不同客户端无接管资格则走现有明确失败。撤回前排空所有使用者，再移除票据</td>
+</tr>
+<tr id="L106">
+<td>W052 聊天 VM，F87-01/02/03 → V87-01/02/03</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt</code>，拟增 <code>apps/android/src/test/java/com/kiyori/feature/chat/viewmodel/SpeechQueue87Test.kt</code></td>
+<td>按消息代串行接收自动块，保持块次序与原逐句策略，仅独占整条使用窗口。对未提交的自动块按本代设字符和条数上限，满时按原失败通道结束本次朗读，不阻塞消息持久化、不静默丢块。暂停先封补交、成功后留生产 Job，拒绝则解除等待。恢复成功放行，stop 或接管才取消。false、普通异常统一按票停止并只提示一次，取消原样传播。窗口已提交句的失效要与 W050 同步。撤回仅撤语音调用差量</td>
+</tr>
+<tr id="L107">
+<td>W050 队列持有人，F87-02/04 → V87-02/04</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/QueuedTtsPlaybackTest.kt</code></td>
+<td>失败在播放循环取下一句前作废同批余句，保留原异常给首个句柄。主线程按代登记未完成请求，切代先摘旧集合再唤醒句柄，旧回执只释放自身。停止、发送失败与未交付都走同一结算，不用全局归零修补。撤回前等旧准备任务关闭，保留 G099 的焦点分支</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L109">给 88 的 <code>apps/android/src/main/java/com/kiyori/feature/floating/voice/SpeechInteractionManager.kt</code> 和 <code>apps/android/src/test/java/com/kiyori/feature/floating/voice/SpeechInteractionManagerTest.kt</code> 仅交接 F87-03/V87-03 的票据核对和迟到停止断言。沿用其本地身份校验，提交前后核共享播放代，切勿持两个锁等待彼此。接线未齐不放行跨客户端场景。</p>
+<h3 id="L111">5.2 第二阶段，约束输入与流完成</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L113">
+<th>持有人与对应关系</th>
+<th>独占文件</th>
+<th>实施和撤回</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L115">
+<td>87-C 分段，F87-05 → V87-05</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/util/TtsSegmenter.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/util/TtsSegmenterTest.kt</code></td>
+<td>只在整段 splitAdaptive 限定本次候选前缀，沿用首句 50、后句 96 的阈值与软硬标点，保留下一字符判小数，硬截避开代理对，余文继续。撤切点，不改调用协议</td>
+</tr>
+<tr id="L116">
+<td>87-D 流文件，F87-06 → V87-06</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsStreamingAudio.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/TtsStreamingAudioTest.kt</code></td>
+<td>已知超长先拒，未知长度按实际新字节累计，每次写盘前校验，越界抛 IO 失败并由 Audio 原持有人关闭。回读不计新量，不二发。撤回前关在读响应</td>
+</tr>
+<tr id="L117">
+<td>87-E 响应，F87-07 → V87-07</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OpenAIRealtimeVoiceProvider.kt</code>，拟增 <code>apps/android/src/test/java/com/kiyori/runtime/api/voice/RealtimeTerminal87Test.kt</code></td>
+<td>抽出同文件内部事件归约。音频 done 只封数据，整次 completed 且非空完整 PCM 才放行，失败、提前关闭、解析错误及取消各终结一次。兼容站点若仅发子事件须先取得终态契约和夹具，证据不足不静默接受。撤回先取消在途 socket</td>
+</tr>
+<tr id="L118">
+<td>87-F 导入，F87-08 → V87-08</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsDocumentInput.kt</code>，拟增 <code>apps/android/src/androidTest/java/com/kiyori/runtime/api/voice/TtsImport87Test.kt</code></td>
+<td>在原 t 内消费 TEXT、CDSECT 和可确认的内建或数字引用，统一经 LimitedTextWriter。未解析或不支持的引用明确失败，维持 DOCDECL 拒绝。撤解析分支，不重写原文件</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L120">5.3 第三阶段，核准中转目标和输出</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L122">
+<th>持有人与对应关系</th>
+<th>独占文件</th>
+<th>实施和撤回</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L124">
+<td>87-G 引擎与系统出口，F87-09/11/12 → V87-09/11/12</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayService.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngineTest.kt</code>，拟增 <code>apps/android/src/androidTest/java/com/kiyori/runtime/api/voice/relay/RelayOutput87Test.kt</code></td>
+<td>先分默认、固定 ID、显式别名。固定目标缺失直接失败，合法别名保持原顺序。内部区分原格式、WAV、MP3，保留原函数签名，按可验证编码决定直送或委托原 FFmpeg 同目录暂存、成功后交付，失败收回本次所有暂存。WAV 探测只在未交付且确属其他格式时转 MediaCodec，核声明长度、完整帧、实际读取和正样本。核 start、逐块不超过正的 maxBufferSize、拒收即终止，按系统协议区分主动 stop、error 和必需的收尾，不重复 start 或把失败当成功。先撤 HTTP 消费者再撤内部解析及编码</td>
+</tr>
+<tr id="L125">
+<td>87-H 回环服务，F87-10/11 → V87-10/11</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriHttpTtsRelayServer.kt</code>，拟增 <code>apps/android/src/test/java/com/kiyori/runtime/api/voice/relay/RelayLifetime87Test.kt</code></td>
+<td>start 冻结当前监听对象与已确认配置，旧 finally 仅在对象仍一致时改状态。每代管理客户端子任务和套接字，接入时有界准入，超额明确拒绝，单连接失败隔离。stop 先摘本代、关监听和本代连接，取消本代任务，传播取消，阻塞写另有到期关闭。交给 87-G 明确格式，最终按实际长度分块写，响应已开始不得再补第二个错误头。撤回先停接入，等清理完成再退接线</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L127">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L129">
+<th>约束</th>
+<th>拒绝条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L131">
+<td>R48-01/04/05</td>
+<td>冻结 0.1.0/1、应用身份、命名空间、历史路由、兼容层、组件、AIDL/JNI、语音名、回环接口和桥方法。reader 不依赖 app，Nightmare 原执行器、命名空间、WebToApp 上游与来源锁、独立 shell 不动，terminal 仅父仓引用</td>
+</tr>
+<tr id="L132">
+<td>R48-02/03</td>
+<td>保留唯一 profile、工厂、FFmpeg 和各自播放持有人。禁止静默替换引擎、重投、改焦点策略或把中转四路共用同一聊天实例。未确认目标不得发送</td>
+</tr>
+<tr id="L133">
+<td>R48-06/07</td>
+<td>旧存储、ObjectBox 版本及 UID 备份不变，保留离线引擎、模型和许可。只收回本次确属自己且无读者的暂存，不清旧缓存或 SAF 原件。本机忽略输入缺失不计问题</td>
+</tr>
+<tr id="L134">
+<td>R48-08/09/10</td>
+<td>双语 README、历史证据和既有测试保留。日志和夹具不含真实正文、账号、端点凭据。按单写者合并，缺兼容证据停止对应变更</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L136">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L138">在上列夹具用可控 Deferred 控制“已取走、已登记、准备完成、开始、结束”五个点，不用 sleep 排竞态。按匿名代和句序号记录提交、起播、结束、释放序列。逆序完成须顺播，任一失败后的同批开始数为零，旧代回执不能改变新代集合。自动块连发时只保留一个有序提交者，检查慢消费者下不会无限创建已提交句柄。</li>
+<li id="L139">数据层用内存响应和私有临时文件，按有效字节累计并回读容器，独立解码后核帧数。平台终态、文件发布、系统回调接收、HTTP 完整写出分别断言，不拿 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:235-248</code> 的合成成功日志证明客户端收到了音频。</li>
+<li id="L140">回环用假监听器、虚拟时钟和可阻塞输出流。持满约定上限再加一，验拒绝、释放后再接入、慢端退出、旧代晚退。真实系统回调和编解码另用获准设备。没有选中用例、只有编译结果或缺负例均保持待验。</li>
+</ul>
+<h2 id="L144">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L146">下列命令均未运行。共同前提为后续获准验证、产品根具备固定工具链与本地输入、对应工单及新增断言已落地。单测串行，用假服务、无真实账户或外部请求。设备项需获准专机、匹配构建、隔离样本和平台解码器。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L148">
+<th>编号</th>
+<th>状态</th>
+<th>条件、对应工单与建议命令</th>
+<th>样本与判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L150">
+<td>V87-01</td>
+<td>verification_pending</td>
+<td>F87-01，W052 新夹具 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*SpeechQueue87Test&quot;</code></td>
+<td>四句首句中暂停、恢复，拒绝暂停和暂停时自动块到达。成功暂停不新增提交，恢复按序各一次，拒绝不丢尾，自动块超额可见失败。少句、错序或重播即失败</td>
+</tr>
+<tr id="L151">
+<td>V87-02</td>
+<td>verification_pending</td>
+<td>F87-02，W052、W050、87-B 接齐 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*SpeechQueue87Test&quot; --tests &quot;*BoundedSpeechPrefetchTest&quot; --tests &quot;*QueuedTtsPlaybackTest&quot;</code></td>
+<td>首句 false、抛错、主动取消、正常逆序准备。前两者后句零起播，取消不提示普通失败，正常顺播。任一旧句越界失败</td>
+</tr>
+<tr id="L152">
+<td>V87-03</td>
+<td>verification_pending</td>
+<td>F87-03，87-B、W052 和 88 合并后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*SpeechClient87Test&quot; --tests &quot;*SpeechInteractionManagerTest&quot;</code></td>
+<td>文档 A 被聊天 B 接管、浮窗旧 stop 迟到、重置后再清理。B 不受影响，当前票据 stop 有效。误停、旧提交或死锁失败</td>
+</tr>
+<tr id="L153">
+<td>V87-04</td>
+<td>verification_pending</td>
+<td>F87-04，W050 补交错点后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*QueuedTtsPlaybackTest&quot;</code></td>
+<td>A 已取未登记，停后 B 立即入队，A 才结算。B 就绪前保持 pending，B 完成后转空，句柄各结一次。提前空闲失败</td>
+</tr>
+<tr id="L154">
+<td>V87-05</td>
+<td>verification_pending</td>
+<td>F87-05，87-C 补测后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*TtsSegmenterTest&quot; --tests &quot;*TtsSynthesisContractTest&quot;</code></td>
+<td>无标点 1,025 字、边界代理对、小数及末标点。全部片段合法，顺序重组无丢字，工作台原测试仍成立。超平台限制失败</td>
+</tr>
+<tr id="L155">
+<td>V87-06</td>
+<td>verification_pending</td>
+<td>F87-06，87-D 补流后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*TtsStreamingAudioTest&quot;</code></td>
+<td>已知及未知长度，限值、加一字节、回读及停播。等限成功，越限不追加，关闭清文件且请求一次。重发或多写失败</td>
+</tr>
+<tr id="L156">
+<td>V87-07</td>
+<td>verification_pending</td>
+<td>F87-07，87-E 新事件夹具 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*RealtimeTerminal87Test&quot; --tests &quot;*TtsSynthesisContractTest&quot;</code></td>
+<td>两种别名后接完成、失败、EOF 和空数据，另跑火山、阿里完成与缺帧。仅符合各自终态且有音频时交付一次。提前出文件失败</td>
+</tr>
+<tr id="L157">
+<td>V87-08</td>
+<td>verification_pending</td>
+<td>F87-08，87-F 新设备夹具 <code>.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.runtime.api.voice.TtsImport87Test</code></td>
+<td>普通字、转义与 CDATA 混排，制表、换行、声明及超长。合法文本逐字保留，声明和超限明确失败。漏字却提示导入成功即失败</td>
+</tr>
+<tr id="L158">
+<td>V87-09</td>
+<td>verification_pending</td>
+<td>F87-09，87-G 提取解析并补测 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*KiyoriTtsRelayEngineTest&quot;</code></td>
+<td>无指定、有效别名、缺失固定 ID、过期前缀 voice、默认系统名。仅合法目标命中，缺失时零引擎创建，误用当前配置即失败</td>
+</tr>
+<tr id="L159">
+<td>V87-10</td>
+<td>verification_pending</td>
+<td>F87-10，87-H 新客户端夹具 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*RelayLifetime87Test&quot;</code></td>
+<td>旧代阻塞写期间重启、断开单端及满额。旧代资源归零，新代仍可接入，单端失败不取消同代其他端。跨代清状态、额外合成或重复响应头失败</td>
+</tr>
+<tr id="L160">
+<td>V87-11</td>
+<td>verification_pending</td>
+<td>F87-11，87-G/H 接齐且有离线 FFmpeg，设备 <code>.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.runtime.api.voice.relay.RelayOutput87Test</code></td>
+<td>WAV、MP3、AAC 交叉请求两格式，另取未知文件及转码失败。实际编码、模板和 MIME 匹配，失败无成品，非 HTTP 原格式不变。只换后缀失败</td>
+</tr>
+<tr id="L161">
+<td>V87-12</td>
+<td>verification_pending</td>
+<td>F87-12，87-G 补 JVM 和设备回调 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*KiyoriTtsRelayEngineTest&quot;</code>，再 <code>.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.runtime.api.voice.relay.RelayOutput87Test</code></td>
+<td>标准 PCM、短载荷、非整帧、start 拒绝、小缓冲、中途拒收及 stop。正常逐字节一致，失败无第二次开始、无越限且终态区分取消。前缀报成功或重复解码即失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L163">可核验源码摘录</h3>
+<h4 id="L165">F87-01 · pauseSpeaking</h4>
+<p id="L167"><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:4232-4235</code></p>
+<pre><code id="L169" class="language-kotlin">                speechPlaybackJob?.cancel()
+                speechPlaybackJob = null
+                logSpeechState(&quot;pauseSpeaking.cancelPlaybackJob&quot;)
+                val success = ensureActiveVoiceService()?.pause() == true
+</code></pre>
+<p id="L176">暂停先撤销了正在等待首句回执的调用方。引擎即使保住前三句也无法自行补交余文。</p>
+<h4 id="L178">F87-01 · BoundedSpeechPrefetch.run</h4>
+<p id="L180"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/BoundedSpeechPrefetch.kt:47-50</code></p>
+<pre><code id="L182" class="language-kotlin">            if (next &lt; count) {
+                beforeSubmit(next)
+                pending.addLast(submit(next))
+                next++
+</code></pre>
+<p id="L189">补交发生在前一回执返回后。测试须留至少一句在窗口外。</p>
+<h4 id="L191">F87-02 · QueuedTtsPlayback 播放循环</h4>
+<p id="L193"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:190-195</code></p>
+<pre><code id="L195" class="language-kotlin">                } catch (failure: Exception) {
+                    failRequest(task.request, failure)
+                } finally {
+                    readyAudio?.let { audio -&gt;
+                        withContext(NonCancellable + Dispatchers.IO) { audio.close() }
+                    }
+</code></pre>
+<p id="L204">普通异常完成本句并清理音频，循环没有在此撤销后句。要核对同批下一句是否仍能开始。</p>
+<h4 id="L206">F87-02 · speakMessage 异常分支</h4>
+<p id="L208"><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:4200-4203</code></p>
+<pre><code id="L210" class="language-kotlin">            } catch (e: Exception) {
+                logSpeechState(&quot;speakMessage.exception&quot;, &quot;type=${e::class.java.simpleName} message=${e.message}&quot;)
+                AppLogger.e(TAG, &quot;朗读消息失败&quot;, e)
+                uiStateDelegate.showToast(context.getString(R.string.chat_speak_message_failed, e.message ?: &quot;Unknown error&quot;))
+</code></pre>
+<p id="L217">异常直接进入提示分支，跳过 played 为 false 时的停播。收尾需要核准本次播放代。</p>
+<h4 id="L219">F87-03 · DocumentNarrationController.requestStop</h4>
+<p id="L221"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentNarrationPlayer.kt:283-287</code></p>
+<pre><code id="L223" class="language-kotlin">    private fun requestStop() {
+        val previous = stopping
+        stopping = scope.launch {
+            // 连续切章时，新 stop 必须包含之前尚未完成的 stop；否则旧停止会打断新播放。
+            try { previous?.join(); voice().stop() }
+</code></pre>
+<p id="L231">这里只等待本控制器前次停止，执行时又取服务。迟到清理只能作用于原会话。</p>
+<h4 id="L233">F87-03 · VoiceServiceFactory.getInstance</h4>
+<p id="L235"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/VoiceServiceFactory.kt:140-145</code></p>
+<pre><code id="L237" class="language-kotlin">    fun getInstance(context: Context): VoiceService {
+        try {
+            return serviceOwner.get(
+                readConfiguration = { readConfiguration(context.applicationContext) },
+                create = { configuration -&gt; createVoiceService(context.applicationContext, configuration) },
+            )
+</code></pre>
+<p id="L246">调用方共用原工厂的 serviceOwner。核准当前服务身份还要识别同一实例上的接管。</p>
+<h4 id="L248">F87-04 · completeRequest</h4>
+<p id="L250"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:99-104</code></p>
+<pre><code id="L252" class="language-kotlin">    private fun completeRequest(request: Request, played: Boolean) {
+        if (request.completion.complete(played)) {
+            val remaining = activeRequestCount.decrementAndGet().coerceAtLeast(0)
+            if (remaining == 0) activeRequestCount.set(0)
+            refreshPendingState()
+        }
+</code></pre>
+<p id="L261">以句柄完成为扣减条件，未判断其是否属于当前计数集合。</p>
+<h4 id="L263">F87-04 · QueuedTtsPlayback.stop</h4>
+<p id="L265"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:257-261</code></p>
+<pre><code id="L267" class="language-kotlin">        player?.stop()
+        player?.clearMediaItems()
+        speaking.value = false
+        activeRequestCount.set(0)
+        pendingOrPlaying.value = false
+</code></pre>
+<p id="L275">停止直接归零，需让未完成的旧调度在新请求入队之后才返回以复核。</p>
+<h4 id="L277">F87-05 · nextAdaptiveSegmentEnd</h4>
+<p id="L279"><code>apps/android/src/main/java/com/kiyori/platform/util/TtsSegmenter.kt:52-53</code></p>
+<pre><code id="L281" class="language-kotlin">            if (buffer.length &gt;= MAX_SEGMENT_LENGTH) return buffer.length
+            return -1
+</code></pre>
+<p id="L286">首句找不到标点时返回全部缓冲长度。用整条长消息验证实际切出长度。</p>
+<h4 id="L288">F87-06 · TtsStreamingAudio.readAt</h4>
+<p id="L290"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsStreamingAudio.kt:27-31</code></p>
+<pre><code id="L292" class="language-kotlin">        while (position &gt;= length &amp;&amp; !ended) {
+            val received = input.read(buffer)
+            if (received &lt; 0) ended = true
+            else if (received &gt; 0) { disk.seek(length); disk.write(buffer, 0, received); length += received }
+        }
+</code></pre>
+<p id="L300">新字节先追加再增长长度，未核累计上限。回退到已写区间时不应重复计费或扣预算。</p>
+<h4 id="L302">F87-07 · OpenAIRealtimeVoiceProvider.requestAudio</h4>
+<p id="L304"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OpenAIRealtimeVoiceProvider.kt:248-252</code></p>
+<pre><code id="L306" class="language-kotlin">                    &quot;response.output_audio.done&quot;, &quot;response.audio.done&quot; -&gt; {
+                        completeAudioResponse(deferred, audioBuffer)
+                        webSocket.close(1000, &quot;audio_complete&quot;)
+                    }
+                    &quot;response.done&quot; -&gt; {
+</code></pre>
+<p id="L314">音频子事件直接完成结果并关连接。应在同一会话内对照后到的响应状态。</p>
+<h4 id="L316">F87-07 · completeAudioResponse</h4>
+<p id="L318"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OpenAIRealtimeVoiceProvider.kt:343-346</code></p>
+<pre><code id="L320" class="language-kotlin">        if (deferred.isCompleted) return
+        val audioBytes = synchronized(audioBuffer) { audioBuffer.toByteArray() }
+        if (audioBytes.isNotEmpty()) {
+            deferred.complete(audioBytes)
+</code></pre>
+<p id="L327">非空即可完成句柄，迟到的失败无法改写这个结果。</p>
+<h4 id="L329">F87-08 · TtsDocumentInput.read</h4>
+<p id="L331"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/TtsDocumentInput.kt:71-74</code></p>
+<pre><code id="L333" class="language-kotlin">                            XmlPullParser.TEXT -&gt; if (inText) writer.append(parser.text)
+                            XmlPullParser.END_TAG -&gt; when (parser.name) {
+                                &quot;t&quot; -&gt; inText = false
+                                &quot;p&quot; -&gt; writer.append('\n')
+</code></pre>
+<p id="L340">正文只在 TEXT 下追加。结合第 78 行的令牌读取方式，需单验被分离的字符事件。</p>
+<h4 id="L342">F87-09 · KiyoriTtsRelayEngine.resolveProfile</h4>
+<p id="L344"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:142-146</code></p>
+<pre><code id="L346" class="language-kotlin">            relayConfig.relayProfileId.isNotBlank() -&gt; snapshot.profiles.firstOrNull {
+                it.id == relayConfig.relayProfileId
+            }
+            else -&gt; null
+        } ?: snapshot.current
+</code></pre>
+<p id="L354">固定 ID 查无结果会与未指定一样选当前项。此处完全不涉及旧缓存读取。</p>
+<h4 id="L356">F87-10 · KiyoriHttpTtsRelayServer.acceptLoop</h4>
+<p id="L358"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriHttpTtsRelayServer.kt:112-117</code></p>
+<pre><code id="L360" class="language-kotlin">            scope.launch {
+                handleClient(context, client)
+            }
+        }
+        if (running.compareAndSet(true, false)) {
+            KiyoriTtsRelayEngine.updateHttpServerState(false, boundPort, null)
+</code></pre>
+<p id="L369">客户端挂在共享 scope 下，循环退出也只看共享布尔量。旧代清理不能改变新监听状态。</p>
+<h4 id="L371">F87-10 · KiyoriHttpTtsRelayServer.stop</h4>
+<p id="L373"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriHttpTtsRelayServer.kt:95-102</code></p>
+<pre><code id="L375" class="language-kotlin">    @Synchronized
+    fun stop() {
+        running.set(false)
+        runCatching { serverSocket?.close() }
+        serverSocket = null
+        acceptJob?.cancel()
+        acceptJob = null
+        KiyoriTtsRelayEngine.updateHttpServerState(false, boundPort, null)
+</code></pre>
+<p id="L386">停止关闭监听并取消 acceptJob，未登记已接入连接。核查旧连接关闭和新代存活须分开。</p>
+<h4 id="L388">F87-11 · handleSynthesize 的 wantMp3</h4>
+<p id="L390"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriHttpTtsRelayServer.kt:249-251</code></p>
+<pre><code id="L392" class="language-kotlin">        val relayConfig = KiyoriTtsRelayPreferences(context).getConfig()
+        val wantMp3 = (format?.lowercase(Locale.ROOT) ?: relayConfig.defaultFormat) == &quot;mp3&quot;
+        val tempFile = File(context.cacheDir, &quot;http-tts-${UUID.randomUUID()}.${if (wantMp3) &quot;mp3&quot; else &quot;audio&quot;}&quot;)
+</code></pre>
+<p id="L398">WAV 请求只有布尔量为假的信息。与其余原格式调用分离后再做输出验证。</p>
+<h4 id="L400">F87-11 · detectAudioMime 的缺省判断</h4>
+<p id="L402"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:480-485</code></p>
+<pre><code id="L404" class="language-kotlin">        return when (file.extension.lowercase()) {
+            &quot;wav&quot; -&gt; &quot;audio/wav&quot;
+            &quot;mp3&quot; -&gt; &quot;audio/mpeg&quot;
+            &quot;ogg&quot;, &quot;opus&quot; -&gt; &quot;audio/ogg&quot;
+            &quot;m4a&quot;, &quot;aac&quot; -&gt; &quot;audio/mp4&quot;
+            else -&gt; &quot;audio/mpeg&quot;
+</code></pre>
+<p id="L413">临时 .audio 文件在未命中头判断时会被当作 MPEG。必须独立回读验证目标编码。</p>
+<h4 id="L415">F87-12 · tryStreamWavPcm16</h4>
+<p id="L417"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:328-331</code></p>
+<pre><code id="L419" class="language-kotlin">                        &quot;data&quot; -&gt; {
+                            dataOffset = raf.filePointer
+                            dataSize = chunkSize.coerceAtMost(raf.length() - dataOffset)
+                            break
+</code></pre>
+<p id="L426">声明字节数被剩余长度截小。非空前缀不能替代真实完整性检查。</p>
+<h4 id="L428">F87-12 · onSynthesizeText 的 onFormat</h4>
+<p id="L430"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayService.kt:167-171</code></p>
+<pre><code id="L432" class="language-kotlin">                    onFormat = { sampleRate, channels -&gt;
+                        if (!stopRequested.get()) {
+                            callback.start(sampleRate, AudioFormat.ENCODING_PCM_16BIT, channels)
+                            callbackStarted = true
+                        }
+</code></pre>
+<p id="L440">调用 start 后直接置已启动标志，未核接收结果。拒收不得进入数据投递。</p>
+<h4 id="L442">F87-12 · onSynthesizeText 的终态</h4>
+<p id="L444"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayService.kt:189-193</code></p>
+<pre><code id="L446" class="language-kotlin">                if (!callbackStarted &amp;&amp; !stopRequested.get()) {
+                    callback.error(TextToSpeech.ERROR_OUTPUT)
+                } else {
+                    callback.done()
+                }
+</code></pre>
+<p id="L454">已停止时也进入 done 路径。核对系统所需收尾及错误标志，不能仅靠调用次数判断外部是否收到成功。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

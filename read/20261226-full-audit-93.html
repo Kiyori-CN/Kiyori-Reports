@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>92 · 代码检索、结果续页与跨端上下文 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/92_search_result_continuation.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L40">2. 现状量化画像与热点分布</a><a href="#L66">3. 制度性与根因诊断</a><a href="#L72">4. 发现清单（Findings）</a><a href="#L96">5. 分阶段打磨与重构方案</a><a href="#L117">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L134">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L76">F92-01</a><a href="#L77">F92-02</a><a href="#L78">F92-03</a><a href="#L79">F92-04</a><a href="#L80">F92-05</a><a href="#L81">F92-06</a><a href="#L82">F92-07</a><a href="#L83">F92-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html" aria-current="page">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　93 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L40">2. 现状量化画像与热点分布</a><a href="#L66">3. 制度性与根因诊断</a><a href="#L72">4. 发现清单（Findings）</a><a href="#L96">5. 分阶段打磨与重构方案</a><a href="#L117">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L134">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L76">F92-01</a><a href="#L77">F92-02</a><a href="#L78">F92-03</a><a href="#L79">F92-04</a><a href="#L80">F92-05</a><a href="#L81">F92-06</a><a href="#L82">F92-07</a><a href="#L83">F92-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html" aria-current="page">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">92 代码检索、结果续页与跨端上下文</h1>
+<p id="L23"><strong>续读的可靠依据是原环境、返回的文件路径和从 1 开始的真实行号。</strong> 现有接口没有下一页游标。重跑同一搜索、增大上限或让模型再规划一轮，都不能证明接上了上次的末项。最先应守住命中行、它的标记和它对应的文本。</p>
+<p id="L25"><a href="#L29">范围</a> · <a href="#L40">链路</a> · <a href="#L72">发现</a> · <a href="#L96">工单</a> · <a href="#L134">验收</a></p>
+<h2 id="L29">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L31">在两库 main 的上述 HEAD 核对工作区状态，产品未见差异，报告库交接目录为本地材料。仅用 Git 只读查询、rg、PowerShell UTF-8 文本核对。以 <code>git ls-files</code> 取 scope 中六个源码目录内跟踪的 kt、rs，逐文件读主链，逐名核测试并精读关键断言。再用 <code>git grep -l -E 'CodeSearch|CodeContextSearch|KiyoriNativeSearch' -- '*.kt'</code> 交叉定位 11 个 Kotlin 文件，9 个在目录分母中，另两个为标准文件工具及 Linux 一致性测试。用 <code>GrepResultData</code>、<code>grep_code</code>、<code>grep_context</code>、<code>readFilePart</code> 顺查注册、格式化、JS、提示和文档。旁支只核相关行，不折算全仓覆盖率。</p>
+<ul>
+<li id="L33"><a href="../read/20261226-full-audit-01.html">总索引</a> 与产品 <code>CONTEXT.md</code> 的 Android/Rust 分工、<code>docs/doc-src/contracts/android_rust_runtime_boundary.md:115-140</code>、<code>docs/doc-src/contracts/platform_storage.md:59-63,159-169</code> 为当前判据。跨端限 Android、本地 Ubuntu、宿主 JVM 和脚本消费。排除远端搜索、历史 Dart 路线、文件管理器 find_files、真实模型质量与使用者自行更改文件后的全局快照保证。</li>
+<li id="L34">正式批次 <code>20261215-tools-early</code> 第一轮留存第 263、297 行给出按行续读及文件过滤线索。<code>20261215-tools-third</code> 的 D-03 记录 VCS 日志误入，现有 walker 和用例已有对应处理，不能沿用旧命中数。复核旧图 A–E 的适用范围和检索符号，未用旧基线替代当前路径，未引入历史可选参数。</li>
+<li id="L35"><a href="../read/20261226-full-audit-41.html">40</a> F40-01/02、04/05、07/08 → <a href="../read/20261226-full-audit-47.html">46</a> G310/311、313/314、316/317。JNI 异常、构造不变量、成功 DTO 缺字段、峰值和 CI 均不重计。本篇让合法、字段完整的结果进入消费者，另核文本、行、顺序与选择。旧 P2 的独占文件仍查 40 原单。</li>
+<li id="L36"><a href="../read/20261226-full-audit-49.html">48</a> R48-01 至 10、<a href="../read/20261226-full-audit-51.html">50</a> W012、W064 先于新单。F18-08/G142/W057 的图像入口、F25-05/G196/W012 的网络取消不在本题。<a href="../read/20261226-full-audit-67.html">66</a> F66-06 至 08、<a href="../read/20261226-full-audit-70.html">69</a> F69-01/02、<a href="../read/20261226-full-audit-71.html">70</a> F70-06 只接边界断言。核过 51–90 第 5 章，91 同波按读写与检索拆分。</li>
+</ul>
+<h2 id="L40">2. 现状量化画像与热点分布</h2>
+<p id="L42">分母 12 个文件，共 2,552 行（含空行，以逐文件读取的行数相加）。核心 7 个文件 1,487 行，外置测试 5 个文件 1,065 行。用 <code>@Test</code> 与允许前导空白的 Rust <code>#[test]</code> 计 44 个测试声明，包含 JNI 内联 1 个，未运行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L44">
+<th>范围</th>
+<th>文件与行数</th>
+<th class="align-right">测试声明</th>
+<th>核对重点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L46">
+<td>Kotlin 检索层</td>
+<td>CodeContextSearch 349、CodeSearchTools 125、NativeCodeSearch 80、CodeSearchTarget 37</td>
+<td class="align-right">0</td>
+<td>四文件共 591 行，候选、扩读和合并聚集于首个文件</td>
+</tr>
+<tr id="L47">
+<td>Kotlin 平台、Rust 核心、JNI</td>
+<td>KiyoriNativeSearch 64、kiyori_search 的 lib.rs 498、kiyori_search_jni 的 lib.rs 334</td>
+<td class="align-right">1</td>
+<td>扫描、取消、编码与各自计量单位</td>
+</tr>
+<tr id="L48">
+<td>Kotlin 测试</td>
+<td>CodeSearchTargetTest 69、CodeSearchToolsTest 315、NativeCodeSearchTest 26、KiyoriNativeSearchTest 44</td>
+<td class="align-right">10 + 8 + 1 + 2</td>
+<td>映射、筛选、合并、真实桥入口</td>
+</tr>
+<tr id="L49">
+<td>Rust 外置测试</td>
+<td><code>crates/kiyori_search/src/tests.rs:1-611</code></td>
+<td class="align-right">22</td>
+<td>文件限制、跳过项、UTF-8、行号、故障与取消</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L51">一次调用中谁持有什么</h3>
+<ol>
+<li id="L53"><code>apps/android/src/main/java/com/kiyori/runtime/tools/javascript/JsTools.kt:132-141</code> 展开选项。<code>apps/android/src/main/java/com/kiyori/runtime/tools/FileSystemToolRegistrations.kt:463-495</code> 先交网络分流，本地路径调用 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:4100-4113</code>，空环境为 android。Linux 由 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LinuxFileSystemTools.kt:1248-1250</code> 委托同一搜索实现。<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeSearchTools.kt:59-103</code> 拒绝 repo 和未知环境，grep_context 的显式文件不用目录 glob，grep_code 仍传原过滤器。</li>
+<li id="L54"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:177-205</code> 固定本地 provider 和映射，拒绝活动 SSH。<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeSearchTarget.kt:5-35</code> 在 guest 路径展开主目录、消解点段，再映回 guest；<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/NativeCodeSearch.kt:19-34,43-73</code> 检查目标类型、可读性并还原展示路径。Linux 三轮与扩读共用 session，Android 后两轮重新准备，单轮多个查询共用目标。固定 provider 并不锁文件内容。<code>apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/LinuxFileSystemToolsConsistencyTest.kt:157-225</code> 已有切换 provider 与下次拒绝的反例。</li>
+<li id="L55"><code>crates/kiyori_search/src/lib.rs:75-155,208-246</code> 使用 hidden(false)，启用父级、Git ignore、全局与本地排除。下降前剪枝 .backup、.operit、backup、.git、.hg、.svn，深度 0 放行后仍按相对与完整路径过滤。普通同名文件不因目录剪枝被拒。首段有 NUL 跳过，非完整编码探测。打开、读取失败返回错误。<code>crates/kiyori_search/src/tests.rs:383-539</code> 覆盖隐藏源码与仓库规则，未推断设备本机全局配置。</li>
+<li id="L56"><code>crates/kiyori_search/src/lib.rs:35-68,157-185,260-285,306-332,378-391,484-495</code> 按字节限单行 8 MiB、模式合计 1 MiB，模式最多 1,024 个，context_lines 最多 4,096，结果文件最多 10,000。损坏 UTF-8 走替换字符；正则匹配为整行布尔值，同一行多次出现只算一行。单命中摘要取 300 个 Unicode 标量，多命中取前五行各 80、拼接后再裁至 200，单行上下文取 400。<code>crates/kiyori_search_jni/src/lib.rs:68-91,214-239</code> 传首行、摘要、上下文、计数，校验请求 UTF-16。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/ToolResultDataClasses.kt:1831-1852</code> 无列号字段。虚构文本 <code>中😀甲</code> 中甲前有 7 个 UTF-8 字节、3 个 UTF-16 单元、2 个标量，均不得当成搜索返回列。</li>
+<li id="L57"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:66-139,150-170</code> 三轮从一条意图前缀出发，每轮之后最多取八条去重查询供下一轮使用。有效查询至多 1+8+8 次扫描，各取前 30 个文件块，去重前上界 510。每轮先展示 24 个、各 800 单元，最多扩读 8 个。末轮后非空才发第四次模型请求，展示前 60 个、各 1,000 单元。无显式选择时沿用全候选顺序。<code>apps/android/src/main/java/com/kiyori/runtime/config/FunctionalPrompts.kt:697-717,721-754</code> 要求 ID 按相关度降序。</li>
+<li id="L58"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeSearchTools.kt:35-55</code> 的 totalMatches 汇总返回文件的匹配行数，grep_context 取合并前选中候选数，filesSearched 取各扫描报告数与合并文件数中的最大值。后者不能推断多轮去重覆盖总数。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/ToolResultDataClasses.kt:1877-1906,1948-1964</code> 文本最多显示 30 组，折叠有提示。<code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolResponseBudget.kt:29-38</code> 在 toString 之后才做预算，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt:144-145</code> 读取文本。保存该文本不能恢复已折叠组，结构对象仍可持有更多结果。</li>
+</ol>
+<h3 id="L60">续读与取消的边界</h3>
+<p id="L62"><code>crates/kiyori_search/src/lib.rs:113-126,135-154</code> 到文件上限即停，未指定路径排序，既不探测下一项也不产生游标。两次搜索可能遍历不同前缀，不能用页号拼接。对同一个已定位的文件，<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:1126-1145</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LinuxFileSystemTools.kt:530-562</code> 返回 startLine 为首行零基索引，endLine 为实际展示末行一基值。只有末行完整且文件仍一致，才可从 endLine + 1 续读。截断半行不可直接跨过，重读也不能承诺取到超长行的剩余列。新调用重新解析后端。</p>
+<p id="L64"><code>apps/android/src/main/java/com/kiyori/runtime/tools/AIToolHandler.kt:216-223,479-490</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/SuspendToolExecutor.kt:20-30</code> 区分同步入口和收集方协程。<code>apps/android/src/main/java/com/kiyori/platform/search/KiyoriNativeSearch.kt:31-46</code> 在取消时发信号，退出后关闭句柄；<code>crates/kiyori_search/src/lib.rs:94-109,131-132,248-258,311-315,374-376</code> 在读取前后、模式间和返回前查信号。<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeSearchTools.kt:112-120</code> 重抛取消。候选表为调用局部；没有发现跨调用共用命中表。<code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolProgressBus.kt:71-86,110-128</code> 对同会话同名无 owner 的进度允许替换，不能据进度条判断结果已提交。取消晚到的进度和正文分开验收，不宣称已观察到旧命中覆盖新请求。</p>
+<h2 id="L66">3. 制度性与根因诊断</h2>
+<p id="L68">扫描保留完整行数和有限预览，扩读返回带编号的普通文本，合并又尝试从文本重建命中集合。三个阶段都知道行号，却没有核对预览是否仍包含该行、同号行的内容是否一致。另一处混淆在于候选 ID 只对本次摘要有效，位置键、模型排序和源文件行序各自解决不同问题。守卫应同时对照原始块、选择摘要、结构结果和最终显示，单验 JSON 字段齐全无法覆盖。</p>
+<h2 id="L72">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L74">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L76">
+<td>F92-01</td>
+<td>P1</td>
+<td><code>crates/kiyori_search/src/lib.rs:273-284,306-309</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/FileTextWindow.kt:69-83</code></td>
+<td>Android 普通文件仅用 CR 分行时，搜索与按行读取对同一命中给出不同位置</td>
+<td>换行规则分歧</td>
+<td>中</td>
+<td>沿用 PR40-C，不改文件协议</td>
+</tr>
+<tr id="L77">
+<td>F92-02</td>
+<td>P1</td>
+<td><code>crates/kiyori_search/src/lib.rs:333-345,348-366,404-405,428-449</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/ToolResultDataClasses.kt:1907-1924</code></td>
+<td>长前文先占满预览，返回正计数，正文可能没有任何命中行号</td>
+<td>预算未为首命中留位</td>
+<td>中</td>
+<td>保持预览边界与 JNI</td>
+</tr>
+<tr id="L78">
+<td>F92-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:99-108,181-183,270-288</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/ToolResultDataClasses.kt:1910-1939</code></td>
+<td>扩读整段替换原块，丢失次命中，截断或文件变化时还可能给非命中行加标记</td>
+<td>未核窗口与原命中集合</td>
+<td>高</td>
+<td>复用读取器，兼容类只读</td>
+</tr>
+<tr id="L79">
+<td>F92-04</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:40-42,92-110,166-170</code></td>
+<td>后轮为同一位置选中的扩读已执行却未进入最终摘要，另一查询的不同命中也可能随首行去重消失</td>
+<td>位置相同即先到者胜</td>
+<td>中</td>
+<td>不持久化候选</td>
+</tr>
+<tr id="L80">
+<td>F92-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:127-139,177-208,237-266</code></td>
+<td>分离块重排影响相关度，重叠块的首命中行号与摘要可能来自不同候选</td>
+<td>合并顺序替代选择顺序，元数据局部更新</td>
+<td>中</td>
+<td>不改变分组协议</td>
+</tr>
+<tr id="L81">
+<td>F92-06</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:127-133,323-326</code></td>
+<td>明确提供的无效选择可能变成默认前几项或被转成有效 ID</td>
+<td>缺省与无效混同，宽松整数转换</td>
+<td>中</td>
+<td>保留未选择时的现有顺序</td>
+</tr>
+<tr id="L82">
+<td>F92-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:66-73,291-303</code>、<code>crates/kiyori_search_jni/src/lib.rs:234-239</code></td>
+<td>意图或两级摘要在补充字符中间截断，可能产生无效查询或不完整的选段输入</td>
+<td>UTF-16 切片不保代理对</td>
+<td>低</td>
+<td>复用现有边界函数</td>
+</tr>
+<tr id="L83">
+<td>F92-08</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/config/SystemToolPrompts.kt:243-244,394-395</code>、<code>extensions/types/files.d.ts:136-148</code>、<code>crates/kiyori_search/src/lib.rs:121-125</code></td>
+<td>中英参数与脚本说明称最大匹配数，调用方据此按行估算覆盖或续页会出错</td>
+<td>文件上限、命中行与文本组混用</td>
+<td>低</td>
+<td>只校准说明，不加分页能力</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L85">能区分正常和异常分支的样本</h3>
+<ul>
+<li id="L87"><strong>01、02</strong>　<code>甲\rneedle\n尾</code> 的 Rust 第一行含中间 CR，FileTextWindow 第二行才是 needle，兼容格式的 lines() 还会再切一次。<code>crates/kiyori_search/src/tests.rs:307-317</code> 已证有 CRLF 夹具，未覆盖裸 CR。另取前十行各 400 个甲，第 11 行唯一 needle，context_lines=10。前十行至少占 10×408+9=4,089 个标量，4,000 的预算先溢出。Rust 仍计首行为 11，toString 走已有编号分支而没有第 11 行可标。默认三行前文没有这一触发条件。</li>
+<li id="L88"><strong>03</strong>　单个原块标了第 3 和 7 行，扩读同一文件返回普通编号，第 7 行不再带标记。只有这个候选时 merge 直接透传，显示层只补第 3 行。若模型等待时第 3 行已变，旧标记将落在新文本上。另见 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:232-239,1129-1132</code> 与 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LinuxFileSystemTools.kt:545-548</code>，实际截断尾注不在 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/ToolResultDataClasses.kt:1861-1864</code> 接受的三类元行内，整段可能进入旧版中心反推。普通失败沿用原上下文，不能把它记为已扩读。</li>
+<li id="L89"><strong>04</strong>　第一轮 A 文件第 4 行未扩读，第二轮同位置被选读，读完后已有键阻止写入。若两个查询都命中第 4 行，分别又命中第 20、40 行，前 120 单元相同还会在轮内提前合并。完全重复才适合直接略过。</li>
+<li id="L90"><strong>05</strong>　同文件互不相邻的 80、5 行按此顺序选中，排序后反转。跨文件 A80、B8、A5 还受按文件聚合影响，原结构不能任意交错。另取 A 的第 20 行扩读成 1–45，第 8 行只含 5–11。按起点先放第 20 行块，合并后 firstMatchLine=8、lineContent 仍描述第 20 行。现有 <code>apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/search/CodeSearchToolsTest.kt:170-198,200-261</code> 分别覆盖不同文件顺序和顺向重叠，不能排除该组合。</li>
+<li id="L91"><strong>06、07</strong>　有候选时 <code>{&quot;selected&quot;:[-1]}</code> 过滤成空而触发默认选择，<code>{&quot;selected&quot;:[60]}</code> 在最多 60 个可见项中反而得到空；正数小数经 optInt 可能改指别项。合法的空选择沿现约。另取 59 个甲后跟 😀，take(60) 留下高代理。正则过滤和 JNI 对非法代理的处理可能不同，不能据此声称每次都报同一错误。</li>
+<li id="L92"><strong>08</strong>　一个文件有三行命中，max_results=1 仍可返回 totalMatches=3。31 个短文件各一行，若限额为 31，结构可含 31 组而兼容文本只显示 30 组。<code>crates/kiyori_search/src/tests.rs:112-122</code> 明确保留按文件限制与零上限。差量是修正参数含义，折叠及保存策略没有另计。</li>
+</ul>
+<h2 id="L96">5. 分阶段打磨与重构方案</h2>
+<p id="L98">先按 50 逐路径 W 表，再用文件名核 51–90 第 5 章，最后比对 40 第 5 章仍在的 P2 专单。下面为未来写入分工，所有改动和新增用例均未实施。</p>
+<h3 id="L100">阶段一　锁定输入和选择边界</h3>
+<ul>
+<li id="L102"><strong>92-A，代码检索维护者，唯一持有 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt</code> 与 <code>apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/search/CodeSearchToolsTest.kt</code>。</strong> F92-06/07 → V92-06/07。读和终选共用 <code>decodeIds(array, shownSize)</code>。无选择与空数组按原规则，非空数组只收真实整数且位于当前展示区，去重后取限额，合法混排保序；显式全无效或错误类型给已有工具错误，不自动取前几条。原有无法解析的响应与缺键单列夹具，不擅自改变历史缺省。复用 <code>apps/android/src/main/java/com/kiyori/platform/util/TextBoundaries.kt:3-9</code> 的 prefixWithin 替换 60、800、1,000 处切片。验证失败按选择和字符边界两个小提交逆序撤销。</li>
+<li id="L103"><strong>92-B，文件工具说明维护者，F92-08 → V92-08。</strong> 仅持有 <code>apps/android/src/main/java/com/kiyori/runtime/config/SystemToolPrompts.kt</code>、<code>extensions/types/files.d.ts</code>。中英文及声明注释同步写明 grep_code 按命中文件上限，计数为已返回文件的命中行；grep_context 按选中项。说明文本可能折叠，同环境按文件和行续读，不承诺重跑顺序。形参、默认值和结果 schema 不动。双语或类型差异整单撤回。</li>
+</ul>
+<h3 id="L105">阶段二　从真实行构建可续读的证据</h3>
+<ul>
+<li id="L107"><strong>PR40-C，原 Rust 搜索维护者，接 F92-01/02 → V92-01/02/09。</strong> 仅原单持有 <code>crates/kiyori_search/src/lib.rs</code> 和 <code>crates/kiyori_search/src/tests.rs</code>，92 不另开写单。流式分行明确 CR、LF、CRLF，片尾 CR 只允许吞掉紧接的 LF；空行、EOF、字节上限与既有 CRLF 临界行为逐项比对。若行定义跨调用方无法一致，暂停合入，不能直接把 CR 删除。首个命中到来时，计算该行含前缀和分隔的实际预算，按需移去最远的前文并保留省略指示，完整输出首命中行号和既有单行预览；其余按原顺序和预算处理。不得扩大 4,000 标量正文或丢失总命中数。普通样本要求输出逐字一致，异常则分别撤窗口和分行提交。</li>
+<li id="L108"><strong>92-A 续接同一文件，F92-03/04 → V92-03/04/09。</strong> 先把可解析的原始编号块转为有序行及真实标记集合。扩读核对展示路径、环境、实际范围、相交行内容和标记，合法的已裁行只比可证前缀，不把摘要当原文。只把完整、校验一致的行合回，保留窗口外的原命中、间断符和省略事实。范围缺首行、正文冲突、截断无法判定时给出明确失败，取消原样传播，绝不按正文中心配号。兼容旧无编号输入保留原独立路径。现有 <code>apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/search/CodeSearchToolsTest.kt:65-145</code> 用未编号模拟内容，应另加真实编号夹具，保留原 provider 断言。</li>
+<li id="L109"><strong>92-A 接着处理候选。</strong> 用 <code>mergeEvidence(existing, candidate, validatedRead)</code> 保持首次出现位置，逐行比较真实标记与可见内容，不再用 120 单元前缀证明相等。相同记录不重复计入，同址的新标记或后轮已验证扩读并入原位。不同正文不能取旧文本再叠新标记。先撤候选更新，再撤扩读合并，保留状态为调用局部，禁止加入跨请求缓存。</li>
+</ul>
+<h3 id="L111">阶段三　恢复选中顺序并核对交付</h3>
+<ul>
+<li id="L113"><strong>92-A 最后一批，F92-05 → V92-05/10。</strong> 入组前记录选择序号。仅在求区间并集时按源行排序，同一组按行号渲染，首命中行号和对应摘要从同一原块成对取出。文件按首次选中序号，文件内分离组按最早贡献者序号还原；若业务要求任意跨文件交错，既有分组无法表达，保持兼容并向原契约维护者说明边界。撤销时只回退排序及成对赋值提交。</li>
+<li id="L114"><strong>只交断言。</strong> PR40-D 持有 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/NativeCodeSearch.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/search/NativeCodeSearchTest.kt</code>。W064 持有 <code>crates/kiyori_search_jni/src/lib.rs</code> 和 <code>docs/doc-src/contracts/android_rust_runtime_boundary.md</code>。W012 持有 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt</code>，其余读取窗口和 Linux 出口由 91 归并，只交实际范围、CRLF、截断与取消样本。兼容 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/ToolResultDataClasses.kt</code> 全程只读。</li>
+<li id="L115"><strong>仅核交付副本。</strong> 66-C 持有 <code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolResponseBudget.kt</code> 与 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt</code>，69-A 持有 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt</code>，70-D 持有 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationInputProjection.kt</code>。交付 30/31 组对照，核对同次调用、正文与已折叠说明，不把折叠前内容误称为已保存。无新增写权，任一层漂移停该批，不改历史结果。</li>
+</ul>
+<h2 id="L117">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L119">
+<th>约束</th>
+<th>保留与停线条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L121">
+<td>R48-01/05</td>
+<td>自有 APK 0.1.0/1、自有库 0.1.0，身份、命名空间、历史路由、AIDL、JNI 两入口、协议、脚本类型和结果序列化冻结。新增列、页令牌或改历史编号均拒收</td>
+</tr>
+<tr id="L122">
+<td>R48-02/03</td>
+<td>授权、路径及 provider 仍归文件工具，Rust 无状态，选择仅归当前调用，模型不决定路径。拒绝静默换源、重发、猜行、错误转空成功和用进度覆盖结果</td>
+</tr>
+<tr id="L123">
+<td>R48-04/06</td>
+<td>reader 不反依赖 app，Nightmare 保留执行器与原命名空间，webtoapp:shell 独立，上游与来源锁只读，terminal 仅父仓引用。存储、旧消息、工作区、ObjectBox 版本及 UID 备份不动</td>
+</tr>
+<tr id="L124">
+<td>R48-07 至 10</td>
+<td>保留离线资源、许可、双语 README、历史证据和本机输入。缺少忽略输入只记实测前提。沿现有可信验证链与唯一文件持有人交付，未授权不执行</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L126">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L128">PR40-C 用独立写定的短文本行号与命中表核 Rust 结果，不再仅用生产 ContextPreview 生成期望。固定短读边界，比对全量计数、预览包含首标记、空行及未截时字节一致性。合法零命中作为反例，读取失败不得返回之前的部分块。</li>
+<li id="L129">92-A 用现有 runModel、scanWithStats、readFilePart 注入点，分别保存虚构扫描块、模型收到的摘要、最终结构与 toString。断言每个展示 ID 的来源、扩读次数、标记并集、已选顺序、首行和摘要配对。对同一输入交换查询完成先后，不能改换 ID 的归属。未编号历史夹具和真实编号夹具分开断言。</li>
+<li id="L130">92-B 将双语声明与 TS 注释的语义对照纳入评审，92-A 在原测试文件中断言实际限额和折叠行为。使用工具流的取消屏障分别检查结果、进度、下一次调用。只记录合成序号、数量与判定，不记录真实路径内容。失败由对应原单阻断，无新 CI 文件。</li>
+</ol>
+<h2 id="L134">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L136">以下均未执行。R 指获准后在产品根具备 Rust 1.100.0、锁定依赖和可写临时夹具目录；A 另需项目规定的 JDK、Android SDK、Gradle、宿主 JNI 和 Robolectric 输入。<code>apps/android/build.gradle.kts:1278-1297</code> 已为 Test 连接宿主库。新增断言均为拟建，尚不存在，须先由对应持有人补齐。命令找不到用例、过滤后为零、缺前提或只有构建成功，均不得记通过。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L138">
+<th>编号</th>
+<th>状态及对应</th>
+<th>前提与建议命令</th>
+<th>样本、通过与失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L140">
+<td>V92-01</td>
+<td>verification_pending · F92-01 / PR40-C</td>
+<td>R+A，拟补两端。<code>cargo +1.100.0 test --locked -p kiyori_search</code>，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodeSearchToolsTest&quot;</code></td>
+<td>同一普通文本分别用 CR、LF、跨缓冲 CRLF 和无末换行。Rust 与 Android 续读均命中第 2 行，空行无重复且上限行为一致才过，错位或吞行失败</td>
+</tr>
+<tr id="L141">
+<td>V92-02</td>
+<td>verification_pending · F92-02 / PR40-C</td>
+<td>R，拟补。<code>cargo +1.100.0 test --locked -p kiyori_search</code></td>
+<td>十行各 400 个甲后命中，对比三行前文和零窗口。必须保留第 11 行标记、计数 1 和现行预算，普通样本原样，缺行或扩容失败</td>
+</tr>
+<tr id="L142">
+<td>V92-03</td>
+<td>verification_pending · F92-03 / 92-A</td>
+<td>A，拟补。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodeSearchToolsTest&quot;</code></td>
+<td>原第 3、7 行均命中，扩读普通编号、尾注截断、文件被换三组。相符时两标记各一次，冲突时明确失败。只剩首标记、误标或双编号失败</td>
+</tr>
+<tr id="L143">
+<td>V92-04</td>
+<td>verification_pending · F92-04 / 92-A</td>
+<td>A，拟补。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodeSearchToolsTest&quot;</code></td>
+<td>第二轮才选读第 4 行，另使两个查询前 120 单元相同但后续命中不同。新增行在第四次模型输入及对应结果中可见，完全重复不增项；丢读或重复计入失败</td>
+</tr>
+<tr id="L144">
+<td>V92-05</td>
+<td>verification_pending · F92-05 / 92-A</td>
+<td>A，拟补。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodeSearchToolsTest&quot;</code></td>
+<td>同文件先 80 后 5，及 1–45、5–11 两块。分离组保持选序，合并块首行 8 与摘要同源，交错文件保持首次选中顺序；反转或错配失败</td>
+</tr>
+<tr id="L145">
+<td>V92-06</td>
+<td>verification_pending · F92-06 / 92-A</td>
+<td>A，拟补。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodeSearchToolsTest&quot;</code></td>
+<td>对 read 和 selected 注入空数组、负数、小数、越界及有效重复混排。空数组保留原约，纯无效可辨，混排仅取合法首序；错误扩读或默认补项失败</td>
+</tr>
+<tr id="L146">
+<td>V92-07</td>
+<td>verification_pending · F92-07 / 92-A</td>
+<td>A，拟补。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodeSearchToolsTest&quot;</code></td>
+<td>在意图第 60、两级摘要第 800、1,000 单元放高代理，另放完整 emoji 和汉字。查询及提示无孤立代理、未超限且完整字符保持才过，否则失败</td>
+</tr>
+<tr id="L147">
+<td>V92-08</td>
+<td>verification_pending · F92-08 / 92-B、92-A</td>
+<td>A，拟补。<code>rg -n max_results apps/android/src/main/java/com/kiyori/runtime/config/SystemToolPrompts.kt extensions/types/files.d.ts</code>，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodeSearchToolsTest&quot;</code></td>
+<td>一文件三命中、31 文件各一命中。限 1 时总数 3，限 31 时结构 31、文本 30 并提示折叠，中英和 TS 单位一致；虚构续页、丢折叠说明或改变默认值失败</td>
+</tr>
+<tr id="L148">
+<td>V92-09</td>
+<td>verification_pending · F92-01/02/03/04 / PR40-C、92-A</td>
+<td>R+A，已有范围和映射用例。<code>cargo +1.100.0 test --locked -p kiyori_search</code>，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodeSearchTargetTest&quot; --tests &quot;*NativeCodeSearchTest&quot; --tests &quot;*LinuxFileSystemToolsConsistencyTest&quot;</code></td>
+<td>仓库忽略目录、隐藏源码、同名普通文件、guest 映射和模型中途换 provider。范围符合规则、同次仍读 A、下一次 SSH 拒绝才过，错误零命中或切源失败</td>
+</tr>
+<tr id="L149">
+<td>V92-10</td>
+<td>verification_pending · F92-03/05/08 / 92-A</td>
+<td>A，现有取消测试加拟建并发屏障。<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*KiyoriNativeSearchTest&quot; --tests &quot;*CodeSearchToolsTest&quot;</code></td>
+<td>旧调用分别在扫描、选读与终选挂起后取消，新调用只命中乙。旧流无结果或伪失败，新调用只含乙且结构与显示同源才过。迟到进度另记，旧正文出现、句柄互扰或取消被吞失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L151">可核验源码摘录</h3>
+<h4 id="L153">F92-01 · read_line 的分隔符</h4>
+<p id="L155"><code>crates/kiyori_search/src/lib.rs:273-275</code></p>
+<pre><code id="L157" class="language-rust">        let newline = available.iter().position(|byte| *byte == b'\n');
+        let count = newline.unwrap_or(available.len());
+        if bytes.len().saturating_add(count) &gt; MAX_LINE_BYTES {
+</code></pre>
+<p id="L163">只以 LF 定位换行。第 309 行去掉行尾 CR，行内独立 CR 仍会保留。</p>
+<h4 id="L165">F92-01 · FileTextWindow.read 的 finishLine</h4>
+<p id="L167"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/FileTextWindow.kt:81-83</code></p>
+<pre><code id="L169" class="language-kotlin">                    if (previousCR || ch == '\n') {
+                        finishLine()
+                    } else if (total &lt; end &amp;&amp; !truncated) {
+</code></pre>
+<p id="L175">普通文件读取把独立 CR 视为换行，第 71–74 行另处理 CRLF。需与搜索在同一输入上比较实际行号。</p>
+<h4 id="L177">F92-02 · search_reader 先写 previous</h4>
+<p id="L179"><code>crates/kiyori_search/src/lib.rs:339-342</code></p>
+<pre><code id="L181" class="language-rust">                        context.push_numbered_line(*number, false, preview);
+                        last_context_line = *number;
+                    }
+                }
+</code></pre>
+<p id="L188">前文先写入同一个有上限的窗口，第 348 行在 overflow 已置位时跳过当前行的预览。</p>
+<h4 id="L190">F92-02 · ContextPreview.push_numbered_line 的预算检查</h4>
+<p id="L192"><code>crates/kiyori_search/src/lib.rs:436-440</code></p>
+<pre><code id="L194" class="language-rust">        if self.chars + newline_chars + prefix_chars &gt; Self::MAX_CHARS {
+            self.overflow = true;
+            self.overflow_at_line_boundary = true;
+            return;
+        }
+</code></pre>
+<p id="L202">剩余空间连行号都容不下时直接结束，调用处还需证明对首命中保留了空间。</p>
+<h4 id="L204">F92-03 · readSnippets 的 content</h4>
+<p id="L206"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:284-287</code></p>
+<pre><code id="L208" class="language-kotlin">                val read = readFilePart(AITool(&quot;read_file_part&quot;, params))
+                val content = (read.result as? FilePartContentData)?.content
+                val snippet = if (read.success &amp;&amp; !content.isNullOrBlank()) content else match.line.matchContext
+                if (snippet != null) put(candidate.location, snippet)
+</code></pre>
+<p id="L215">成功时只提取内容，没有核对实显范围或命中集合。读取失败沿用原预览，不能算验证过的扩读。</p>
+<h4 id="L217">F92-03 · search 的 matchContext 替换</h4>
+<p id="L219"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:104-108</code></p>
+<pre><code id="L221" class="language-kotlin">                    candidates[location] = if (snippet.isNullOrBlank()) {
+                        candidate
+                    } else {
+                        candidate.copy(match = match.copy(line = match.line.copy(matchContext = snippet)))
+                    }
+</code></pre>
+<p id="L229">非空片段整段替换，原来匹配的其他行标记不会自动进入普通编号内容。</p>
+<h4 id="L231">F92-04 · search 的 candidates 写入条件</h4>
+<p id="L233"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:99-103</code></p>
+<pre><code id="L235" class="language-kotlin">            for (candidate in batch) {
+                val location = candidate.location
+                if (location !in candidates) {
+                    val match = candidate.match
+                    val snippet = snippets[location]
+</code></pre>
+<p id="L243">位置已登记就不再取得该轮片段，需对照第二轮才读取的同一命中。</p>
+<h4 id="L245">F92-04 · searchRound 的 seen</h4>
+<p id="L247"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:166-170</code></p>
+<pre><code id="L249" class="language-kotlin">        val seen = HashSet&lt;Triple&lt;String, Int, String&gt;&gt;()
+        batches.flatten().filter { candidate -&gt;
+            val match = candidate.match
+            seen.add(Triple(match.filePath, match.line.lineNumber, match.line.matchContext.orEmpty().take(120)))
+        }
+</code></pre>
+<p id="L257">同址且可见前缀相同不能证明完整的标记集合一致。</p>
+<h4 id="L259">F92-05 · mergeOverlappingMatches 的 last.copy</h4>
+<p id="L261"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:200-203</code></p>
+<pre><code id="L263" class="language-kotlin">                        merged[merged.lastIndex] = last.copy(
+                            firstMatchLine = minOf(last.firstMatchLine, block.firstMatchLine),
+                            maxLine = maxOf(last.maxLine, block.maxLine)
+                        )
+</code></pre>
+<p id="L270">首命中行号可以变小，lineContent 却保留原块的值。正文与摘要必须以同一来源核对。</p>
+<h4 id="L272">F92-05 · mergeOverlappingMatches 的 sorted</h4>
+<p id="L274"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:184-186</code></p>
+<pre><code id="L276" class="language-kotlin">                val sorted = parsed.mapNotNull { it.second }.sortedWith(compareBy&lt;ParsedBlock&gt; { it.minLine }.thenBy { it.maxLine })
+                val merged = mutableListOf&lt;ParsedBlock&gt;()
+                for (block in sorted) {
+</code></pre>
+<p id="L282">内部按源区间排序是求并集所需，第 208 行直接按该列表渲染时，分离区间的选择顺序可能变化。</p>
+<h4 id="L284">F92-06 · ids 的 optInt</h4>
+<p id="L286"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:323-326</code></p>
+<pre><code id="L288" class="language-kotlin">    private fun ids(plan: JSONObject?, key: String): List&lt;Int&gt; {
+        val values = plan?.optJSONArray(key) ?: return emptyList()
+        return List(values.length()) { values.optInt(it, -1) }.filter { it &gt;= 0 }
+    }
+</code></pre>
+<p id="L295">过滤后的空列表无法区分未选择和明确给出负 ID。此处输入是模型选择，与 JNI 成功结果解码分开。</p>
+<h4 id="L297">F92-06 · search 的 selectedIds 分支</h4>
+<p id="L299"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:129-133</code></p>
+<pre><code id="L301" class="language-kotlin">            if (selectedIds.isEmpty()) {
+                allCandidates.take(maxResults)
+            } else {
+                selectedIds.distinct().mapNotNull(shown::getOrNull).take(maxResults)
+            }
+</code></pre>
+<p id="L309">只有非空列表再查可见区。校验全部元素后仍需保留输入是否显式非空。</p>
+<h4 id="L311">F92-07 · search 的 initialQuery</h4>
+<p id="L313"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:66-67</code></p>
+<pre><code id="L315" class="language-kotlin">        val initialQuery = listOf(intent.take(60)).filter { it.isNotBlank() }
+        var queries = normalizeQueries(initialQuery).ifEmpty { initialQuery }
+</code></pre>
+<p id="L320">意图前缀按 UTF-16 单元截断，边界在代理对中间时会产生孤立高代理。</p>
+<h4 id="L322">F92-07 · digest 的 maxCharsPerItem</h4>
+<p id="L324"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeContextSearch.kt:301-302</code></p>
+<pre><code id="L326" class="language-kotlin">                append((match.line.matchContext ?: match.line.lineContent).trim().take(maxCharsPerItem))
+                    .append(&quot;\n\n&quot;)
+</code></pre>
+<p id="L331">两轮类型的摘要共用此切片。验收要检查最终送入模型的字符串。</p>
+<h4 id="L333">F92-08 · search_with_cancellation 的文件块限额</h4>
+<p id="L335"><code>crates/kiyori_search/src/lib.rs:122-125</code></p>
+<pre><code id="L337" class="language-rust">            response.blocks.push(block);
+            if response.blocks.len() &gt;= request.max_results {
+                break;
+            }
+</code></pre>
+<p id="L344">每个命中文件增加一个块，退出条件不读取该文件的命中行数。</p>
+<h4 id="L346">F92-08 · grepCode 的 totalMatches</h4>
+<p id="L348"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/search/CodeSearchTools.kt:51-54</code></p>
+<pre><code id="L350" class="language-kotlin">            val matches = result.matches.take(maxResults)
+            // 每个 SearchBlock 代表一个文件及其实际 matchCount，汇总真实命中行数而非文件个数。
+            val totalMatches = matches.sumOf { it.matchCount }
+            ToolProgressBus.update(tool.name, 1f, &quot;Search completed&quot;)
+</code></pre>
+<p id="L357">Kotlin 汇总返回文件的命中行数，数值可以大于 max_results。</p>
+<h4 id="L359">F92-08 · fileSystemToolsCn 的 max_results</h4>
+<p id="L361"><code>apps/android/src/main/java/com/kiyori/runtime/config/SystemToolPrompts.kt:394-395</code></p>
+<pre><code id="L363" class="language-kotlin">                    ToolParameterSchema(name = &quot;context_lines&quot;, type = &quot;integer&quot;, description = &quot;匹配行前后的上下文行数&quot;, required = false, default = &quot;3&quot;),
+                    ToolParameterSchema(name = &quot;max_results&quot;, type = &quot;integer&quot;, description = &quot;最大匹配数&quot;, required = false, default = &quot;100&quot;)
+</code></pre>
+<p id="L368">参数文案未注明按文件限制。英文和脚本声明应使用相同单位，不改变算法或默认参数。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

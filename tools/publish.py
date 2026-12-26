@@ -231,7 +231,7 @@ def generate(root, library, history, *, log=None, staged=None, snapshot=None):
     edges = curation.merge(root, rows, log, staged)
     lookup = indexing.enrich(root, library, rows, snapshot)
     shell = ui("read.html")
-    outputs, contents, counters = render_readers(library, rows, shell)
+    outputs, contents, counters = render_readers(library, rows, shell, GUIDES)
     require(not counters["unresolved"], f"存在无法定位的章节链接 {counters['unresolved']}")
     outputs["read/reader.css"] = encoded(ui("reader.css"))
     outputs.update(guides(root, shell))
@@ -378,6 +378,7 @@ def verify_links(root, outputs, batches, rows, library):
                 anchors[b["nativeIndex"]] = set(json.loads(data[1])["items"])
     for row in rows.values():
         urls.append(("index.html", row["url"]))
+        urls.extend(("index.html", dest) for dest in row.get("auditLinks", {}).values())
         if "native" in row:
             urls.append(("index.html", row["native"]))
         if "historical" in row:

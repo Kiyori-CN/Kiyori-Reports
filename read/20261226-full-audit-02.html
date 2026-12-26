@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/01_gradle_build_kapt_dependency.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L37">2. 现状量化画像与热点分布</a><a href="#L87">3. 制度性与根因诊断</a><a href="#L97">4. 发现清单（Findings）</a><a href="#L132">5. 分阶段打磨与重构方案</a><a href="#L168">6. 兼容性、风险与红线核对表</a><a href="#L178">7. 防退化制度与自动化守卫设计</a><a href="#L186">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L103">F01-01</a><a href="#L104">F01-02</a><a href="#L105">F01-03</a><a href="#L106">F01-04</a><a href="#L107">F01-05</a><a href="#L108">F01-06</a><a href="#L109">F01-07</a><a href="#L110">F01-08</a><a href="#L111">F01-09</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html" aria-current="page">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　02 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L37">2. 现状量化画像与热点分布</a><a href="#L87">3. 制度性与根因诊断</a><a href="#L97">4. 发现清单（Findings）</a><a href="#L132">5. 分阶段打磨与重构方案</a><a href="#L168">6. 兼容性、风险与红线核对表</a><a href="#L178">7. 防退化制度与自动化守卫设计</a><a href="#L186">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L103">F01-01</a><a href="#L104">F01-02</a><a href="#L105">F01-03</a><a href="#L106">F01-04</a><a href="#L107">F01-05</a><a href="#L108">F01-06</a><a href="#L109">F01-07</a><a href="#L110">F01-08</a><a href="#L111">F01-09</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html" aria-current="page">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">01 Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</h1>
+<p id="L23">先收紧生成任务的输入输出，再按任务图缩小壳构建和阅读测试扫描的触发范围。宿主 Room 可以做单处理器 KSP 对照实验，ObjectBox 继续走现有 KAPT 链。未测得构建耗时、依赖最终选择或缓存命中率，不能承诺加速幅度。</p>
+<p id="L25">导航　<a href="#L27">范围</a> · <a href="#L37">量化</a> · <a href="#L87">根因</a> · <a href="#L97">发现</a> · <a href="#L132">工单</a> · <a href="#L168">红线</a> · <a href="#L178">守卫</a> · <a href="#L186">实测</a></p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">目标是识别配置、注解处理、制品准备和增量失效的可控成本，保持当前 APK、数据和互操作合同。范围限主构建，未开发功能，未升级依赖。<code>completed</code> 仅指静态审计完成。本地 <code>F:\Project\Kiyori</code> 与 <code>F:\Project\Kiyori-Reports</code> 均为 main，SHA 见页首。未调用 Wrapper、构建、测试、Lint、仓库脚本、安装或联网，未读本地凭据。产品路径相对 Kiyori，既有报告路径相对报告库。</p>
+<p id="L31"><strong>已有基线与增量。</strong> 核对 <code>04-架构与代码质量/2026-12-26_wave0-deadcode-arch-docs/report.md:1324</code>、<code>10-重构与演进方案/2026-12-26_blueprint-c-docs-standard/report.md:53</code> 的模块表纠偏，以及 <code>05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.md:877</code> 的收缩与载荷边界。文档数量同步、R8 和 APK 瘦身仍归原专题。本轮重新展开模块、坐标和生成器，重点检查编译图与宿主运行图差异、任务输入、缓存与可回滚迁移。遵循 <code>AGENTS.md:39</code>、<code>CONTEXT.md:154</code>、<code>docs/doc-src/dev-core/REPOSITORY_LAYOUT.md:97</code>、<code>docs/doc-src/contracts/webtoapp_packaging.md:57</code> 和 <code>ci/README.md:105</code>。</p>
+<p id="L33"><strong>复查步骤。</strong> 对照 <code>git rev-parse HEAD</code>、<code>git --no-optional-locks status --short --branch</code>、<code>git ls-tree HEAD libraries/terminal</code>。以 <code>settings.gradle.kts:26</code> 至 <code>settings.gradle.kts:60</code> 的 include 和 projectDir 为两组集合，逐 ID 匹配，读取映射目录下脚本。父仓 <code>libraries/terminal</code> 只见 gitlink <code>5bbe6bd5ecf55c0101cbfd595a78ae1ea6579dcb</code>，不进入子仓，不将不可见计零。<code>buildSrc</code> 单列。<code>apps/android/src/main/assets/templates/android/gradle/libs.versions.toml</code> 与 <code>tools/shower/gradle/libs.versions.toml</code> 未导入根构建，锁定上游 Gradle 脚本只作生成来源。忽略的 Office、AAR、本地配置等不作缺陷。</p>
+<p id="L35">按 <code>git ls-files</code> 限定跟踪路径，以 <code>rg -n</code> 和 PowerShell 逐行核对。下表插件数匹配 <code>^\s*(?:alias\(|id\()</code>，工程边匹配 <code>^\s*\w+\(project\(</code>，注册点匹配 <code>tasks\.register</code>，处理器配置匹配 <code>^\s*(?:kapt|ksp)\(</code>。GAV 指以数字开头的显式版本字符串，匹配 <code>&quot;([\w.-]+:[\w.-]+):([0-9][\w.-]*)(?:[:@][^&quot;]+)?&quot;</code>，每命中行一次，含测试、条件分支、平台与 protoc 分类器，排除变量版本和无版本 BOM 成员。TOML 按 <code>[libraries]</code> 的 module 或 group:name 归一，用 version 或 version.ref 回查，缺显式版本单列。统计的是声明，不等于 Gradle 最终解析数或实际执行任务数。</p>
+<h2 id="L37">2. 现状量化画像与热点分布</h2>
+<p id="L39">15 行 include 展开 18 个 ID，18 行目录映射。下表第二列行号属 <code>settings.gradle.kts</code>，路径列锚点指向各脚本的应用插件。可读脚本均为一模块一文件，4 个应用、13 个库。异版指同 GA 在根目录有可比的显式版本且不同。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L41">
+<th>模块</th>
+<th>映射行</th>
+<th>构建文件与锚点</th>
+<th>文件数</th>
+<th>行数</th>
+<th>插件</th>
+<th>工程边</th>
+<th>注册点</th>
+<th>GAV／异版</th>
+<th>KAPT／KSP</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L43">
+<td><code>:app</code></td>
+<td>43</td>
+<td><code>apps/android/build.gradle.kts:28</code></td>
+<td>1</td>
+<td>1822</td>
+<td>6</td>
+<td>12</td>
+<td>16</td>
+<td>0／0</td>
+<td>3／0</td>
+</tr>
+<tr id="L44">
+<td><code>:dragonbones</code></td>
+<td>44</td>
+<td><code>libraries/dragonbones/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>74</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L45">
+<td><code>:terminal</code></td>
+<td>45</td>
+<td><code>settings.gradle.kts:45</code> → <code>libraries/terminal</code></td>
+<td>不可见</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr id="L46">
+<td><code>:mnn</code></td>
+<td>46</td>
+<td><code>libraries/mnn/build.gradle.kts:6</code></td>
+<td>1</td>
+<td>103</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L47">
+<td><code>:llama</code></td>
+<td>47</td>
+<td><code>libraries/llama/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>68</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L48">
+<td><code>:mmd</code></td>
+<td>48</td>
+<td><code>libraries/mmd/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>67</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L49">
+<td><code>:fbx</code></td>
+<td>49</td>
+<td><code>libraries/fbx/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>66</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L50">
+<td><code>:showerclient</code></td>
+<td>50</td>
+<td><code>libraries/shower/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>37</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L51">
+<td><code>:quickjs</code></td>
+<td>51</td>
+<td><code>libraries/quickjs/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>57</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L52">
+<td><code>:reader</code></td>
+<td>52</td>
+<td><code>libraries/reader/app/build.gradle.kts:7</code></td>
+<td>1</td>
+<td>349</td>
+<td>7</td>
+<td>2</td>
+<td>2</td>
+<td>3／1</td>
+<td>0／2</td>
+</tr>
+<tr id="L53">
+<td><code>:reader:book</code></td>
+<td>53</td>
+<td><code>libraries/reader/modules/book/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>39</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L54">
+<td><code>:reader:rhino</code></td>
+<td>54</td>
+<td><code>libraries/reader/modules/rhino/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>45</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L55">
+<td><code>:nightmare</code></td>
+<td>55</td>
+<td><code>libraries/nightmare/build.gradle.kts:5</code></td>
+<td>1</td>
+<td>139</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>3／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L56">
+<td><code>:webtoapp</code></td>
+<td>56</td>
+<td><code>libraries/webtoapp/build.gradle.kts:6</code></td>
+<td>1</td>
+<td>235</td>
+<td>3</td>
+<td>0</td>
+<td>6</td>
+<td>38／23</td>
+<td>0／1</td>
+</tr>
+<tr id="L57">
+<td><code>:webtoapp:shell</code></td>
+<td>57</td>
+<td><code>libraries/webtoapp/shell/build.gradle.kts:5</code></td>
+<td>1</td>
+<td>484</td>
+<td>2</td>
+<td>0</td>
+<td>5</td>
+<td>32／19</td>
+<td>0／0</td>
+</tr>
+<tr id="L58">
+<td><code>:agent-runtime-contract</code></td>
+<td>58</td>
+<td><code>libraries/agent-runtime-contract/build.gradle.kts:4</code></td>
+<td>1</td>
+<td>36</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L59">
+<td><code>:codex-runtime</code></td>
+<td>59</td>
+<td><code>apps/codex-runtime/build.gradle.kts:7</code></td>
+<td>1</td>
+<td>125</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L60">
+<td><code>:antigravity-runtime</code></td>
+<td>60</td>
+<td><code>apps/antigravity-runtime/build.gradle.kts:6</code></td>
+<td>1</td>
+<td>126</td>
+<td>1</td>
+<td>1</td>
+<td>3</td>
+<td>0／0</td>
+<td>0／0</td>
+</tr>
+<tr id="L61">
+<td>可读合计</td>
+<td>18 个映射</td>
+<td>不含根与 buildSrc</td>
+<td>17</td>
+<td>3872</td>
+<td>33</td>
+<td>16</td>
+<td>35</td>
+<td>76／43</td>
+<td>3／3</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L63"><strong>热点排序。</strong> 按脚本行数，前五为 app、shell、reader、webtoapp、nightmare。<code>apps/android/build.gradle.kts:1487</code> 与 <code>apps/android/build.gradle.kts:1629</code> 覆盖 12 条 implementation 工程边。<code>libraries/reader/app/build.gradle.kts:237</code> 仅指向 book、rhino。<code>apps/codex-runtime/build.gradle.kts:120</code> 与 <code>apps/antigravity-runtime/build.gradle.kts:122</code> 各只指向 contract。<code>apps/antigravity-runtime/build.gradle.kts:23</code> 的 bash 和 <code>apps/antigravity-runtime/build.gradle.kts:31</code> 的 ACP 三文件同步、<code>libraries/webtoapp/build.gradle.kts:71</code> 的壳 APK 属文件或任务边，均另查。</p>
+<p id="L65"><strong>版本交集。</strong> 根目录 92 个版本键、146 个库别名、145 个不同 GA，<code>gradle/libs.versions.toml:194</code> 的 Guava 有 Android/JRE 两个变体。reader 为 87、143、143。两目录 44 个共同 GA 中 35 个显式同版、8 个仅单侧显式（7 个 Compose 与 lifecycle-runtime-compose）、1 个显式异版。该异版为 <code>gradle/libs.versions.toml:57</code> 的 jsoup 1.24.1 与 <code>libraries/reader/gradle/libs.versions.toml:48</code> 的 1.16.2。<code>libraries/reader/app/build.gradle.kts:15</code> 使用非传递 readerParserInputs，<code>libraries/reader/app/build.gradle.kts:232</code> 引入重定位 JAR，宿主 <code>apps/android/build.gradle.kts:1692</code> 保留原 jsoup。两套 CommonMark 分组不同，<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/reader/ReaderMarkdownTransform.kt:40</code> 校验原件，不能按名称合并。</p>
+<p id="L67">76 条 GAV 共 51 个 GA，43 条异版涉及 26 个 GA，7 条同版，26 条无根显式版本可比。WebToApp 两个脚本占 70 条，25 个 GA 重合，其中 24 个版本相同。唯一彼此不同的是 DataStore preferences，见下表。<code>libraries/reader/app/build.gradle.kts:309</code> 至 312 四条 ML Kit 用 readerLibs 版本变量，未算字面量。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L69">
+<th>家族</th>
+<th>宿主依据</th>
+<th>其他请求及边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L71">
+<td>Room</td>
+<td><code>gradle/libs.versions.toml:50</code> 2.8.5</td>
+<td><code>libraries/reader/gradle/libs.versions.toml:74</code> 同版，<code>libraries/webtoapp/build.gradle.kts:105</code> 三项 2.7.2，<code>libraries/webtoapp/shell/build.gradle.kts:440</code> 仅 runtime 2.7.2</td>
+</tr>
+<tr id="L72">
+<td>OkHttp、协程</td>
+<td><code>gradle/libs.versions.toml:54</code> 5.5.1、<code>gradle/libs.versions.toml:75</code> 1.11.0</td>
+<td><code>libraries/webtoapp/build.gradle.kts:116</code>、<code>libraries/webtoapp/build.gradle.kts:109</code> 为 4.12.0、1.7.3，壳见 <code>libraries/webtoapp/shell/build.gradle.kts:448</code>、<code>libraries/webtoapp/shell/build.gradle.kts:442</code></td>
+</tr>
+<tr id="L73">
+<td>DataStore</td>
+<td><code>gradle/libs.versions.toml:60</code> 1.3.0</td>
+<td><code>libraries/webtoapp/build.gradle.kts:132</code> 1.2.1、<code>libraries/webtoapp/shell/build.gradle.kts:461</code> 1.0.0</td>
+</tr>
+<tr id="L74">
+<td>SLF4J</td>
+<td><code>gradle/libs.versions.toml:68</code> 2.0.20，<code>apps/android/build.gradle.kts:1736</code> 同时引用 API 和 simple</td>
+<td><code>libraries/reader/app/build.gradle.kts:235</code> API 1.7.36，需区分库本地测试与宿主绑定</td>
+</tr>
+<tr id="L75">
+<td>Compose</td>
+<td><code>gradle/libs.versions.toml:14</code> BOM 2026.09.00、train 1.13.0-beta01、Material3 1.5.0-beta01</td>
+<td><code>libraries/webtoapp/shell/build.gradle.kts:433</code> 与 <code>libraries/webtoapp/shell/build.gradle.kts:437</code> 的 2026.06.01、1.5.0-alpha17 为 API23 独立合同，<code>tools/webtoapp/configure_build.py:66</code> 明示保留</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L77"><strong>处理器链和基线。</strong> <code>toolchains.json:16</code> 与 <code>gradle/wrapper/gradle-wrapper.properties:4</code> 对应 AGP 9.5.1、Kotlin 2.4.21、Gradle 9.9.2。根 <code>build.gradle.kts:22</code> 至 26 只声明 apply false。<code>settings.gradle.kts:14</code> 导入 readerLibs，<code>libraries/reader/gradle/libs.versions.toml:26</code>、<code>libraries/reader/gradle/libs.versions.toml:299</code> 的 KSP 2.3.12 由 reader 和 webtoapp 共用。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L79">
+<th>入口</th>
+<th>处理器与输入</th>
+<th>产物与风险边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L81">
+<td><code>apps/android/build.gradle.kts:31</code></td>
+<td><code>gradle/libs.versions.toml:319</code> 的 com.android.legacy-kapt，<code>apps/android/build.gradle.kts:1617</code> 至 1622 为 kotlin-metadata-jvm 2.4.21、Room compiler 2.8.5、ObjectBox processor 5.4.2。三行中只有两个处理器</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:56</code> 的 31 个实体、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:91</code> 的 exportSchema=false、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:1402</code> 的 schema 37 和紧随其后的 36 条迁移。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:30</code> 调用 MyObjectBox.builder()</td>
+</tr>
+<tr id="L82">
+<td><code>libraries/reader/app/build.gradle.kts:11</code></td>
+<td>AndroidX Room 插件 + KSP，<code>libraries/reader/app/build.gradle.kts:228</code> 的 Room 和 <code>libraries/reader/app/build.gradle.kts:244</code> 的 Glide 5.0.9，后者对应 <code>libraries/reader/app/src/main/java/io/legado/app/help/glide/LegadoGlideModule.kt:19</code></td>
+<td><code>libraries/reader/app/build.gradle.kts:180</code> 指定 schemas、增量、expandProjection、generateKotlin=false，<code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:139</code> 为 133，<code>libraries/reader/app/schemas/</code> 有 133 个跟踪文件</td>
+</tr>
+<tr id="L83">
+<td><code>libraries/webtoapp/build.gradle.kts:8</code></td>
+<td>KSP 直接挂 <code>libraries/webtoapp/build.gradle.kts:107</code> 的 Room compiler，未应用 Room 插件。<code>libraries/webtoapp/build.gradle.kts:48</code> 输出到 generated/schemas</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/database/AppDatabase.kt:22</code> 上游版本 47，<code>tools/webtoapp/integration.py:229</code> 在适配时移除破坏性回退，<code>libraries/webtoapp/build.gradle.kts:36</code> 消费生成源码。壳没有 KSP 声明</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L85"><strong>构建逻辑。</strong> <code>git ls-files 'buildSrc/src/main/*' 'buildSrc/src/test/*'</code> 分别得到 23、13 个文件。主源码 18 个 <code>*Task.kt</code> 各有一个 <code>@TaskAction</code>，文件首列注解统计为 3 个 <code>@CacheableTask</code>、9 个 <code>@DisableCachingByDefault</code>、6 个未显式选择（BuildMuslBridgeTask、GenerateShellStringsTask、GenerateWebToAppProtoTask、PrepareWebToAppTask、SyncNativeExecutableJniLibsTask、VerifyCodexRuntimeInputsTask）。另有 2 个 <code>@CacheableTransform</code>，不算任务。注解缺失不能推断每轮重跑。<code>gradle.properties:28</code> 至 32 已启并行、daemon、16 workers、构建缓存且禁止从 compile classpath 发现 KAPT 处理器。未见仓库显式开启配置缓存，用户级设置未知。<code>.github/workflows/android-build.yml:316</code> 的 --no-build-cache 要独立分组。</p>
+<h2 id="L87">3. 制度性与根因诊断</h2>
+<p id="L89"><strong>配置期解析与配置缓存必须分证。</strong> <code>docs/TODO/ui_style_unification/index.md:72</code> 历史归因指向 ObjectBox 5.4.2。<code>build.gradle.kts:7</code> 及 <code>gradle/libs.versions.toml:86</code> 仍一致。本轮不复用历史日志充当当前栈，也不关闭告警。对根、17 个模块、buildSrc 构建脚本检索 <code>resolvedConfiguration</code>、<code>.resolve()</code>、<code>.singleFile</code>、<code>.asPath</code>、<code>.files</code>、<code>.elements</code>、<code>beforeResolve</code> 及配置回调。未找到第二处可静态确认的配置期 classpath 强制解析。AGP、KSP、Room、AboutLibraries 的插件实现未在本轮审计范围，不能据此排除。</p>
+<ul>
+<li id="L91"><code>apps/android/build.gradle.kts:327</code> 的两个净化输入共用一个 elements.map，<code>apps/android/build.gradle.kts:340</code> 在 doFirst 中取值。<code>libraries/reader/app/build.gradle.kts:25</code> 与 <code>libraries/webtoapp/build.gradle.kts:63</code> 分别延迟映射两项。<code>libraries/webtoapp/shell/build.gradle.kts:354</code> 枚举的是 mergeReleaseAssets 执行末尾的 outputs。五个映射点、布局 Provider.get() 和 NDK 属性求值均不足以证明配置期解析依赖。</li>
+<li id="L92"><code>apps/android/build.gradle.kts:1370</code> 的 shouldResolveConsistentlyWith 是宿主编译和运行版本一致性约束。<code>apps/android/build.gradle.kts:1808</code> 的 configurations.all 会积极配置容器，不能据此断言下载。<code>apps/android/build.gradle.kts:1473</code> 的 OkHttp JVM 替换只限单测。不能以消警为由移除它们。</li>
+<li id="L93"><code>libraries/nightmare/build.gradle.kts:90</code> 在 afterEvaluate 配置独立测试，base.get() 位于注册任务的配置体；它没有 reader 的目录扫描。<code>apps/android/build.gradle.kts:432</code>、<code>apps/codex-runtime/build.gradle.kts:10</code>、<code>apps/antigravity-runtime/build.gradle.kts:9</code> 读取本机配置，另有 <code>apps/antigravity-runtime/build.gradle.kts:17</code> 的锁文件解析。它们扩大配置输入，尚无证据证明导致缓存拒绝，禁止把内容打日志。</li>
+</ul>
+<p id="L95"><strong>约束缺口。</strong> app 同时持有 Variant 接线、ZIP 字节检查和依赖净化，<code>AGENTS.md:39</code> 的任务归属尚未完全落地。WebToApp 的任务类和模块脚本由同一个显式适配器生成，修改产物会留下再次生成覆盖的风险。宿主编译图一致性没有自动延伸到被嵌入库的独立编译图、处理器和测试图。当前 <code>tools/android/check_environment.py:41</code> 只从根 TOML 核对 AGP、Kotlin，<code>tools/android/check_environment.py:62</code> 依赖根脚本字符串，<code>tools/android/check_environment.py:69</code> 的单层 glob 未覆盖嵌套模块。缺少基于 settings 的有效模块、例外和消费图联合校验。</p>
+<h2 id="L97">4. 发现清单（Findings）</h2>
+<p id="L99">优先级依据可触发的产物错误、配置缓存落地阻塞及改造风险。未见已证实的数据损坏或阻断现行发布的 P0。P1 为优先消除的具体构建风险，P2 为成本、维护与需先验证的改造机会。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L101">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L103">
+<td><code>F01-01</code></td>
+<td>P1</td>
+<td><code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateShellStringsTask.kt:34</code>、<code>tools/webtoapp/configure_build.py:61</code></td>
+<td>generate() 在执行期访问 project.rootProject，配置缓存存在明确不兼容调用，适配器会再生成</td>
+<td>任务依赖未注入</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L104">
+<td><code>F01-02</code></td>
+<td>P1</td>
+<td><code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/SyncNativeExecutableJniLibsTask.kt:38</code>、<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/SyncNativeExecutableJniLibsTask.kt:58</code></td>
+<td>同一输入树若有多个同 ABI 同名候选，会按遍历顺序覆盖，缺个别 ABI 也没有逐项检查</td>
+<td>输入范围和产物唯一性</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L105">
+<td><code>F01-03</code></td>
+<td>P1</td>
+<td><code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateWebToAppProtoTask.kt:23</code>、<code>libraries/webtoapp/shell/build.gradle.kts:336</code></td>
+<td>删除或改名输入后，旧 Java 或壳资产有机会留在生成目录，影响增量与全新构建一致性</td>
+<td>输出目录缺少镜像语义</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L106">
+<td><code>F01-04</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/build.gradle.kts:100</code>、<code>libraries/reader/app/build.gradle.kts:145</code></td>
+<td>无 --tests 且存在调试测试任务时，配置期查找任务并扫描测试源码，非测试请求也可能付费</td>
+<td>测试分类耦合配置</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L107">
+<td><code>F01-05</code></td>
+<td>P2</td>
+<td><code>libraries/webtoapp/build.gradle.kts:69</code>、<code>libraries/webtoapp/build.gradle.kts:76</code></td>
+<td>preBuild 直接依赖 release 模板，可能扩大到不消费资产的编译请求</td>
+<td>制品生产与消费接线过宽</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L108">
+<td><code>F01-06</code></td>
+<td>P2</td>
+<td><code>apps/android/build.gradle.kts:1615</code>、<code>apps/android/build.gradle.kts:1622</code></td>
+<td>Room 与 ObjectBox 共用 KAPT，metadata 注释仍讲 2.8.4。仅拆 Room 仍要生成 KAPT stub，收益未知</td>
+<td>缺少按处理器验收</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L109">
+<td><code>F01-07</code></td>
+<td>P2</td>
+<td><code>libraries/webtoapp/build.gradle.kts:105</code>、<code>libraries/reader/app/build.gradle.kts:235</code>、<code>gradle/libs.versions.toml:50</code></td>
+<td>43 条字面异版跨嵌入库和独立壳，缺少按最终消费图的例外清单</td>
+<td>版本归属与图核验</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L110">
+<td><code>F01-08</code></td>
+<td>P2</td>
+<td><code>apps/android/build.gradle.kts:393</code>、<code>apps/android/build.gradle.kts:708</code>、<code>apps/android/build.gradle.kts:1179</code></td>
+<td>脚本闭包捕获辅助函数与常量，Debug 包有多个收尾读取者，配置缓存序列化及重复 I/O 待测</td>
+<td>任务类型和输入边界</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L111">
+<td><code>F01-09</code></td>
+<td>P2</td>
+<td><code>build.gradle.kts:68</code>、<code>build.gradle.kts:81</code>、<code>tools/android/check_environment.py:69</code></td>
+<td>应用和库重复 finalizeDsl，脚本与检查器对模块深度和配置位置的假设不一致</td>
+<td>Convention Plugin 与守卫缺口</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L113">F01-01 执行期项目访问会随适配器再生</h3>
+<p id="L115"><code>libraries/webtoapp/shell/build.gradle.kts:322</code> 注册 generateShellStrings，<code>libraries/webtoapp/shell/build.gradle.kts:334</code> 将其挂在 preBuild。<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateShellStringsTask.kt:31</code> 至 45 的 @TaskAction 直接以 project.rootProject.file 求解释器路径，和 <code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/PrepareNightmareTask.kt:34</code> 在属性初始化时使用 project.objects 时机不同。即使任务命中 UP-TO-DATE 而绕过动作，也不能证明首次执行兼容。<code>tools/webtoapp/configure_build.py:39</code> 至 63 重新提取并写入三个任务，<code>tools/webtoapp/configure_build.py:95</code>、<code>tools/webtoapp/configure_build.py:185</code> 再写两份脚本。它是独立显式入口，未见每次构建都会运行。修复需在生成源与实物双向对证。</p>
+<h3 id="L117">F01-02 仅同一模块、同一变体输入树的同名候选可能覆盖</h3>
+<p id="L119"><code>libraries/webtoapp/upstream/app/src/main/cpp/CMakeLists.txt:56</code> 与 <code>libraries/webtoapp/upstream/app/src/main/cpp/CMakeLists.txt:61</code> 是两个不同目标。<code>libraries/webtoapp/build.gradle.kts:197</code>、<code>libraries/webtoapp/build.gradle.kts:209</code> 和 <code>libraries/webtoapp/shell/build.gradle.kts:378</code>、<code>libraries/webtoapp/shell/build.gradle.kts:390</code> 注册 node 与 Go 两种任务。<code>build.gradle.kts:62</code> 已按模块隔离，输出还按目标、variant 分目录，两个目标彼此不覆盖。问题在单次 sync() 扫描整个 <code>intermediates/cxx/&lt;配置&gt;</code>，只按文件名及祖父目录 obj 过滤。若该树同时存在两个配置散列目录，且各有 <code>obj/arm64-v8a/node_launcher</code>，两者均写同一 <code>arm64-v8a/libnode_launcher.so</code>。<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/SyncNativeExecutableJniLibsTask.kt:46</code> 只拒绝完全空集。未见现场目录，未认定 AGP 已留下重复项。先限定当前生产任务的输出，再逐 ABI 校验唯一性，不能以最新时间戳消歧。</p>
+<h3 id="L121">F01-03 输入删除与仅覆盖写入不对称</h3>
+<p id="L123"><code>libraries/webtoapp/build.gradle.kts:39</code> 直接编译 generated/proto/java。五份跟踪 proto 由 <code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateWebToAppProtoTask.kt:24</code> 在输出内展开 _include，随后对现存 proto 生成，未显式清走失效类型。其第 21 行还会对依赖提供的编译器执行 setExecutable，宜复制至私有临时目录后处理。壳 <code>libraries/webtoapp/shell/build.gradle.kts:336</code> 用 Copy 复制一个 PHP 路由文件与 web_extensions 下 15 个跟踪文件，源文件改名时目标旧文件缺少清理约束。反证是 <code>libraries/webtoapp/shell/build.gradle.kts:198</code> 的源码已用 Sync，<code>libraries/webtoapp/build.gradle.kts:70</code> 的模板也用 Sync，风险只针对上述两条路径。上游有锁，触发窗口主要是已审阅的来源更新、切换提交与复用构建目录。用临时夹具验证，不能直接改锁定上游。</p>
+<h3 id="L125">其余热点的触发条件</h3>
+<ul>
+<li id="L127">F01-04。按 <code>libraries/reader/app/build.gradle.kts:90</code> 的八类标记、区分大小写的 @Test 和原正则复核跟踪 Java/Kotlin。<code>libraries/reader/app/src/test/java</code> 有 470 文件、464 份含 @Test、42 份再命中标记，<code>libraries/reader/app/src/testComic/java</code> 为 8、8、0。合计 478 文件，本次检出大小 2,663,340 字节。<code>libraries/reader/app/build.gradle.kts:108</code> 在判断 @Test 前读全文。42 是候选文件数，不是实际测试类数或独立进程数。<code>libraries/reader/app/build.gradle.kts:130</code> 的 CLI 分支及缓存复用都可能绕开扫描。</li>
+<li id="L128">F01-05。<code>libraries/webtoapp/shell/build.gradle.kts:85</code> 启用 R8/资源收缩，<code>libraries/webtoapp/shell/build.gradle.kts:370</code> 指定输出名。preBuild 路径能引入独立壳 release，但依赖边不代表每轮都执行编译或压缩。需实测纯编译、JVM 测试与打包三种图。<code>libraries/webtoapp/shell/build.gradle.kts:352</code> 的 doLast 选择首个目录删 omni.ja；<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/WebToAppGeckoTransform.kt:20</code> 已在指定 AAR 排除该项，保留最终缺失断言，不能扩大排除范围。</li>
+<li id="L129">F01-06。<code>apps/android/build.gradle.kts:38</code> 至 46 固定 objectbox.modelPath 及相对输入，<code>docs/doc-src/dev-core/BUILDING.md:503</code> 记录错推 UID 路径的历史后果。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/Memory.kt:17</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/DocumentChunk.kt:13</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/MemoryAutoSaveCandidate.kt:8</code> 中共六个 ObjectBox @Entity。不能用 reader 的 KSP 构建替代宿主两处理器共存验证。metadata 是处理器类路径辅助库，<code>docs/TODO/kiyori_architecture_refactor/21_quality_debt_and_stage4_readiness_manifest.md:333</code> 有历史兼容依据，当前仍需单独验证。</li>
+<li id="L130">F01-07 至 09。<code>apps/android/build.gradle.kts:1644</code> 和 <code>libraries/nightmare/build.gradle.kts:129</code> 各有 17 个 Compose 约束。<code>libraries/webtoapp/shell/build.gradle.kts:73</code> 的 3.22.1 声明按根 finalizeDsl 逻辑会被 <code>gradle.properties:38</code> 的 4.5.1 覆盖，真实命令待核，不能报已使用旧 CMake。17 个脚本均写 compileSdk 37 和 JVM_17，其中 8 个另写 compileSdkMinor 2，15 个 minSdk 26，例外为 <code>libraries/nightmare/build.gradle.kts:32</code> 的 31 与 <code>libraries/webtoapp/shell/build.gradle.kts:46</code> 的 23。app 5 个 doLast、1 个 doFirst 为源码位置，净化函数复用两次。<code>apps/android/build.gradle.kts:1150</code> 在两旁车都不存在时提前返回，不能把该分支算成每轮整包哈希。</li>
+</ul>
+<h2 id="L132">5. 分阶段打磨与重构方案</h2>
+<p id="L134">以下均为待实施工单。为防多人同时改同一入口，文件只分配一次。表中 <code>T/</code> 指 <code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/</code>，<code>U/</code> 指 <code>buildSrc/src/test/kotlin/com/kiyori/buildlogic/tasks/</code>，<code>B/</code> 与 <code>C/</code> 分别是上述两目录的上级 <code>buildlogic/</code>。花括号逐项展开。括注“新增”指计划文件。生成器及其五项产物归同一负责人，后续阶段不再次分配。不同工单可以独立回滚，引用新别名或插件的消费者须在其提供方之后合入，回滚顺序相反。</p>
+<h3 id="L136">Phase 1（低风险快赢）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L138">
+<th>工单</th>
+<th>独占文件清单</th>
+<th>改法、收益和回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L140">
+<td>A 先冻结图谱，F01-06、07、09</td>
+<td><code>ci/script/check_gradle_contracts.py</code>、<code>ci/test/test_gradle_contracts.py</code>、<code>ci/gradle_dependency_exceptions.json</code>（均新增），<code>.github/workflows/pr-check.yml</code>、<code>ci/README.md</code></td>
+<td>先报告后阻断新增漂移，记录模块、GA、请求版本、图、理由、退出条件。保持现有全量检查，新增检查可单独撤回，不能降低原门槛</td>
+</tr>
+<tr id="L141">
+<td>B Proto 输出，F01-03</td>
+<td><code>T/GenerateWebToAppProtoTask.kt</code>、<code>U/GenerateWebToAppProtoTaskTest.kt</code>（测试新增）</td>
+<td>注入 FileSystemOperations，临时目录分别放 protoc 副本、include 和本轮 Java，成功后仅对专属 output 做 sync。失败立即中断，不消费旧文件。移除改名残留并避免改动依赖缓存。回滚本任务与测试，在隔离输出重建</td>
+</tr>
+<tr id="L142">
+<td>C 别名供给，F01-06、07</td>
+<td><code>gradle/libs.versions.toml</code>、<code>build.gradle.kts</code>、<code>libraries/nightmare/build.gradle.kts</code></td>
+<td>首先添加等价 KSP、Roborazzi 三别名及工坊所需同版本别名，根 apply false 切到同值 KSP，readerLibs 仍供原消费者并校验同值。Roborazzi 仅测试域改引用。保留根 ObjectBox classpath、两类 finalizeDsl 与变换。回滚先撤消费者，再撤新增别名</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L144">Phase 2（核心治本）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L146">
+<th>工单</th>
+<th>独占文件清单</th>
+<th>改法、收益和回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L148">
+<td>D 工坊生成源与实际任务，F01-01 至 03、05、07</td>
+<td><code>tools/webtoapp/configure_build.py</code>、<code>libraries/webtoapp/build.gradle.kts</code>、<code>libraries/webtoapp/shell/build.gradle.kts</code>、<code>T/{GenerateShellStringsTask,SyncNativeExecutableJniLibsTask,BuildMuslBridgeTask}.kt</code>、<code>U/{GenerateShellStringsTaskTest,SyncNativeExecutableJniLibsTaskTest}.kt</code>、<code>ci/test/test_webtoapp_build_adapter.py</code>（三测试新增）</td>
+<td>分提交处理解释器注入、产物唯一性与壳 Sync、模板消费边、同值别名。每步同时更新生成器和相关产物，BuildMuslBridgeTask 仅核再生一致性。回滚对应生成源与实物，不回退上游锁</td>
+</tr>
+<tr id="L149">
+<td>E 阅读测试分类，F01-04、07</td>
+<td><code>libraries/reader/app/build.gradle.kts</code>、<code>libraries/reader/gradle/libs.versions.toml</code>、<code>T/CollectReaderTestPatternsTask.kt</code>、<code>U/CollectReaderTestPatternsTaskTest.kt</code>（后两项新增）</td>
+<td>将源码分类延至测试任务依赖，保留任务名与 XML。ANTLR、commons-lang3、SLF4J 以原值入阅读目录，SLF4J 跨图差异单列。若覆盖率或 CLI 语义变化，撤回分类提交</td>
+</tr>
+<tr id="L150">
+<td>F 宿主构建与处理器，F01-06、08</td>
+<td><code>apps/android/build.gradle.kts</code>、<code>T/{VerifyPlayerNativeInputsTask,VerifyDebugPlayerRuntimePackagingTask,VerifyDebugScriptProxyRuntimePackagingTask,InvalidateStaleDebugSidecarsTask,SanitizeDependencyJarTask}.kt</code>、<code>U/{PlayerPackagingTest,SanitizeDependencyJarTaskTest,DebugSidecarsTest}.kt</code>（上述五类、三测试新增）、<code>ci/test/test_player_assets.py</code>、<code>docs/doc-src/dev-core/BUILDING.md</code></td>
+<td>先将闭包迁到类型化任务，独立验收再试 Room KSP，两次提交保持可分离。未获净收益仅撤处理器提交，恢复 KAPT Room 和原 metadata、生成目录接线；严禁以删库解决差异</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L152"><strong>D 的接口与顺序。</strong> GenerateShellStringsTask 声明 <code>@Input abstract val pythonExecutable: Property&lt;String&gt;</code>，注册时从根布局选择仓库 .venv 解释器，动作使用注入的 ExecOperations，保留所有显式参数和异常。同步任务增加 <code>expectedAbis: SetProperty&lt;String&gt;</code> 及来自本变体生产任务的 <code>binaries: ConfigurableFileCollection</code>，限定目标名，校验实际 ABI 集合及每组文件数均为 1 后再写输出。宿主 arm64，壳按 <code>libraries/webtoapp/shell/build.gradle.kts:61</code> 的四 ABI 与实测目标清单核对。若 AGP 无法公开精确输出，保留现有输入目录并显式拒绝歧义，禁止猜测。壳资产改为独占目录 Sync。模板通过独立 consumable 配置发布 release APK 文件及 builtBy，工坊以 resolvable 配置取单一输入，新增类型化任务，以 <code>SyncShellTemplateTask.outputDirectory</code> 接 <code>variant.sources.assets.addGeneratedSourceDirectory</code>。新增 <code>T/SyncShellTemplateTask.kt</code> 和 <code>U/SyncShellTemplateTaskTest.kt</code> 归 D。原 <code>preBuild</code> 模板边在证明所有打包变体都消费新目录后移除，prepareWebToApp 与 proto 前置保持。缺件必须失败，禁止消费历史 APK。</p>
+<p id="L154"><strong>E 的接口。</strong> <code>CollectReaderTestPatternsTask.sources: ConfigurableFileCollection</code> 以相对路径记录双源码根与分类规则版本，稳定输出排序去重的 <code>patterns: RegularFileProperty</code>。原 Test 与热池任务使用同一输出构造可序列化文件过滤器，输入显式 dependsOn 并声明 patterns 作为输入，执行期按 class 相对路径匹配正集、补集及内部类。保留 --tests 原生分支、空集合原语义、forkEvery 和 jvmArgumentProviders。复用原任务配置时在追加互相依赖前冻结必要值，避免循环。不得在配置期调用 patterns.get().asFile.readLines()，不得用臆测任务名的字符串筛选排除间接请求。</p>
+<p id="L156"><strong>F 的接口。</strong> 包检查以 RegularFileProperty 和 ListProperty 输入，固定上游哈希、ELF 对齐、许可证、组件、Mihomo、旁车失效语义保持。净化任务接单一 <code>inputJar</code>、<code>excludedPrefixes</code>、<code>expectedUnsafeEntries</code>、<code>outputJar</code>，保留事前引用检查、确定性排序和事后无残留检查，调用方使用 flatMap/builtBy。无输出校验显式禁构建缓存，保留四个 Debug finalizer。<code>ci/test/test_player_assets.py:174</code> 目前直接断言脚本文字，随实现迁移到真实类型及行为验证，禁止删断言消警。</p>
+<p id="L158">随后在隔离候选中仅添加同版 KSP 插件，把 <code>kapt(libs.room.compiler)</code> 换为 <code>ksp(libs.room.compiler)</code>，用 <code>room.generateKotlin=false</code> 优先对齐 Java 生成方式，核对 DAO 空值性、类型转换、identity hash 与 generated sources 可见性。保留 <code>kapt(libs.kotlin.metadata.jvm)</code>、<code>kapt(libs.objectbox.processor)</code> 和全部 UID 接线。先验证 Kotlin 2.4 元数据依赖与 KSP/KAPT 相互引用；遇生成类不可见、两份实现、schema 差异或增量变慢就撤回。仅当单独实验确认 metadata 对剩余处理器无作用才另议移除，本方案不移除。工坊的 Room 2.7.2、OkHttp 与阅读 SLF4J 先原值别名化，再按图逐族审议，不随处理器试验升级。</p>
+<h3 id="L160">Phase 3（长尾清债）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L162">
+<th>工单</th>
+<th>独占文件清单</th>
+<th>改法、收益和回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L164">
+<td>G 小范围 Convention Plugin，F01-09</td>
+<td><code>buildSrc/build.gradle.kts</code>、<code>buildSrc/settings.gradle.kts</code>、<code>buildSrc/README.md</code>、<code>B/AndroidLibraryDefaultsPlugin.kt</code>、<code>C/AndroidLibraryDefaultsPluginTest.kt</code>（类与测试新增）、<code>libraries/llama/build.gradle.kts</code>、<code>libraries/mmd/build.gradle.kts</code>、<code>libraries/fbx/build.gradle.kts</code>、<code>tools/android/check_environment.py</code>、<code>ci/test/test_android_toolchains.py</code></td>
+<td>仅三库试行，把重复 SDK、Java 17 与 arm64 默认值归一。工具预检按 settings 枚举，先测后移除模块重复声明。回滚三个应用点与检查器后撤插件，根 finalizeDsl 仍生效</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L166">G 采用 <code>AndroidLibraryDefaultsPlugin : Plugin&lt;Project&gt;</code>，<code>pluginManager.withPlugin(&quot;com.android.library&quot;)</code> 后使用公开 LibraryExtension；<code>buildSrc/settings.gradle.kts:7</code> 已导入根目录，仅补 google() 和同版 AGP API 的 compileOnly、测试 classpath，保持 <code>buildSrc/build.gradle.kts:8</code> 的 JDK 27、JVM 17 与 Gradle 内置 kotlin-dsl。用 gradlePlugin 注册 <code>kiyori.android.library-defaults</code>，先核对 apply 时类加载，避免重复装载 AGP。不接管业务依赖、namespace、Compose、目标专属 CMake 参数和 app Variant。<code>libraries/llama/build.gradle.kts:29</code> 的 LLAMA_BUILD_COMMON、<code>libraries/fbx/build.gradle.kts:24</code> 和 <code>libraries/mmd/build.gradle.kts:24</code> 的差异留原处。根 native staging、sources、两种 Transform、terminal 统一覆盖维持原位。若 buildSrc 变更引起全局重配抵消收益，只以维护性和一致性验收，不宣称提速。</p>
+<h2 id="L168">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L170">
+<th>边界</th>
+<th>白名单与验收不变量</th>
+<th>失败处置</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L172">
+<td>身份与版本</td>
+<td><code>apps/android/build.gradle.kts:459</code>、<code>apps/android/build.gradle.kts:498</code>、<code>apps/android/build.gradle.kts:507</code> 的 com.ai.assistance.operit、com.kiyori、BuildConfig.OPERIT_MARKET_COMPAT_VERSION，保留 com.ai.assistance.operit.terminal、.clone 和签名分支。自有应用及辅助 APK 0.1.0 / 1，自有库 0.1.0；上游诊断版本独立</td>
+<td>包名、签名、版本、JNI 或市场合同不符，撤对应接线</td>
+</tr>
+<tr id="L173">
+<td>唯一 owner 与进程</td>
+<td>Kotlin/Compose、现有 Rust/JNI 不变。<code>:reader</code> 禁反依赖 <code>:app</code>，<code>:nightmare</code> 保留原 MainActivity、HarnessViewModel、执行器、命名空间与独立 JVM 测试，<code>:webtoapp:shell</code> 仅为导出模板。AI、UI、适配器不持第二份状态</td>
+<td>发现宿主类泄入壳、跨进程服务或账号存储混用立即阻断；无替代模板</td>
+</tr>
+<tr id="L174">
+<td>数据与协议</td>
+<td>保护 <code>apps/android/src/compatibility/java/</code>、<code>apps/android/src/compatibility/aidl/</code>、JNI、native 协议、历史路由、<code>.operit/config.json</code>、Room 版本与迁移链、<code>apps/android/objectbox-models/default.json</code> 及 <code>apps/android/objectbox-models/default.json.bak</code>。不动 ObjectBox 5.4.2</td>
+<td>用只读备份副本验收，差异阻断处理器切换，不清库、不重造 UID、不启破坏性回退</td>
+</tr>
+<tr id="L175">
+<td>依赖与资产</td>
+<td><code>apps/android/libs/office-runtime-arm64</code>、Ubuntu、FFmpeg、mpv、ONNX、Mihomo、Cronet、离线识别、Gecko 定向变换、POI 和 BC 净化、阅读 jsoup 与 Markdown 隔离、上游许可均保留。<code>libraries/terminal</code> 仅父仓边界</td>
+<td>保留 <code>local.properties</code>、<code>work/</code>、.venv 和固定输入，禁止无差别清理、强制在线获取、跳过原验证</td>
+</tr>
+<tr id="L176">
+<td>文档与验证</td>
+<td>不改根 README.md / README.en.md、<code>docs/TODO/history/</code> 或许可证。后续若确需改根说明，先记录目标读者、变更理由、权威来源、排版验证、双语核对</td>
+<td>待测项继续待测，构建或本地静态检查不能替代设备与远端 CI</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L178">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L180">A 在 <code>ci/script/pr_check.py:48</code>、<code>ci/script/pr_check.py:55</code> 和 <code>.github/workflows/pr-check.yml:534</code> 的完整 Android 范围内接入。解析 include、projectDir 并要求集合相等、目录唯一，未知语法显式要求人工复核。对 terminal 仅读 gitlink。用 tomllib 解析两个目录，对重复 GA 保留多变体，根 AGP/Kotlin 对 toolchains，KSP、Room、Compose、ObjectBox 插件与处理器按消费域校验。拒绝新增未登记 GAV 和同一模块同一处理器同时走 kapt/ksp。以错误别名、未导入模板、合法 jsoup、壳 Compose、Guava 双变体和错误反向依赖作正反夹具。</li>
+<li id="L181">D 在隔离副本将 configure_build 输出导向临时目录，与两个脚本、三个任务类逐字节比对，禁止触碰锁定上游。检测 @TaskAction 及委托方法中执行期 project 访问，结合 Gradle 配置缓存报告验证。无 @CacheableTask 不自动报错。<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/BuildMuslBridgeTask.kt:26</code> 整个工具链目录快照与第 100 行 PATH 工具选择需先测成本，保留摘要和失败约束，不能直接改成 @Internal 或开启共享缓存。</li>
+<li id="L182">B、D 用临时目录模拟移除 proto、源资产改名、编译器失败、同 ABI 双候选、不同 ABI 同名、缺指定 ABI、不同任务输出独立。断言失败时无部分产物被下游接受。对稳定输入两次运行比较文件集合、内容及来源，不以文件时间排序。</li>
+<li id="L183">E 以 CLI、无标记、嵌套类和双根样本比较隔离池与热池 XML 的类名和用例标识多重集合，要求全集相等、两组无重复。F 对净化前缺预期项、残存引用和输出残留均要求失败。<code>apps/android/src/test/java/com/kiyori/data/model/ObjectBoxModelIdentityTest.kt:23</code> 和 <code>apps/android/src/test/java/com/kiyori/data/model/ObjectBoxModelIdentityTest.kt:53</code> 分别守 UID 和旧库关系。</li>
+<li id="L184">G 在含两个层级目录的测试工程验证插件应用顺序、SDK minor、ABI、JVM、CMake 以及 staging/source 路径。CI 比较前后 dependencyInsight 的选中版本和选择原因，分开记录主库、宿主运行与独立壳。配置期告警以模块、配置名、首个责任栈帧分组，已知 ObjectBox 单列跟踪，不屏蔽其它警告。</li>
+</ol>
+<h2 id="L186">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L188">以下十项均为 <code>verification_pending</code>，命令均未执行。后续仅在获授权、gitlink 可用、工具链和固定输入完整的开发机，用隔离基线与候选工作区从产品根按顺序执行。用现有 JDK/NDK/Wrapper 和项目 .venv，确保依赖与外部任务所需输入已备。禁止上传构建扫描、密钥或完整本机日志。命令中的测试和验证文件若为新增，限相应工单合入后。与正式构建分开做性能采样。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L190">
+<th>编号</th>
+<th>未执行的建议命令或操作</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L192">
+<td><code>V01-01</code></td>
+<td><code>.\gradlew.bat help --warning-mode all --stacktrace --no-configuration-cache --profile</code>，再用同参数执行 <code>.\gradlew.bat :app:assembleDebug --dry-run --warning-mode all --stacktrace --no-configuration-cache --profile</code>；栈不足时在隔离诊断 init script 为 debugCompileClasspath 和 debugRuntimeClasspath 加 incoming.beforeResolve 记录阶段、项目和首个外部栈帧，单独用 -I 复跑</td>
+<td>分清插件配置、图计算和任务动作。ObjectBox 只记基线，其它新增配置期解析须有责任帧和处置。无栈不强归因</td>
+</tr>
+<tr id="L193">
+<td><code>V01-02</code></td>
+<td><code>.\gradlew.bat :webtoapp:shell:generateShellStrings --configuration-cache --configuration-cache-problems=fail --rerun-tasks</code>，再对 <code>.\gradlew.bat :app:assembleDebug --configuration-cache --configuration-cache-problems=fail</code> 各重复同命令两次</td>
+<td>首次实际执行不访问 Project，第二次同参数复用配置，无新增问题。第三方残余逐条登记，未通过前不全局开启</td>
+</tr>
+<tr id="L194">
+<td><code>V01-03</code></td>
+<td><code>.\gradlew.bat :webtoapp:compileDebugKotlin --dry-run</code>、<code>.\gradlew.bat :webtoapp:testDebugUnitTest --dry-run</code>、<code>.\gradlew.bat :app:assembleDebug --dry-run</code>，再执行 <code>.\gradlew.bat :webtoapp:shell:assembleRelease :webtoapp:syncShellTemplate</code></td>
+<td>纯编译去除不必要 release 任务，需资产的测试和打包保留依赖。核对 template/webview_shell.apk 与 shell-release.apk 哈希一致、无宿主类、缺模板失败。Debug、Clone、Nightly 各验消费边</td>
+</tr>
+<tr id="L195">
+<td><code>V01-04</code></td>
+<td><code>.\gradlew.bat :buildSrc:test --no-build-cache --no-daemon --console=plain</code>，再执行 <code>.\gradlew.bat :webtoapp:generateWebToAppProtos :webtoapp:shell:syncShellRuntimeAssets</code></td>
+<td>覆盖第 7 节删除、双候选、缺 ABI、失败夹具。独立空输出和已有输出的内容清单一致，原编译器输入和锁未变</td>
+</tr>
+<tr id="L196">
+<td><code>V01-05</code></td>
+<td><code>.\gradlew.bat :reader:testDebugUnitTest</code>，再执行 <code>.\gradlew.bat :reader:testDebugUnitTest --tests io.legado.app.data.repository.LocalUiStatusMigrationTest</code> 和 <code>.\gradlew.bat help --profile --no-configuration-cache</code></td>
+<td>全量两份 XML 合并与基线一致，定向只走原生任务。分类动作不进入 help，配置阶段不再读取 478 份测试正文，命令行过滤保持</td>
+</tr>
+<tr id="L197">
+<td><code>V01-06</code></td>
+<td><code>.\gradlew.bat :app:resolvableConfigurations :reader:resolvableConfigurations :webtoapp:resolvableConfigurations</code>，<code>.\gradlew.bat :app:dependencyInsight --dependency androidx.room --configuration debugRuntimeClasspath</code>。按实际可解析配置分别复跑 app、reader、webtoapp 的 debugCompileClasspath、debugRuntimeClasspath、处理器图及壳 releaseRuntimeClasspath，替换过滤为 okhttp、slf4j-api、datastore-preferences、compose、kotlin-metadata-jvm</td>
+<td>记录每图 requested、selected、reason，差异有登记。处理器图和宿主运行图独立验收，无原始 BC 重入、无阅读旧解析器泄漏，无未经批准的升级</td>
+</tr>
+<tr id="L198">
+<td><code>V01-07</code></td>
+<td><code>.\gradlew.bat :app:tasks --all</code> 确认实际处理器名，基线 <code>.\gradlew.bat :app:kaptDebugKotlin :app:compileDebugKotlin --info</code>，候选加实有 KSP Debug 任务。随后 <code>.\gradlew.bat :app:testDebugUnitTest --tests com.kiyori.data.model.ObjectBoxModelIdentityTest --tests &quot;com.kiyori.data.db.AppDatabase*MigrationTest&quot;</code></td>
+<td>每库只生成一份实现，旧库可重开，Room 表结构、identity hash、DAO 行为不变，ObjectBox 原模型和备份零差异。无宿主导出 schema 时使用数据库副本比对，不要求篡改 exportSchema</td>
+</tr>
+<tr id="L199">
+<td><code>V01-08</code></td>
+<td>专用授权设备上 <code>.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.data.db.AppDatabaseProviderExecutionMigrationAndroidTest</code>，并在隔离测试资料上以基线与候选分别验证宿主旧库升到 37、阅读 133、工坊 47 及 API23 壳导出安装</td>
+<td>数据关系、使用记录与读取行为对等，工坊不破坏性回退，独立壳不含宿主。禁止用真实用户库做写入实验，单个迁移测试不代表全链</td>
+</tr>
+<tr id="L200">
+<td><code>V01-09</code></td>
+<td><code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_gradle_contracts ci.test.test_android_toolchains ci.test.test_player_assets ci.test.test_webtoapp_build_adapter ci.test.test_pr_check</code>，<code>.\gradlew.bat :llama:assembleDebug :mmd:assembleDebug :fbx:assembleDebug :nightmare:testDebugUnitTest</code></td>
+<td>检查器正反夹具、生成一致性、CI 范围和隔离 JVM 通过。核对实际 CMake 命令、ABI、编译目标与三库产物；远端 PR 还需独立复核完整 lane</td>
+</tr>
+<tr id="L201">
+<td><code>V01-10</code></td>
+<td>同机同输入 <code>.\gradlew.bat :app:assembleDebug --profile --no-configuration-cache --console=plain</code>，再在 V01-02 通过后以 --configuration-cache 对照。最后串行 <code>.\gradlew.bat :app:assembleDebug --no-daemon --console=plain</code></td>
+<td>区分首次空输出、无改动、普通 Kotlin 单文件改动、DAO 实现改动。各组预热一次后至少五对交错样本，记录配置、stub、KAPT、KSP、壳、终检、总时长中位数与范围、缓存状态和峰值内存。收益须超重复波动且其它组无持续回退，否则保留基线。最后核验 <code>build/android/app/outputs/apk/debug/app-debug.apk</code> 身份、签名、固定载荷、四项收尾结果和 SHA-256</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L203">所有计时只比较同类缓存状态、相同 worker 上限和相同 daemon 策略。冷构建使用独立空产物目录，不清理开发者缓存。任一关键制品或数据合同不满足时，撤回相应工单，保留差异证据。</p>
+<h3 id="L205">可核验源码摘录</h3>
+<h4 id="L207">F01-01 · GenerateShellStringsTask.generate</h4>
+<p id="L209"><code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateShellStringsTask.kt:31-34</code></p>
+<pre><code id="L211" class="language-kotlin">    @TaskAction
+    fun generate() {
+        val windows = System.getProperty(&quot;os.name&quot;).lowercase().contains(&quot;windows&quot;)
+        val python = listOf(project.rootProject.file(if (windows) &quot;.venv/Scripts/python.exe&quot; else &quot;.venv/bin/python&quot;).absolutePath)
+</code></pre>
+<p id="L218">任务执行到解释器路径求值时才访问项目对象。复核配置缓存需覆盖实际生成和复用两次请求，仅有跳过动作的记录不足以验收。</p>
+<h4 id="L220">F01-01 · configure_build 的 GenerateShellStringsTask 生成模板</h4>
+<p id="L222"><code>tools/webtoapp/configure_build.py:60-63</code></p>
+<pre><code id="L224" class="language-python">            body = body[:start] + '''        val windows = System.getProperty(&quot;os.name&quot;).lowercase().contains(&quot;windows&quot;)
+        val python = listOf(project.rootProject.file(if (windows) &quot;.venv/Scripts/python.exe&quot; else &quot;.venv/bin/python&quot;).absolutePath)
+''' + body[end:]
+        write(ROOT / f'buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/{name}.kt', task_imports + body)
+</code></pre>
+<p id="L231">显式再生时该分支会写回路径表达式。应核对生成源和受管产物一致性，保持固定上游与来源锁只读。</p>
+<h4 id="L233">F01-02 · SyncNativeExecutableJniLibsTask.sync 的候选集</h4>
+<p id="L235"><code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/SyncNativeExecutableJniLibsTask.kt:38-42</code></p>
+<pre><code id="L237" class="language-kotlin">        val executableTargets = cxxRootDir.walkTopDown()
+            .filter { file -&gt;
+                file.isFile &amp;&amp;
+                    file.name == executableName.get() &amp;&amp;
+                    file.parentFile?.parentFile?.name == &quot;obj&quot;
+</code></pre>
+<p id="L245">过滤依据覆盖整棵输入树，两个不同配置目录中的同名产物都可能入选。是否实际存在重复输入需要现场目录证据。</p>
+<h4 id="L247">F01-02 · sync 的 destFile</h4>
+<p id="L249"><code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/SyncNativeExecutableJniLibsTask.kt:54-58</code></p>
+<pre><code id="L251" class="language-kotlin">        executableTargets.forEach { binary -&gt;
+            val abi = binary.parentFile.name
+            val destFile = outputRoot.resolve(&quot;$abi/${packagedLibraryName.get()}&quot;)
+            destFile.parentFile.mkdirs()
+            binary.copyTo(destFile, overwrite = true)
+</code></pre>
+<p id="L259">同一调用中相同 ABI 落在同一目标，后一次允许覆盖。逐 ABI 计数应在发布前完成，分模块的两个独立输出无需合并去重。</p>
+<h4 id="L261">F01-03 · GenerateWebToAppProtoTask.generate</h4>
+<p id="L263"><code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateWebToAppProtoTask.kt:31-34</code></p>
+<pre><code id="L265" class="language-kotlin">        exec.exec {
+            commandLine(listOf(binary.absolutePath, &quot;--proto_path=${root.absolutePath}&quot;, &quot;--proto_path=${include.absolutePath}&quot;, &quot;--java_out=lite:${target.absolutePath}&quot;) +
+                root.walkTopDown().filter { it.isFile &amp;&amp; it.extension == &quot;proto&quot; }.sortedBy { it.path }.map { it.absolutePath }.toList())
+        }.assertNormalExitValue()
+</code></pre>
+<p id="L272">这里只把现存协议交给编译器。对已删类型，进程正常退出仍需另比全新输出清单，尤其要覆盖复用相同目标目录的场景。</p>
+<h4 id="L274">F01-03 · syncShellRuntimeAssets 任务类型</h4>
+<p id="L276"><code>libraries/webtoapp/shell/build.gradle.kts:336-338</code></p>
+<pre><code id="L278" class="language-kotlin">val syncShellRuntimeAssets = tasks.register&lt;Copy&gt;(&quot;syncShellRuntimeAssets&quot;) {
+    description = &quot;Mirror runtime-only asset files from app module to shell template (single source of truth: app/src/main/assets).&quot;
+    group = &quot;build&quot;
+</code></pre>
+<p id="L284">注册类型为 Copy。以合成资产改名对照全量与增量目录，不能仅凭任务名推定失效文件已移出。</p>
+<h4 id="L286">F01-04 · afterEvaluate 中的 readerHasCliTestFilter</h4>
+<p id="L288"><code>libraries/reader/app/build.gradle.kts:144-147</code></p>
+<pre><code id="L290" class="language-kotlin">afterEvaluate {
+    val debugTestTask = tasks.findByName(&quot;testDebugUnitTest&quot;) as? Test
+    if (debugTestTask != null &amp;&amp; !readerHasCliTestFilter) {
+        val isolatedPatterns = collectReaderIsolatedTestPatterns()
+</code></pre>
+<p id="L297">该条件检查的是任务存在与 CLI 过滤状态。核对配置成本时要分开记录带过滤与无过滤的请求，并保留原测试分池和套件身份。</p>
+<h4 id="L299">F01-04 · collectReaderIsolatedTestPatterns</h4>
+<p id="L301"><code>libraries/reader/app/build.gradle.kts:105-109</code></p>
+<pre><code id="L303" class="language-kotlin">        root.walkTopDown()
+            .filter { it.isFile &amp;&amp; (it.extension == &quot;kt&quot; || it.extension == &quot;java&quot;) }
+            .forEach { src -&gt;
+                val text = src.readText(Charsets.UTF_8)
+                if (!text.contains(&quot;@Test&quot;)) return@forEach
+</code></pre>
+<p id="L311">没有测试标记的候选文件同样先读取全文。文件计数与实际测试类、JVM 数量要分别取证。</p>
+<h4 id="L313">F01-05 · syncShellTemplate 与 preBuild</h4>
+<p id="L315"><code>libraries/webtoapp/build.gradle.kts:71-76</code></p>
+<pre><code id="L317" class="language-kotlin">    dependsOn(&quot;:webtoapp:shell:assembleRelease&quot;)
+    from(shellApk) { rename { &quot;webview_shell.apk&quot; } }
+    into(layout.buildDirectory.dir(&quot;generated/templateAssets/template&quot;))
+}
+android.sourceSets.getByName(&quot;main&quot;).assets.directories += layout.buildDirectory.dir(&quot;generated/templateAssets&quot;).get().asFile.absolutePath
+tasks.named(&quot;preBuild&quot;) { dependsOn(syncShellTemplate) }
+</code></pre>
+<p id="L326">资产注册与 release 依赖相连。应比对各入口任务图和实际执行状态，仍须确保打包时内置的是正确的独立壳模板。</p>
+<h4 id="L328">F01-06 · kapt 的处理器集合</h4>
+<p id="L330"><code>apps/android/build.gradle.kts:1617-1622</code></p>
+<pre><code id="L332" class="language-kotlin">    kapt(libs.kotlin.metadata.jvm)
+    kapt(libs.room.compiler) // 使用kapt代替ksp
+
+    // ObjectBox
+    implementation(libs.objectbox.kotlin)
+    kapt(libs.objectbox.processor)
+</code></pre>
+<p id="L341">两种处理器同处宿主 KAPT 配置。Room 的单独实验须保留 ObjectBox 处理器、版本、模型和 UID 备份，分别核对生成结果及实测开销。</p>
+<h4 id="L343">F01-07 · WebToApp 的 Room 依赖</h4>
+<p id="L345"><code>libraries/webtoapp/build.gradle.kts:105-107</code></p>
+<pre><code id="L347" class="language-kotlin">    implementation(&quot;androidx.room:room-runtime:2.7.2&quot;)
+    implementation(&quot;androidx.room:room-ktx:2.7.2&quot;)
+    ksp(&quot;androidx.room:room-compiler:2.7.2&quot;)
+</code></pre>
+<p id="L353">此处运行库与编译器同写 2.7.2。需要各自核实运行时解析和处理器类路径，不能把宿主解析结果外推到独立壳。</p>
+<h4 id="L355">F01-07 · 根版本目录 room</h4>
+<p id="L357"><code>gradle/libs.versions.toml:50-50</code></p>
+<pre><code id="L359" class="language-toml">room = &quot;2.8.5&quot;
+</code></pre>
+<p id="L363">这里能确认根目录版本与嵌入库的字面差异。只有按消费图核对后才可决定保留例外或收拢声明。</p>
+<h4 id="L365">F01-08 · assembleDebug 的 finalizedBy</h4>
+<p id="L367"><code>apps/android/build.gradle.kts:1179-1184</code></p>
+<pre><code id="L369" class="language-kotlin">tasks.matching { task -&gt; task.name == &quot;assembleDebug&quot; }.configureEach {
+    finalizedBy(
+        verifyDebugPlayerRuntimePackaging,
+        verifySingleDebugLauncher,
+        verifyDebugScriptProxyRuntimePackaging,
+        invalidateStaleDebugSidecars,
+</code></pre>
+<p id="L378">同一收尾阶段登记四条职责。实际读取量受任务状态和旁车存在性影响，合并读取前要保留每一项独立失败的判据。</p>
+<h4 id="L380">F01-08 · 输入 JAR 的 zipTree</h4>
+<p id="L382"><code>apps/android/build.gradle.kts:393-395</code></p>
+<pre><code id="L384" class="language-kotlin">            from(inputJarProvider.map { inputJar -&gt; zipTree(inputJar) }) {
+                excludedPrefixes.forEach { prefix -&gt; exclude(&quot;$prefix**&quot;) }
+                exclude(
+</code></pre>
+<p id="L390">转换由脚本中的 Provider 闭包描述，另有逐前缀排除。迁移验证需比对条目集合与缓存报告，单凭该闭包无法判定实际缓存失败。</p>
+<h4 id="L392">F01-09 · LibraryAndroidComponentsExtension.finalizeDsl</h4>
+<p id="L394"><code>build.gradle.kts:79-83</code></p>
+<pre><code id="L396" class="language-kotlin">    plugins.withId(&quot;com.android.library&quot;) {
+        extensions.configure&lt;LibraryAndroidComponentsExtension&gt; {
+            finalizeDsl { dsl -&gt;
+                dsl.ndkVersion = selectedNdk.get()
+                dsl.externalNativeBuild.cmake.version = selectedCmake.get()
+</code></pre>
+<p id="L404">库模块在 DSL 定稿时接受根配置，与同文件 66–70 行的应用分支相对照。模块内的原始版本文本无法独立证明实际构建使用的版本。</p>
+<h4 id="L406">F01-09 · check_environment 的 base 与 pattern</h4>
+<p id="L408"><code>tools/android/check_environment.py:69-72</code></p>
+<pre><code id="L410" class="language-python">    for base, pattern in ((repository / &quot;apps/android&quot;, &quot;build.gradle.kts&quot;), (repository / &quot;libraries&quot;, &quot;*/build.gradle.kts&quot;)):
+        for build in base.glob(pattern):
+            if build.parent.name == &quot;terminal&quot;:
+                continue
+</code></pre>
+<p id="L417">库侧通配只有一级，无法列入嵌套壳脚本。按模块清单核查覆盖时仍应保留终端子模块的独立边界。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

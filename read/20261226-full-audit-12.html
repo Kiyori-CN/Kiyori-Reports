@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/11_accessibility_talkback_and_touch_targets.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L35">2. 现状量化画像与热点分布</a><a href="#L75">3. 制度性与根因诊断</a><a href="#L82">4. 发现清单（Findings）</a><a href="#L110">5. 分阶段打磨与重构方案</a><a href="#L127">6. 兼容性、风险与红线核对表</a><a href="#L137">7. 防退化制度与自动化守卫设计</a><a href="#L144">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L86">F11-01</a><a href="#L87">F11-02</a><a href="#L88">F11-03</a><a href="#L89">F11-04</a><a href="#L90">F11-05</a><a href="#L91">F11-06</a><a href="#L92">F11-07</a><a href="#L93">F11-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html" aria-current="page">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　12 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L35">2. 现状量化画像与热点分布</a><a href="#L75">3. 制度性与根因诊断</a><a href="#L82">4. 发现清单（Findings）</a><a href="#L110">5. 分阶段打磨与重构方案</a><a href="#L127">6. 兼容性、风险与红线核对表</a><a href="#L137">7. 防退化制度与自动化守卫设计</a><a href="#L144">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L86">F11-01</a><a href="#L87">F11-02</a><a href="#L88">F11-03</a><a href="#L89">F11-04</a><a href="#L90">F11-05</a><a href="#L91">F11-06</a><a href="#L92">F11-07</a><a href="#L93">F11-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html" aria-current="page">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">11 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</h1>
+<p id="L23"><a href="#L25">范围</a> · <a href="#L35">量化</a> · <a href="#L75">根因</a> · <a href="#L82">发现</a> · <a href="#L110">实施</a> · <a href="#L127">边界</a> · <a href="#L137">守卫</a> · <a href="#L144">实测</a></p>
+<h2 id="L25">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L27"><strong>优先恢复动作可辨性。</strong> 本地 Kotlin 中 7 个具名空描述落在所查标准图标按钮内，其中 3 个由父按钮提供名称，另 4 个缺少动作名。还有 1 个阅读复制图标自行响应点击。更容易漏检的是没有 Icon 的可点击色板、笔宽以及纯手势播放器进度条。以下按可操作节点分级，completed 仅指静态审计交付。无设备阻断证据，不列 P0，不增加业务功能。</p>
+<p id="L29">核对两仓 AGENTS、产品 CONTEXT 不变量 1、4、6、8–10。判据见 <code>docs/doc-src/decisions/0003_ui_design_source_hierarchy.md:16</code>、<code>docs/doc-src/decisions/0010_dsh_go_visual_and_interaction_standard.md:20</code>、<code>docs/doc-src/architecture/material_design_system.md:11</code>、<code>docs/doc-src/architecture/material_design_system.md:63</code> 和 <code>docs/doc-src/contracts/product_shell.md:141</code>。48dp 约束落到各个可独立调用的目标，单行与双行标准列表仍遵循 52/64dp。阅读隔离依 <code>docs/doc-src/contracts/legado_md3_reading.md:19</code>。</p>
+<p id="L31"><strong>增量边界。</strong> 报告库 <code>03-UI与交互设计/2026-12-26_wave0-dsh-ui-gaps/report.md:218</code>、<code>work/20261226-wave0-ui-audit/plan.md:74</code> 已要求 TalkBack 验收和 48dp。<code>10-重构与演进方案/2026-12-26_blueprint-d-dsh-ui-gaps/report.md:193</code> 保留真机待验。<code>work/20261226-blueprint-d-ui-gaps/blueprint.md:53</code>、56、82、89、93 行的未绑定空态、重命名、阅读回底、批注撤销组、题图移除仍归 D。对照本轮 06–10 的范围、发现与实施表，文件管理取消槽归 06，色彩、系统栏、Back 归 07–09，Office 段落命令和错题底栏宽度归 10。本文追踪控件向辅助服务提供的名字、角色、状态、可执行操作以及相邻命中，不重复分派这些项目。</p>
+<p id="L33"><strong>方法。</strong> 在产品根用 PowerShell 与 rg 做只读检索。全仓默认可见文本 <code>rg -U -o --stats '\bcontentDescription\s*=\s*null\b'</code>，再用 <code>rg --files -g '*.kt'</code> 及 XML 清单分目录，针对 Kotlin 以文件就地读取配对圆括号与花括号，追到父容器、同级独立操作、修饰符先后顺序及回调。另查位置实参、Canvas、选择器、滑条、最小布局覆盖和已有测试。计数按物理源文件及匹配次数，不展开循环和运行时生成物。未构建、运行测试或 Lint，未安装、联网或连接设备。无 gitlink 内部、外部依赖实现、最终产物或 WebView 页面 DOM 的可达性结论。</p>
+<h2 id="L35">2. 现状量化画像与热点分布</h2>
+<p id="L37">共查 13,350 个文本文件，具名空值 1,787 处 / 521 文件。8,324 个 Kotlin 文件中 1,785 处 / 520 文件。另 2 处来自 <code>tools/compose_dsl/generate_compose_dsl_artifacts.py:1431</code>、1781 行的生成模板。<code>apps/android/src/main/java/com/kiyori/ui/common/composedsl/ToolPkgComposeDslGeneratedRenderers.kt:811</code> 等 6 处已计入主源码。两层按物理文本列示，不按 8 个产品缺陷处理。</p>
+<p id="L39">表中每格为命中文件数 / 次数。H 为 <code>heading()</code>，S 为 <code>stateDescription =</code>，M 为 <code>mergeDescendants = true</code>，C 为 <code>.clearAndSetSemantics {</code>，T 为 <code>.toggleable(</code>，P 为 <code>setProgress {</code>。B 为五类标准图标按钮参数中含 1–47dp 单整数字面量的 size、requiredSize、width、height 的调用，同一按钮计一次；不扫描按钮内容块里的图标尺寸。0 表示该词法口径未命中。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L41">
+<th>目录</th>
+<th class="align-right">kt 文件</th>
+<th class="align-right">具名空值</th>
+<th class="align-right">H</th>
+<th class="align-right">S</th>
+<th class="align-right">M</th>
+<th class="align-right">C</th>
+<th class="align-right">T</th>
+<th class="align-right">P</th>
+<th class="align-right">B</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L43">
+<td>apps/android/src/main</td>
+<td class="align-right">2433</td>
+<td class="align-right">304/1128</td>
+<td class="align-right">81/128</td>
+<td class="align-right">31/40</td>
+<td class="align-right">22/33</td>
+<td class="align-right">16/48</td>
+<td class="align-right">35/44</td>
+<td class="align-right">5/5</td>
+<td class="align-right">50/120</td>
+</tr>
+<tr id="L44">
+<td>apps/android/src/compatibility</td>
+<td class="align-right">215</td>
+<td class="align-right">5/23</td>
+<td class="align-right">1/2</td>
+<td class="align-right">1/1</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">2/16</td>
+</tr>
+<tr id="L45">
+<td>libraries/reader/app/src/main</td>
+<td class="align-right">1961</td>
+<td class="align-right">93/208</td>
+<td class="align-right">6/9</td>
+<td class="align-right">10/10</td>
+<td class="align-right">14/24</td>
+<td class="align-right">16/19</td>
+<td class="align-right">1/1</td>
+<td class="align-right">1/1</td>
+<td class="align-right">2/2</td>
+</tr>
+<tr id="L46">
+<td>libraries/nightmare/src/main</td>
+<td class="align-right">16</td>
+<td class="align-right">3/3</td>
+<td class="align-right">0</td>
+<td class="align-right">1/2</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr id="L47">
+<td>libraries/webtoapp/src/main</td>
+<td class="align-right">32</td>
+<td class="align-right">4/37</td>
+<td class="align-right">3/6</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">3/6</td>
+</tr>
+<tr id="L48">
+<td>libraries/nightmare/upstream</td>
+<td class="align-right">395</td>
+<td class="align-right">17/48</td>
+<td class="align-right">0</td>
+<td class="align-right">1/1</td>
+<td class="align-right">0</td>
+<td class="align-right">1/1</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">12/36</td>
+</tr>
+<tr id="L49">
+<td>libraries/webtoapp/upstream</td>
+<td class="align-right">1314</td>
+<td class="align-right">94/338</td>
+<td class="align-right">1/1</td>
+<td class="align-right">1/1</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">25/60</td>
+</tr>
+<tr id="L50">
+<td>其余目录合并，含测试、工具、其余模块</td>
+<td class="align-right">1958</td>
+<td class="align-right">0</td>
+<td class="align-right">2/2</td>
+<td class="align-right">0</td>
+<td class="align-right">1/1</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L52">按 <code>settings.gradle.kts</code> 模块映射交叉核对。其余目录包括 reader:book、reader:rhino、两个引擎、契约和原生桥接目录等，terminal 只有引用。<code>libraries/nightmare/build.gradle.kts:13</code> 与 <code>libraries/webtoapp/build.gradle.kts:15</code> 使用上游输入，<code>libraries/webtoapp/shell/build.gradle.kts:202</code> 起还有选择性复制。386 处上游命中单列，不假设全被打包或全无效，先按变体、覆盖文件和生成映射核准。另以 Icon/Image 单行首参无逗号、长 1–100 字符、第二参 null 粗筛得 699 处，主 460、兼容 15、阅读 23、工坊本地 10、两上游 3 与 180、其他 8。位置参数需解析重载，不并入具名统计。</p>
+<p id="L54"><strong>全量具名空值分流。</strong> 按下列列序从左至右首次命中归类，B 内指 <code>IconButton</code>、<code>FilledIconButton</code>、<code>OutlinedIconButton</code>、<code>IconToggleButton</code>、<code>FilledTonalIconButton</code> 的参数或尾随块内；直接交互指 Icon、Image、AppIcon、AsyncImage、KiyoriSemanticIconBadge 的参数含 clickable、combinedClickable、toggleable、pointerInput、selectable 或 kiyoriPressable。余下以该行上下各 8 行查 semantics、clearAndSetSemantics 或 onClickLabel，再查 Text/AppText/BasicText 调用，再查 onClick 赋值或 clickable/toggleable/selectable。邻近只定复核顺序，不能据此授予装饰豁免，分支、字符串、注释和跨函数封装均可能偏移判断。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L56">
+<th>来源</th>
+<th class="align-right">B 内</th>
+<th class="align-right">直接交互</th>
+<th class="align-right">近语义</th>
+<th class="align-right">近文字</th>
+<th class="align-right">近动作</th>
+<th class="align-right">其余</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L58">
+<td>主</td>
+<td class="align-right">7</td>
+<td class="align-right">0</td>
+<td class="align-right">36</td>
+<td class="align-right">740</td>
+<td class="align-right">54</td>
+<td class="align-right">291</td>
+</tr>
+<tr id="L59">
+<td>兼容</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">2</td>
+<td class="align-right">20</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L60">
+<td>阅读</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+<td class="align-right">4</td>
+<td class="align-right">73</td>
+<td class="align-right">29</td>
+<td class="align-right">101</td>
+</tr>
+<tr id="L61">
+<td>工坊本地</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+<td class="align-right">2</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr id="L62">
+<td>WebToApp 本地</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">28</td>
+<td class="align-right">3</td>
+<td class="align-right">6</td>
+</tr>
+<tr id="L63">
+<td>工坊上游</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">3</td>
+<td class="align-right">39</td>
+<td class="align-right">0</td>
+<td class="align-right">6</td>
+</tr>
+<tr id="L64">
+<td>WebToApp 上游</td>
+<td class="align-right">8</td>
+<td class="align-right">0</td>
+<td class="align-right">4</td>
+<td class="align-right">223</td>
+<td class="align-right">18</td>
+<td class="align-right">85</td>
+</tr>
+<tr id="L65">
+<td>合计</td>
+<td class="align-right">15</td>
+<td class="align-right">1</td>
+<td class="align-right">50</td>
+<td class="align-right">1125</td>
+<td class="align-right">104</td>
+<td class="align-right">490</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L67"><strong>热点及反证。</strong> 文件命中按文件总数排序，行号定位代表函数。</p>
+<ul>
+<li id="L69"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatHistoryProjectDrawer.kt:220</code> HistoryDrawerModeSwitcher 所在文件 22 处。第 283–304 行 ModeSegment 有 Role.Tab、选中和标签，图形留空合理。第 485–491 行手柄已有 dragDescription。第 526–533 行行级合并名称、selected 和角色，第 553、565、575、583 行清掉重复子语义，仍须检验 effectiveRowDescription 是否包含每个应保留状态。下文第 1737 行的项目卡是另一分支。</li>
+<li id="L70">各 21 处的 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt:150</code> ConversationWorkbench、<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt:115</code> ModelPromptsSettingsScreen、<code>apps/android/src/main/java/com/kiyori/feature/files/components/FileManagerChrome.kt:178</code> FileManagerTopBar 所在文件，菜单前导图和独立动作须分开。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/VirtualDisplayHeaderControl.kt:153</code> 文件 19 处，第 187、233、279 行由胶囊持名。</li>
+<li id="L71"><code>apps/android/src/main/java/com/kiyori/ui/components/KiyoriMediaHubChrome.kt:190</code> 的清除按钮在第 197–203 行合并且给名，18dp 图标居中，外槽见 <code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriChromeGeometry.kt:34</code> 的 48。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatStatisticsSheet.kt:732</code> 按钮声明 description，第 776 行仅是百分比缺席时的图。连同上述手柄，这三个父标签反证仅豁免重复命名，不豁免热区或状态检查。</li>
+<li id="L72"><code>libraries/webtoapp/src/main/java/com/webtoapp/ui/screens/HomeScreen.kt:129</code> 文件 18 处，第 672 行有 heading。<code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/ImageGenerationPickers.kt:41</code>、93 行在父层同时表达动作与当前值。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/error/CrashReportScreen.kt:182</code> RecoveryCard 已标标题，410 行表达状态。保留以上实现边界。</li>
+<li id="L73">646 个 XML 中未命中精确 <code>android:contentDescription=&quot;@null&quot;</code>。<code>libraries/reader/app/src/main/res/layout/view_simple_counter.xml:62</code>、87 行为 40dp 高，65、90 行已有减加标签，<code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/SimpleCounterView.kt:94</code>、102 行有监听。未定位当前实例化页面，实际可达和父级命中委托待核，不列新缺陷或建议删除。</li>
+</ul>
+<h2 id="L75">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L77"><strong>名称、角色、状态和动作应在同一逻辑目标汇合。</strong> clickable、toggleable 和标准 Button 通常已合并普通后代，但不会因为布局在同一行便把相邻 Text 交给独立按钮。独立可点击子节点也不会可靠地被父级 mergeDescendants 吞并。<code>apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshLayoutKit.kt:541</code> KiyoriHeroStat 可清掉只读碎片后重建完整名称。把同样做法套到含次按钮、文本输入或滑块的卡片上会丢动作。<code>apps/android/src/main/java/com/kiyori/ui/components/KiyoriModalNavigationDrawer.kt:28</code> 只在抽屉打开时隐藏背景，是隔离模态的合法用法。</li>
+<li id="L78"><strong>视觉状态缺少等价投影。</strong> 图形、颜色和文案分别来自同一 checked、selected、expanded 值，局部实现却把图形当成了唯一状态提示。原生选中、开关与范围已有标准属性时优先复用它们。展开、置顶、忙碌、单位等超出基础角色的事实才补充本地化状态说明。<code>heading()</code> 服务分区跳转，不从字号自动推断，也不应标给每条数据。</li>
+<li id="L79"><strong>布局预留与指针分发缺少配套证据。</strong> 五个本地源码区共 144 个 B 候选。Material 的最小交互布局、Compose 指针命中外扩与实际无遮挡槽位是三个层次。外层强制尺寸、相邻按钮距离、父裁剪、滚动容器和变换都可能影响结果。<code>apps/android/src/main/java/com/kiyori/ui/components/KiyoriFilterExpansion.kt:15</code> 使用 0dp 覆盖，仅为需复查信号。不能据此推断点击区必然小于 48dp，也不能依赖系统外扩取得互不重叠的区域。</li>
+<li id="L80"><strong>已有守卫可复用。</strong> <code>apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt:59</code> 有目录检查，<code>apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshLayoutKitTest.kt:299</code> 已断言整段名称与无重复文字，<code>apps/android/src/test/java/com/kiyori/feature/toolbox/music/MusicThinSliderTest.kt:44</code> 可验证范围、动作及提交次数。缺口在自绘控件及调用方的业务分支与语义树、触控坐标间缺少联动验收。</li>
+</ol>
+<h2 id="L82">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L84">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L86">
+<td><code>F11-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt:1377</code> WorkbenchProjectFolderRow、2305 行 WorkbenchProjectPickerSheet</td>
+<td>目录操作与移除路径没有独立名称，选择项目时勾号只传达视觉状态</td>
+<td>业务分支与名称分离</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L87">
+<td><code>F11-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1802</code> UnifiedDiffViewer</td>
+<td>两个缩放按钮缺名，复位只显示百分比，变更跳转按钮彼此过近</td>
+<td>紧凑工具栏未分离视觉与操作</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L88">
+<td><code>F11-03</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/player/PlayerProgressSlider.kt:59</code> PlayerProgressSlider</td>
+<td>三处播放页共用绘图及拖动，没有可调节范围与动作</td>
+<td>纯指针输入</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L89">
+<td><code>F11-04</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:1166</code> DocumentOfficeToolsDrawer</td>
+<td>六种颜色和四档笔宽仅靠图形区分，色块缺名、笔宽预设状态可能重叠</td>
+<td>自绘选择器缺少选项契约</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L90">
+<td><code>F11-05</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/text/MarkdownBlock.kt:640</code> MarkdownCodeBlock</td>
+<td>复制图标自身可点且空名，布局约 24dp，入口可达性待验</td>
+<td>把装饰图标直接用作动作</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L91">
+<td><code>F11-06</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemeCustomizationSection.kt:1157</code> KiyoriOklchHueSlider</td>
+<td>有色相与度数，浅色和深色同名，缺少可调节动作</td>
+<td>描述替代了可执行性</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L92">
+<td><code>F11-07</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/VirtualDisplayHeaderControl.kt:2134</code> PreferenceSwitchRow、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:1333</code> OfficeToolSwitch</td>
+<td>行点击与子开关各持操作，可能分成无开关状态的文字和无名开关</td>
+<td>重复可交互节点</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L93">
+<td><code>F11-08</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatHistoryProjectDrawer.kt:1778</code> DrawerProjectHeaderCard、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:1244</code> OfficeSectionLabel</td>
+<td>项目展开、置顶与当前项提示只在图形层，分区标题缺跳转标记</td>
+<td>组合状态和导航结构缺失</td>
+<td>中</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L95"><strong>F11-01。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt:1312</code> 外层 Surface 选择焦点，1377–1386 行内层 30dp IconButton 另行触发 onOpenExternal，旁边路径无法替它命名。824 行传入该行路径，274–281 行依赖 openDirectory 是否存在及本地目录实际状态决定打开或复制。1304 行图形判断只记住路径对应的目录检查，遗漏回调是否存在。命名应服从真实可执行操作，勿直接照图标取名。第 2188、2288–2307 行移除仅更新创建中 paths 列表，28dp 按钮应读“移除第 n 个目录”，不能误报删除磁盘内容。第 2097–2104、2158–2164 行当前项目只以禁用、勾号和色彩呈现，忙碌也会禁用，需另投影 selected。保留仓储指派、异常和取消语义。</p>
+<p id="L97"><strong>F11-02。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1807</code>、1828 行 ZoomOut/ZoomIn 内图 17dp，父按钮 32dp，操作分别减加 1.5sp，边界 8–22sp。1810 行点击百分比恢复 12sp，需有明确操作提示。第 1833–1866 行仅在变更锚点非空时出现两枚已有名称的 32dp 跳转按钮，1800 行间距 4dp。在足宽且未压缩时中心距 36dp，若各外扩到 48dp，横向有 12dp 共同覆盖，无法给两者各保留独占的居中 48dp 槽。此推导不证明已误触。不要把分隔着复位控件的缩放双键当作这一邻接对。</p>
+<p id="L99"><strong>F11-03。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/player/PlayerProgressSlider.kt:62</code> 高 18dp，88 行轨迹仅 2dp，55 行 1.35 倍动画不改变布局预留。65–83 行横拖预览，结束时一次提交，取消只撤掉拖动态。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/audio/AudioPlayScreen.kt:324</code> 发 AudioPlayIntent.SeekTo；<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/readaloud/player/ReadAloudPlayerScreen.kt:259</code> 发 ReadAloudPlayerIntent.SeekTo；<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/video/VideoPlayerScreen.kt:1184</code> 则以 0–1 比例乘 durationMs。三者的 modifier 只给布局。前两者以至少 1 作为范围上界，不能用这个哨兵推断可执行。对照 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookMenuBarTool.kt:153</code> 的 ReadMenuLiquidSlider 已提供名称、值、范围与第 164 行 setProgress。结论限定于该轨道，不推断整页无其他跳转途径。</p>
+<p id="L101"><strong>F11-04。</strong> <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:1162</code> 行内左右各 14dp，六枚 34dp 彩色 Box 走 SpaceBetween。仅 active 分支出现“已选颜色”，无色名。在不计更外层边距时单行完整容纳目标已需 316dp。1185–1203 行四个高 38dp 的笔宽 Box 内只画笔迹。第 1187 行以与预设之差小于 0.0018 判 active。若连续滑条给 0.0040，距前两档 0.0025 与 0.0055 均为 0.0015，将同时命中。第 1212 行细调范围包含此值，设备可否精确停在该点待验。选中语义不可照搬多重命中。1208–1210 行撤销组已具名且归旧 D。</p>
+<p id="L103"><strong>其余四项的边界。</strong></p>
+<ul>
+<li id="L105">F11-05 在 <code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/text/MarkdownBlock.kt:632</code> 的语言名只是可选兄弟文字。645 行直接 clickable 写剪贴板，649–650 行先包每边 4dp 内距再设 16dp 图形。可点击布局按通常约束为 24dp，实际外扩待测。名称不含代码内容。</li>
+<li id="L106">F11-06 在 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemeStudioSheet.kt:554</code>、570 行并列调用同一滑轨，均更新本地草稿。<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemeCustomizationSection.kt:1087</code> 则转发 isFinal 给原 onPickArgb。第 1139、1156–1163、1181–1195 行显示值按 360 取模，44dp 容器用手势预览及终态提交。只补状态词不能执行调节，边界角度要与原显示约定一致。</li>
+<li id="L107">F11-07 在 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/VirtualDisplayHeaderControl.kt:1716</code>、1752 行插件开关也有同样结构，1925 和 1934 行复用 PreferenceSwitchRow，2151 行仍传非空回调。Office 同一助手五个调用点在 1025、1035、1040、1122、1127 行。静态可见两个动作入口，不能断言一次点按会执行两次。正例 <code>apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsControls.kt:611</code> 行级 toggleable 设 Role.Switch，第 638 行子 Switch 回调为空，<code>apps/android/src/main/java/com/kiyori/ui/components/KiyoriDshControls.kt:209</code> 的 14dp 对钩因此无需名称。</li>
+<li id="L108">F11-08 在 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatHistoryProjectDrawer.kt:1136</code> 传 expanded、containsCurrent、pinned 和拖动手柄，1755、1783、1805、1860 行分别用边框、文件夹、别针与箭头表现。父行 1778 行只有展开点击，1797、1815 行提供标题和数量。新建和更多已有独立资源名，两个 28dp 槽加 6dp 间隔仅 34dp 中心距。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatStatisticsSheet.kt:2505</code> 同类折叠行需区别空组禁用与可展开组。OfficeSectionLabel 在 710、736、790、902、929、975、1014、1071 行八次使用普通 Text，1245 行无 heading，跨页分布，不要求八项同时出现。</li>
+</ul>
+<h2 id="L110">5. 分阶段打磨与重构方案</h2>
+<p id="L112">下表文件由对应工单独占。第 1 阶段先合入资源，再按文件独立落地。第 2 阶段复用原回调，最后以第 3 阶段补齐守卫。旧 D 的 A02-01、04、D01-02 和本轮 F10-03 若排期同时修改相同文件，按文件串行交接，先合旧变更再复核行号。拟增测试与资源属后续实施，未创建。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L114">
+<th>阶段 / 工单</th>
+<th>独占文件</th>
+<th>接口、所有者与退出条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L116">
+<td>Phase 1 低风险快赢 R</td>
+<td>新增 <code>apps/android/src/main/res/{values,values-en,values-es,values-id,values-ko,values-ms,values-pt,values-pt-rBR}/strings_accessibility.xml</code>、<code>libraries/reader/app/src/main/res/{values,values-zh-rCN,values-zh-rHK,values-zh-rTW}/strings_accessibility.xml</code>，花括号为各自展开目录</td>
+<td>先复用已有资源，缺项才补。每个模块自有名称、序号、状态和单位，格式参数按语言校验。回滚时最后撤无消费者键</td>
+</tr>
+<tr id="L117">
+<td>Phase 1 A · 01</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt</code></td>
+<td>在 ConversationWorkbench 同源给出 folderAction 与标签，持有回调和可用性判定的分支同时决定画面及动作名，不在语义回调内新增 I/O。点击时保留原实际目录检查，反馈与结果相符。草稿删除按序号，当前项目赋 selected，保留 busy 判断与原 repository，独立按钮外槽 48dp</td>
+</tr>
+<tr id="L118">
+<td>Phase 1 B · 02</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt</code></td>
+<td>图标提供缩小、放大名称，复位用百分比文本加动作提示。外层保留 48dp，每组按测量宽度分行，图形仍 17/19dp。沿用 fontSizeSp、activeHunkCursor 与换行状态，不重置列表</td>
+</tr>
+<tr id="L119">
+<td>Phase 1 C · 05</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/text/MarkdownBlock.kt</code></td>
+<td>阅读本地具名按钮包裹原图，预留 48dp，点击仅写原代码一次。与语言、正文及折叠动作相互独立</td>
+</tr>
+<tr id="L120">
+<td>Phase 1 D · 07</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/VirtualDisplayHeaderControl.kt</code></td>
+<td>SettingsAndHistoryTabContent 与 PreferenceSwitchRow 均由行承载 toggleable(value = checked, role = Role.Switch, onValueChange = 原回调)，子 KiyoriSwitch 仅显示且 onCheckedChange 为空。保留原插件与偏好 owner、禁用和忙态</td>
+</tr>
+<tr id="L121">
+<td>Phase 2 核心治本 E · 03</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/player/PlayerProgressSlider.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/audio/AudioPlayScreen.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/video/VideoPlayerScreen.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/readaloud/player/ReadAloudPlayerScreen.kt</code></td>
+<td>组件显式接收 label、valueText、canSeek。48dp 外层承载手势和范围，内轨仅绘制。setProgress 校验有限数、可调、非拖动和目标变化，按调用方真实范围夹取后仅调用一次 onValueChange，拒绝时返回 false。拖动取消复原外部值，不新建播放器或进度存储</td>
+</tr>
+<tr id="L122">
+<td>Phase 2 F · 04、07、08</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt</code></td>
+<td>色块及笔宽分组，具名 selectable 和 Role.RadioButton。<code>selectedWidthIndex(width: Float): Int?</code> 在原容差内取最近档，同距按固定顺序，无匹配为空；绘制与读屏共享，精确值仍取 prefs.width。按实际宽度分行，保持每槽 48dp。OfficeToolSwitch 改行级单一开关，OfficeSectionLabel 标 heading。仅经 DocumentWorkspace、navigation 原回调执行</td>
+</tr>
+<tr id="L123">
+<td>Phase 2 G · 06</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemeCustomizationSection.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemeStudioSheet.kt</code></td>
+<td>hue 滑轨用 isDark 区分名称，保证 48dp 外槽，状态带度。ProgressBarRangeInfo 和 setProgress 统一原 0–360 范围与环形端点，拒绝无效或等价值。非手势调整只调一次 onHueChange(next, true)，不触发额外保存</td>
+</tr>
+<tr id="L124">
+<td>Phase 2 H · 08</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatHistoryProjectDrawer.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatStatisticsSheet.kt</code></td>
+<td>以 entry 与 group 为唯一展示输入，把展开、置顶、含当前会话投影到主行 stateDescription。可合并静态摘要，保留手柄与独立按钮，首选分隔主行点击与尾部目标，尾部各留 48dp。统计空组不提供虚假展开，保留已有 paneTitle</td>
+</tr>
+<tr id="L125">
+<td>Phase 3 长尾清债 I</td>
+<td>新增 <code>apps/android/src/test/java/com/kiyori/ui/components/InteractionAccessibilityTest.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/ui/widget/ReaderInteractionAccessibilityTest.kt</code>、<code>ci/script/check_compose_accessibility.py</code>、<code>ci/test/test_compose_accessibility.py</code></td>
+<td>从可访问的内部页面入口和测试替身走真实组件，不为测试公开私有符号。按第 7 节筛差异，所有新路径须先完成构建与 CI 范围登记。手工复查上游 8 个按钮和位置参数，再依实际装配决定后续所属模块</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L127">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L129">
+<th>边界</th>
+<th>白名单、风险与回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L131">
+<td>版本与身份</td>
+<td>Kotlin/Compose 原生，版本 0.1.0 / 1 不变。保留 com.kiyori、com.ai.assistance.operit、com.ai.assistance.operit.terminal、<code>apps/android/src/compatibility/</code> 及 Java/AIDL、JNI、native 协议和稳定路由。未列兼容层改动</td>
+</tr>
+<tr id="L132">
+<td>事实、隐私和持久化</td>
+<td>UI 只投影原 owner。保持 Back、权限、取消、失败可见、代际校验，不新增静默回退或重复提交。名称和测试日志不拼接完整路径、凭据、代码或私人对话。保留 <code>.operit/config.json</code>、BuildConfig.OPERIT_MARKET_COMPAT_VERSION、数据库格式、ObjectBox 版本与 UID 备份，无迁移</td>
+</tr>
+<tr id="L133">
+<td>模块、上游与运行时</td>
+<td>:reader 不引入 :app。:nightmare 原版 MainActivity、HarnessViewModel、执行器和命名空间，:webtoapp:shell 独立模板，libraries/terminal gitlink 均不动。不直接编辑生成物或上游快照，不删 Office、Ubuntu、FFmpeg、ONNX、Mihomo，保留 <code>apps/android/libs/office-runtime-arm64</code>、local.properties、AAR 与 work 恢复资料，缺失输入不判死代码</td>
+</tr>
+<tr id="L134">
+<td>文档与授权</td>
+<td>不改根 README 双语文件。若另有授权，先记录目标读者、变更理由、权威来源、排版验证及双语核对。不动 docs/TODO/history 与许可证，不将待验改成完成</td>
+</tr>
+<tr id="L135">
+<td>回滚条件</td>
+<td>任一入口失焦、禁用可执行、跨目标误触、重复写入或预览变保存即停止合入。按 A/B/C/D/H 单文件或组件组回退，E 与 G 将签名及调用方一起退，F 只退本工单局部，保留 D 和 10 已交内容。I 若误报仅撤对应规则，资源 R 最后按引用清理。无需重置偏好、会话或用户数据</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L137">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L139"><strong>静态增量。</strong> 先做不依赖构建的候选清单。按文件、函数、调用、分支、标签来源与原因做基线，忽略注释和字符串，识别别名、位置参数与具名参数。对仅有无名图标的操作块追到最近可操作祖先及同一节点的 Modifier，识别父级内容描述、有效合并文字和动态分支。独立同级文字、仅 tooltip 或 onClickLabel 均不能自动豁免。不确定的自定义封装、DSL 和上游只提示复核。新增可证明无名的动作在正反样例通过后才阻断。</li>
+<li id="L140"><strong>布局与自绘。</strong> 量尺寸只看交互节点及父约束。精确小尺寸、LocalMinimumInteractiveComponentSize 覆盖、变换、行内间隔与可用宽度列风险。禁止按图标尺寸拦截。对纯手势滑轨和状态选择器查范围、动作、选中与禁用投影。对双层点击开关查子回调是否为空。不能只搜 <code>heading()</code>、<code>mergeDescendants</code> 或 <code>stateDescription</code> 个数。标准组件自带语义及纯装饰子图允许留空。</li>
+<li id="L141"><strong>行为门禁。</strong> 合并树检查每个动作唯一且标签正确，未合并树定位多余子点击、错误清除和状态来源。依据动作签名调用 OnClick、SetProgress，断言目标、次数和禁用拒绝。独立用坐标输入验证热区，记录窗口密度、布局界限、可命中边缘、相邻控件分界和父裁剪。语义动作调用通过不能代替指针实测。</li>
+<li id="L142"><strong>例外与退出。</strong> 正例纳入媒体清除、统计入口、手柄、KiyoriHeroStat、行级 Switch 和抽屉背景。负例覆盖移除目录、无名色块、勾号仅藏于 active 分支、拖动仅有描述。豁免键带理由、owner、复核条件；父级改变、clearAndSetSemantics 移动或二次点击加入即过期。优先复核 490 个“其余”及 104 个“近动作”，再核近文字和近语义的错误邻接。保留未决队列，不用零空标签作为验收标准。</li>
+</ul>
+<h2 id="L144">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L146">以下全部未执行。拟新增文件及测试方法须先按工单落地，使用准备齐全的开发环境。阅读按 <code>libraries/reader/app/build.gradle.kts:146</code> 的显式过滤分支选测。每次核对实际执行数大于零和测试报告。设备步骤使用脱敏夹具，分别记录 TalkBack 逐项焦点与触屏结果。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L148">
+<th>编号</th>
+<th>状态</th>
+<th>建议命令与操作</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L150">
+<td>V11-01</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*InteractionAccessibilityTest.project*&quot;</code>，F11-01、08。目录存在或消失、有无打开回调、忙碌和项目展开</td>
+<td>打开与复制名称和结果一致，移除只改选定草稿序号，当前与禁用可区分，置顶及展开随 owner 变化，新建与更多仍可单独调用</td>
+</tr>
+<tr id="L151">
+<td>V11-02</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*InteractionAccessibilityTest.diff*&quot;</code>，F11-02。无变更及两段变更，字号上下界</td>
+<td>加减、复位、前后跳转可区别，12sp 复位准确，禁用方向无变化，无锚点无跳转动作，重排不改滚动目标</td>
+</tr>
+<tr id="L152">
+<td>V11-03</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReaderInteractionAccessibilityTest*&quot;</code>，F11-03、05。三种时长、零长度、取消、无效数和代码片段</td>
+<td>音频与朗读提交各自整数单位，视频 0.25 只乘时长一次。禁用、无效、取消均零提交，状态回归外部值。复制按钮有名且只写一次，入口未能导航时单列阻塞</td>
+</tr>
+<tr id="L153">
+<td>V11-04</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*InteractionAccessibilityTest.office*&quot;</code>，F11-04、07、08。六色、四档、0.0040 和非预设细调，切换抽屉页</td>
+<td>每色有独立名称，笔宽最多一个选中且不改真实值。仅当前可见分区贡献标题，开关一行一个可操作节点，批注命令未变</td>
+</tr>
+<tr id="L154">
+<td>V11-05</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*InteractionAccessibilityTest.hue*&quot; --tests &quot;*MusicThinSliderTest&quot;</code>，F11-06。浅深并列、0/360、拖动中、非有限值</td>
+<td>名称可区分、度数与画面相同，等价端点不重复提交，合法调节一次终态，工作室草稿不提前持久化，已有音乐用例保持通过</td>
+</tr>
+<tr id="L155">
+<td>V11-06</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*InteractionAccessibilityTest.switch*&quot; --tests &quot;*InteractionAccessibilityTest.group*&quot; --tests &quot;*KiyoriDshLayoutKitTest&quot;</code>，F11-07、08。模拟主行、拇指位置与统计空组</td>
+<td>一个 Switch 角色配一份状态，每次用户动作仅一个原回调，折叠状态可辨，空组禁用，清除与合并后没有重读、丢失次操作或背景穿透</td>
+</tr>
+<tr id="L156">
+<td>V11-07</td>
+<td>verification_pending</td>
+<td><code>.\.venv\Scripts\python.exe -B -m unittest discover -s ci/test -p test_compose_accessibility.py</code>，再运行拟增 <code>.\.venv\Scripts\python.exe -B ci/script/check_compose_accessibility.py --base HEAD~1</code>，正式评审改用该分支基线</td>
+<td>夹具命中负例、正例零误拦，别名与位置参数不漏，未解析调用单列，撤掉父标签后豁免自动失效；核对上游和生成来源未重复派单</td>
+</tr>
+<tr id="L157">
+<td>V11-08</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:assembleDebug --no-daemon --console=plain</code>，按标准安装流程部署测试机，<code>adb shell wm density</code> 读取密度。280/360/600dp、1×/2×、LTR/RTL，在 TalkBack 开启和关闭时分别走 F11-01–08</td>
+<td>用标题导航、逐项滑动、双击、可调节动作和键盘确认名称状态及焦点。另对每目标从中心到四边及四角逐点触测，检查距中心 ±23dp 和邻项中线两侧，结合实际边界核验独占可达区域至少 48×48dp，零相邻误触。核对折叠后焦点归属、滚动取消与二次打开，未进入的分支保持待验</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L159">可核验源码摘录</h3>
+<h4 id="L161">F11-01 · WorkbenchProjectFolderRow 的目录动作</h4>
+<p id="L163"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt:1378-1383</code></p>
+<pre><code id="L165" class="language-kotlin">                onClick = onOpenExternal,
+                modifier = Modifier.size(30.dp),
+            ) {
+                Icon(
+                    imageVector = if (isLocalDir) Icons.AutoMirrored.Outlined.OpenInNew else Icons.Outlined.ContentCopy,
+                    contentDescription = null,
+</code></pre>
+<p id="L174">独立按钮按目录条件换图标，未给图标提供操作名称。核验时以回调最终执行的打开或复制为准，不能只用目录名代指该操作。</p>
+<h4 id="L176">F11-02 · UnifiedDiffViewer 的缩小按钮</h4>
+<p id="L178"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1803-1807</code></p>
+<pre><code id="L180" class="language-kotlin">                    onClick = { fontSizeSp = (fontSizeSp - 1.5f).coerceIn(8f, 22f) },
+                    enabled = fontSizeSp &gt; 8.1f,
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(Icons.Outlined.ZoomOut, contentDescription = null, modifier = Modifier.size(17.dp))
+</code></pre>
+<p id="L188">这里能核实字号变化、禁用条件与空描述。另行量测变更跳转双键的实际命中区，不能据此断言已发生误触。</p>
+<h4 id="L190">F11-03 · PlayerProgressSlider 的拖动提交</h4>
+<p id="L192"><code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/player/PlayerProgressSlider.kt:74-78</code></p>
+<pre><code id="L194" class="language-kotlin">                    onDragEnd = {
+                        isDragging = false
+                        onValueChange(valueRange.start + previewFraction * rangeLength)
+                    },
+                    onDragCancel = { isDragging = false },
+</code></pre>
+<p id="L202">只有结束分支将预览比例映射到调用方的值域。无障碍调节应复用同一值域及回调，取消拖动仍不能提交。</p>
+<h4 id="L204">F11-04 · DocumentOfficeToolsDrawer 的笔宽选中判定</h4>
+<p id="L206"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:1186-1187</code></p>
+<pre><code id="L208" class="language-kotlin">                                    listOf(0.0025f to 1.5.dp, 0.0055f to 3.dp, 0.010f to 5.dp, 0.016f to 7.dp).forEach { (preset, heightDp) -&gt;
+                                        val active = abs(prefs.width - preset) &lt; 0.0018f
+</code></pre>
+<p id="L213">逐项独立判断会让 0.0040 同时落入前两档。该算例只证明阈值重叠，设备滑轨能否停在这一值仍待验。</p>
+<h4 id="L215">F11-05 · MarkdownCodeBlock 的复制图标</h4>
+<p id="L217"><code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/text/MarkdownBlock.kt:640-645</code></p>
+<pre><code id="L219" class="language-kotlin">            Icon(
+                painter = painterResource(R.drawable.ic_copy),
+                contentDescription = null,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .clickable {
+</code></pre>
+<p id="L228">复制图标本身挂有点击处理，描述为空。须从实际阅读入口检查焦点、名称与命中边界，不能从组件定义推定页面可达。</p>
+<h4 id="L230">F11-06 · KiyoriOklchHueSlider 的语义与手势</h4>
+<p id="L232"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriThemeCustomizationSection.kt:1157-1161</code></p>
+<pre><code id="L234" class="language-kotlin">            .semantics {
+                contentDescription = &quot;OKLCH 色相滑轨&quot;
+                stateDescription = &quot;${displayHue.roundToInt()}度&quot;
+            }
+            .pointerInput(isDark) {
+</code></pre>
+<p id="L242">手势以深浅模式为键，语义块提供固定名称与度数。验收时分别定位两条滑轨，验证无需触摸拖动即可改变对应值。</p>
+<h4 id="L244">F11-07 · OfficeToolSwitch 的两处操作绑定</h4>
+<p id="L246"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeChrome.kt:1333-1337</code></p>
+<pre><code id="L248" class="language-kotlin">        Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable { onChecked(!checked) }.padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), color = palette.ink, style = MaterialTheme.typography.bodyMedium)
+        com.kiyori.ui.components.KiyoriSwitch(checked = checked, onCheckedChange = onChecked)
+</code></pre>
+<p id="L256">整行与开关分别绑定操作。按语义树中具名且有开关状态的节点数和单次激活回调次数验收，不能推定一次点击必然触发两次。</p>
+<h4 id="L258">F11-08 · DrawerProjectHeaderCard 的展开图形</h4>
+<p id="L260"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatHistoryProjectDrawer.kt:1782-1785</code></p>
+<pre><code id="L262" class="language-kotlin">                KiyoriSemanticIconBadge(
+                    imageVector = if (expanded) Icons.Outlined.FolderOpen else Icons.Outlined.Folder,
+                    tone = tone,
+                    contentDescription = null,
+</code></pre>
+<p id="L269">展开状态改变文件夹图形。应核对整行展开与收起的读出，装饰图形无需另设焦点。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

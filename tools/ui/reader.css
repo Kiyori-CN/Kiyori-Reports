@@ -39,6 +39,7 @@ article p{margin:.84em 0}
 .literal td{min-width:6.5em;white-space:pre-wrap}
 .literal td:last-child{min-width:12em}
 article li{margin:.38em 0}
+@media(max-width:480px){article li:has(code){line-break:anywhere}}
 article img{max-width:100%;height:auto}
 blockquote{margin:1em 0;border-left:3px solid var(--accent);padding:.5em 1.2em;background:var(--tint);border-radius:0 9px 9px 0}
 code,pre{font:.92em/1.65 Consolas,"Cascadia Mono","Microsoft YaHei UI",monospace}

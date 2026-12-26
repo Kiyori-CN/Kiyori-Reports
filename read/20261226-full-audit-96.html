@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>95 · 可视化回答、结构化渲染与回放 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/95_visual_answer_projection.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L45">2. 现状量化画像与热点分布</a><a href="#L66">3. 制度性与根因诊断</a><a href="#L90">4. 发现清单（Findings）</a><a href="#L109">5. 分阶段打磨与重构方案</a><a href="#L132">6. 兼容性、风险与红线核对表</a><a href="#L143">7. 防退化制度与自动化守卫设计</a><a href="#L151">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L94">F95-01</a><a href="#L95">F95-02</a><a href="#L96">F95-03</a><a href="#L97">F95-04</a><a href="#L98">F95-05</a><a href="#L99">F95-06</a><a href="#L100">F95-07</a><a href="#L101">F95-08</a><a href="#L102">F95-09</a><a href="#L103">F95-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html" aria-current="page">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　96 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L45">2. 现状量化画像与热点分布</a><a href="#L66">3. 制度性与根因诊断</a><a href="#L90">4. 发现清单（Findings）</a><a href="#L109">5. 分阶段打磨与重构方案</a><a href="#L132">6. 兼容性、风险与红线核对表</a><a href="#L143">7. 防退化制度与自动化守卫设计</a><a href="#L151">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L94">F95-01</a><a href="#L95">F95-02</a><a href="#L96">F95-03</a><a href="#L97">F95-04</a><a href="#L98">F95-05</a><a href="#L99">F95-06</a><a href="#L100">F95-07</a><a href="#L101">F95-08</a><a href="#L102">F95-09</a><a href="#L103">F95-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html" aria-current="page">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">95 可视化回答、结构化渲染与回放</h1>
+<p id="L23">同一条回答需要保留两套读法。点卡片的复制键，要拿到此刻的参数和全表。复制整条消息、朗读、总结和新建分支时，要从历史原文重新投影。最值得先修的是关闭开关仍可能先挂载组件、取消后提示词依据失真、未闭合块被当成完整结果，以及折线横坐标在复制前已经失去精度。</p>
+<p id="L25"><a href="#L29">范围</a> · <a href="#L45">画像</a> · <a href="#L66">链路</a> · <a href="#L90">发现</a> · <a href="#L109">工单</a> · <a href="#L132">红线</a> · <a href="#L143">守卫</a> · <a href="#L151">待验</a></p>
+<h2 id="L29">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L31">产品根 <code>F:\Project\Kiyori</code>、报告根 <code>F:\Project\Kiyori-Reports</code> 皆为 main，HEAD 如上。未特别注明的证据从产品根定位。依 <code>AGENTS.md:9-13,38-39,65-83</code>、<code>CONTEXT.md:136-166</code>、<code>docs/doc-src/contracts/ai_execution.md:12-38</code> 和 <code>docs/doc-src/contracts/unified_accounts_and_engines.md:53</code>，只核已有 Android 回答格式和读取路径。完成态只指静态审计。未运行脚本、构建、测试、页面、设备或外部服务，无真实对话，无媒体生成。</p>
+<ul>
+<li id="L33">用 <code>git ls-files</code> 分别枚举 YAML 中原生插件与组件目录及同包 test 两目录。PowerShell 逐文件按物理行计数，<code>rg -c '@Test'</code> 按命中行计，核对 kind 分派、VisualBody 子类、RenderVisualBody、dataTable、currentBody 全部分支。另在 <code>apps/android/src</code> 搜索 <code>VisualAnswerTextExtractor</code>、<code>LocalVisualSessions</code>、<code>LocalMessageOccurrence</code>、<code>LocalCodeBlockVisualRenderer</code>、<code>NativeVisualAnswerPlugin</code> 及调用者，延伸到提示词、偏好、复制和总结。额外宿主、契约、生成资产不并入目录分母。</li>
+<li id="L34">以合法合成声明手推状态和结果。表格、运算、交互重建有逐项对照，未证明现场发生率、原生分词器对所有缩进的归类、剪贴板实际内容、TalkBack 输出或设备首帧调度。小组件仅核状态类型、长度、回读和生命周期，不分析页面内部行为。</li>
+<li id="L35">报告库 <code>10-重构与演进方案/2026-12-26_blueprint-b-arch-deadcode-log/report.md:763,1777</code> 与 <code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:722,1717</code> 已讨论共用渲染入口及保留会话。此处沿用现有 Local，不领接口迁移。对照其他四图工作稿，未找到以原生卡投影为主的同名工单。</li>
+</ul>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L37">
+<th>前置核对</th>
+<th>留给既有负责人的范围</th>
+<th>本篇差量</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L39">
+<td><a href="../read/20261226-full-audit-15.html">14</a> F14-02、08 → <a href="../read/20261226-full-audit-47.html">46</a> G106、G112，F07-01 → G050</td>
+<td><a href="../read/20261226-full-audit-51.html">50</a> W085 保留 Markdown 布局与气泡色层。14 第 237 行仅列图表组合候选，<a href="../read/20261226-full-audit-18.html">17</a> 第 126 行记录插件同步读</td>
+<td>保留节点位置，核身份、读值、文本和数据。未重报布局性能或主线程等待</td>
+</tr>
+<tr id="L40">
+<td><a href="../read/20261226-full-audit-29.html">28</a> F28-01 → G213 → W020， <a href="../read/20261226-full-audit-44.html">43</a> F43-04 → G337 → W017</td>
+<td>最终消息确认、前端 <code>apps/web-chat/src/ui/features/chat/components/part/CustomXmlRenderer.tsx:354-361,387-388</code></td>
+<td>已有消息的 Android 读端。恢复聊天正文仍读原格式，未评定 WebChat HTML</td>
+</tr>
+<tr id="L41">
+<td><a href="../read/20261226-full-audit-67.html">66</a> F66-06 至 08、<a href="../read/20261226-full-audit-71.html">70</a> F70-06</td>
+<td>搜索裁剪、代理名、XML 和模型输入幂等</td>
+<td>仅跟普通回答围栏到读端。无搜索特定发现，不新建工具结果协议</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L45">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L47">
+<th>当前 HEAD 精确目录</th>
+<th class="align-right">文件</th>
+<th class="align-right">物理行</th>
+<th class="align-right">@Test 行</th>
+<th>审核重点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L49">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/</code></td>
+<td class="align-right">7</td>
+<td class="align-right">2307</td>
+<td class="align-right">0</td>
+<td>解析 829、提取 363、几何 348、插件 302 行，另含算式和工具预览</td>
+</tr>
+<tr id="L50">
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/</code></td>
+<td class="align-right">10</td>
+<td class="align-right">4798</td>
+<td class="align-right">0</td>
+<td>图表实验 2083、卡片 1172、沙箱 535 行，另核会话、分页、触控、滑尺和小组件</td>
+</tr>
+<tr id="L51">
+<td><code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/visualanswer/</code></td>
+<td class="align-right">2</td>
+<td class="align-right">374</td>
+<td class="align-right">18</td>
+<td>引擎 10、内容 8</td>
+</tr>
+<tr id="L52">
+<td><code>apps/android/src/test/java/com/kiyori/feature/chat/components/visual/</code></td>
+<td class="align-right">3</td>
+<td class="align-right">609</td>
+<td class="align-right">26</td>
+<td>交互 14、数据 6、完整性 6</td>
+</tr>
+<tr id="L53">
+<td>合计</td>
+<td class="align-right">22</td>
+<td class="align-right">8088</td>
+<td class="align-right">44</td>
+<td>17 个生产文件共 7105 行。两大渲染文件占 3255 行，约 45.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L55"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:47-151,206-215,272-289</code> 的 18 个 wire 名对应 16 个分派分支，pie/donut 与 review/prototype 各共用一支，calculator 产出两种模型。17 种具体 body 在 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:276-300</code> 和 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualDataTable.kt:23-85</code> 均有分支，未发现整类缺席。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualAnswerSession.kt:69-82</code> 中 7 种重建当前参数，其余 10 种返回声明，图例和游标只影响查看。按分派覆盖统计，未把 44 行注解当作 44 条已通过记录。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L57">
+<th>模型组</th>
+<th>已有约束和可复算的正常分支</th>
+<th>尚需分辨</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L59">
+<td>柱、线、散点、饼、热力共 5 种</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:309-442</code> 系列至多 6、柱线积和散点各限 1200 点，饼 1–12 片且总和有限正，热力 1–32 行列。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualGestures.kt:67-98</code> 单点或等值居中，跨 ±Double.MAX_VALUE 时先减半，0 的位置为 0.5</td>
+<td>0 与缺测、分类轴与读数、显示缩写与数据原值</td>
+</tr>
+<tr id="L60">
+<td>时间轴、图、清单、核对共 4 种</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:445-523,679-695,704-759</code> 限 128 区间或 32 步、40 节点 100 边、24 条清单、6 组核对。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualTimelineModel.kt:12-43</code> 按轨排序计算再回原序，重叠和空隙切断顺移</td>
+<td>同名任务依声明序号隔离，核对按组和项定位，不应按显示文字合并</td>
+</tr>
+<tr id="L61">
+<td>混水、公式、截面、网格共 4 种</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:526-625</code> 校验范围、默认表达式、模板和坐标。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerGeometryEngine.kt:32-38,108-168,190-205,280-295,323-345</code> 混水按体积加权，退化截面面积为零，网格同点为 0 步而不可达为 -1</td>
+<td>交互复位、单位、无法计算、不可达与空值分开</td>
+</tr>
+<tr id="L62">
+<td>指标、矩阵、利弊、结论共 4 种</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:262-268,629-677,697-702</code> 显式 data 独占。只在 data 缺省时允许 comparison 从根读全组，2–6 列、1–16 行、行宽相符，推荐列从 0 起</td>
+<td>取同样的值不能证明推荐语义仍在，见 F95-07</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L66">3. 制度性与根因诊断</h2>
+<h3 id="L68">3.1 从开关到挂载</h3>
+<p id="L70"><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:448</code> 绑定应用上下文，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/PluginRegistry.kt:71</code> 注册。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/NativeVisualAnswerPlugin.kt:81-91,167-197,284-300</code> 只安装一次，在系统提示词合成后按 CHAT 或未提供的功能类型、轻量子任务、总开关和会话模式裁决，再选语言与密度。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/InputMenuTogglePluginRegistry.kt:102-124</code> 的点击走全局 toggleEnabledAsync。检索 Android 源集只找到 setChatMode、clearChatMode 定义，未证明普通界面能写单聊覆盖，不能据此提出新菜单。</p>
+<p id="L72"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatArea.kt:308,573,779-780,1262-1265,1499-1508</code> 按聊天持有缓存并下发重复序号，宿主身份含聊天、时间戳及变体。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/bubble/BubbleAiMessageComposable.kt:258-261</code> 与 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/cursor/AiMessageComposable.kt:199-201</code> 在 AI 正文注入同一个接口。<code>apps/android/src/main/java/com/kiyori/ui/common/markdown/StreamMarkdownRenderer.kt:998-1004</code> 保持正文容器边界，<code>apps/android/src/main/java/com/kiyori/ui/common/markdown/CanvasMarkdownNodeRenderer.kt:585-605,644-651</code> 同时要求渲染器存在、语言等于完整信息串、类型匹配，引用子树撤注入。</p>
+<p id="L74"><code>apps/android/src/main/java/com/kiyori/ui/common/markdown/FencedCodeBlockContent.kt:20-43,55-77,86-93</code> 仅剥一对有效反引号，未闭合保留 false。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:110-125,145-177,179-213</code> 对未闭合区分准备和中断，闭合 widget 检查开关、非空、256 KiB，原生块按 48 KiB、深度 8、单对象、版本分型（<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:219-248</code>）。Ready 且关闭时为只读摘要。非法或版本不支持有错误卡，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:379-396</code> 的手动查看只取前 4096 个代码单元，不能拿这个预览替代数据或摘要。</p>
+<h3 id="L76">3.2 同一次回答的三种读取</h3>
+<ol>
+<li id="L78"><strong>卡内。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:214-245,248-265</code> 内联和全屏共用当前对象，参数变化后隐藏旧摘要。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualAnswerChrome.kt:72-79,104-134</code> 点击时才生成剪贴板，显示按 12 行分页。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualDataTable.kt:7-16</code> 对全表逐行转义，页码不参与导出。折线隐藏系列后只用可见非空值定范围、阻止隐藏最后一组（<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualChartsAndLabs.kt:263-296,361-365,394</code>），数据表仍含被隐藏的系列。合成 13 行双列，隐藏第二列再转到第 2 页，表页只展示第 13 行，卡片复制仍应有 13 行双列。</li>
+<li id="L79"><strong>整条消息。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatArea.kt:176-187,1413-1421,1577-1591,1695-1709</code> 把正文交给清理器，空串不写剪贴板。<code>apps/android/src/main/java/com/kiyori/platform/util/TtsCleaner.kt:90-99,111-112</code> 先抽出回答再应用用户规则。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerTextExtractor.kt:36-64,103-130,136-168</code> 中复制保护代码字面量，朗读取标题和摘要，清单用声明初值，交互演示仅给名称。关闭开关不能改写原声明。</li>
+<li id="L80"><strong>历史消费。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:1118-1139</code> 把裁剪后的文本送入 <code>apps/android/src/main/java/com/kiyori/runtime/chat/ConversationSummaryTranscriptFormatter.kt:45-71,75-95</code>，后者对钩子结果再做纯文本处理，群聊会滤掉空正文。<code>apps/android/src/main/java/com/kiyori/ui/engines/ExecutionBranches.kt:25-38,60-68</code> 在最近 10 条或 5 条用户提问内先清理再截取，最多 12000 个代码单元，仍为可编辑草稿。这里的回读不创建工具事件或发起重试。</li>
+</ol>
+<h3 id="L82">3.3 重建与参数回算</h3>
+<p id="L84"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualAnswerSession.kt:9-17,24-66</code> 以访问序保留 48 项。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualSandboxWebViewCard.kt:66-81,102-119,134-138,171-186,265-274</code> 校验来源、主框架、视图身份和终止状态，仅接单个有界 JSON，销毁时停载并释放。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualWidgetRuntime.kt:6-25</code> 按 UTF-16 长度限制序列化状态，重建从已存文本读取。按键手推，写入普通数值 7 后，同键重建可读 7，换变体即回初值；依次访问 1 至 48，重新读取 1，再放入 49，应淘汰 2。该结论适用于缓存再次查找，不承诺在组合中的引用随淘汰同步销毁。</p>
+<p id="L86">合成等体积 100 mL、20°C 和 80°C 得 50°C，热水改 300 mL 得 65°C。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualDataTable.kt:58-83</code> 在当前副本上重算，整条消息仍应为 50°C。边长 2 cm、平行于面、中切的面积为 4 cm²，改变观察角不改变面积，体对角线法向在偏移 1 时退化为点。2×2 网格从左上到右下需 2 步，封住两邻格为不可达，表格不写成 0。上述均为静态推演。</p>
+<h2 id="L90">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L92">
+<th>编号</th>
+<th>等级</th>
+<th>证据与符号</th>
+<th>触发与影响</th>
+<th>根因及保护缺口</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L94">
+<td>F95-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatMessageDisplayConfig.kt:86-88,128-143</code> rememberChatMessageDisplayConfig，<code>apps/android/src/main/java/com/kiyori/data/preferences/DisplayPreferencesManager.kt:264-268</code>，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:113-121,200-213</code></td>
+<td>已保存关闭，历史回答先于 Flow 首值组合时，原生交互或 widget 创建分支可先得到 true。实际是否完成挂载待测</td>
+<td>把未读当作缺少偏好。收到 false 后的撤下不能证明从未创建</td>
+<td>中</td>
+<td>保留缺键默认开启及关闭后只读</td>
+</tr>
+<tr id="L95">
+<td>F95-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/NativeVisualAnswerPlugin.kt:86-99,103-125,138-160,186-192,287-299</code> setEnabled、setDensity，<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/AgentPersonalizationScreen.kt:86,313-325,341-354</code></td>
+<td>原已关闭，设置页发起开启后在等锁时离开，若作用域取消且尚未写入，提示词和菜单可持续认为已开，重进聊天仍按库中关闭值。密度同理</td>
+<td>缓存先发布，锁外等待取消无清理，锁内取消直接抛出，成功只返回 Unit，普通失败回读前判代也不能防回读期间换代</td>
+<td>高</td>
+<td>唯一持久写者、取消传播、失败可见</td>
+</tr>
+<tr id="L96">
+<td>F95-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerTextExtractor.kt:45-55,107-125,136-141,231-236</code> visibleReply，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:145-149,179-198</code></td>
+<td>终态缺闭栏但 JSON 已完整，界面报中断，复制和摘要却可输出成功数据。闭合的坏数据或未知版本则会消失，只有该块时快捷复制无动作</td>
+<td>分段已记录 isClosed，消费只看语言和 Ready，两个清理入口各自折叠失败</td>
+<td>中</td>
+<td>不伪造完成，不回显原始负载</td>
+</tr>
+<tr id="L97">
+<td>F95-04</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerTextExtractor.kt:48-53,110-125,251-272</code> parseOpeningFence，<code>apps/android/src/main/java/com/kiyori/ui/common/markdown/FencedCodeBlockContent.kt:30-42</code></td>
+<td>波浪线教学块的信息串恰为 kiyori-viz 时，普通代码可在复制或分支中被转表或删空</td>
+<td>字面保护允许两种围栏，却在 CodeFence 丢弃开符种类。完整信息串比较只能保护附带说明的例子</td>
+<td>中</td>
+<td>不扩大交互资格，保持摘要对 widget 的遮蔽</td>
+</tr>
+<tr id="L98">
+<td>F95-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:339-365,379-385,817-827</code> parseLine，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualDataTable.kt:24-27</code></td>
+<td>x 为 [1.004,1.003] 秒，y 为 [8,9] 米，两个坐标在表视图、卡片复制和整条复制均成为 1 秒；数值不同的测点丧失区分</td>
+<td>先压缩标签，非严格递增时又丢弃整组数值。全表导出只解决行数</td>
+<td>中</td>
+<td>保序、不改轴间距规则及历史原文</td>
+</tr>
+<tr id="L99">
+<td>F95-06</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:423-442</code> parseHeatmap，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualChartsAndLabs.kt:688-697,721-724,795-797,829-852</code></td>
+<td>1×1 温度矩阵只有 null，读数缺失、表格为破折号，图例却显示 0°C 到 1°C</td>
+<td>内部计算默认范围直接印成量程。行列非空不能保证有观测值</td>
+<td>低</td>
+<td>区分空集、实零和等值</td>
+</tr>
+<tr id="L100">
+<td>F95-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:645-666</code> parseComparison，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:221-227,508-529</code>，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualDataTable.kt:50-50</code></td>
+<td>列甲乙、推荐 1、无 verdict 时，图形标星乙，表格及两种 Markdown 无从区分推荐 0、1 或未指定</td>
+<td>只保留列名和行值，推荐标志仅用于颜色和无描述星标，结论可为空</td>
+<td>低</td>
+<td>保留零基、根式及嵌套式</td>
+</tr>
+<tr id="L101">
+<td>F95-08</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualChartsAndLabs.kt:1283-1289,1357-1362,1414-1424</code> WeightedMixCalculatorView，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:221-225,240-243</code></td>
+<td>初始冷水量 100.4 mL，滑尺落在 100 mL 时结果和表已变、摘要隐藏，复位按钮却消失，10 mL 步进无法回到 100.4</td>
+<td>复位用容差，参数快照用精确相等。解析允许小数，运算无提前舍入</td>
+<td>低</td>
+<td>不把旧参数改成整数</td>
+</tr>
+<tr id="L102">
+<td>F95-09</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualAnswerSession.kt:9-16,35-42,69-81</code> session，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualSandboxWebViewCard.kt:87-89,102-108</code>，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:208-213</code></td>
+<td>若同宿主、序号和位置仅替换围栏语言且内部文本相同，先以 widget 缓存空模型，再按时间轴读可复用空时长列表。编辑是否保持同一变体待验</td>
+<td>键无卡片类别，body 只在首次构造使用。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualTimelineModel.kt:12-14</code> 要求时长数与任务数相等，当前副本可能触发前置条件失败</td>
+<td>中</td>
+<td>保留 48 项与隔离，不承诺跨进程</td>
+</tr>
+<tr id="L103">
+<td>F95-10</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/NativeVisualAnswerPlugin.kt:233-244,262-273</code> buildSystemPromptSection，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:493-514</code> parseGraph</td>
+<td>中英文 graph 结构片段都只列 a 却连向 b。照搬结构且仅补标签仍不通过，实际模型照搬率未知</td>
+<td>片段没有和声明校验共用引用完整性断言。解析器拒绝悬空边是有效保护</td>
+<td>低</td>
+<td>只校正示例，不自动补点</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L105"><strong>判级边界。</strong> F95-01、02 有明确的用户开关约束，触发依赖首发或取消时序。F95-03、05 可从分支推出反向状态或数值丢失，但不能据此推断历史存储被覆盖。F95-09 需要同一键跨类型，<code>apps/android/src/test/java/com/kiyori/feature/chat/components/visual/VisualAnswerDataTest.kt:29-40</code> 已验证聊天、变体、重复序号、位置和正文分别改变时隔离的用例意图，尚未覆盖只改类型。若实际编辑总会换键，收窄为缓存函数的防错项，不上调为已发生故障。</p>
+<h2 id="L109">5. 分阶段打磨与重构方案</h2>
+<p id="L111">先查 <a href="../read/20261226-full-audit-51.html">50</a> 逐路径占用，再检索已归档 51–93 各篇第 5 章，以下写集未命中在先主单。同一个文件即使跨阶段也只由同一人改。新增测试类均为拟建，当前不存在。先放失败样例，再实施对应改动，最后复核消费者。回滚按消费者到生产者顺序进行，不回写旧消息。</p>
+<h3 id="L113">第一阶段　先按确认状态挂载和注入</h3>
+<ul>
+<li id="L115"><strong>95-A 显示配置维护者，F95-01 → V95-01。</strong> 仅写 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatMessageDisplayConfig.kt</code> 与拟增 <code>apps/android/src/test/java/com/kiyori/feature/chat/components/VisualPreferenceReadinessTest.kt</code>。收集未首发时在配置内保留未决状态，只有已读且为 true 才让既有布尔出口为真，缺键由原 DataStore 映射。用可控延迟流观察首个可组合配置，禁用和未决均不能走创建分支。回滚撤该映射，不改默认存储。</li>
+<li id="L116"><strong>95-B 原生插件维护者，F95-02、10 → V95-02、10。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/NativeVisualAnswerPlugin.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerEngineTest.kt</code> 与拟增 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualPreferenceCommitTest.kt</code>。在原互斥内串行读改写，缓存只发布已确认值。冷读不得覆盖更新代，等锁取消不发布，提交结果未知时使本代缓存失效并按原 owner 重读，取消继续抛出。读取失败不可缓存为开启或伪造密度，向调用者显式报告失败，无法确认时不追加提示。菜单相对切换在同一串行区读取已确认值，禁止嵌套等锁。独立小步把双语示例改为具名 a、b 两点和一条有效边，枚举选实际值。回滚分开撤示例与缓存改动，保留已经确认的用户设置。</li>
+</ul>
+<h3 id="L118">第二阶段　把声明、展示和文本分开核验</h3>
+<ul>
+<li id="L120"><strong>95-C 文本投影维护者，F95-03、04 → V95-03、04。</strong> 仅写 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerTextExtractor.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/visualanswer/ChatContentIntegrityTest.kt</code>。CodeFence 保留开符，两个消费循环调用同一分类函数，输出字面、未闭合、无效、版本不支持、可投影及交互摘要。未闭合仅说明内容未完整，不在缺少流信息时声称生成已结束。失败只给固定可读状态，沿用 <code>apps/android/src/main/res/values/strings.xml:6884-6894</code> 的状态含义，不转录 reason 或负载。先保护字面量再去协议，普通波浪线 viz 保留教学代码，widget 摘要仍只留安全文字。回滚只撤分类与映射，不改消息和审计。</li>
+<li id="L121"><strong>95-D 数据模型维护者，F95-05、07 → V95-05、07。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualDataTable.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/chat/components/visual/VisualAnswerDataTest.kt</code>。在 parseLine 保留每项原始可读横坐标，数值定位单独以严格递增决定，非递增类别轴保留原标签而非 compact；不重新排序。数据表只在推荐列标题带现有星标的可读等价文字，同一索引规则用于所有行，保留原列名和重复列次序。旧判断与导出一起回退，无 schema 变更。</li>
+<li id="L122"><strong>95-E 图表组件维护者，F95-06、08 → V95-06、08。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualChartsAndLabs.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/chat/components/visual/VisualAnswerInteractionTest.kt</code>。先以非空观测集决定是否绘制数值图例，缺失格仍可选。再让混水的 isModified 与 <code>session.currentBody(body) != body</code> 一致，复位按原四个 Double 值恢复。两个改动独立回退，保持原计算器、滑尺步进及单位。</li>
+</ul>
+<h3 id="L124">第三阶段　重建隔离与合并验收</h3>
+<ul>
+<li id="L126"><strong>95-F 会话维护者，F95-09 → V95-09、11。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualAnswerSession.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/chat/components/visual/VisualDataIntegrityTest.kt</code>。在内部 Key 加入由既有参数导出的原生或组件类别（body 是否存在），沿用原 host、occurrence、index、content 与访问序。类别参与查找，不改 host 或新增全局缓存。回滚在聊天视图正常销毁后撤此键，不保存旧 Session。协调 95-A 至 E 汇交断言，不代改其测试。</li>
+<li id="L127"><strong>只交断言。</strong> 第 94 篇持 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatArea.kt</code>，只传同宿主重组、切聊天、重复时间戳和首值门控断言，滚动锚点、长列表和旧图 B 的 S002 留原单。W085 持 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/bubble/BubbleAiMessageComposable.kt</code> 和 <code>apps/android/src/main/java/com/kiyori/ui/common/markdown/CanvasMarkdownNodeRenderer.kt</code>，只验注入范围、未闭合及准确索引。W015 持 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/part/CustomXmlRenderer.kt</code>，只验工具结果路径未获得正文入口。</li>
+<li id="L128"><strong>运行时不重领。</strong> 66-C 持 <code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolResponseBudget.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt</code>，70-D 持 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationInputProjection.kt</code>，63-D 持 <code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt</code>。只交相同正文摘要幂等及工具配对未变的反例。若届时文件归属更新，按 <a href="../read/20261226-full-audit-49.html">48</a> R48-10 重新核对后合入唯一持有人。</li>
+</ul>
+<h2 id="L132">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L134">
+<th>核对项</th>
+<th>必须保留</th>
+<th>停止与恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L136">
+<td>R48-01、05 身份与接口</td>
+<td>0.1.0/1、自有库 0.1.0，com.kiyori、Gradle namespace、历史入口、AIDL/JNI、ToolPkg、MCP、v1 和两种矩阵声明</td>
+<td>wire、路由或受保护兼容源发生变更即退本批</td>
+</tr>
+<tr id="L137">
+<td>R48-02、03、06 状态</td>
+<td>偏好归 DisplayPreferencesManager，聊天持有缓存，历史由原存储写者负责。保留数据库、ObjectBox 版本、UID 与备份，未确认结果不得重发</td>
+<td>拒绝双缓存发布和历史回填。失败保留证据，原文与投影分开核对</td>
+</tr>
+<tr id="L138">
+<td>R48-04、07 独立边界</td>
+<td>reader 不反依赖 app，Nightmare 原执行器和命名空间、webtoapp:shell 独立，WebToApp 上游和来源锁只读，terminal 仅父仓引用</td>
+<td>保留离线资产、许可和忽略输入。输入缺失暂停所需验证，不判源码问题</td>
+</tr>
+<tr id="L139">
+<td>R48-08 至 10 交接</td>
+<td>README 双语、历史记录、既有授权和来源不动。组件状态不进日志，禁放宽来源或主动加载内容</td>
+<td>跨单写入、身份混用或验证缺席时停止对应交付，不删除旧记录</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L143">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L145"><strong>状态序列。</strong> 偏好替身可控制首次发射、持锁、写入确认、取消和下一代。分别记录创建次数、已确认值、菜单显示与是否追加提示，禁止只看最终截图。用失败后下一代成功及旧读取迟到反证。只记枚举和次数。</li>
+<li id="L146"><strong>同源对照。</strong> 同一声明经过 payload、parser、currentBody、dataTable、Markdown、语音清理、摘要及分支草稿，按行序、列序、单位、缺值和推荐列比较。原始声明保持不变，当前副本只允许交互参数变化。故意删闭栏、调换横坐标或翻转推荐索引时相应断言必须失败。已有 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerEngineTest.kt:99-135</code> 的矩阵样本同时给出 verdict，<code>apps/android/src/test/java/com/kiyori/feature/chat/components/visual/VisualAnswerInteractionTest.kt:277-289</code> 也只检查末列和结论，故要加无结论对照。</li>
+<li id="L147"><strong>边界分组。</strong> 同时覆盖 12/13 行、48/49 键、单观测与全缺失、0 与不可达、48 KiB 声明边界和 16384 码元状态界线。测试不创建页面，以无脚本普通文本及状态替身验证分流。<code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/visualanswer/ChatContentIntegrityTest.kt:47-72</code> 的摘要二次处理不泄露原负载仍是必守条件。任何新样例只在过滤器实际命中、零跳过且断言生效后才能记通过。</li>
+</ol>
+<h2 id="L151">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L153">下列命令均为建议，未执行。共同前提为后续获准在产品根验证，Android 工具链、私有构建输入及本地依赖就绪，相关工单已落地。Robolectric 夹具另需 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/visualanswer/ChatContentIntegrityTest.kt:13-14</code> 和 <code>apps/android/src/test/java/com/kiyori/feature/chat/components/visual/VisualAnswerInteractionTest.kt:48-49</code> 对应的 SDK 34、35。新增方法均尚不存在，拟建类见第 5 章。无匹配、跳过、缺输入不能算通过。仅用合成数据和本地替身，不运行实际网页。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L155">
+<th>编号</th>
+<th>状态</th>
+<th>前提与建议命令</th>
+<th>样本、通过与失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L157">
+<td>V95-01</td>
+<td>verification_pending</td>
+<td>95-A 拟建类与延迟流，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.feature.chat.components.VisualPreferenceReadinessTest'</code></td>
+<td>首发前及已存 false 时工厂计数为 0，缺键确认后和 true 可进入。任一次提前创建即失败</td>
+</tr>
+<tr id="L158">
+<td>V95-02</td>
+<td>verification_pending</td>
+<td>95-B 拟建可暂停存储替身，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.runtime.extensions.plugins.visualanswer.VisualPreferenceCommitTest'</code></td>
+<td>关闭后等锁取消、提交中取消、失败回读遇新一代、两次切换及密度改写。最终提示与已确认值一致且取消传播。旧值回灌或错误当成功即失败</td>
+</tr>
+<tr id="L159">
+<td>V95-03</td>
+<td>verification_pending</td>
+<td>95-C 补终态矩阵，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.runtime.extensions.plugins.visualanswer.ChatContentIntegrityTest'</code></td>
+<td>同一完整 JSON 加闭栏和去闭栏，另测 v2、残缺、超限。成功可读，其他保留相应非空状态，二次摘要不变。中断成表或输出原负载即失败</td>
+</tr>
+<tr id="L160">
+<td>V95-04</td>
+<td>verification_pending</td>
+<td>95-C 补字面对照，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.runtime.extensions.plugins.visualanswer.ChatContentIntegrityTest'</code></td>
+<td>波浪线教学 viz、附说明、较长外栏、CRLF 及精确闭合反引号。仅最后一种合格协议投影，普通示例复制保真。误吞、误转或 widget 摘要展开即失败</td>
+</tr>
+<tr id="L161">
+<td>V95-05</td>
+<td>verification_pending</td>
+<td>95-D 补轴样本，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.feature.chat.components.visual.VisualAnswerDataTest'</code></td>
+<td>[1.004,1.003]、重复值、混合类别及 ±Double.MAX_VALUE。数据原序与单位一致、严格递增时保留实际间距。精度丢失、重排或非有限位置即失败</td>
+</tr>
+<tr id="L162">
+<td>V95-06</td>
+<td>verification_pending</td>
+<td>95-E 拟加方法，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.feature.chat.components.visual.VisualAnswerInteractionTest.heatmapEmptyDomain'</code></td>
+<td>1 列和 7 列全缺失，另测全零和一真值。全缺失无数值图例，实零可读。出现虚构范围或漏掉 0 即失败</td>
+</tr>
+<tr id="L163">
+<td>V95-07</td>
+<td>verification_pending</td>
+<td>95-D 补两种形状，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.feature.chat.components.visual.VisualAnswerDataTest'</code></td>
+<td>无 verdict、推荐 0/1/缺省、同名列、显式 data 与根冲突。两种复制和数据视图准确区分索引，缺省无标。误标或拼接根字段即失败</td>
+</tr>
+<tr id="L164">
+<td>V95-08</td>
+<td>verification_pending</td>
+<td>95-E 拟加方法，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.feature.chat.components.visual.VisualAnswerInteractionTest.mixRestoresFraction'</code></td>
+<td>100.4→100 mL 和 20.05→20°C 分别可复位，改后复制当前值，复位后原摘要恢复。按钮消失或误改原文即失败</td>
+</tr>
+<tr id="L165">
+<td>V95-09</td>
+<td>verification_pending</td>
+<td>95-F 补缓存替身，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.feature.chat.components.visual.VisualDataIntegrityTest'</code></td>
+<td>同键同正文先空模型再单任务时间轴并反向，换重复序号及变体。同类复用、异类隔离，时长数为 1。状态串用或调整抛错即失败</td>
+</tr>
+<tr id="L166">
+<td>V95-10</td>
+<td>verification_pending</td>
+<td>95-B 补双语样例，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.runtime.extensions.plugins.visualanswer.VisualAnswerEngineTest'</code></td>
+<td>从两份提示提取 graph 数据，加相同合法头，均为 Ready。去掉 b 或复制节点 ID 均 Invalid。任一反向结果失败</td>
+</tr>
+<tr id="L167">
+<td>V95-11</td>
+<td>verification_pending</td>
+<td>95-F 汇合 95-C、D 的合成回放夹具，<code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.feature.chat.components.visual.VisualDataIntegrityTest' --tests 'com.kiyori.feature.chat.components.visual.VisualAnswerDataTest' --tests 'com.kiyori.runtime.extensions.plugins.visualanswer.ChatContentIntegrityTest'</code></td>
+<td>第 3 章的 13 行筛选、48→49 淘汰、混水、退化截面、网格，另加 49152/49153 字节声明和 16384/16385 码元 JSON。边界内合法、超界拒绝，卡片当前与消息初值分离。截表、复活、跨聊天写回或单位改变即失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L169">可核验源码摘录</h3>
+<h4 id="L171">F95-01 · rememberChatMessageDisplayConfig 首发前的值</h4>
+<p id="L173"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatMessageDisplayConfig.kt:86-88</code></p>
+<pre><code id="L175" class="language-kotlin">    val visualAnswersEnabled by displayPreferencesManager.enableVisualAnswers.collectAsState(
+        initial = true,
+    )
+</code></pre>
+<p id="L181">Flow 尚未给出持久值时即传入开启。首帧应区别尚未读出和读出后缺键。</p>
+<h4 id="L183">F95-02 · setEnabled 的缓存发布</h4>
+<p id="L185"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/NativeVisualAnswerPlugin.kt:106-109</code></p>
+<pre><code id="L187" class="language-kotlin">        val generation = enabledGeneration.incrementAndGet()
+        enabledCache = enabled
+        notifyStateChanged()
+        return writeMutex.withLock {
+</code></pre>
+<p id="L194">取消可发生在等锁阶段，届时缓存和监听者已看到请求值。确认前不得把该值当作提示词事实。</p>
+<h4 id="L196">F95-02 · setEnabled 的取消路径</h4>
+<p id="L198"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/NativeVisualAnswerPlugin.kt:111-115</code></p>
+<pre><code id="L200" class="language-kotlin">                DisplayPreferencesManager.getInstance(ctx).saveDisplaySettings(enableVisualAnswers = enabled)
+                Result.success(Unit)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+</code></pre>
+<p id="L208">锁内取消继续上抛是正确行为，但普通失败的回读不会在这条路径执行。验收需同时断言取消传播与缓存重新确认。</p>
+<h4 id="L210">F95-03 · visibleReply 的 CodeFence 投影</h4>
+<p id="L212"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerTextExtractor.kt:48-51</code></p>
+<pre><code id="L214" class="language-kotlin">                is MarkdownSegment.CodeFence -&gt; {
+                    val value = when (part.language) {
+                        VISUAL_FENCE_LANGUAGE -&gt; formatVisualFenceAsReadableText(part.body, markdownTables)
+                        WIDGET_FENCE_LANGUAGE -&gt; &quot;交互演示&quot;
+</code></pre>
+<p id="L221">语言匹配即取 body，未先判闭合。终态未闭栏即使内部数据可解析，也不可生成成功表格。</p>
+<h4 id="L223">F95-03 · formatVisualFenceAsReadableText 的解析结果</h4>
+<p id="L225"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerTextExtractor.kt:140-141</code></p>
+<pre><code id="L227" class="language-kotlin">        val spec = (VisualAnswerParser.parse(rawJson) as? VisualAnswerParseOutcome.Ready)?.spec ?: return &quot;&quot;
+        if (!markdownTables) return listOf(spec.title, spec.summary).filter(String::isNotBlank).joinToString(&quot;。&quot;)
+</code></pre>
+<p id="L232">无法解析与版本不支持都被转为空。应保留可读状态，同时防止原声明流入摘要。</p>
+<h4 id="L234">F95-04 · parseOpeningFence 的开符集</h4>
+<p id="L236"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerTextExtractor.kt:261-265</code></p>
+<pre><code id="L238" class="language-kotlin">        val ch = line[indent]
+        if (ch != '`' &amp;&amp; ch != '~') return null
+        var run = 0
+        while (indent + run &lt; line.length &amp;&amp; line[indent + run] == ch) run++
+        if (run &lt; 3) return null
+</code></pre>
+<p id="L246">识别两种开符有助于保护字面示例，但不能把它们都当作可视化协议入口。应把开符信息传递到消费侧。</p>
+<h4 id="L248">F95-05 · parseLine 的数值和横轴标签</h4>
+<p id="L250"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualAnswerSpec.kt:344-347</code></p>
+<pre><code id="L252" class="language-kotlin">            val d = (raw as? Number)?.toDouble() ?: raw?.toString()?.toDoubleOrNull()
+            if (d != null &amp;&amp; d.isFinite()) {
+                xNums += d
+                xLabels += formatCompactNumber(d)
+</code></pre>
+<p id="L259">一开始就生成紧凑字符串。严格递增检查失败后，仍需能取原始横坐标。</p>
+<h4 id="L261">F95-05 · LineChart 的 dataTable</h4>
+<p id="L263"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualDataTable.kt:24-27</code></p>
+<pre><code id="L265" class="language-kotlin">        is VisualBody.LineChart -&gt; VisualDataTable(
+            listOf(xUnit.ifBlank { &quot;X&quot; }) + series.map { it.name.withUnit(unit) },
+            xLabels.indices.map { i -&gt; listOf(xNumeric?.get(i)?.number() ?: xLabels[i]) + series.map { it.values[i].number() } },
+        )
+</code></pre>
+<p id="L272">xNumeric 为空时整列采用标签。验收比较单元原值和顺序，不能只数行。</p>
+<h4 id="L274">F95-06 · InteractiveHeatmapView 的观测区间</h4>
+<p id="L276"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualChartsAndLabs.kt:688-690</code></p>
+<pre><code id="L278" class="language-kotlin">    val nonNulls = remember(body) { body.values.flatten().filterNotNull() }
+    val minV = nonNulls.minOrNull() ?: 0.0
+    val maxV = nonNulls.maxOrNull() ?: 1.0
+</code></pre>
+<p id="L284">过滤后空集生成两个默认端点。829–852 行图例需先确认存在有效观测。</p>
+<h4 id="L286">F95-07 · ComparisonMatrixView 的推荐列</h4>
+<p id="L288"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualCardRenderer.kt:508-513</code></p>
+<pre><code id="L290" class="language-kotlin">                body.columns.forEachIndexed { colIdx, colName -&gt;
+                    val isRec = body.recommendedColumn == colIdx
+                    Surface(
+                        modifier = Modifier.width(120.dp),
+                        shape = EditorialTileShape,
+                        color = if (isRec) palette.primaryBlueSoft else Color.Transparent,
+</code></pre>
+<p id="L299">渲染按索引突出推荐列，同名表头也可以区分。数据视图与导出应能还原这一判断。</p>
+<h4 id="L301">F95-07 · ComparisonMatrix 的 dataTable</h4>
+<p id="L303"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/VisualDataTable.kt:50-50</code></p>
+<pre><code id="L305" class="language-kotlin">        is VisualBody.ComparisonMatrix -&gt; VisualDataTable(listOf(&quot;维度&quot;) + columns, rows.map { listOf(it.metric) + it.values })
+</code></pre>
+<p id="L309">制表只使用原列和行值。无结论时对调推荐索引不会改变当前表格。</p>
+<h4 id="L311">F95-08 · WeightedMixCalculatorView 的 isModified</h4>
+<p id="L313"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/NativeVisualChartsAndLabs.kt:1283-1287</code></p>
+<pre><code id="L315" class="language-kotlin">    val isModified =
+        abs(coldMl - body.coldMl) &gt; 0.5 ||
+            abs(hotMl - body.hotMl) &gt; 0.5 ||
+            abs(coldC - body.coldC) &gt; 0.1 ||
+            abs(hotC - body.hotC) &gt; 0.1
+</code></pre>
+<p id="L323">小于阈值的真实参数变化也会进入计算和当前复制。复位可用性应与副本是否改变一致。</p>
+<h4 id="L325">F95-09 · VisualAnswerSessions.session</h4>
+<p id="L327"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualAnswerSession.kt:15-16</code></p>
+<pre><code id="L329" class="language-kotlin">    fun session(host: XmlRenderHostContext?, occurrence: Int, index: Int, content: String, body: VisualBody?) =
+        entries.getOrPut(Key(host, occurrence, index, content)) { VisualAnswerSession(body) }
+</code></pre>
+<p id="L334">只有首次创建消费 body，查找不区分类别。应保留五项已有身份维度并区分空模型与原生声明。</p>
+<h4 id="L336">F95-09 · VisualSandboxWebViewCard 的缓存入口</h4>
+<p id="L338"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/visual/VisualSandboxWebViewCard.kt:105-108</code></p>
+<pre><code id="L340" class="language-kotlin">    val session = remember(sessions, host, occurrence, index, rawSource) {
+        if (index &lt; 0 || sessions == null) VisualAnswerSession(null)
+        else sessions.session(host, occurrence, index, rawSource, null)
+    }
+</code></pre>
+<p id="L347">有效索引且存在宿主缓存时，组件用原文和空模型进入相同查找。负索引分支不会触发这一复用。</p>
+<h4 id="L349">F95-10 · buildSystemPromptSection 关系图数据</h4>
+<p id="L351"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/visualanswer/NativeVisualAnswerPlugin.kt:273-273</code></p>
+<pre><code id="L353" class="language-kotlin">            - `graph` 关系网络：{&quot;nodes&quot;:[{&quot;id&quot;:&quot;a&quot;,&quot;label&quot;:&quot;&quot;}],&quot;edges&quot;:[{&quot;from&quot;:&quot;a&quot;,&quot;to&quot;:&quot;b&quot;,&quot;label&quot;:&quot;&quot;,&quot;directed&quot;:false,&quot;style&quot;:&quot;solid|dashed|dotted&quot;}]}
+</code></pre>
+<p id="L357">片段列出 a，边还引用 b。双语片段均须自洽，不能放松端点校验。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

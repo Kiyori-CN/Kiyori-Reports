@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>62 · 多模态附件、引用与请求绑定 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/62_multimodal_attachment_binding.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L39">2. 现状量化画像与热点分布</a><a href="#L59">3. 制度性与根因诊断</a><a href="#L91">4. 发现清单（Findings）</a><a href="#L115">5. 分阶段打磨与重构方案</a><a href="#L142">6. 兼容性、风险与红线核对表</a><a href="#L153">7. 防退化制度与自动化守卫设计</a><a href="#L161">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L95">F62-01</a><a href="#L96">F62-02</a><a href="#L97">F62-03</a><a href="#L98">F62-04</a><a href="#L99">F62-05</a><a href="#L100">F62-06</a><a href="#L101">F62-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html" aria-current="page">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　63 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L39">2. 现状量化画像与热点分布</a><a href="#L59">3. 制度性与根因诊断</a><a href="#L91">4. 发现清单（Findings）</a><a href="#L115">5. 分阶段打磨与重构方案</a><a href="#L142">6. 兼容性、风险与红线核对表</a><a href="#L153">7. 防退化制度与自动化守卫设计</a><a href="#L161">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L95">F62-01</a><a href="#L96">F62-02</a><a href="#L97">F62-03</a><a href="#L98">F62-04</a><a href="#L99">F62-05</a><a href="#L100">F62-06</a><a href="#L101">F62-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html" aria-current="page">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">62 多模态附件、引用与请求绑定</h1>
+<p id="L23">正文与附件可以一起冻结，却仍然冻结了错误的对象。外部分享在选定目标后逐个复制，文件可能落在另一份草稿，成功提示还会计入被拒项。即使草稿正确，直接媒体准备失败也可能只剩文件说明。最先应查清三件事，谁接受了哪一项，哪些字节实际进入请求，历史展示能否忠实解释那次提交。</p>
+<p id="L25"><a href="#L29">基线</a> · <a href="#L39">分母</a> · <a href="#L59">链路</a> · <a href="#L91">发现</a> · <a href="#L115">实施</a> · <a href="#L142">红线</a> · <a href="#L153">守卫</a> · <a href="#L161">待验</a></p>
+<h2 id="L29">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L31">两库 main 与 YAML 对应。产品工作树干净，报告库交接目录已有在制材料。仅静态查阅两库 AGENTS、CONTEXT、<a href="../read/20261226-full-audit-01.html">总索引</a>、正式契约和下列源码。范围起于 Android 对话选择来源，止于用户消息、请求编码和历史卡片。第 61 篇负责归档容器，本篇不推断导入格式、恢复结果或永久保存能力。搜索结果卡片、生成图片回执、凭据、真实附件、外部服务与设备均未检查。</p>
+<ul>
+<li id="L33">判据取自 <code>docs/doc-src/contracts/ai_interaction.md:8-17,148</code> 的提交前复核、取消和悬浮采集，<code>docs/doc-src/contracts/ai_execution.md:101-135,408-410,583,663-665</code> 的直接媒体、历史说明、引用和压缩冻结，<code>docs/doc-src/contracts/unified_accounts_and_engines.md:58,106,163</code> 的配套限制与追问，<code>docs/doc-src/contracts/extensions_workspace.md:280</code> 的工作区职责。未把工具直接读取的 20 MiB、选择暂存的 64 MiB、Codex 的图片限额混作统一上限。</li>
+<li id="L34"><code>20261218-full</code> 原件 <code>01-综合审查/2026-12-18_全产品只读审查/03-Chat.md</code> 的 CHAT-01/02/04/05/11/13 及同目录 <code>04-Group.md</code> 的 GROUP-01/02 是旧观察。当前已见按会话列表、发送前复制、普通文件绑定、队列存附件和分页引用，详见第 3 章。增量集中于绕开显式目标的其他入口、并发完成次序和准备失败。旧图 B 原件 <code>10-重构与演进方案/2026-12-26_blueprint-b-arch-deadcode-log/report.md:649-651,749</code> 与 <code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:611-613,708</code> 记录输入组件参数。图 E 归档 <code>10-重构与演进方案/2026-12-26_blueprint-e-perf-apk-security/report.md:5-19</code> 限于性能包体与健壮性，交接 <code>work/20261226-blueprint-e-perf-apk/blueprint.md:48</code> 记录截图清理空捕获。二者均不证明附件已进入请求。</li>
+<li id="L35">按 <a href="../read/20261226-full-audit-47.html">46</a>、<a href="../read/20261226-full-audit-49.html">48</a>、<a href="../read/20261226-full-audit-51.html">50</a> 核对。F17-05/G129/W056 为预览读池锁，F24-01/G185/W031 为清理租约，F43-03/G336/W021 为 Web 上传 ID，均不重复立单。F19-04/G146/W020 管进程回收，F28-01/G213 与 F28-03/G215 同属 W020 管最终提交与停止。本篇只处理本轮受理前后媒体绑定。F15-01/G113、F15-02/G114 的 W052 仍拥有提示与审计可见期；F07-01/G050、F14-02/G106 的 W085 保留绘制边界。F12-02 的成员读空与历史引用分页是不同入口。</li>
+</ul>
+<h2 id="L39">2. 现状量化画像与热点分布</h2>
+<p id="L41">在产品根用 <code>git ls-files 'apps/android/src/main/*.kt'</code> 计分母。用下式分别替换 main 为 compatibility、test、androidTest，按 <code>-l</code> 数文件、<code>-n</code> 数匹配行，含声明、导入、注释，同一行一次。用 rg 沿调用点补查未直引符号的类。文件级命中只用于定位，未逐行审遍所有匹配文件。</p>
+<pre><code id="L43" class="language-powershell">git grep -l -E '\b(AttachmentDelegate|AttachmentInfo|FileBindingService|MediaLinkBuilder|MediaLinkParser|MediaLinkScanner|ReferenceManager|WorkspaceAttachmentProcessor)\b' HEAD -- 'apps/android/src/main/*.kt'
+</code></pre>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L47">
+<th>Android 源集</th>
+<th class="align-right">Kotlin 文件</th>
+<th class="align-right">命中文件</th>
+<th class="align-right">未命中</th>
+<th class="align-right">命中行</th>
+<th>手核热点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L49">
+<td>main</td>
+<td class="align-right">2433</td>
+<td class="align-right">48</td>
+<td class="align-right">2385</td>
+<td class="align-right">220</td>
+<td>选择、草稿、队列、宿主、工作区、模型、Web 读端</td>
+</tr>
+<tr id="L50">
+<td>compatibility</td>
+<td class="align-right">215</td>
+<td class="align-right">5</td>
+<td class="align-right">210</td>
+<td class="align-right">23</td>
+<td>AttachmentInfo、EnhancedAIService、OpenAI、Claude、悬浮服务，只读</td>
+</tr>
+<tr id="L51">
+<td>test</td>
+<td class="align-right">1183</td>
+<td class="align-right">18</td>
+<td class="align-right">1165</td>
+<td class="align-right">88</td>
+<td>复制上限、转义、解析顺序、历史投影</td>
+</tr>
+<tr id="L52">
+<td>androidTest</td>
+<td class="align-right">60</td>
+<td class="align-right">5</td>
+<td class="align-right">55</td>
+<td class="align-right">26</td>
+<td>资源模板与链接结构</td>
+</tr>
+<tr id="L53">
+<td>合计</td>
+<td class="align-right">3891</td>
+<td class="align-right">76</td>
+<td class="align-right">3815</td>
+<td class="align-right">357</td>
+<td>未覆盖其他源集、动态插件、实际模型识别结果</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L55">八个指定符号均核。真正负责写消息的是 <code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:154-163,272-344</code>。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/FileBindingService.kt:95-136,186</code> 处理补丁与差异，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:390-408</code> 委托补丁操作，<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:3307,3553</code> 调用生成差异。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ReferenceManager.kt:15-23</code> 提取 Markdown 的 HTTP(S) 标题和地址，本次 Android Kotlin 检索仅命中对象声明。两者都不能证明消息附件或历史来源已绑定。</p>
+<h2 id="L59">3. 制度性与根因诊断</h2>
+<h3 id="L61">选择、身份与取消</h3>
+<p id="L63"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/AttachmentInfo.kt:9-15</code> 只有路径、名称、MIME、大小、内联内容。会话属于外层列表。<code>apps/android/src/main/java/com/kiyori/platform/services/ChatServiceCore.kt:173-180,299-300</code> 切换两份投影，<code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:254-305,318-353</code> 用锁管理会话映射、未绑定初稿和预期列表比较。未传目标时使用写入瞬间的活动 ID，列表锁只保证单次操作原子。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L65">
+<th>来源</th>
+<th>写入与去重证据</th>
+<th>切换、拒收与后续语义</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L67">
+<td>选择器图片、文件、音视频</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/AttachmentSelector.kt:129-155,389-415,596-601</code> 遍历系统回调的 file/content；<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2267-2301</code> 每项独立 launch、捕获目标、计数</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:149-164,529-601,643-701</code> 每次建独立副本，空文件拒收，超 64 MiB 写出前拒绝，异常或收到取消时清理未交接副本。已切走但仍有效的 A 可收到自己的结果。阻塞复制期间没有逐块协程检查，不能由 catch 推断已及时停止</td>
+</tr>
+<tr id="L68">
+<td>批量已有对象与拍照</td>
+<td>同一委托 <code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:360-439,1008-1012</code> 批量按路径保留首次，逐项 append 只分配显示名，replace 先剔同路径再置尾，移除按路径</td>
+<td>不同路径的同名同内容也可共存，第二项取 _2；不按名称或内容摘要去重。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/AttachmentSelector.kt:591</code> 进入工作台，<code>apps/android/src/main/java/com/kiyori/feature/camera/PhotoWorkbenchViewModel.kt:181-214,227</code> 选择或建立对话、切本地 Core、清单后批加 JPEG。不能从委托的 handleTakenPhoto 推定它是该入口</td>
+</tr>
+<tr id="L69">
+<td>外部分享、长粘贴</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/SharedFileTargetDialog.kt:232-238,250-261</code> 取消只清等待，确认先清再交 VM。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/PastedTextAttachment.kt:19-31</code> 仅长插入与剪贴板匹配才转文件</td>
+<td>分享正文定向，文件逐个无目标。粘贴另建 UTF-8 文本文件，失败回填正文，详 F62-01。文本引擎绕开转换</td>
+</tr>
+<tr id="L70">
+<td>包、工作区 @、自动目录变更</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:704-750,753-819,910-990</code> 包按名称、条目按规范相对路径替换。超过 1 MiB 显式标省略，普通文件内容按 32000 码元有界。目录另列条目</td>
+<td>环境与根参与读取，未参与工作区条目路径键。自动变更由 <code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:245-261</code> 消费，再由 <code>apps/android/src/main/java/com/kiyori/runtime/workspace/WorkspaceAttachmentProcessor.kt:7-34,48-53</code> 格式化初始结构、变化和省略数，不经过 @ 去重</td>
+</tr>
+<tr id="L71">
+<td>截屏、通知、位置、时间、记忆目录</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:1080-1091,1131-1145,1182-1192,1220-1228,1262-1270</code> 以 captureId 追加内联内容。截屏这里是文本</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/viewmodel/FloatingFullscreenModeViewModel.kt:868-885,903-940</code> 检查采集结果并在发送前复核窗口、聊天、正文。该检查在 append 之后，不能回滚已经加入的项。只用假采集器验证</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L73">引用来源与冻结点</h3>
+<ul>
+<li id="L75">历史对话的来源 ID 和收件草稿 ID 分开。<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2320-2346</code> 解析标题，调用 <code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:3183-3252</code>，默认每页 128，按时间倒序取实体并 hydrate，仅保留非空用户/助手，清理思考，转义小于号，省略条数与头尾共同计入 16000 个 UTF-16 码元。读失败向外传；空结果单独提示。<code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:844-866</code> 复核目标再按 conversation_ref 加来源 ID 替换。A→B 后返回会被挡；A→B→A 与同源并行返回只比 ID，未见读取代际，列 V62-08 边界，不断言实际覆盖。旧列表构造器 197-251 不是这条分页链的落点。</li>
+<li id="L76">单条回复由 <code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:219-238</code> 使用角色、时间戳与最多 100 的预览参数构造 reply_to。行内附件另有 <code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2355-2367</code> 和 <code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:445-465</code> 生成自闭合标记。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/KiyoriSharedComposerComponents.kt:391-396</code> 传入 onInsert，但 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/AttachmentChip.kt:46-56,89,142</code> 只见移除点击，不能推断主界面可触发插入。</li>
+<li id="L77"><code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:2509-2550,2577-2617</code> 在插件前后比较正文、附件、回复和选择，合并发送排除附件与回复。队列 <code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/PendingMessageQueueStore.kt:33-50</code> 复制列表，<code>apps/android/src/main/java/com/kiyori/platform/services/core/ConversationSubmitCoordinator.kt:59-71,96-100</code> 附件不走纯文本 steer。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:141-157,1112-1127,1479-1528</code> 冻结后按受理回执比较清除。冻结的是描述列表，不保证文件仍存在或已经编码。</li>
+</ul>
+<h3 id="L79">模型、写入与读回</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L81">
+<th>路径</th>
+<th>判据与反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L83">
+<td>宿主、角色与多模型</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1235-1256,1473-1485,1844-1874,1901-1912,1970-1976,2090-2104,2253-2256</code> 受理后执行，按覆盖配置或 CHAT 读能力，模型索引继续传递。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:799-814,3483-3514</code> 区分套餐服务、指定配置与默认服务，传递本轮媒体能力。用户消息用 finalMessageContent，只有允许写用户消息才调用 addMessageToChat。群聊 686-703 用 CHAT 构造共享输入，<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1715-1755</code> 先核群轮所有权、写入再比对消费。成员复用 persistedGroupInput，不能把一次构造理解为每个模型都已接收</td>
+</tr>
+<tr id="L84">
+<td>有序链接</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkBuilder.kt:6-17</code> 只生成图音视三类资源模板。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkScanner.kt:6-26,40-45,79-85</code> 识别完整闭合或自闭合及 file。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkParser.kt:28-47,70-88,103-113</code> 排除错误 ID 和缺文件名的 file，按类型加池 ID 保留首次。该顺序起于成文标记，不恢复选择时序</td>
+</tr>
+<tr id="L85">
+<td>云端和本地</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelMediaInputCapabilities.kt:25-47</code> 取开关和协议交集。受保护的 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:1074-1140</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt:610-647</code> 均按统一标签次序写媒体，剩余正文后放，不保证文字与媒体交错原位。Responses 另见 <code>crates/kiyori_core/src/assistant/responses_request.rs:315-320,365-399</code>。受保护的 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/ClaudeProvider.kt:870-900</code> 仅图，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/LlamaProvider.kt:159-160</code> 拒媒体。MNN 见 F62-04</td>
+</tr>
+<tr id="L86">
+<td>配套</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/engines/EngineAssembly.kt:608-616,695-703,1098-1107</code> 与 <code>apps/android/src/main/java/com/kiyori/capability/engines/ResolveTurnPlan.kt:293-297</code> 将 Antigravity、DSH 的不支持附件交能力判定；Codex 要求视觉模型。<code>apps/android/src/main/java/com/kiyori/platform/engines/CodexImageInput.kt:16-18,167-201</code> 限 1–4 件、逐件原始 12 MiB、暂存根与实际长度、最长边 32768、编码 URL 合计 3 MiB。任一 require 失败整组抛出，<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1183-1228,1230-1256</code> 明示拒绝，只有 Hosted 受理才清匹配项。BuiltInPlan 留在宿主</td>
+</tr>
+<tr id="L87">
+<td>历史</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:447-462,628-674</code> 按历史轮次分别裁剪。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:656-660,982-990</code> 及 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationInputProjection.kt:51-70</code> 保护非空当前输入对应的末尾 USER，历史失效项用说明副本，助手或工具链接标来源。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkParser.kt:49-59</code> 不写回原记录。UI 和 Web 用户读端另行拆图、媒体、正文与回复，不能反推 wire 顺序</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L91">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L93">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L95">
+<td>F62-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2145-2163,2665-2728</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:332-351,502-526,575-601,786-800</code></td>
+<td>分享可能把附件落到其他会话并虚报全部收取，工作区同名条目可能被异步覆盖</td>
+<td>部分写入口未传目标，完成无逐项回执</td>
+<td>高</td>
+<td>需守草稿身份和取消</td>
+</tr>
+<tr id="L96">
+<td>F62-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:933-948,963-978</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:784-790,844-859</code></td>
+<td>工作区读取失败可被写成空文件正文或空目录，替换上次有效引用</td>
+<td>仅看载荷类型，未判断工具成功</td>
+<td>中</td>
+<td>需守工具结果来源</td>
+</tr>
+<tr id="L97">
+<td>F62-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:275-333</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1238-1256,1862-1874</code></td>
+<td>直接模式入池失败仍可提交仅有说明的附件，混合批次只含部分媒体</td>
+<td>异常被折回普通标记</td>
+<td>高</td>
+<td>需守唯一受理与零静默替代</td>
+</tr>
+<tr id="L98">
+<td>F62-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MNNProvider.kt:284-297,377-454,660-678</code></td>
+<td>预检通过后临时文件写失败或视频无有效产物仍可继续本地推理</td>
+<td>预处理缺失被替换为空串</td>
+<td>中</td>
+<td>保留离线与既有模型能力</td>
+</tr>
+<tr id="L99">
+<td>F62-05</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/AttachmentSelector.kt:129-155,389-415</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2267-2300</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:389-404,566-587</code></td>
+<td>同批文件的下标和同名后缀随复制完成顺序改变</td>
+<td>入口分发后未保留回调次序</td>
+<td>中</td>
+<td>否，保留重复选择</td>
+</tr>
+<tr id="L100">
+<td>F62-06</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/cursor/UserMessageComposable.kt:549-563</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/bubble/BubbleUserMessageComposable.kt:818-832</code>、<code>apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt:2101-2109</code></td>
+<td>合法 file 链接在三个用户消息读端被标为 Video，文件名消失</td>
+<td>非图片被二分为音频和视频</td>
+<td>低</td>
+<td>只修读端，不改历史及 Web 协议</td>
+</tr>
+<tr id="L101">
+<td>F62-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkParser.kt:70-84,103-109</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt:611-639</code></td>
+<td>可用性验证与编码间失效的池项可被略过</td>
+<td>重读使用可空过滤，未核对完整集合</td>
+<td>中</td>
+<td>兼容源只读</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L103">分支判定与可复核反例</h3>
+<ol>
+<li id="L105"><strong>F62-01。</strong> 分享 A 的两项中，第一项成功、第二项超限。委托在 594-601 向用户提示单项失败，结束后上层仍按 uris.size 报 2，全部失败也可能预填检查文件。A→B 在 delay 或复制间发生时，文件无 targetChatId，正文仍 setDraftForChat(A)，异常收尾却取当前 ID。新建分支 <code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2580-2621</code> 还以首个新 ID 识别结果，存在并发新建条件。工作区在该文件 1837-1852 取 A 根，2152-2159 返回时才检查可见词；若 B 也有同一相对路径，先替换 B 再看见同名词，旧 A 内容得以保留。包 2131-2140 有相同事后判断。<code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:2140-2174</code> 与 <code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:604-640</code> 显示粘贴成功无目标，失败把旧输入回写到当时编辑器。<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2377-2393</code> 截屏按原会话发布进度，实际采集调用未传目标，委托中采集分支也在显式文件路径检查之前返回。错投需要异步切换；没有证据表明用户已把这些对象发送出去。</li>
+<li id="L106"><strong>F62-02。</strong> 在元数据成功和读取之间使合成文件消失。标准工具返回 success=false 和 StringResultData，安全转换变 null 后 orEmpty，外层仍包装标题并 replace。目录将 null 和空集合一起显示为 (empty)。这与真实空目录、超过 1 MiB 的明确省略不同；原有有效芯片也可能被覆盖。应在构造标记前校验成功与正确载荷，同时验证目标仍在绑定该工作区。</li>
+<li id="L107"><strong>F62-03。</strong> 令 A 可解码，B 的伪图片头无法解析尺寸。<code>apps/android/src/main/java/com/kiyori/platform/util/ImagePoolManager.kt:230-264</code> 返回 error。音视频 <code>apps/android/src/main/java/com/kiyori/platform/util/MediaPoolManager.kt:16-17,318-352</code> 超 20 MiB 会先尝试已有压缩，失败才拒收。三个分支都将异常转换为普通 attachment，Provider 只检查 link，无法知道原来还需要 B。图成功另有说明、音视频成功仅有链接。普通路径受理时先消费匹配正文，附件也可在准备完成前清掉；群聊即使先构造也会得到已缩减的内容。限于明确启用且实际进入直接分支，未把普通文件描述或明确关闭直传后的工具使用推断为传送了媒体。捕获 Exception 还会覆盖挂起点抛出的取消，后续是否继续取决于协程状态。</li>
+<li id="L108"><strong>F62-04。</strong> MNN 先取实际 isVisual/isAudio 与开关的交集。可用图在写临时文件失败时被替换成空，音频预处理失败改用原路径。仅视觉的视频若抽帧失败，parts 为空，joinToString 仍成功。若同时允许音轨，则须区分没有音轨与处理错误，不能宣称所有视频都应有两项。正常返回后已有 finally 清理 753-756，改抛错时还须覆盖尚未交给外层的临时文件。</li>
+<li id="L109"><strong>F62-05。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/agent/AgentChatInputSection.kt:1097-1098</code> 与 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/classic/ClassicChatInputSection.kt:504-505</code> 逐项交给同一 VM。系统返回 [慢 A、快 B]，两项均叫 p.jpg。若 B 先拿到锁则 B 获原名与首位，A 为 p_2.jpg。忙碌计数不能保序。此处只比较系统返回序列，未假设系统保留点击顺序。发送与显示可以一致，用户按“第一张”提问仍可能混淆。</li>
+<li id="L110"><strong>F62-06。</strong> <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkParserTagOrderTest.kt:23-34,42-49</code> 已有含文件名的协议夹具，extractMediaLinkTags 只排除图。三个读端条件均是 audio 否则 video。两个 Android 读端另在 740-741 和 1006-1007 前插媒体与工作区，图片单列；分组显示不证明请求重排。当前普通文件写 paired attachment，未在该选择器找到直接生成 file 链接的路径，故限于收到此种合法消息的条件，未判普通 PDF 一律误标。</li>
+<li id="L111"><strong>F62-07。</strong> 预检通过后，若并发入池导致旧 ID 在 <code>apps/android/src/main/java/com/kiyori/platform/util/MediaPoolManager.kt:524-536</code> 被移出，二次提取 mapNotNull 可能返回更短的列表。Gemini 对缺项 continue，兼容 OpenAI 1097-1125 也可继续，Claude 879-891 只迭代剩余图片。若在首次预检前失效，require 会阻断；若仍在池中但无法满足传输限制，106-108 会抛错。风险限于两次读取之间，无并发概率实测。Web 读端 <code>apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt:2081-2099</code> 也用 extractImageLinks，不能直接全局改成抛错。</li>
+</ol>
+<h2 id="L115">5. 分阶段打磨与重构方案</h2>
+<p id="L117">以下均为拟议内部变更。按文件独占，现有 W 负责人在原分支合入对应文件，其他卡仅提供接口约束和断言。所有测试文件均拟建。每阶段只有前置通过才转交，失败撤本阶段调用方再撤实现，不反向恢复已受理请求。</p>
+<h3 id="L119">第一阶段 · 先让原草稿持有准备结果</h3>
+<ul>
+<li id="L121"><strong>62-A，AttachmentDelegate 维护人，F62-01/02/05 → V62-01/02/03/04/08。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/services/core/AttachmentPreparationTest.kt</code>。内部拆成 prepare 与 publish，返回 Added、Rejected 或 Stale，取消重抛。操作持有目标、原草稿修订、序号、来源键和本次暂存所有权；切换、删除、重复刷新只淘汰自己的旧操作。明确目标不得退回 active。工作区先校验 success、载荷、根、环境和词仍有效，合法空值才可发布；失败不替换。保留旧签名供未迁移入口，锁内仅比较和替换，锁外释放自有未交接副本。回撤先停新发布，不清共享目录。</li>
+<li id="L122"><strong>62-B，W052 输入维护人，F62-01/05 → V62-01/02/04。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/chat/AttachmentDispatchOrderTest.kt</code>。只读复用 <code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt:997-1009</code> 的创建回执与 <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1047-1075</code> 的草稿版本。普通回调在启动 IO 前按会话登记顺序，串行消费或等较早序号终结后发布，拒项释放序号。分享复用计数，新增数只取 Added，全拒不生成检查文件文案，独立分享文字按原目标保留，finally 仅结束原任务。粘贴回写前比较原版本，不覆盖后续编辑。回滚同时撤 VM 和屏幕接线，保持现有提示通道。</li>
+<li id="L123"><strong>62-C，悬浮窗口维护人，F62-01 → V62-02。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/viewmodel/FloatingFullscreenModeViewModel.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/floating/FloatingAttachmentOwnershipTest.kt</code>。采集先取结果，在现有窗口与草稿复核后一次交给 A；失败、取消不发布，已存在附件不动。回滚只撤采集交接，不改悬浮服务身份。</li>
+</ul>
+<h3 id="L125">第二阶段 · 将媒体准备纳入本轮提交</h3>
+<ul>
+<li id="L127"><strong>62-D，W020 普通回合维护人，F62-03 → V62-05/09。</strong> W020 仅在 <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt</code> 合入本轮媒体准备结果的传递与受理条件，和 63-D 的 W020 接线同一负责人、同一变更。62-D 独有拟建夹具仅 <code>apps/android/src/test/java/com/kiyori/runtime/chat/DirectAttachmentAdmissionTest.kt</code>。以下按 <a href="../read/20261226-full-audit-64.html">63 第 5 章</a> 给出接口差量和联验条件，其他文件均不进入 62-D 写集。
+<ul>
+<li id="L128"><strong>取样与协调仅交 63-C。</strong> <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt</code> 由 63-C 集成，<code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt</code> 对 62 全篇只读。沿用 W052 的冻结提交，先固定 chatId、正文、回复、有序附件、选择修订及单卡或群意图，在任何历史修复、压缩或准备挂起点后都不得改读当前编辑器。实际授权及删除仍实时核验。</li>
+<li id="L129"><strong>组装仅交 63-D。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt</code> 由 63-D 集成。以本次人设与模型配置决定应直传的项，在消费工作区变化前预备有序媒体。异常返回明确失败，取消传播；成功只向本轮交接已准备对象，构造消息不再入池。原池持有数据，不建全局当前附件表。</li>
+<li id="L130"><strong>普通路径。</strong> 63-C 核准单卡和选择修订，63-D 按同一配置准备媒体，W020 在 tryAdmit 前核准备完整性、目标和提交资格。准备失败走 Rejected，正文、附件、回复不消费，工作区变化不取走。受理竞争失败只释放自有未交接项。受理后仅比较消费原稿，挂起期间的新编辑保留。</li>
+<li id="L131"><strong>群聊路径。</strong> 63-C 先核群与有序名册、取得本轮 owner，再用原群输入配置准备一次共享附件。准备失败在内部改绑和写消息前退出，释放本轮槽，保留草稿。成功后仅由 63-C 等待 bindForGroupTurn 确认预期绑定及任务归属，再复核 owner、写一条用户消息并比较消费，成员只读共享输入。当前异步改绑见 <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1314-1334,1690-1695</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt:1709-1731</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/ChatServiceCore.kt:316-320</code>。内部回调只排除发起者自身，外部改绑或清空仍取消旧轮。绑定未确认不得规划，已写消息保留，不因后续失败再次发送。</li>
+<li id="L132"><strong>回滚。</strong> 先停新增交接、排空在途并核对回执。由 63-D 先撤媒体组装差量，W020 再撤本次传递与准备条件，63-C 最后撤本次冻结接线；涉及 63-C 的绑定适配时由其成对撤协调和绑定接线。以同批兼容版本切换，期间不开放半接线请求。保留既有外部取消、提交保护及已确认历史，未知状态不重试。</li>
+</ul>
+</li>
+<li id="L133"><strong>62-E，MNN 维护人，F62-04 → V62-06。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MNNProvider.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/MnnAttachmentPreparationTest.kt</code>。临时产物一创建就记入原 requestTempFiles，图片/媒体落盘失败、必需转换失败或视频零产物停止推理，异常保留类别，取消不改写。合法纯视觉保留首帧，纯音频保留音轨。回滚保留 finally，不改 FFmpeg、MNN 或 native 入口。</li>
+<li id="L134"><strong>62-F，媒体解析维护人，F62-07 → V62-07。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkParser.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/MediaRequestCompletenessTest.kt</code>。迁移 G 的 Web 只读提取到显式预览方法后，原提取签名保留，供编码使用时对有效标签逐项取值或失败，不再 mapNotNull。Gemini 编码前核对有序键集合。兼容 OpenAI/Claude 只运行调用契约回归，若外部消费语义不能证明兼容则冻结共享变更，仅保留 Gemini 局部严格校验。先退编码接线，最后退预览分离。共享解析方法也供 62-G 使用，须与其先导迁移原子合入。</li>
+</ul>
+<h3 id="L136">第三阶段 · 仅修展示，重新合验</h3>
+<ul>
+<li id="L138"><strong>62-G，用户消息展示维护人，F62-06/07 → V62-07/08。</strong> W085 合入 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/cursor/UserMessageComposable.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/bubble/BubbleUserMessageComposable.kt</code>；W031 合入 <code>apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt</code>。本卡另独占拟建纯映射 <code>apps/android/src/main/java/com/kiyori/runtime/chat/UserMediaDisplay.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/chat/UserMediaDisplayTest.kt</code>。先交付 Web 预览方法调用与 62-F 同批审核，再统一按 tag.type 穷举映射，file 保留解码一次的名称，类型未知仅显示通用文件，不推断视频或新增资产访问。对照既有消息与相同 wire，回退只撤映射与显示，若回退预览分离先撤 F 的严格调用。无数据库写入。</li>
+</ul>
+<h2 id="L142">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L144">
+<th>检查面</th>
+<th>实施限制与止损</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L146">
+<td>R48-01、04、05 身份与隔离</td>
+<td>固定自有 0.1.0/1、命名空间、安装身份、历史路由、compatibility、AIDL/JNI、协议和序列化顺序。reader 不反依赖 app，Nightmare 原命名空间与执行器、独立 webtoapp:shell、WebToApp 上游及来源锁、terminal 父仓引用均不写。触及即停</td>
+</tr>
+<tr id="L147">
+<td>R48-02、03 状态</td>
+<td>AttachmentDelegate 唯一写列表，原 ChatComposerDrafts 管正文，现有协调器受理，池管媒体，展示不回写。取消传播，未知提交不再 POST、不换模型、不补传；旧代只释放自己的准备项</td>
+</tr>
+<tr id="L148">
+<td>R48-06、07 历史与离线</td>
+<td>不改 Room、ObjectBox 版本及 UID 备份、偏好、存储根、历史标签、离线输入和许可。旧记录只读投影，缺池项不按路径重读或联网。不得扩大清理范围，忽略的本机输入缺失不列发现</td>
+</tr>
+<tr id="L149">
+<td>R48-08 至 10 证据与交付</td>
+<td>README 双语、历史验收、来源与许可证保留。仅合成 ID、字节和假服务，记录数量、类型、序号、失败类别，不输出原文、路径、凭据。静态审查不代替实机、发布、远端验证，未授权不运行</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L153">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L155">输入守卫在现有单测调度器用两道可控屏障分别停在复制后和发布前。对照正常 A、A→B、A→B→A、删除 A、移除再选、同名不同字节与同字节重选。记录虚拟来源序号和返回枚举，要求原序已收列表等于可见列表及冻结列表，计数等于新增项。反例为快 B 抢走首项名称、拒收计成功或任一旧任务结束后清空新稿。</li>
+<li id="L156">请求守卫让假池在第 n 次访问失效，假转换器按必需分量返回无产物，假传输层计数。对直接模式逐项比较有序去重标签与真实编码段，不比较全部文字的排列。准备失败时传输或本地推理调用数为零，普通受理与送达分别断言。成功和取消均检查自有副本余额，禁止把已交接项当垃圾。</li>
+<li id="L157">读回守卫对同一不可变记录并排做历史投影、两种 Android 样式和 Web 投影，核对 file 名称、过期说明、来源角色、前后原始内容相等。另设普通 paired 文件及未闭合 link 为负对照。解析夹具不代表端到端提交，变更相关消费者后单独核验对应入口。</li>
+</ol>
+<h2 id="L161">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L163">以下均未执行。每项前提为另行获准、产品根固定工具链与本机依赖齐备、使用隔离合成样本。拟建类当前不存在，须先落地，筛选零用例或缺输入均保留待验。命令仅供后续授权人员使用。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L165">
+<th>单元</th>
+<th>状态</th>
+<th>关联、执行前提和建议命令</th>
+<th>样本与通过、失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L167">
+<td>V62-01</td>
+<td>verification_pending</td>
+<td>F62-01，62-A/B，拟建假分享入口与阻塞流，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*AttachmentDispatchOrderTest&quot;</code></td>
+<td>2 项中 1 项 64 MiB 加 1 字节、全拒、切 B、取消、新建竞争。通过为只报实收、原目标正确且全部拒绝无自动检查文案，失败为报全收、跨会话或残留忙态</td>
+</tr>
+<tr id="L168">
+<td>V62-02</td>
+<td>verification_pending</td>
+<td>F62-01，62-A/B/C，拟建假采集和文本写入，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*FloatingAttachmentOwnershipTest&quot; --tests &quot;*AttachmentDispatchOrderTest&quot; --tests &quot;*PastedTextAttachmentTest&quot;</code></td>
+<td>两根同名路径、粘贴后编辑、采集第二步取消。通过为旧任务不改 B、不覆盖新编辑、未提交不残留，失败为异源替换或误删</td>
+</tr>
+<tr id="L169">
+<td>V62-03</td>
+<td>verification_pending</td>
+<td>F62-02，62-A，拟建工具替身，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*AttachmentPreparationTest&quot; --tests &quot;*AttachmentMarkupCodecTest&quot;</code></td>
+<td>真空目录、元数据后文件消失、拒读、1 MiB 两侧、32000 边界代理对。通过为合法空和明确省略可辨、失败保留上一版，失败为拒读显示为空或破坏字符</td>
+</tr>
+<tr id="L170">
+<td>V62-04</td>
+<td>verification_pending</td>
+<td>F62-05，62-A/B，拟建受控调度，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*AttachmentDispatchOrderTest&quot; --tests &quot;*AttachmentPreparationTest&quot;</code></td>
+<td>同名不同字节、同内容不同副本、同路径批加两次，逆序完成加中间取消。通过为按回调序分配名称、批加同路径仅一次、取消不阻塞；静默按字节合并或倒序为失败</td>
+</tr>
+<tr id="L171">
+<td>V62-05</td>
+<td>verification_pending</td>
+<td>F62-03，62-D/W020 与 63-C、63-D 接齐后，拟建假池、受理器及第 63 篇两项夹具，联验 V63-01/06/11，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DirectAttachmentAdmissionTest&quot; --tests &quot;*GroupPersonaAdmissionTest&quot; --tests &quot;*PersonaRequestProjectionTest&quot;</code></td>
+<td>普通单卡、同群和 G1→G2，新稿与同卡改版交错。一图正常一图无尺寸、超 20 MiB 压缩成功及失败，暂停在改绑回调前后并注入外部清空。通过为原版输入只准备一次、失败零改绑零写入零派发且不消费，成功内部回调不自取消、确认后仅一条用户输入，外部清空阻断后继。只发描述、未确认先规划、误清新稿或已写再发均失败</td>
+</tr>
+<tr id="L172">
+<td>V62-06</td>
+<td>verification_pending</td>
+<td>F62-04，62-E，拟建本地模型与 FFmpeg 替身，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MnnAttachmentPreparationTest&quot;</code></td>
+<td>视觉模型首帧成功、落盘失败、零帧、音轨失败。通过为有效输入才调用模型、临时项按归属释放，失败为空媒体继续推理或错误沿用原音频</td>
+</tr>
+<tr id="L173">
+<td>V62-07</td>
+<td>verification_pending</td>
+<td>F62-07，62-F/G，拟建可控失效池，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MediaRequestCompletenessTest&quot; --tests &quot;*MediaLinkParserTagOrderTest&quot; --tests &quot;*MediaLinkBoundaryTest&quot;</code></td>
+<td>音图视频交错、重复 ID、校验前后分别失效。通过为 Gemini 与兼容读取均保持首次序或明确失败，预览仍允许过期；漏段继续提交或预览抛错为失败</td>
+</tr>
+<tr id="L174">
+<td>V62-08</td>
+<td>verification_pending</td>
+<td>F62-06 与 F62-01 反证，62-A/G，拟建用户读端及分页来源夹具，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*UserMediaDisplayTest&quot; --tests &quot;*AttachmentPreparationTest&quot; --tests &quot;*ConversationInputProjectionTest&quot;</code></td>
+<td>合法 file 与普通 PDF、同标题异来源、129 条分页、16000 上限、读取中换会话及切回。通过为 file 不作视频、来源独立、同源只保留有效版、历史原文不变，失败为误标、跨草稿或旧代覆盖</td>
+</tr>
+<tr id="L175">
+<td>V62-09</td>
+<td>verification_pending</td>
+<td>F62-03 对照，62-D/W020 与 63-C、63-D 合验，既有 Robolectric 与拟建路由替身，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CodexImageInputTest&quot; --tests &quot;*DirectAttachmentAdmissionTest&quot;</code></td>
+<td>Codex 4/5 件、单件 12 MiB 与多 1 字节、编码后 3 MiB 两侧、最长边 32768/32769、Antigravity 文本路径、两种模型能力。通过为支持项保序、拒绝整组不消费、无换路，失败为部分发送或超限仍通过</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L177">可核验源码摘录</h3>
+<h4 id="L179">F62-01 · ChatViewModel.handleSharedFiles</h4>
+<p id="L181"><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2695-2697</code></p>
+<pre><code id="L183" class="language-kotlin">                    attachmentDelegate.handleAttachment(filePath)
+                    delay(100) // Small delay between files
+                }
+</code></pre>
+<p id="L189">循环调用没有传入已选 chatId。必须在委托写入时仍绑定该目标，循环中的等待不能承担同步责任。</p>
+<h4 id="L191">F62-01 · AttachmentDelegate.updateListForChatLocked</h4>
+<p id="L193"><code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:336-339</code></p>
+<pre><code id="L195" class="language-kotlin">        val effectiveChatId = targetChatId ?: activeDraftChatId
+        val current = when {
+            effectiveChatId == activeDraftChatId -&gt; _attachments.value
+            effectiveChatId != null -&gt; attachmentsByChatId[effectiveChatId].orEmpty()
+</code></pre>
+<p id="L202">省略目标就按活动草稿定位。用于同步的当前编辑合理，异步完成需要原目标。</p>
+<h4 id="L204">F62-01 · ChatViewModel.handleSharedFiles 成功提示</h4>
+<p id="L206"><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2720-2722</code></p>
+<pre><code id="L208" class="language-kotlin">                AppLogger.d(TAG, &quot;Successfully processed shared files&quot;)
+                uiStateDelegate.showToast(context.getString(R.string.chat_added_files_count, uris.size))
+            } catch (e: Exception) {
+</code></pre>
+<p id="L214">这里显示传入数量。单项失败若仅在委托内提示，仍会进入这条成功路径。</p>
+<h4 id="L216">F62-02 · AttachmentDelegate.buildWorkspaceFileMentionContent</h4>
+<p id="L218"><code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:940-943</code></p>
+<pre><code id="L220" class="language-kotlin">        val content = (result.result as? FileContentData)?.content.orEmpty()
+        val boundedContent = boundWorkspaceMentionContent(content)
+        return buildString {
+            appendLine(&quot;Selected workspace file: $relativePath&quot;)
+</code></pre>
+<p id="L227">错误载荷类型在这里变为空字符串。构造标题前应区分有效文件正文和工具失败。</p>
+<h4 id="L229">F62-02 · AttachmentDelegate.buildWorkspaceDirectoryMentionContent</h4>
+<p id="L231"><code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:975-978</code></p>
+<pre><code id="L233" class="language-kotlin">            appendLine(&quot;Directory entries:&quot;)
+            if (listing == null || listing.entries.isEmpty()) {
+                appendLine(&quot;(empty)&quot;)
+            } else {
+</code></pre>
+<p id="L240">无有效列表与成功的空目录用同一行显示。只允许后者作为空目录进入消息。</p>
+<h4 id="L242">F62-03 · AIMessageManager.buildUserMessageContent 的图片分支</h4>
+<p id="L244"><code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:294-298</code></p>
+<pre><code id="L246" class="language-kotlin">                        &quot;${MediaLinkBuilder.image(context, imageId)} ${renderAttachmentTag(attachment, attachedContent)}&quot;
+                    } catch (e: Exception) {
+                        AppLogger.e(TAG, &quot;添加图片到池失败: ${attachment.filePath}&quot;, e)
+                        // 失败时回退到普通附件格式
+                        renderAttachmentTag(attachment)
+</code></pre>
+<p id="L254">正常图同时产生链接与说明，异常仅剩普通附件。直接输入缺失时不能靠文字标签通过。</p>
+<h4 id="L256">F62-03 · AIMessageManager.buildUserMessageContent 的音频分支</h4>
+<p id="L258"><code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:305-309</code></p>
+<pre><code id="L260" class="language-kotlin">                        val audioId = MediaPoolManager.addMedia(attachment.filePath, attachment.mimeType)
+                        if (audioId == &quot;error&quot;) {
+                            throw IllegalStateException(&quot;addMedia returned error&quot;)
+                        }
+                        MediaLinkBuilder.audio(context, audioId)
+</code></pre>
+<p id="L268">错误哨兵在此转为异常，紧接的 310-312 又生成描述。验证必须检查最终编码段和传输次数。</p>
+<h4 id="L270">F62-04 · MNNProvider.preprocessMultimodalText 的图片替换</h4>
+<p id="L272"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MNNProvider.kt:413-416</code></p>
+<pre><code id="L274" class="language-kotlin">            } else {
+                val path = imagePathFor(id)
+                if (path == null) &quot;&quot; else &quot;&lt;img&gt;$path&lt;/img&gt;&quot;
+            }
+</code></pre>
+<p id="L281">通过模型能力检查后，图片路径仍可能为空。应终止本轮推理并清理已创建的临时项。</p>
+<h4 id="L283">F62-04 · MNNProvider.preprocessMultimodalText 的视频产物</h4>
+<p id="L285"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MNNProvider.kt:446-450</code></p>
+<pre><code id="L287" class="language-kotlin">                        tempFiles.add(wav)
+                        parts.add(&quot;&lt;audio&gt;${wav.absolutePath}&lt;/audio&gt;&quot;)
+                    }
+                }
+                parts.joinToString(&quot;&quot;)
+</code></pre>
+<p id="L295">未收集到帧或音轨时，空列表连接后得到空串。核验只要求该模型和输入实际应有的分量。</p>
+<h4 id="L297">F62-05 · AttachmentSelectorPanel 的图片回调</h4>
+<p id="L299"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/AttachmentSelector.kt:133-137</code></p>
+<pre><code id="L301" class="language-kotlin">            coroutineScope.launch {
+                uris.forEach { uri -&gt;
+                    getAttachmentSource(uri)?.let { path -&gt;
+                        onAttachImage(path)
+                    }
+</code></pre>
+<p id="L309">系统结果在这里有明确遍历次序。回调只传路径，未等待下游文件完成。</p>
+<h4 id="L311">F62-05 · ChatViewModel.handleAttachment</h4>
+<p id="L313"><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:2268-2272</code></p>
+<pre><code id="L315" class="language-kotlin">    fun handleAttachment(filePath: String) {
+        val targetChatId = chatHistoryDelegate.currentChatId.value ?: return
+        viewModelScope.launch {
+            val counter = pendingAttachmentOpsByChatId.computeIfAbsent(targetChatId) {
+                java.util.concurrent.atomic.AtomicInteger(0)
+</code></pre>
+<p id="L323">每次调用另启协程并登记会话计数。该证据支持会话绑定，不能证明发布顺序。</p>
+<h4 id="L325">F62-06 · MediaLinkParser.extractMediaLinkTags</h4>
+<p id="L327"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkParser.kt:112-113</code></p>
+<pre><code id="L329" class="language-kotlin">    fun extractMediaLinkTags(message: String): List&lt;MediaLinkTag&gt; =
+        extractAttachmentTags(message).filterNot { it.type == &quot;image&quot; }
+</code></pre>
+<p id="L334">排除图片后仍包括带文件名的 file。应将它与音视频分别投影。</p>
+<h4 id="L336">F62-06 · UserMessageComposable 所在文件的 parseMessageContent</h4>
+<p id="L338"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/cursor/UserMessageComposable.kt:550-553</code></p>
+<pre><code id="L340" class="language-kotlin">    MediaLinkParser.extractMediaLinkTags(cleanedContent).forEach { tag -&gt;
+        val filename = if (tag.type == &quot;audio&quot;) &quot;Audio&quot; else &quot;Video&quot;
+        val mimeType = if (tag.type == &quot;audio&quot;) &quot;audio/*&quot; else &quot;video/*&quot;
+        mediaLinkAttachments.add(
+</code></pre>
+<p id="L347">非音频都被赋视频名称和类型。此处只描述用户消息的读回，不能外推为请求编码错误。</p>
+<h4 id="L349">F62-06 · WebChatHttpBridge.parseUserMessageContent</h4>
+<p id="L351"><code>apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt:2102-2106</code></p>
+<pre><code id="L353" class="language-kotlin">            WebMessageAttachment(
+                id = &quot;media_pool:${tag.id}&quot;,
+                fileName = if (tag.type == &quot;audio&quot;) &quot;Audio&quot; else &quot;Video&quot;,
+                mimeType = if (tag.type == &quot;audio&quot;) &quot;audio/*&quot; else &quot;video/*&quot;,
+                fileSize = 0L
+</code></pre>
+<p id="L361">Web 用户消息投影同样固定了两种类型。修正展示时保留原池 ID 和现有访问限制。</p>
+<h4 id="L363">F62-07 · MediaLinkParser.extractMediaLinks</h4>
+<p id="L365"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaLinkParser.kt:104-108</code></p>
+<pre><code id="L367" class="language-kotlin">        extractMediaLinkTags(message).mapNotNull { tag -&gt;
+            val media = MediaPoolManager.getMedia(tag.id) ?: return@mapNotNull null
+            val limited = requireNotNull(MediaBase64Limiter.limitBase64ForAi(media.base64, media.mimeType)) {
+                &quot;Media content cannot be prepared within the input limit; use an explicit smaller clip&quot;
+            }
+</code></pre>
+<p id="L375">查无池项时被过滤，传输限额处理失败则抛错。两种失败都应阻止缺项请求。</p>
+<h4 id="L377">F62-07 · GeminiProvider.buildPartsArray</h4>
+<p id="L379"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt:630-635</code></p>
+<pre><code id="L381" class="language-kotlin">            for (tag in MediaLinkParser.extractAttachmentTags(text)) {
+                val (mimeType, base64) = if (tag.type == &quot;image&quot;) {
+                    val image = imageLinks.firstOrNull { it.id == tag.id } ?: continue
+                    image.mimeType to image.base64Data
+                } else {
+                    val media = mediaLinks.firstOrNull { it.type == tag.type &amp;&amp; it.id == tag.id } ?: continue
+</code></pre>
+<p id="L390">按有序标签寻找编码数据时允许跳过缺项。应在提交前确认全部必需标签都有数据。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

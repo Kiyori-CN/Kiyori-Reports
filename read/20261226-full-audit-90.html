@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>89 · 代理配置切换、VPN 生命周期与进程回收 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/89_vpn_reconfiguration.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L53">3. 制度性与根因诊断</a><a href="#L75">4. 发现清单（Findings）</a><a href="#L87">5. 分阶段打磨与重构方案</a><a href="#L113">6. 兼容性、风险与红线核对表</a><a href="#L123">7. 防退化制度与自动化守卫设计</a><a href="#L130">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L79">F89-01</a><a href="#L80">F89-02</a><a href="#L81">F89-03</a><a href="#L82">F89-04</a><a href="#L83">F89-05</a><a href="#L84">F89-06</a><a href="#L85">F89-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html" aria-current="page">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　90 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L53">3. 制度性与根因诊断</a><a href="#L75">4. 发现清单（Findings）</a><a href="#L87">5. 分阶段打磨与重构方案</a><a href="#L113">6. 兼容性、风险与红线核对表</a><a href="#L123">7. 防退化制度与自动化守卫设计</a><a href="#L130">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L79">F89-01</a><a href="#L80">F89-02</a><a href="#L81">F89-03</a><a href="#L82">F89-04</a><a href="#L83">F89-05</a><a href="#L84">F89-06</a><a href="#L85">F89-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html" aria-current="page">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">89 代理配置切换、VPN 生命周期与进程回收</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25"><strong>用户停止 VPN 后，应用内代理可以继续运行。</strong> 最关键的验收是核清哪一代 VPN 会话仍有效、旧进程是否已退出、当前 WebView 是否已获得对应配置的就绪结果。现有管理器已串行处理主要变更，但个别失败发生在处理区外，取消时还可能出现“会话已释放，阶段仍显示已连接”。本篇有 6 条 P1、1 条 P2，所有动态结果待验证。</p>
+<p id="L27">两库 main 与页首一致。按两库 <code>AGENTS.md</code>、产品 <code>CONTEXT.md</code> 和 <code>docs/doc-src/contracts/network_proxy.md:7-9,52-61,68-75</code> 审查合法配置变更、显式授权、正常断开、系统撤权、默认网络变化及本进程所持资源。未运行仓库脚本、构建、测试、Lint 或设备命令，未启动真实核心、发起请求、探测或读取用户配置。只读状态下的 completed 仅指本文交付。</p>
+<h3 id="L29">既有结论与本次增量</h3>
+<ul>
+<li id="L31">旧库 <code>05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.md:99</code> 区分宿主与子进程初始化，<code>work/20261226-wave0-arch-deadcode-docs/plan.md:1877,1968</code> 记录两个长文件。本轮只查生命周期分支，不据长度提拆分。旧图 A–E 以代理符号检索，E 的 <code>work/20261226-blueprint-e-perf-apk/blueprint.md:5</code> 要求保留离线核心。旧 <code>20261226-wave0-dsh-ui-gaps/S01-02</code> 在 <code>03-UI与交互设计/2026-12-26_wave0-dsh-ui-gaps/report.md:2495-2500</code> 讨论筛选控件，非启停状态。</li>
+<li id="L32"><a href="../read/20261226-full-audit-18.html">17</a> F17-08 → <a href="../read/20261226-full-audit-47.html">46</a> G132 是冷构造竞争，原 I 单只提供前置约束。<a href="../read/20261226-full-audit-21.html">20</a> 第 65 行已核服务资格。本篇从前台提升之后查到会话结束，未把资格、首次授权流程或耗时作为发现。</li>
+<li id="L33"><a href="../read/20261226-full-audit-26.html">25</a> F25-01 至 07 → G192–G198，其中前五分别归 <a href="../read/20261226-full-audit-51.html">50</a> W011、W007、W012、W028、W012。请求构造、连接池、跨跳与正文取消均留原单。<a href="../read/20261226-full-audit-35.html">34</a> F34-03 → G264 → W011 专管探活时钟。F89-07 只补停止确认，与时钟、判断是否启动恢复的策略分开。</li>
+<li id="L34">按<a href="../read/20261226-full-audit-01.html">总索引</a>、<a href="../read/20261226-full-audit-49.html">48</a> R48-01 至 10、50 第 156、446、646 行和 34 第 5103、5108、5145 行逐路径核权。已检索 51 至 87 归档全文含第 5 章，未发现本篇拟写路径的新增持有人。后续波次合并前仍须按新 HEAD 重查。</li>
+</ul>
+<h2 id="L36">2. 现状量化画像与热点分布</h2>
+<p id="L38">用 <code>git ls-files</code> 列两棵 platform/network 目录及两棵 tools 子树，按 UTF-8 物理行计数，空行与注释计入。以 <code>rg -n</code> 查 startSystemVpn、stopSystemVpn、updateSystemVpnApps、releaseSystemVpnLocked、reconcileEnabledStateLocked、stopLocked 和 generation，再向上下追调用、异常、finally 与观察端。生产包 17 文件，以下前五行覆盖指定的五个核心文件共 4,711 行，另精查存储与策略 2 份，余 10 份不作全量语义审查。包外设置、磁贴、浏览器、清单只取接缝。行数衡量阅读范围。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L40">
+<th>热点与物理行</th>
+<th>正常路径、证据</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L42">
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:167-206,707-724,855-1109</code>，2,718</td>
+<td>变更锁重读、校验、持久化与协调，网络回调合并，成功后才消费修订</td>
+<td>同一把锁内仍有独立的配置、会话、就绪与恢复提交点</td>
+</tr>
+<tr id="L43">
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:436-456,721-755,1428-1460,1552-1613</code>，1,694</td>
+<td>存活、配置指纹、同一 TUN 引用与可用性共同决定复用，观察者核对 Process 身份</td>
+<td>主动停止先撤活动引用，后等退出</td>
+</tr>
+<tr id="L44">
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriSystemVpnService.kt:35-81,90-134,187-203</code>，215</td>
+<td>持原描述符，建立前后核结束标志，关闭使用原子位，撤权与销毁都交管理器</td>
+<td>不能替已被替换的旧引用安排 close</td>
+</tr>
+<tr id="L45">
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/MihomoProcessLifetime.kt:11-24,31-64</code>，65</td>
+<td>临时资源在 IO 内登记，父线程等到进程退出并恢复中断标志</td>
+<td>父线程等待不代表 runtime 已取得退出回执</td>
+</tr>
+<tr id="L46">
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/NetworkRouteGuard.kt:9-18</code>，19</td>
+<td>拒绝过时连接的当前 exchange，保留其他流</td>
+<td>不管理 Android FD、前台通知或子进程退出</td>
+</tr>
+<tr id="L47">
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyConfigStore.kt:119-152,156-174,188-211</code>，334 和 <code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyModels.kt:341-353</code>，567</td>
+<td>区分空配置与不可读，写成后发布，应用是否需要内嵌代理另行判定</td>
+<td>持久偏好与实时授权分开取证</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L49"><code>tools/mihomo_runtime/</code> 跟踪 12 文件，查 <code>tools/mihomo_runtime/README.md:15-19,40-42,54</code>、<code>tools/mihomo_runtime/server_android.go:51-63</code>、<code>tools/mihomo_runtime/test_tun_handoff.py:207-208,245-247</code>，余 9 件不审传输、二进制输入或许可内容。启动器目录 2 件，<code>tools/mihomo_parent_launcher/native-lib.cpp:75-82,103-120</code> 与 <code>tools/mihomo_parent_launcher/LifetimeIntegrationTest.java:18-35</code> 交叉核对。既有宿主夹具观察核心退出，与 Android 分流重建中的两个原始 FD 属于不同边界。保留既有受控交接和父线程约束。</p>
+<p id="L51"><code>apps/android/src/test/java/com/kiyori/platform/network/</code> 共 13 文件，<code>rg '@Test'</code> 命中 93 行。直接检查 <code>apps/android/src/test/java/com/kiyori/platform/network/KiyoriMihomoRuntimeProcessPolicyTest.kt:68-219</code>、<code>apps/android/src/test/java/com/kiyori/platform/network/MihomoProcessLifetimeTest.kt:14-126</code>、<code>apps/android/src/test/java/com/kiyori/platform/network/MihomoTemporaryResourceTest.kt:16-61</code>、<code>apps/android/src/test/java/com/kiyori/platform/network/NetworkRouteGuardTest.kt:20-69</code> 的测试名称和相关断言，四文件合计 20 条注解。另见 <code>apps/android/src/test/java/com/kiyori/platform/network/KiyoriNetworkProxyMatrixTest.kt:22-46</code> 的外部接管矩阵。13 件中精确搜三个启停与分流入口名均 0 命中，仅说明未见直接命名覆盖。<code>ci/test/test_application_network_proxy_contract.py:252-297</code> 有入口与所有权静态断言，全文件 15 个 test_ 定义。保留 <code>docs/TODO/application_network_proxy/index.md:18-27</code> 原日期和设备待验结论。</p>
+<h2 id="L53">3. 制度性与根因诊断</h2>
+<h3 id="L55">首次就绪和重置共用一个结果</h3>
+<p id="L57"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:231-249,450-473,491-505,523-555,830-834</code> 先建等待对象，再由首个 WebView 触发一次启动。无文件会拿到默认配置，存在但不可读则在进入协调体前抛错。外层只记日志，下一次 schedule 受原子标记限制。<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserWebViewSupport.kt:2628-2659</code> 会等待并判断导航代际，只有等到异常才能报告失败。F89-01 的窗口是未发生其他成功协调前的悬置。</p>
+<p id="L59"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriNetworkProxySettingsPage.kt:955-964,1955-1977</code> 允许用户确认重置。管理器第 1986–1993 行没有启动或完成就绪代际，既有 FAILED 可能在存储重置成功后仍被读到。第 2415–2441 行的清理在 provider 未就绪时直接返回，在已安装且五秒无回调时抛错。普通关闭在第 1015–1029 行用 finally 停核，重置缺这层保障。若有 VPN，前置 release 已尝试停核，故 F89-05 漏停的直接样本限定为应用内单独运行。</p>
+<h3 id="L61">会话关闭与配置切换的真实调用</h3>
+<ul>
+<li id="L63"><code>apps/android/src/main/AndroidManifest.xml:478-489</code> 和 <code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSystemVpnSettings.kt:67-77,91-101</code> 保留显式授权。服务前台提升后 launch。设置、通知、<code>apps/android/src/main/java/com/kiyori/app/startup/KiyoriSystemVpnTile.kt:31-36,56</code> 可转给同一停止入口。管理器第 898–911 行先核来源，主动停止写 APP_ONLY，撤权保留配置。若第 902–904 行失败，服务已被收尾但阶段还留在 STOPPING；第 899 行拒绝空会话上的旧销毁回调，不能指望它修正阶段。第 557–584 行的异常退出观察也会在释放前读配置，读取抛错会中断本次收集，SupervisorJob 不负责自动重建该观察者。F89-02 涵盖这些读取或提交失败，不断言发生设备崩溃。</li>
+<li id="L64"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriNetworkProxySettingsPage.kt:276,411-435,819-824,933-940</code> 由页面协程操作，<code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:707-724,2249-2262</code> 保存后才协调。若已有有效 VPN，配置更新触发第 2387–2396 行可取消的覆盖等待，页面离开可致第 1070–1073 行释放会话并重抛。常规错误分支会设置 ERROR，取消分支未更新 VPN 阶段。稍后应用模块按第 2004–2006 行可单独运行内嵌核心，设置第 59–62 行和磁贴第 34–35 行把遗留 CONNECTED 与任意 RUNNING 组合。F89-03 判断的是可能错误显示，未推断系统实际仍连接。</li>
+<li id="L65"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSystemVpnSettings.kt:246,319-335</code> 从对话框作用域更新分流。第 928–930 行在不可取消 IO 内把新会话 B 登记到管理器，从 IO 恢复到已取消的原调度器时可能直接抛取消。第 931–938 行的旧 A 清理尚未进入，外层只对当前 B 调用 release。F89-04 的触发须同时满足调度器切换、登记成功、返回前取消。Android 拒绝建立且引用未变时应保留 A；正常返回有 finally。这里缺确定性 close，不推断永久泄漏或旧路由持续承载流量。</li>
+</ul>
+<h3 id="L67">网络变化、恢复资格与停止回执</h3>
+<p id="L69"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:173-218,1005-1058,1096-1109,2008-2035</code> 按实际默认网络和系统代理状态更新修订，启动后和 WebView 回调后再核接管。已观察到的往返变化能保留修订，不能推断所有瞬变都曾送达。外部接管结束可以恢复应用内配置，绝不能以持久化 scope 替代本轮授权。</p>
+<p id="L71"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:1428-1460,1498-1524</code> 防旧进程监视器覆盖新实例。管理器第 82–95 行过滤故障种类和上次处理代，第 578 行只用当前代约束 VPN 释放。若已取得 A 的故障事件，等待变更锁期间 B 成功，A 仍会到第 583、596–649 行，可能占用一次额度或在限额处把 B 的就绪改成失败。StateFlow 可合并尚未取出的旧值，F89-06 仅限已取出事件，列 P2。</p>
+<p id="L73"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:253,721-734,1552-1612,1633-1640</code> 的两次等待预算各三秒。若第二次等待仍未完成且退出码不可读，调用者收到占位值，仍可清理目录、发布 STOPPED 并继续替换。若正常退出或强制停止及时成功则没有此窗口。F89-07 只证明缺少退出确认，未观测到实际并存或时长。</p>
+<h2 id="L75">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L77">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L79">
+<td>F89-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:460-473,491-505,830-834</code></td>
+<td>首次读取不可读配置时，远程导航可一直等到另一次协调</td>
+<td>先创建等待对象，读配置却在结果处理外</td>
+<td>中</td>
+<td>就绪失败须可见</td>
+</tr>
+<tr id="L80">
+<td>F89-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:557-584,855-864,895-911</code>、<code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyConfigStore.kt:119-150</code></td>
+<td>启动读错可漏服务收尾，停止写错或撤权读错可留 STOPPING，故障读错可中断观察</td>
+<td>会话退出依赖存储成功</td>
+<td>高</td>
+<td>撤权、原配置与取消</td>
+</tr>
+<tr id="L81">
+<td>F89-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:959-974,1070-1086,2004-2006</code>、<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSystemVpnSettings.kt:59-62</code></td>
+<td>保存后协调被取消，已释放 VPN 可能与后来仅应用内运行的核心组合为已连接</td>
+<td>资源释放缺阶段终态</td>
+<td>中</td>
+<td>单一状态所有者</td>
+</tr>
+<tr id="L82">
+<td>F89-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:921-954</code>、<code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriSystemVpnService.kt:79-81,128-134</code></td>
+<td>替换在返回调度时取消，旧 Android FD 可缺确定性关闭</td>
+<td>旧引用的 finally 晚于交接</td>
+<td>高</td>
+<td>仅释放已交接资源</td>
+</tr>
+<tr id="L83">
+<td>F89-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:1986-1993,2415-2441</code></td>
+<td>应用内重置清理超时可跳过停核，重置成功仍可能沿用失败就绪结果</td>
+<td>重置另走顺序调用</td>
+<td>中</td>
+<td>显式确认与失败保留</td>
+</tr>
+<tr id="L84">
+<td>F89-06</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:564-584,596-649</code></td>
+<td>已取出的旧故障晚于新代恢复，可消耗限额或污染新代就绪</td>
+<td>代际校验仅约束释放</td>
+<td>中</td>
+<td>旧代不得发布</td>
+</tr>
+<tr id="L85">
+<td>F89-07</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:721-734,1563-1568,1585-1606,1633-1639</code></td>
+<td>两次等待后仍未确认退出时可以报告已停、复用运行目录并准许替换</td>
+<td>停止请求和退出回执混合</td>
+<td>高</td>
+<td>唯一进程，旧 W011 独占</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L87">5. 分阶段打磨与重构方案</h2>
+<h3 id="L89">Phase 1 固定现有行为与反例</h3>
+<p id="L91">冻结单一目录、进程代、会话对象、前台状态、配置提交和就绪结果的观察顺序。无真实配置，使用内存假存储、计数型会话、可控调度器和假 Process。对现有管理器内的副作用采用同包内部参数注入，保留原单例和生产默认行为。把纯断言与生产文件拆给不同持有人，同文件的几个修正由同一人串行提交。以下均为建议清单。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L93">
+<th>唯一主单与负责人</th>
+<th>互斥文件</th>
+<th>交付与回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L95">
+<td>89-A 管理器维护人</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt</code></td>
+<td>F89-01 至 06 及 F89-07 调用端，V89-01 至 08。原 17-I 的同文件工作由此人串行接收，G132 不在本次实施。按阶段逆序撤调用与内部参数，保留既有授权、配置和故障</td>
+</tr>
+<tr id="L96">
+<td>89-B 就绪测试维护人</td>
+<td>拟建 <code>apps/android/src/test/java/com/kiyori/platform/network/ProxyReadinessSettlementTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/network/ProxyRecoveryGenerationTest.kt</code></td>
+<td>F89-01、05、06 → V89-01、05、06、08。只写断言，失败保留最小序列，撤候选接口时同步撤相应夹具</td>
+</tr>
+<tr id="L97">
+<td>89-C VPN 测试维护人</td>
+<td>拟建 <code>apps/android/src/test/java/com/kiyori/platform/network/VpnLifecycleSettlementTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/network/VpnTunReplacementTest.kt</code></td>
+<td>F89-02 至 04 → V89-02 至 04、08。只记录匿名句柄计数。回撤时解除模拟，禁止通过放宽次数使测试变绿</td>
+</tr>
+<tr id="L98">
+<td>W011 原运行时负责人，89 仅交差量</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt</code>、建议由 W011 拟建 <code>apps/android/src/test/java/com/kiyori/platform/network/MihomoRetirementTest.kt</code></td>
+<td>F89-07 → V89-07、08，复用 W011 先决顺序。未分配第二编辑者。撤回前排空所持旧代；无法确认退出时阻断候选。原 <code>apps/android/src/test/java/com/kiyori/platform/network/MihomoReadinessClockTest.kt</code> 依 34 同包规则仍属 W011，未列为新增工作</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L100">Phase 2 在原管理器内收束状态</h3>
+<ol>
+<li id="L102"><strong>89-A，F89-01、05。</strong> 在变更锁内先取得本次 readinessGeneration，再读配置。复用已有 completeReadinessFailure 和代际校验，在同一入口捕获读错及取消，取消清理后原样抛出。重置开始时明确结束仍在等待的旧代，另开一代；清理覆盖后无论成功与否都在不可取消段请求停核。原失败为主，次级清理失败附加，覆盖清理、停核未确认时不进入删除步骤。仅在原有用户确认且 store.reset 成功后发布默认配置就绪。失败不猜测恢复默认值。</li>
+<li id="L103"><strong>89-A，F89-02、03。</strong> 将启动初读、停止持久化与撤权重读纳入各自 try。先核服务身份，启动未拿到旧配置则只结束本次服务并发布错误。故障收集按事件隔离异常，先保证匹配会话释放，读取失败保持 ERROR、不自动恢复。统一 <code>release(expectedSession, terminalPhase)</code>，匹配才撤去引用、串行停核、关闭 Android FD、移除前台，异常亦落可见终态；主动停成功为 IDLE，撤权成功为 PERMISSION_REQUIRED，普通配置协调中断已放弃会话时清除 CONNECTED。处理取消不改成功持久化的配置，不再自行发起 VPN 授权。</li>
+<li id="L104"><strong>89-A，F89-04。</strong> 进入 IO 前先建立覆盖整个交接的 finally。仅在 establish 成功时在同一 IO 块登记新引用和“已移交”标志，已移交则退出保护区时关闭旧 A，失败只释放本次 B。未移交且 A 可用时保留 A；A 已结束则交原撤权路径。任一 close 失败不得阻止另一方收尾。流程内只继续履行已获得的授权。</li>
+<li id="L105"><strong>89-A，F89-06。</strong> 在锁内用 <code>runtimeGeneration == failedGeneration</code> 和当前故障类型核准事件，再使匹配就绪失效。若等待时已经替换，直接退出，旧事件不得动新指纹。先记录获准事件，再做可能改变运行时阶段的本轮释放。复用锁内协调函数，避免递归取锁；外部接管和配置变化先复核，真正发起原恢复前才计配额。保留同代一次、五分钟两次规则。</li>
+</ol>
+<h3 id="L107">Phase 3 合入停止回执与联验</h3>
+<p id="L109">W011 接 F89-07。内部以 <code>Exited(code)</code> 和 <code>ExitUnconfirmed</code> 区分真实结果，保留等待上限。先禁止旧端点复用，未确认时由原运行时保有待回收 Process 身份与代际，禁止新启动、清目录、发布 STOPPED 或触发自动恢复。原退出观察者收到同一对象的迟到退出再结算一次，旧代不能影响新代。审核 <code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:946-953,1029-1030</code> 的失败清理和已有停止回调兼容性，不改变启动器、FD 交接协议或就绪时钟。89-A 只消费明确结果，未确认也须撤去 VPN 连接展示、关闭自己持有的 Android FD、完成服务收尾并使就绪失败。按 W011 先提供兼容内部结果、89-A 接收、89-B/C 联验的顺序合并。</p>
+<p id="L111">任何一次出现代际串写、授权扩大、未确认即重启或用户数据变化，停止交付。先撤调用端对新结果的依赖，再撤运行时内部改动；测试夹具随对应接口回退，保留失败记录。禁止用删除配置、放开默认路由、重复启动、改测试基线或回滚已提交的用户设置替代代码回退。</p>
+<h2 id="L113">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L115">
+<th>约束</th>
+<th>保持的行为及拒收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L117">
+<td>R48-01、05</td>
+<td>原生 Android，应用及辅助 APK 0.1.0/1、自有库 0.1.0。身份、命名空间、历史路由、兼容入口、AIDL/JNI、服务权限、启动器与协议原样保留</td>
+</tr>
+<tr id="L118">
+<td>R48-02、03</td>
+<td>唯一管理器、唯一加密配置、唯一主核心。用户许可和持久 scope 分开；原模块、分流和显式 DIRECT 不变。不自动重建系统 VPN、不重发、不增加静默直连或其他路由能力</td>
+</tr>
+<tr id="L119">
+<td>R48-04、06</td>
+<td>reader 不反依赖 app。Nightmare 原执行器与命名空间、独立 webtoapp:shell、WebToApp 上游及来源锁只读，terminal 仅核父仓引用。schema 6、既有迁移、历史数据、存储格式、ObjectBox 版本及 UID 备份冻结</td>
+</tr>
+<tr id="L120">
+<td>R48-07、08</td>
+<td>保留离线 Mihomo、Office、Ubuntu、FFmpeg、ONNX、许可、双语 README、历史 TODO 和 work 证据。忽略的本地输入缺失不作为发现</td>
+</tr>
+<tr id="L121">
+<td>R48-09、10</td>
+<td>不改 CI、生成物、上游和主库，不收集配置、真实地址、包清单或凭据。只按主单汇总，不重复计算原图与跨篇收益</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L123">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L125">给 89-B/C 的生产委托点接入可控返回屏障，事件只记序号、匿名代号、阶段、结果类别及 close 次数。逐事件断言 <code>CONNECTED ⇒ 有效的本轮授权会话和匹配的已就绪核心</code>，普通应用内 RUNNING 不能补足会话。保留已有分流建立遭拒的正例。</li>
+<li id="L126">生成有限序列覆盖先取消、登记后取消、前台服务撤权、同实例重复销毁、故障后新代成功、退出晚于第二次等待。要求每个被取代的资源恰有一次最终关闭，每个就绪等待者拿到对应代的结果。区分未建立、未退出和已退出三类，禁止用最终状态正确掩盖中途错误发布。</li>
+<li id="L127">W011 用可控 Process 记录 waitFor 真假与实际退出先后。把“占位码即成功”“旧回调能动新代”“清理失败跳过停核”作为故意错误的对照，任一未被断言拒绝则不准合入。合并前用现有测试选择机制串行接入目标类，零匹配或跳过记未验，不另设 CI 写者。</li>
+</ul>
+<h2 id="L130">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L132">以下均为将来获准后的建议。前提是产品根、匹配的本地 Android/JDK 工具链、完整离线依赖和拟建测试均已就位。只用内存假配置、假回调、假 Process 与匿名资源，不访问真实网络、不启真实 VPN、不改任何设备权限或用户设置。V89-01 至 07 的新增类当前均不存在。V89-08 只跑既有纯策略与生命周期夹具。命令均未执行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L134">
+<th>编号</th>
+<th>状态</th>
+<th>前置、工单与命令</th>
+<th>样本及通过、失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L136">
+<td>V89-01</td>
+<td>verification_pending</td>
+<td>F89-01，89-A/B 首读与就绪委托完成后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*ProxyReadinessSettlementTest&quot; --no-daemon</code></td>
+<td>空存储、不可读及两个同时等待者。前者走默认配置，后者同代均收失败；悬置、重复启动或假成功即失败</td>
+</tr>
+<tr id="L137">
+<td>V89-02</td>
+<td>verification_pending</td>
+<td>F89-02，89-A/C 假存储可定点失败后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*VpnLifecycleSettlementTest&quot; --no-daemon</code></td>
+<td>启动初读、停止写入、撤权重读及退出观察读错各一次。服务对应释放，错误可见、观察者可处理下一代。停在过渡态、未捕获异常、旧回调关新会话即失败</td>
+</tr>
+<tr id="L138">
+<td>V89-03</td>
+<td>verification_pending</td>
+<td>F89-03，89-A/C 可阻塞覆盖回调后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*VpnLifecycleSettlementTest&quot; --no-daemon</code></td>
+<td>已连接时保存模式，覆盖等待中取消，再模拟应用内运行。保留已保存设置、传播取消、两处投影均未连接。任一复现 CONNECTED 或丢失提交即失败</td>
+</tr>
+<tr id="L139">
+<td>V89-04</td>
+<td>verification_pending</td>
+<td>F89-04，89-A/C 可独立调度 IO 与返回后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*VpnTunReplacementTest&quot; --no-daemon</code></td>
+<td>拒绝建立、建立成功、登记 B 后取消、撤权与销毁重合。拒绝时保留有效 A，成功只关 A，取消收回 A/B 各一次。漏关、重复关闭或复活已撤会话即失败</td>
+</tr>
+<tr id="L140">
+<td>V89-05</td>
+<td>verification_pending</td>
+<td>F89-05，89-A/B 已隔离重置副作用后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*ProxyReadinessSettlementTest&quot; --no-daemon</code></td>
+<td>应用内运行时清理超时、取消及清理成功，另从 FAILED 重置。失败仍请求停核、保留原错，不进入存储删除；成功时新代就绪。沿用旧失败或提前成功即失败</td>
+</tr>
+<tr id="L141">
+<td>V89-06</td>
+<td>verification_pending</td>
+<td>F89-06，89-A/B 有可控锁次序后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*ProxyRecoveryGenerationTest&quot; --no-daemon</code></td>
+<td>A 故障已取、B 成功后 A 才获锁，分别用空和已满额度。B 就绪、指纹和计数无变；当前代仅按原限额恢复。旧代有副作用或重复同代恢复即失败</td>
+</tr>
+<tr id="L142">
+<td>V89-07</td>
+<td>verification_pending</td>
+<td>F89-07，W011 已提供退出结果夹具后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*MihomoRetirementTest&quot; --no-daemon</code></td>
+<td>首次退出、第二次退出、两次超时后迟到退出。未确认阶段禁止清目录、替换和成功发布，迟到退出仅收一次。出现第二活动核心或占位码判成功即失败</td>
+</tr>
+<tr id="L143">
+<td>V89-08</td>
+<td>verification_pending</td>
+<td>F89-02 至 07，89-A/B/C 与 W011 联验，已有类可选时，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*KiyoriMihomoRuntimeProcessPolicyTest&quot; --tests &quot;*MihomoProcessLifetimeTest&quot; --tests &quot;*MihomoTemporaryResourceTest&quot; --tests &quot;*KiyoriNetworkProxyMatrixTest&quot; --no-daemon</code></td>
+<td>既有分类、父线程中断、临时资源取消和系统接管矩阵均通过。新增 89-B 夹具另按 V89-06 命令喂合成接管、撤出、重复通知及旧关闭事件，设置不变，应用内按需恢复且不自动重建 TUN。任一退化或漏选即未通过</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L145">静态材料不能证明设备上的调度次序、厂商回调、FD 实际存活时长或系统进程回收。设备结论仍为 verification_pending，原专项现场清单保持原义。</p>
+<h3 id="L147">可核验源码摘录</h3>
+<h4 id="L149">F89-01 · startStartupReconciliationIfReady 的单次启动</h4>
+<p id="L151"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:460-464</code></p>
+<pre><code id="L153" class="language-kotlin">        if (!startupReconciliationLaunched.compareAndSet(false, true)) return
+        runtimeRecoveryScope.launch {
+            try {
+                reconcileEnabledState()
+            } catch (error: CancellationException) {
+</code></pre>
+<p id="L161">首轮调度占用一次性标记后才读取配置。读取失败时，记录错误还需让本轮等待者得到失败。</p>
+<h4 id="L163">F89-01 · reconcileEnabledState 调用前的 currentConfig</h4>
+<p id="L165"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:830-834</code></p>
+<pre><code id="L167" class="language-kotlin">    suspend fun reconcileEnabledState(
+        config: KiyoriNetworkProxyConfig? = null,
+    ) = mutationMutex.withLock {
+        reconcileEnabledStateLocked(config ?: currentConfig())
+    }
+</code></pre>
+<p id="L175">省略参数会先求值 currentConfig，再进入负责结算的函数。配置不可读时必须覆盖这段前置求值。</p>
+<h4 id="L177">F89-01 · awaitStartupReconciliation</h4>
+<p id="L179"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:491-494</code></p>
+<pre><code id="L181" class="language-kotlin">    internal suspend fun awaitStartupReconciliation() {
+        scheduleStartupReconciliation()
+        requireNotNull(readinessAttempt).await().getOrThrow()
+    }
+</code></pre>
+<p id="L188">调用者等待已创建的 deferred。未完成与已完成但携带失败有不同的用户表现。</p>
+<h4 id="L190">F89-02 · startSystemVpn 的 previous</h4>
+<p id="L192"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:860-864</code></p>
+<pre><code id="L194" class="language-kotlin">        val previous = currentConfig()
+        mutableSystemVpnPhase.value = KiyoriSystemVpnPhase.STARTING
+        try {
+            check(previous.enabled)
+            val subscription = KiyoriNetworkProxyPolicy.validateEmbeddedStart(previous)
+</code></pre>
+<p id="L202">配置读取发生在启动异常处理之外。已有前台通知时，异常也须结束本次服务。</p>
+<h4 id="L204">F89-02 · stopSystemVpn 的 STOPPING</h4>
+<p id="L206"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:900-905</code></p>
+<pre><code id="L208" class="language-kotlin">                mutableSystemVpnPhase.value = KiyoriSystemVpnPhase.STOPPING
+                releaseSystemVpnLocked(service)
+                val config = if (revoked) currentConfig() else persistConfig {
+                    it.copy(scope = KiyoriNetworkProxyScope.APP_ONLY)
+                }
+                try {
+</code></pre>
+<p id="L217">主动停止会落盘，撤权只重读。两条路径都在释放之后、协调的 try 之前访问存储。</p>
+<h4 id="L219">F89-02 · observeUnexpectedRuntimeExit 的配置读取</h4>
+<p id="L221"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:569-574</code></p>
+<pre><code id="L223" class="language-kotlin">                appliedWebViewProxyFingerprint = null
+                if (shouldRunEmbeddedProxy(currentConfig())) {
+                    // A runtime failure invalidates the previously published WebView endpoint
+                    // before recovery starts. Otherwise a new navigation can escape through a
+                    // dead mixed port while the recovery coroutine is still coordinating.
+                    invalidateReadinessForRuntimeFailure()
+</code></pre>
+<p id="L232">异常退出时，配置读取同样在本轮 VPN 释放前。不可读时必须仍能释放匹配会话并保留故障观察能力。</p>
+<h4 id="L234">F89-03 · reconcileEnabledStateLocked 取消分支</h4>
+<p id="L236"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:1070-1074</code></p>
+<pre><code id="L238" class="language-kotlin">        } catch (error: CancellationException) {
+            releaseSystemVpnLocked()
+            completeReadinessFailure(readinessGeneration, error)
+            throw error
+        } catch (error: KiyoriNetworkException) {
+</code></pre>
+<p id="L246">此处释放会话并使就绪失败，随后重抛取消。撤去会话时，还要结束与之匹配的 VPN 连接状态。</p>
+<h4 id="L248">F89-03 · KiyoriSystemVpnSettings 的 connected 判定</h4>
+<p id="L250"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSystemVpnSettings.kt:59-62</code></p>
+<pre><code id="L252" class="language-kotlin">    val phase by manager.systemVpnPhase.collectAsStateWithLifecycle()
+    val core by manager.runtimeState.collectAsStateWithLifecycle()
+    val connected = phase == KiyoriSystemVpnPhase.CONNECTED &amp;&amp; core.phase == KiyoriMihomoRuntimePhase.RUNNING
+    val changing = phase == KiyoriSystemVpnPhase.STARTING || phase == KiyoriSystemVpnPhase.STOPPING
+</code></pre>
+<p id="L259">界面信任两个已发布的阶段值。应保证只有本轮有效会话的运行状态能与 CONNECTED 配对。</p>
+<h4 id="L261">F89-04 · updateSystemVpnApps 中替换引用的时点</h4>
+<p id="L263"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:928-933</code></p>
+<pre><code id="L265" class="language-kotlin">                withContext(NonCancellable + Dispatchers.IO) {
+                    systemVpnSession = session.service.establish(candidate)
+                }
+                try {
+                    reconcileEnabledStateLocked(candidate)
+                    check(systemVpnSession?.available == true)
+</code></pre>
+<p id="L274">新会话在 IO 上登记，旧会话的清理保护区在返回调度后才进入。应区分尚未建立与已经移交的取消。</p>
+<h4 id="L276">F89-04 · updateSystemVpnApps 的旧 session.close</h4>
+<p id="L278"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:936-941</code></p>
+<pre><code id="L280" class="language-kotlin">                } finally {
+                    session.close()
+                }
+            } catch (error: Exception) {
+                if (systemVpnSession === session) {
+                    // Android refused the replacement, so the old TUN and core are still active.
+</code></pre>
+<p id="L289">该 finally 只保护内层代码。建立遭拒时仍需保留旧会话，已替换时必须确保旧描述符只被关闭一次。</p>
+<h4 id="L291">F89-05 · reset 的顺序</h4>
+<p id="L293"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:1987-1992</code></p>
+<pre><code id="L295" class="language-kotlin">        mutationMutex.withLock {
+            releaseSystemVpnLocked()
+            mutableSystemVpnPhase.value = KiyoriSystemVpnPhase.IDLE
+            clearWebViewProxy()
+            runtime.stop(&quot;settings_reset&quot;)
+            withContext(Dispatchers.IO) { configStore.reset() }
+</code></pre>
+<p id="L304">无 VPN 会话时第一步不会代为停核。清理覆盖抛错会跳过后两步，成功路径还需要结算就绪状态。</p>
+<h4 id="L306">F89-05 · clearWebViewProxy 的超时错误</h4>
+<p id="L308"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:2435-2438</code></p>
+<pre><code id="L310" class="language-kotlin">            throw KiyoriNetworkException(
+                KiyoriNetworkErrorCode.WEBVIEW_UNSUPPORTED,
+                &quot;The installed Android WebView did not complete the proxy clear operation.&quot;,
+            )
+</code></pre>
+<p id="L317">清理无回执会明确抛错。停核不能吞掉这项错误，也不能将其转成重置成功。</p>
+<h4 id="L319">F89-06 · observeUnexpectedRuntimeExit 的代际判断</h4>
+<p id="L321"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:578-583</code></p>
+<pre><code id="L323" class="language-kotlin">                    if (systemVpnSession != null &amp;&amp; runtimeState.value.runtimeGeneration == generation) {
+                        releaseSystemVpnLocked()
+                        mutableSystemVpnPhase.value = KiyoriSystemVpnPhase.ERROR
+                    }
+                }
+                recoverMihomoRuntimeFailure(state)
+</code></pre>
+<p id="L332">本处按代限制会话释放。恢复调用在条件块外，应验证旧事件无法影响已替换的运行时。</p>
+<h4 id="L334">F89-06 · recoverMihomoRuntimeFailure 的限额分支</h4>
+<p id="L336"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:618-623</code></p>
+<pre><code id="L338" class="language-kotlin">            completeReadinessFailure(
+                recoveryReadinessGeneration,
+                KiyoriNetworkException(
+                    KiyoriNetworkErrorCode.CORE_START_FAILED,
+                    &quot;The embedded Mihomo runtime recovery limit was reached.&quot;,
+                ),
+</code></pre>
+<p id="L347">耗尽限额时可以把就绪置为失败。只有仍为当前故障的一代才有权作出这项决定。</p>
+<h4 id="L349">F89-07 · stopLocked 先撤去 activeRuntime</h4>
+<p id="L351"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:1563-1568</code></p>
+<pre><code id="L353" class="language-kotlin">        val active = activeRuntime
+        active?.expectedStop = true
+        active?.stopReason = reason
+        activeRuntime = null
+        var exitCode: Int? = null
+        if (active != null) {
+</code></pre>
+<p id="L362">停止意图会先使活动引用失效，需要保留独立的同代回收责任，直至观察到实际退出。</p>
+<h4 id="L364">F89-07 · stopProcessBlocking 的第二次 waitFor</h4>
+<p id="L366"><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:1634-1639</code></p>
+<pre><code id="L368" class="language-kotlin">        process.destroy()
+        if (!process.waitFor(STOP_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+            process.destroyForcibly()
+            process.waitFor(STOP_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        }
+        return runCatching { process.exitValue() }.getOrDefault(-1)
+</code></pre>
+<p id="L377">强制停止后的等待结果未被消费，取不到退出码时会返回占位值。只有确认退出才可完成回收并允许替换。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

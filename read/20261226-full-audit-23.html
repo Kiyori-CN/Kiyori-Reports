@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/22_objectbox_and_questionbank_sqlite_audit.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L31">2. 现状量化画像与热点分布</a><a href="#L55">3. 制度性与根因诊断</a><a href="#L63">4. 发现清单（Findings）</a><a href="#L97">5. 分阶段打磨与重构方案</a><a href="#L120">6. 兼容性、风险与红线核对表</a><a href="#L129">7. 防退化制度与自动化守卫设计</a><a href="#L136">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L67">F22-01</a><a href="#L68">F22-02</a><a href="#L69">F22-03</a><a href="#L70">F22-04</a><a href="#L71">F22-05</a><a href="#L72">F22-06</a><a href="#L73">F22-07</a><a href="#L74">F22-08</a><a href="#L75">F22-09</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html" aria-current="page">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　23 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L31">2. 现状量化画像与热点分布</a><a href="#L55">3. 制度性与根因诊断</a><a href="#L63">4. 发现清单（Findings）</a><a href="#L97">5. 分阶段打磨与重构方案</a><a href="#L120">6. 兼容性、风险与红线核对表</a><a href="#L129">7. 防退化制度与自动化守卫设计</a><a href="#L136">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L67">F22-01</a><a href="#L68">F22-02</a><a href="#L69">F22-03</a><a href="#L70">F22-04</a><a href="#L71">F22-05</a><a href="#L72">F22-06</a><a href="#L73">F22-07</a><a href="#L74">F22-08</a><a href="#L75">F22-09</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html" aria-current="page">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">22 ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">优先堵住三个写入窗口。文档检索重建索引时能写回读出的整条旧实体。题库替换在两次改名之间没有进程恢复判据。两种路径改名分别先提交不同的库。以下均为可从控制流推出的条件风险，未观察到用户数据事故。<code>completed</code> 仅指静态报告。实施见第 5 节，验收见第 8 节。</p>
+<ul>
+<li id="L27">按两仓 <code>AGENTS.md</code>、产品 <code>CONTEXT.md:70</code>、<code>CONTEXT.md:74</code>、<code>CONTEXT.md:143</code> 确认状态所有者。<code>docs/doc-src/architecture/memory_knowledge.md:191–206</code> 要求保留旧身份、区分同维模型、先失效再提交。<code>docs/doc-src/contracts/toolbox_workbench.md:81–84</code> 规定双库分工和向量读写隔离。<code>docs/doc-src/contracts/android_rust_runtime_boundary.md:146</code> 限定 Rust 只处理冻结输入。</li>
+<li id="L28">第 22 项无指定同日引擎前置。报告库 <code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:2452</code> 处理题库 UI 依赖，<code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:2566</code> 保护 ObjectBox 和 UID。<code>01-综合审查/2026-12-18_全产品只读审查/14-Bank.md:18–40</code> 的 BANK-01、02 关注预检和改名失败。当前 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4131–4165</code> 已有同步、隔离初始化、旧库留存，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4233–4238</code> 已考虑历史序列。此次查无异常栈展开的进程退出、连接复用和跨文件提交，不沿用旧结论。</li>
+<li id="L29">以 <code>apps/android/src/main/java/com/kiyori</code> 及 <code>apps/android/src/compatibility/java</code> 为生产检索入口。用 <code>rg --files</code>、<code>rg -n</code> 与 PowerShell 按行读取、按正则计数，追踪工具、ViewModel、维护调用和测试反例。第 2 节分母为 7 个指定生产文件，其中题库目录 18 个 Kotlin 文件取 4 个存储及调度核心文件计量。另查规范化器和测试，不把 UI、解析器、Room、阅读模块或快照协议本身算入分母。只读源码，不运行项目、设备、测试或网络请求，不增加产品能力。</li>
+</ul>
+<h2 id="L31">2. 现状量化画像与热点分布</h2>
+<p id="L33">按源文本出现次数计，同一调用被循环执行仍只计一次。事务按显式调用点计，嵌套不等于独立提交。表中组合数按指标顺序对应。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L35">
+<th>模块及文件</th>
+<th class="align-right">文件数</th>
+<th class="align-right">行数</th>
+<th>指标</th>
+<th>命中数</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L37">
+<td>兼容入口 ObjectBox.kt</td>
+<td class="align-right">1</td>
+<td class="align-right">65</td>
+<td><code>synchronized(storeLock)</code></td>
+<td>4</td>
+</tr>
+<tr id="L38">
+<td>记忆 MemoryRepository.kt</td>
+<td class="align-right">1</td>
+<td class="align-right">4367</td>
+<td><code>synchronized(indexLock)</code>、<code>store.runInTx</code>、<code>store.callInTx</code></td>
+<td>20、9、16</td>
+</tr>
+<tr id="L39">
+<td>同一记忆文件</td>
+<td class="align-right">1</td>
+<td class="align-right">4367</td>
+<td><code>*Box.query(</code>、<code>.build().use</code>、<code>*Box.all</code>（内含 memoryBox）</td>
+<td>22、22、24（20）</td>
+</tr>
+<tr id="L40">
+<td>记忆 VectorIndexManager.kt</td>
+<td class="align-right">1</td>
+<td class="align-right">97</td>
+<td>对象输入、输出流 <code>.use</code></td>
+<td>2</td>
+</tr>
+<tr id="L41">
+<td>题库 QuestionBankDatabase.kt</td>
+<td class="align-right">1</td>
+<td class="align-right">5097</td>
+<td><code>lock.withLock</code>、<code>.inTransaction</code>、<code>.compileStatement</code></td>
+<td>78、53、20</td>
+</tr>
+<tr id="L42">
+<td>同一题库文件</td>
+<td class="align-right">1</td>
+<td class="align-right">5097</td>
+<td><code>.rawQuery(</code>、<code>.queryLong(</code>、<code>.queryString(</code></td>
+<td>73、89、15</td>
+</tr>
+<tr id="L43">
+<td>题库 QuestionBankSqlite.kt</td>
+<td class="align-right">1</td>
+<td class="align-right">132</td>
+<td>标量查询封装中的 <code>rawQuery(...).use</code></td>
+<td>2</td>
+</tr>
+<tr id="L44">
+<td>题库 QuestionBankVectorIndex.kt</td>
+<td class="align-right">1</td>
+<td class="align-right">965</td>
+<td><code>ioLock.read</code>、<code>ioLock.write</code>、<code>synchronized(writeLock)</code></td>
+<td>4、6、5</td>
+</tr>
+<tr id="L45">
+<td>题库 QuestionBankWorkspace.kt</td>
+<td class="align-right">1</td>
+<td class="align-right">2321</td>
+<td>维护入口发出取消、该入口等待作业结束</td>
+<td>3、0</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L47"><strong>资源反证。</strong> <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:478–479</code> 的题图、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4588–4603</code> 的批读均在游标作用域内取值。73 个直接查询逐处对应 <code>use</code>（72 个 <code>c -&gt;</code>，1 个隐式参数），另 2 个语句和 2 个文件流使该文件 <code>.use</code> 总数为 77。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankSqlite.kt:104–113</code> 将关闭委托给 Android Cursor，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankSqlite.kt:125–129</code> 两个标量封装也有 <code>use</code>。20 个编译点中 2 个直接 <code>use</code>，18 个按 12、2、2、2 分组在后置 finally 关闭。这里的异常缺口发生在进入保护区之前。记忆 22 个显式查询均有 <code>use</code>，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:176–181</code> 的订阅有 <code>awaitClose</code>。不能据此推断所有原生资源均已实测释放。</p>
+<p id="L49"><strong>三个成本热点。</strong></p>
+<ol>
+<li id="L51"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:1841–1849</code> 的 <code>runSearchMemoriesWithDebug</code> 读取整空间，指定文件夹还会走 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2936–2941</code> 的全量过滤。<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:722–747</code> 和 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:751–779</code> 持空间锁，以 <code>manager.size()</code> 作为 k，再批取实体并算余弦。<code>apps/android/src/main/java/com/kiyori/platform/util/vector/VectorIndexManager.kt:41–48</code> 反序列化整张图，<code>apps/android/src/main/java/com/kiyori/platform/util/vector/VectorIndexManager.kt:64–65</code> 直接传 k。若有 N 个 D 维 Float 向量，单份原始载荷为 4ND 字节，10 万 × 1536 约 586 MiB，未含图边、正文或候选映射，不能视作实测堆峰值。<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2684–2688</code> 重建还聚合全部文档块。反例是 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2633–2656</code> 统计已经按 128 分页，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2359–2361</code> 单块有条件查询。</li>
+<li id="L52"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:31–43</code> 的一把实例锁覆盖两连接。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4091–4097</code> 的 <code>importExternalMedicalCatalogSqlite</code> 从检查、256 KiB 复制、候选初始化到改名或合并全程持锁，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:1851–1868</code> 的 <code>submitSessionAnswer</code> 也需该锁。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:69–73</code> 和 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:120–123</code> 仅尝试设置 WAL/NORMAL，未回读生效模式。即便 WAL 生效也不能越过同一把 Kotlin 锁。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4576–4602</code> 的 FTS4 批次限制为 100–2000 行，工作区每批 400，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4644</code> 每 25 条检查停止。批次限制未限制单行正文、聚合选项和题图 BLOB 字节。</li>
+<li id="L53"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:205–215</code> 和 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:302–316</code> 的向量请求批量 8–256、并发 1–8、窗口至多 512 条，默认 64 × 4（<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:920–921</code>）。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:445–467</code> 的 <code>searchSemantic</code> 扫描期间持读锁，k 为 1–200。设每行 4D 字节，R 为 <code>floor(1048576/(4D))</code> 限在 1–1024，双缓冲载荷为 8RD 字节，另计堆、查询向量、ID 和解析对象。普通维度约 2 MiB 仅指双缓冲。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:926–928</code> 每新增 512 条或达 12 秒触发检查点，锁内刷新完整清单的成本另计。</li>
+</ol>
+<h2 id="L55">3. 制度性与根因诊断</h2>
+<p id="L57"><strong>事实写入和派生发布混在一起。</strong> 空间锁能串行索引操作，却不能让网络之前读到的实体自动变成最新版本。模型身份、空间、实体修订、存储代次需要在同一次发布时共同成立。<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:930–944</code> 的建文档路径已把嵌入等待置于事务外，可沿用此边界。</p>
+<p id="L59"><strong>连接互斥、事务提交、文件可恢复是三件事。</strong> <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankSqlite.kt:76–85</code> 每次只对一个 SQLiteDatabase 开启并结束事务。进程退出不会执行 Kotlin catch，读写锁也不记录上次提交阶段。维护时发出取消后仍可能执行清单写入。需要让持有文件的 owner 确认排空，让启动入口能判断哪一代已提交。</p>
+<p id="L61"><strong>计数未覆盖身份，窗口未覆盖整条链。</strong> FTS 行数、最大 rowid 和向量清单长度可作进度，不能单独证明逐题一致。固定题干窗口与流式矩阵只限制了部分分配。现有 <code>apps/android/src/test/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankCoreAndToolsTest.kt:431</code>、<code>apps/android/src/test/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankCoreAndToolsTest.kt:575</code>、<code>apps/android/src/test/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankCoreAndToolsTest.kt:1172</code> 覆盖常规大库、暂停取消和并发向量流程。需要另测错误次序、同数量错位与中途退出。</p>
+<h2 id="L63">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L65">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L67">
+<td><code>F22-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:668–670</code> <code>rebuildDocumentChunkIndex</code></td>
+<td>只为更新索引路径写回整条旧文档，可能撤销后来的归档</td>
+<td>派生写越过事实版本校验</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L68">
+<td><code>F22-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2135–2143</code> <code>runSearchMemoriesWithDebug</code></td>
+<td>等待期间换同维模型，查询向量和索引可能来自不同模型</td>
+<td>查询与发布未冻结同一身份</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L69">
+<td><code>F22-03</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:59–63</code> <code>closeAll</code>，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:138–145</code> <code>store</code></td>
+<td>已构造的仓库保留关闭前的五个 Box，正常回滚后仍可能调用旧句柄</td>
+<td>缺少存储代次与租约</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L70">
+<td><code>F22-04</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4161–4172</code> <code>importExternalMedicalCatalogSqlite</code></td>
+<td>改名间进程退出后可能新建空库，后续替换还会删掉旧备份</td>
+<td>文件切换缺启动判据</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L71">
+<td><code>F22-05</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:3381–3421</code> <code>renameFolder</code>，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:3654–3677</code> <code>renameOrMoveCollection</code></td>
+<td>两种改名在相反方向留下跨库半提交窗口</td>
+<td>多连接缺共同提交协议</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L72">
+<td><code>F22-06</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt:2291–2300</code> <code>closeActiveInstanceForMaintenance</code>，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:376–395</code> <code>buildIndex</code></td>
+<td>维护返回后取消清理仍可能同步矩阵、覆盖指针和清理旧代</td>
+<td>维护屏障未等待向量写者</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L73">
+<td><code>F22-07</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:96–106</code> <code>probeFts5SupportLocked</code>，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4470–4479</code> <code>getSearchIndexStatus</code></td>
+<td>同数量错位或游标前缺洞会被判为就绪或反复待建</td>
+<td>完成判据缺逐题覆盖证明</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L74">
+<td><code>F22-08</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:730–744</code> <code>getSemanticMemoryCandidatesFromIndex</code>，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:708–718</code> <code>publishGenerationAtomicLocked</code></td>
+<td>全候选、全清单与锁内长操作推高堆和等待成本</td>
+<td>局部分窗缺全链预算</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L75">
+<td><code>F22-09</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:68–76</code> <code>ensureCatalogOpen</code>，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4428–4429</code> <code>DETACH</code>，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:400–404</code> <code>buildIndex</code></td>
+<td>获取中途失败、脱附失败或终态同步失败时资源所有权不清</td>
+<td>异常路径未成对释放</td>
+<td>中</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L77"><strong>F22-01 · 可构造的归档覆盖。</strong> <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2393–2414</code> 的 <code>searchChunksInDocument</code> 读取文档 A，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2483–2492</code> 等待嵌入后仍传原对象。期间 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:1045–1057</code> 的 <code>setArchived</code> 可以在另一实体上提交归档与新时间戳。若 A 有兼容块且路径尚空，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:707–712</code> 会重建，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:668–670</code> 对旧 A 执行 <code>memoryBox.put</code>。清空路径的 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:625–628</code> 和 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:642–645</code> 也写整对象。路径相同且文件存在时不会走此分支。应在短事务中按 ID 重读、核对 UUID 和版本，只让最新实体持有路径。不能通过重试整条旧对象修复。</p>
+<p id="L79"><strong>F22-02 · 同一空间内的模型切换。</strong> <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2128–2141</code> 用配置 A 生成查询，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:406–411</code> 选文件时重新读配置，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:200–204</code> 的默认参数也读取实时配置。<code>apps/android/src/main/java/com/kiyori/feature/knowledge/viewmodel/MemoryViewModel.kt:1108</code> 可保存新配置。若 B 已有同维有效索引，候选的 B 身份可以通过，而查询仍为 A。文档检索同理。反例为 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2795</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2825</code> 在重建写前显式比较模型键，题库 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:426–454</code> 在网络前后复检空间。按同一配置快照完成文件选择、候选过滤和发布检查，变化即报失效，禁止混算。</p>
+<p id="L81"><strong>F22-03 · 关闭与重开。</strong> <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:14–33</code> 两次检查维护准入，按原 profileId 缓存，默认沿用 <code>objectbox</code>，其他为 <code>objectbox_&lt;profileId&gt;</code>。<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:88–89</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:132–140</code> 以原 ID 共用锁，派生文件采用裁剪后空间摘要前 24 字符和模型键前 16 字符。<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:438–446</code> 常规创建路径使用默认 ID 或时间戳，<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:467–489</code> 删除时先解绑角色。空格别名只列历史输入边界，未证明正常空间串读。<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/MemoryQueryToolExecutor.kt:82–104</code> 按角色绑定解析并在执行器内缓存，<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/ToolGetter.kt:293–294</code> 可新建执行器，不能假定全进程常驻。更长寿命的是 <code>apps/android/src/main/java/com/kiyori/feature/knowledge/viewmodel/MemoryViewModel.kt:158–159</code> 的仓库字段和 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryAutoSaveCandidateRepository.kt:15</code> 的 store。</p>
+<p id="L83"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:538–545</code> 在独占恢复中关闭全部库。<code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:297–307</code> 成功后必须重启，不完整回滚锁住。<code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:318–333</code> 普通失败且已正常回滚可恢复之前状态。此时新仓库可重新取得 store，旧仓库的字段不会换代。另一窗口是空间删除前已启动的网络请求返回。只在仍有效且准入开放的空间重新取租约，已删除空间拒绝重开。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:49–54</code> 删除目录返回值也应核实，避免把部分删除报成完成。</p>
+<p id="L85"><strong>F22-04 · 两次改名间的冷启动。</strong> A 已移至 <code>catalog.sqlite3.prev.bak</code>，B 仍为 <code>.importing.*.tmp</code>，此时退出不会走 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4208–4221</code> 的异常恢复。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:48–51</code> 初始化直接开库，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankSqlite.kt:50–53</code> 调用 <code>openOrCreateDatabase</code>，全 <code>apps/android/src</code> 检索两种残留名只见 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4117–4118</code>。下一次导入 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4162</code> 又先删上次备份。即使有异常栈，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4212–4213</code> 恢复时也未校验删除与改名结果。已有复制同步和候选初始化能挡住部分错误。它们不能证明断电时目录项与 WAL 均持久；<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4144–4149</code> 也未核实 checkpoint 结果。仅有旧备份时不得自动新建，存在多份不明证据时阻断并报告。</p>
+<p id="L87"><strong>F22-05 · 两种顺序。</strong> 文件夹改名在 catalog 事务中套 state 事务，后者先提交；若外层失败，<code>study_items.relative_path</code>、<code>practice_sessions.display_path</code> 已新，目录仍旧。单题集路径先提交 catalog 再写 state，失败方向相反，且 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:3678–3680</code> 的缓存刷新可能未执行。影响为现有路径投影不一致，未证明笔记正文丢失。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4242–4252</code> 的 ATTACH 附加外部输入 ext，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4272–4301</code> 用源映射和冲突跳过集，目的写入走同一 catalog 事务，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4411–4426</code> 同事务标脏和维护进度。它没有附加学习状态，不能用作双库原子性的证据。</p>
+<p id="L89"><strong>F22-06 · 取消之后的磁盘副作用。</strong> <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt:581–595</code> 的普通清空和 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt:2085–2091</code> 的换建先取消并等待前任务。维护入口只取消并关闭 db，实例仍可由 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt:2302–2305</code> 返回。若已有未发布行，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:290–300</code> 的 <code>flushCheckpointLocked</code> 写头、同步并发布，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:728–741</code> 更新缓存后清理旧代。它不经过 db 锁。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:554–573</code> 随后开始文件替换。只有取消处理晚于关闭且仍有可写行才形成交错，实际概率待测。须在进入替换前确认所有写者已退出或已撤销发布权，不能只挡 UI 进度。跨恢复总流程由 23 专项统筹，本篇只改题库边界。</p>
+<p id="L91"><strong>F22-07 至 F22-09 · 边界与反证。</strong></p>
+<ul>
+<li id="L93">设 questions 为 A、B，外部 FTS4 为 A、C，计数同为 2。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4179–4185</code> 可把游标推进到最大值，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt:267–269</code> 只自动续建 pending，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4563–4573</code> 的旧表对齐只在步进时执行。另一例为已标对齐但游标之前缺 B，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4615–4629</code> 空批直接报告全量 ready，下次读实际计数又可能 pending。正常 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4642–4668</code> 将写行和游标同事务提交，未证明正常崩溃必造洞。FTS5 探针含 dirty、MATCH 和数量，但等量错 ID 仍可通过。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:1270–1277</code> 在部分情形补 LIKE，故不能断言必然漏搜。</li>
+<li id="L94"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:1388–1397</code> 先物化全部 ID，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:248–264</code> 再建集合、待写列表和已写列表。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:578–597</code> 冷启解析完整 JSON，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:708–730</code> 检查点再构造数组、字符串、字节及缓存。向量行分窗并未消除 O(N) 元数据。若连续每 512 条刷新且 N 为其整数倍，累计编码 ID 条次约为 <code>512 × m × (m+1)/2</code>，m=N/512，未计定时和最终刷新。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:583–594</code> 允许多余尾部并校验最短长度和头，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:226–232</code> 续写前按已发布前缀截尾，是有效保护。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:744–762</code> 不支持原子移动时走普通替换，断电结果需要另验。</li>
+<li id="L95"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:116–125</code> 与 catalog 都先开连接再初始化，失败时局部连接尚未交给字段。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:2874–2917</code> 一次编译 12 条后才进 try，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4632–4641</code> 编译后还在 try 前查询进度。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4429</code> 吞掉 DETACH 失败，若 ext 仍附着，下次可能别名冲突。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:398–405</code> 的最终刷新抛错可跳过关闭。它们是条件性资源风险，未测到句柄泄漏。</li>
+</ul>
+<h2 id="L97">5. 分阶段打磨与重构方案</h2>
+<p id="L99">同一生产文件只归一个工单。按 A → B → C 与 D → E 推进，F 在两线完成后验收。接口名为设计草案。跨篇遇同文件由总排期合并，尤其将 23 的题库关闭调用作为 E 的集成验收，不分派第二个编辑者。</p>
+<h3 id="L101">Phase 1（低风险快赢）</h3>
+<ul>
+<li id="L103"><strong>A，故障夹具，覆盖全部发现。</strong> 独占 <code>apps/android/src/test/java/com/kiyori/data/model/MemoryRepositoryCompatibilityTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/repository/MemoryRepositoryHardeningTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankCoreAndToolsTest.kt</code>。扩展现有 stale save、取消、JdbcQbSqliteDriver 和模拟嵌入服务测试，在读取后、第二次编译、内层提交后、换名后和最后同步前设置可控暂停点。用屏障与注入错误控制次序，避免依赖 sleep。先记录旧实现失败，随相应生产单合入用例，不留常态红灯。回滚仅撤夹具接线。</li>
+<li id="L104"><strong>B，存储租约，F22-03。</strong> 独占 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryAutoSaveCandidateRepository.kt</code>。兼容对象名和原公开入口不变，内部补 <code>withStoreLease(profileId, expectedEpoch, block)</code>。先取得维护准入再进入空间登记，关闭时拒绝新租用、排空已有短操作、递增代次、关闭并清理已关闭实例。等待不占用释放所需的锁。核查删除结果。此阶段只铺设内部能力，不改变模型。撤回需先撤依赖它的 C。</li>
+</ul>
+<h3 id="L106">Phase 2（核心治本）</h3>
+<ul>
+<li id="L108"><strong>C，记忆发布，F22-01、02、03、08。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/util/vector/VectorIndexManager.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/knowledge/viewmodel/MemoryViewModel.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/MemoryQueryToolExecutor.kt</code>。每轮构造 <code>IndexSnapshot(profileId, storeEpoch, modelKey, revision)</code>，额外绑定文档 UUID 和内容摘要，不保存凭据。网络在租约外。索引锁内复核代次和身份，<code>publishChunkPathIfCurrent</code> 遵循 <code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:999–1008</code> 乐观校验，事务内重读现值，只改路径，冲突丢弃自己尚未发布的临时文件。重绑订阅和缓存前重验原空间，失败可见。用稳定 ID 分批取内容和评分，先过滤允许集合再分批回表，保留全局融合排序与同分规则。HNSW 图本体仍计入预算，不可直接把 k 降到 UI 页长。回退以保留身份校验为前提，单独撤回分页策略。</li>
+<li id="L109"><strong>D，双库提交与 FTS，F22-04、05、07、08、09。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankSqlite.kt</code>。先为连接和语句实现 <code>acquireOrClose</code> 及逆序关闭，DETACH 失败隔离连接并报告“目的事务已提交/未提交/未知”，禁止盲重试。候选复制与隔离校验在独占候选租约内移出 db 锁，回锁后重核目录代次与替换条件。按下文恢复协议统一两类改名。<code>verifySearchCoverage</code> 只在外部导入、旧格式、异常终止或完工边界校验身份与缺洞，避免每次浏览全表比对。保留用户暂停、取消、FTS5 优先和 FTS4 分批。回滚先排空恢复记录，再切回兼容读者。</li>
+<li id="L110"><strong>E，题库写者与矩阵，F22-06、08、09。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt</code>。保持原同步维护入口签名，在后台建立 <code>quiesceForMaintenance</code>，先禁止新任务并撤销发布代次，再取消并限时等待 import、FTS、vector 及磁盘写者，最后严格关闭。不得在数据库锁、矩阵锁或主线程内等待，超时或关闭失败向恢复方显式中止。清理分支、最终刷新、指针交换、旧代回收均核对写者代次，文件在 finally 中关闭。ID 遍历用键集分页接口（D 提供），清单保持旧 JSON 格式，流式编码到已同步临时文件，冻结快照后在写锁内复核并切换，缓存计入预算。回退时保留已验证前缀和维护屏障，撤回流式优化即可。</li>
+</ul>
+<p id="L112"><strong>D 的恢复协议。</strong> 新增内部恢复记录须先评审兼容性。替换时以同目录唯一操作号记录旧代、候选、长度与摘要，校验 checkpoint 返回及连接关闭，持久化准备记录后才移动文件。验证候选可重开和元数据提交后写提交标记，最后回收旧代。同步文件和目录项的能力要按 Android 文件系统实测。启动在任何 openOrCreate 前检查记录与遗留备份，未提交恢复已验证的旧代，已提交验证新代，旧式单独残留或多义组合保留原件并显式阻断。旁文件按代处理，不跨代复用。</p>
+<p id="L114">两类改名统一先在 catalog 同事务保存新路径和待应用清单，再按旧值、题集身份、原路径及库代次条件幂等更新 state，验证后标记完成。只写路径投影，不改试题快照。未完成时阻止对外发布混合结果及新一轮换库。若 state 已新则只补确认，第三种值报冲突，不猜测覆盖。回滚前完成或条件逆转该操作，两库用匹配快照恢复，不能单独回退一边。</p>
+<h3 id="L116">Phase 3（长尾清债）</h3>
+<ul>
+<li id="L118"><strong>F，防退化，F22-01 至 F22-09。</strong> 独占拟新增 <code>apps/android/src/test/java/com/kiyori/data/repository/PersistenceBoundaryContractTest.kt</code> 与既有 <code>docs/doc-src/contracts/toolbox_workbench.md</code>。把第 7 节结构检查、计量口径和兼容验收固化，明确双缓冲与清单分别计费。规则误报仅收窄匹配范围并补正反样例，不移除数据保护条件。</li>
+</ul>
+<h2 id="L120">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L122">
+<th>边界</th>
+<th>保留清单及验收</th>
+<th>回滚约束</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L124">
+<td>ObjectBox</td>
+<td><code>gradle/libs.versions.toml:86</code> 固定 5.4.2，<code>apps/android/build.gradle.kts:38–42</code> 继续指向 <code>apps/android/objectbox-models/default.json</code>，同时保护 <code>apps/android/objectbox-models/default.json.bak</code>、旧实体 ID/UID、关系和 nullable 元数据</td>
+<td>不升级、不再生成身份、不删备份。保持默认目录、旧 profile 路径、JSON v1 输入与 v2 语义。任何迁移前先验证副本</td>
+</tr>
+<tr id="L125">
+<td>状态与持久化</td>
+<td>MemoryRepository 持有事实及派生向量，QuestionBankWorkspace 统一 UI、工具和工作区，Database 持两库，VectorIndex 持矩阵。保留 <code>apps/android/src/main/java/com/kiyori/platform/storage/KiyoriPaths.kt:39</code>、已有 FTS 表、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:621–631</code> 历史代及 v2 清单读取</td>
+<td>先停止写者，保留故障代及原始旁文件。不得清空学习库、默换模型、自动重发或靠空库掩盖失败</td>
+</tr>
+<tr id="L126">
+<td>标识与进程</td>
+<td>保持 <code>0.1.0 / 1</code>、<code>com.kiyori</code>、<code>com.ai.assistance.operit</code>、<code>com.ai.assistance.operit.terminal</code>、<code>apps/android/src/compatibility/</code> Java/AIDL、JNI、native 协议、历史路由、<code>.operit/config.json</code> 与 <code>BuildConfig.OPERIT_MARKET_COMPAT_VERSION</code></td>
+<td>Kotlin/Compose 及原 Rust 分工不动。<code>:reader</code> 不反依赖 <code>:app</code>，<code>:nightmare</code> 原 MainActivity、HarnessViewModel、执行器与命名空间不动，<code>:webtoapp:shell</code> 独立，<code>libraries/terminal</code> 仅父仓引用</td>
+</tr>
+<tr id="L127">
+<td>输入、文档与数据</td>
+<td>保护 Office、Ubuntu、FFmpeg、ONNX、Mihomo、<code>apps/android/libs/office-runtime-arm64</code>、<code>local.properties</code>、<code>work/</code> 历史证据、许可证及 <code>docs/TODO/history/</code></td>
+<td>不把新克隆缺失输入报为删除候选，不改根双语 README。只用合成库，不记录密钥、正文、答题内容或真实恢复日志</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L129">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L131">以 <code>apps/android/src/test/java/com/kiyori/data/model/ObjectBoxModelIdentityTest.kt:23</code>、<code>apps/android/src/test/java/com/kiyori/data/model/ObjectBoxModelIdentityTest.kt:53</code> 的模型身份和历史关系测试为门禁。补旧实体重开、默认空间与普通空间同数值 ID、旧代关闭后迟到写入。对 <code>apps/android/src/test/java/com/kiyori/data/model/MemoryRepositoryCompatibilityTest.kt:58</code> 的旧快照保存测试增加索引回写分支。每次断言归档、时间戳、正文与可见范围均未倒退。</li>
+<li id="L132">为 QbSqliteDriver 套计数代理。每次 open、compile、rawQuery、attach 成功登记，注入第 n 步失败后核对关闭次数、连接是否仍可租用。故意保留第 1 条语句并在第 2 条抛错作为负例。守卫同时核对目的事务结果，防止把“提交后脱附失败”写成可安全重试。</li>
+<li id="L133">双库用独立临时目录回放每个切换断点。每个中间状态重新构造两次工作区，要求相同结果。FTS 用相同总数不同 ID、游标前缺失、旧 docid、已暂停和完整表夹具。验证 FTS4 逐题 <code>docid=rowid</code> 且 question_id 一致，FTS5 可读且按导入格式覆盖所有应索引 ID，抽核词项，不能以 COUNT 单独放行。</li>
+<li id="L134">新 JVM 结构测试只针对指定 owner 方法，屏蔽注释及字符串。标记索引重建直接 put 入参、向量终态分支绕过发布准入、裸 openOrCreate 先于恢复检查、rawQuery 离开作用域且无关闭责任转移等变化。静态匹配作复核触发器，行为断言决定验收。测试统计取数批量、最大同时在途请求、锁等待和清单写入字节，不以源码行数推断延迟。</li>
+</ol>
+<h2 id="L136">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L138">以下命令仅建议在具备依赖的授权开发环境从产品根目录串行执行。测试名称采用既有类，需先加入相应夹具。设备操作限隔离测试用户和合成数据，进程退出与断电分开验证，任何一项都未在本轮执行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L140">
+<th>编号</th>
+<th>状态</th>
+<th>关联与建议命令</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L142">
+<td>V22-01</td>
+<td>verification_pending</td>
+<td>F22-01，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryRepositoryCompatibilityTest&quot;</code></td>
+<td>暂停检索、归档或编辑、释放嵌入响应，覆盖建路径及清路径。重开后新事实与时间戳保留，删除后不复活</td>
+</tr>
+<tr id="L143">
+<td>V22-02</td>
+<td>verification_pending</td>
+<td>F22-02，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryRepositoryHardeningTest&quot;</code></td>
+<td>同维 A→B、不同空间同 ID、配置未改三组。跨模型不参与余弦，原配置排序不变，冲突可见</td>
+</tr>
+<tr id="L144">
+<td>V22-03</td>
+<td>verification_pending</td>
+<td>F22-03，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ObjectBoxModelIdentityTest&quot; --tests &quot;*MemoryObjectBoxCompatibilityTest&quot; --tests &quot;*MemoryRepositoryCompatibilityTest&quot;</code></td>
+<td>历史 UID 和关系保留。成功恢复须重启，回滚完整后可重新取同空间新句柄，旧订阅失效，已删除空间无重开</td>
+</tr>
+<tr id="L145">
+<td>V22-04</td>
+<td>verification_pending</td>
+<td>F22-04，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*QuestionBankCoreAndToolsTest&quot;</code>；隔离设备在预置断点 <code>adb shell am force-stop com.kiyori</code> 后手动冷启</td>
+<td>两次改名、重开、落标记前后分别退出，另在可还原的测试环境模拟断电。连续两次启动只能得到完整旧代、已提交新代或保留原件的明确阻断，禁止误开空库</td>
+</tr>
+<tr id="L146">
+<td>V22-05</td>
+<td>verification_pending</td>
+<td>F22-05，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*QuestionBankCoreAndToolsTest&quot;</code></td>
+<td>两种改名在每个提交边界注入故障，两次恢复后路径匹配且不重复改写，第三值冲突被阻断，历史题面和笔记未变</td>
+</tr>
+<tr id="L147">
+<td>V22-06</td>
+<td>verification_pending</td>
+<td>F22-06，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*QuestionBankCoreAndToolsTest&quot;</code></td>
+<td>延迟取消清理和最后 sync，屏障返回后旧写者发布、删除次数均为 0，超时不进入替换，回滚后新代可读</td>
+</tr>
+<tr id="L148">
+<td>V22-07</td>
+<td>verification_pending</td>
+<td>F22-07，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*QuestionBankCoreAndToolsTest&quot;</code></td>
+<td>两种 FTS 能力设备及 JDBC 分开验。等量错位、游标前缺洞均不得 ready，暂停重开不自启，续建和 ATTACH 后逐题核对通过</td>
+</tr>
+<tr id="L149">
+<td>V22-08</td>
+<td>verification_pending</td>
+<td>F22-08，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryRepositoryHardeningTest&quot; --tests &quot;*QuestionBankCoreAndToolsTest&quot;</code>；设备采集 <code>adb shell dumpsys meminfo com.kiyori</code></td>
+<td>固定设备和模型，1 万、5 万、10 万条，冷暖各 5 轮，每轮至少 30 次查询并发写入。对照结果 ID 与顺序、暂停响应、P95 锁等待、堆峰值和清单累计字节。无 OOM、结果一致、峰值及 P95 不高于同机基线，超预算显式拒绝。瞬时峰值另用分配跟踪核对</td>
+</tr>
+<tr id="L150">
+<td>V22-09</td>
+<td>verification_pending</td>
+<td>F22-09，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*QuestionBankCoreAndToolsTest&quot;</code></td>
+<td>逐点注入打开后初始化、语句编译、取行、DETACH 和最后刷盘异常。未移交资源余额为 0，失败连接隔离，下一次可正常附加，已提交写入不重复</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L152">可核验源码摘录</h3>
+<h4 id="L154">F22-01 · rebuildDocumentChunkIndex</h4>
+<p id="L156"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:668-670</code></p>
+<pre><code id="L158" class="language-kotlin">            if (memory.chunkIndexFilePath != targetFile.absolutePath) {
+                memory.chunkIndexFilePath = targetFile.absolutePath
+                memoryBox.put(memory)
+</code></pre>
+<p id="L164">分支只比较路径，put 接收整个实体。若检索等待期间另一实体已归档，验收要同时核对新路径、归档标记与更新时间。</p>
+<h4 id="L166">F22-02 · runSearchMemoriesWithDebug</h4>
+<p id="L168"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2134-2136</code></p>
+<pre><code id="L170" class="language-kotlin">            listOf(query.trim()).forEach { keyword -&gt;
+                val queryEmbedding = generateEmbedding(keyword, cloudConfig)
+                if (queryEmbedding == null) {
+</code></pre>
+<p id="L176">生成查询向量沿用本次捕获的配置。检索入口在第 2141 行只把向量传向候选阶段。</p>
+<h4 id="L178">F22-02 · memoryIndexFileForDimension</h4>
+<p id="L180"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:406-408</code></p>
+<pre><code id="L182" class="language-kotlin">    private fun memoryIndexFileForDimension(dimension: Int): File {
+        return File(vectorIndexDir(), &quot;memory_hnsw_${sanitizedProfileKey}_${MemoryLibraryPolicy.modelKey(loadCloudEmbeddingConfig()).take(16)}_${dimension}.idx&quot;)
+    }
+</code></pre>
+<p id="L188">索引文件名含模型键，但选文件时重新读配置。切到同维模型且已有对应索引时，仍须核对查询与候选来自同一模型。</p>
+<h4 id="L190">F22-03 · ObjectBoxManager.closeAll</h4>
+<p id="L192"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:59-62</code></p>
+<pre><code id="L194" class="language-kotlin">    fun closeAll() {
+        synchronized(storeLock) {
+            stores.values.forEach { it.close() }
+            stores.clear()
+</code></pre>
+<p id="L201">管理器在锁内关闭并清空已登记的 store。这里没有重绑既有仓库持有的对象。</p>
+<h4 id="L203">F22-03 · MemoryRepository.store</h4>
+<p id="L205"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:140-145</code></p>
+<pre><code id="L207" class="language-kotlin">    private val store = ObjectBoxManager.get(context, profileId)
+    private val memoryBox: Box&lt;Memory&gt; = store.boxFor()
+    private val tagBox = store.boxFor&lt;MemoryTag&gt;()
+    private val linkBox = store.boxFor&lt;MemoryLink&gt;()
+    private val chunkBox = store.boxFor&lt;DocumentChunk&gt;()
+    private val propertyBox = store.boxFor&lt;MemoryProperty&gt;()
+</code></pre>
+<p id="L216">五个 Box 绑定构造时的 store。重点复核正常回滚后继续存活的仓库，成功恢复仍须重启，兼容类型及模型身份保持原样。</p>
+<h4 id="L218">F22-04 · importExternalMedicalCatalogSqlite</h4>
+<p id="L220"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4161-4165</code></p>
+<pre><code id="L222" class="language-kotlin">                val hadPrevious = catalogFile.exists()
+                if (prevBackupFile.exists()) check(prevBackupFile.delete()) { &quot;无法清理上次题库切换残留备份&quot; }
+                if (hadPrevious) {
+                    check(catalogFile.renameTo(prevBackupFile)) { &quot;无法保护旧题库文件，已中止替换&quot; }
+                }
+</code></pre>
+<p id="L230">旧库先移到备份名，新库到第 4171 行才改到正式名。其间进程退出时，下一次导入前必须先判定旧备份归属。</p>
+<h4 id="L232">F22-04 · AndroidQbSqliteDriver.openReadWrite</h4>
+<p id="L234"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankSqlite.kt:50-53</code></p>
+<pre><code id="L236" class="language-kotlin">    override fun openReadWrite(file: File): QbConnection {
+        file.parentFile?.mkdirs()
+        val db = SQLiteDatabase.openOrCreateDatabase(file, null)
+        return AndroidQbConnection(db)
+</code></pre>
+<p id="L243">正式路径缺失时，打开入口有建库能力。应在开库前识别未完成的切换，不能以新建成功证明已恢复。</p>
+<h4 id="L245">F22-05 · renameFolder</h4>
+<p id="L247"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:3381-3384</code></p>
+<pre><code id="L249" class="language-kotlin">        conn.inTransaction {
+            state.inTransaction {
+                for (col in targets) {
+                    val dp = col.displayPath.trim('/')
+</code></pre>
+<p id="L256">学习状态事务在目录事务内层，可能先提交。外层失败后要比对两库同一集合的路径。</p>
+<h4 id="L258">F22-05 · renameOrMoveCollection</h4>
+<p id="L260"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:3665-3670</code></p>
+<pre><code id="L262" class="language-kotlin">                arrayOf(newRelPath, resolvedExam, resolvedKind, resolvedSubject, resolvedTitle, collectionId),
+            )
+        }
+        state.inTransaction {
+            state.execSQL(
+                &quot;UPDATE study_items SET relative_path = ? WHERE profile_id = ? AND collection_id = ?&quot;,
+</code></pre>
+<p id="L271">单题集先结束目录事务，再更新学习状态。对这条路径应反向注入第二次提交失败，核对恢复的幂等性。</p>
+<h4 id="L273">F22-06 · closeActiveInstanceForMaintenance</h4>
+<p id="L275"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt:2295-2299</code></p>
+<pre><code id="L277" class="language-kotlin">            active.importGen.incrementAndGet()
+            runCatching { active.importJob?.cancel() }
+            runCatching { active.ftsIndexJob?.cancel() }
+            runCatching { active.vectorBuildJob?.cancel() }
+            active.db.close()
+</code></pre>
+<p id="L285">发出取消后立即关库。维护准入还须证明原向量写者已退出或失去发布权。</p>
+<h4 id="L287">F22-06 · buildIndex</h4>
+<p id="L289"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:378-382</code></p>
+<pre><code id="L291" class="language-kotlin">            ioLock.write {
+                synchronized(writeLock) {
+                    runCatching { flushCheckpointLocked(forceSync = true) }
+                    runCatching { raf?.close() }
+                    raf = null
+</code></pre>
+<p id="L299">这是取消处理中的检查点写入。仅当有待提交内容且处理晚于维护切换时，才会形成旧写者与恢复重叠的窗口。</p>
+<h4 id="L301">F22-07 · getSearchIndexStatus</h4>
+<p id="L303"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4470-4474</code></p>
+<pre><code id="L305" class="language-kotlin">        val cursorRowId = conn.queryString(&quot;SELECT value FROM schema_meta WHERE key = 'fts4_indexed_rowid'&quot;)?.toLongOrNull() ?: 0L
+        val userPaused = conn.queryString(&quot;SELECT value FROM schema_meta WHERE key = 'fts4_user_paused'&quot;) == &quot;1&quot;
+        val fts4Count = conn.queryLong(&quot;SELECT COUNT(*) FROM question_fts4&quot;).toInt()
+        val ready = fts4Count &gt;= totalQ &amp;&amp; (cursorRowId &gt;= maxRowId || cursorRowId == 0L)
+        if (ready &amp;&amp; cursorRowId &lt; maxRowId) {
+</code></pre>
+<p id="L313">FTS4 计数达标并满足游标条件即可判 ready。用题目数量相同、身份集合不同的样本复核，保留已有暂停语义。</p>
+<h4 id="L315">F22-08 · getSemanticMemoryCandidatesFromIndex</h4>
+<p id="L317"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:730-734</code></p>
+<pre><code id="L319" class="language-kotlin">            val nearest = manager.findNearest(
+                queryEmbedding.vector,
+                availableCount
+            )
+            manager.close()
+</code></pre>
+<p id="L327">这里把索引大小作为近邻请求量，第 737–738 行再按去重后的 ID 批量回表。需实测候选峰值和锁等待。</p>
+<h4 id="L329">F22-08 · publishGenerationAtomicLocked</h4>
+<p id="L331"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:715-718</code></p>
+<pre><code id="L333" class="language-kotlin">            .put(&quot;count&quot;, ids.size)
+            .put(&quot;question_ids&quot;, JSONArray(ids))
+
+        writeFileSyncAndMoveAtomically(tmpManifest, targetManifest, manifest.toString().toByteArray(Charsets.UTF_8))
+</code></pre>
+<p id="L340">写清单时构造全部 ID 的数组、字符串和字节序列。矩阵分窗的预算之外还需计入清单体量。</p>
+<h4 id="L342">F22-09 · importExternalMedicalCatalogSqlite 的 DETACH</h4>
+<p id="L344"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankDatabase.kt:4428-4430</code></p>
+<pre><code id="L346" class="language-kotlin">        } finally {
+            runCatching { dst.execSQL(&quot;DETACH DATABASE ext&quot;) }
+        }
+</code></pre>
+<p id="L352">finally 会尝试脱附，失败结果没有交给调用方。验收要区分目的库提交与连接是否还能复用。</p>
+<h4 id="L354">F22-09 · buildIndex</h4>
+<p id="L356"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:400-404</code></p>
+<pre><code id="L358" class="language-kotlin">        ioLock.write {
+            synchronized(writeLock) {
+                flushCheckpointLocked(forceSync = true)
+                runCatching { raf?.close() }
+                raf = null
+</code></pre>
+<p id="L366">正常收尾先强制同步再关闭。同步抛出时仍须释放本次文件句柄，并保留可诊断的失败状态。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

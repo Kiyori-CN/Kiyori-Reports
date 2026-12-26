@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/33_accounts_entitlements_screen_control_anime_audit.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L31">2. 现状量化画像与热点分布</a><a href="#L58">3. 制度性与根因诊断</a><a href="#L64">4. 发现清单（Findings）</a><a href="#L92">5. 分阶段打磨与重构方案</a><a href="#L117">6. 兼容性、风险与红线核对表</a><a href="#L127">7. 防退化制度与自动化守卫设计</a><a href="#L137">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L68">F33-01</a><a href="#L69">F33-02</a><a href="#L70">F33-03</a><a href="#L71">F33-04</a><a href="#L72">F33-05</a><a href="#L73">F33-06</a><a href="#L74">F33-07</a><a href="#L75">F33-08</a><a href="#L76">F33-09</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html" aria-current="page">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　34 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L31">2. 现状量化画像与热点分布</a><a href="#L58">3. 制度性与根因诊断</a><a href="#L64">4. 发现清单（Findings）</a><a href="#L92">5. 分阶段打磨与重构方案</a><a href="#L117">6. 兼容性、风险与红线核对表</a><a href="#L127">7. 防退化制度与自动化守卫设计</a><a href="#L137">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L68">F33-01</a><a href="#L69">F33-02</a><a href="#L70">F33-03</a><a href="#L71">F33-04</a><a href="#L72">F33-05</a><a href="#L73">F33-06</a><a href="#L74">F33-07</a><a href="#L75">F33-08</a><a href="#L76">F33-09</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html" aria-current="page">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">33 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">优先修正三类会把失败当成完成的路径。退出要区分内存失效和磁盘清除，小窗回收要区分登记移除和底层释放，站点验证要回到原搜索或选集操作。另查二维码截止、开关代际、正则预算、限流和离线状态。只审现有 Android 行为，未提出新产品功能。</p>
+<p id="L27">以 <code>F:\Project</code> 双仓 <code>main</code> 和总索引所列双 HEAD 为准。已读双方 <code>AGENTS.md</code>、产品 <code>CONTEXT.md</code>、报告库入口及本篇引用契约。第 33 题未指定 20261226 专属批次或施工图。对照同轮报告库 <code>work/full-audit-2026-12-26/reports/23_backup_restore_recovery_and_cred_isolation.md:102–104</code> 的 F23-04、06 和 <code>work/full-audit-2026-12-26/reports/25_okhttp_pooling_and_proxy_consistency.md:201</code> 的 F25-03，排除番剧恢复期间的写入互斥、同步密文备份及跨源认证头策略。本篇仅跟踪正常运行时的身份、会话、解析和业务失败；不占用第 23、25 篇的 <code>AnimeRepository.kt</code>、<code>AnimeSync.kt</code>、<code>AnimeNetwork.kt</code> 改动。</p>
+<p id="L29">通过 PowerShell 静态读取及 <code>rg --files -g '*.kt'</code>、<code>rg -n</code>、<code>rg -c</code> 建立文件分母，再沿调用者、返回值消费者和测试断言复核。下文路径默认相对源码库。样本仅含源码与文档，不读取真实凭据、抓包或用户资料。无构建、测试、Lint、脚本、网络或设备操作。<code>completed</code> 只表示静态审计完成。</p>
+<h2 id="L31">2. 现状量化画像与热点分布</h2>
+<p id="L33">表内分母为目录递归 Kotlin 文件数，命中为匹配行数，含注释和声明，不等于调用次数。各域独立计量，哔哩账号 5 文件与番剧账号单文件分别在两组复用，不跨组累加。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L35">
+<th>模块与范围</th>
+<th>指标</th>
+<th>文件数（命中／分母）</th>
+<th>命中数</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L37">
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori</code> 与 <code>apps/android/src/main/java/com/kiyori/capability/entitlement</code></td>
+<td>显式 <code>enforcedLocally = false</code> 初始化</td>
+<td>1/4</td>
+<td>1，内置描述符 1 个，强制项 0 个</td>
+</tr>
+<tr id="L38">
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/github</code> 及 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/GitHubAuthPreferences.kt</code></td>
+<td><code>withLock {</code></td>
+<td>2/6</td>
+<td>12，账号会话 10，设备登录会话 2</td>
+</tr>
+<tr id="L39">
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili</code></td>
+<td><code>withLock {</code></td>
+<td>1/5</td>
+<td>7，集中于账号仓库</td>
+</tr>
+<tr id="L40">
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeBangumiAccount.kt</code></td>
+<td><code>withLock {</code></td>
+<td>1/1</td>
+<td>4，刷新、登录、退出、持会话操作</td>
+</tr>
+<tr id="L41">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol</code> 与 <code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session</code></td>
+<td><code>controlEpoch</code>，另查 <code>reserveSlot(</code></td>
+<td>6/14，2/14</td>
+<td>46，其中托管会话 18、协调器 13；预留 4 行含 1 个声明、3 个调用</td>
+</tr>
+<tr id="L42">
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime</code></td>
+<td><code>Regex(detect</code>、<code>setOf(403, 429, 503)</code>、<code>matchesCaptchaResponse(</code></td>
+<td>1/39</td>
+<td>2 + 2 + 4，其中匹配器 1 声明、3 调用</td>
+</tr>
+<tr id="L43">
+<td><code>apps/android/src/main/java/com/kiyori/platform/bilibili</code>、<code>apps/android/src/main/java/com/kiyori/feature/bilibili</code> 与 <code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili</code></td>
+<td><code>retryOnConnectionFailure(false)</code>、<code>-352, -412</code>、HTTP 412/429 联合判断、<code>Retry-After</code></td>
+<td>2/29</td>
+<td>2 + 2 + 1 + 0，最后一项为源码字面量</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L45"><strong>账号与权益热点。</strong> <code>docs/doc-src/contracts/kiyori_account.md:22–28</code> 规定当前阶段放行。<code>apps/android/src/main/java/com/kiyori/capability/entitlement/KiyoriEntitlementContract.kt:43–60</code> 的 <code>KiyoriEntitlementCatalog</code> 仅内置 <code>toolbox.model</code>。<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:465–486</code> 的 <code>requireEntitlement</code> 先验格式，未强制则直接允许，强制路径才查模块、可信时间、公钥及 <code>gate === active</code>。<code>apps/android/src/main/AndroidManifest.xml:499–501</code> 非导出，<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriEntitlementProvider.kt:25–43</code> 的 <code>call</code> 还查同 UID、方法和模块，1,500 ms 只包围需强制的查询。展示锁定与实际准入具有不同语义，不据此判定绕过。</p>
+<ul>
+<li id="L47"><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountSecurity.kt:137–170</code> 的 <code>KiyoriTicketVerifier.verify</code> 核对签名、主体、设备、公钥指纹、签发与生效时间、同授权 revision 不回退、1–32 个模块。客户端协议期限 1–604,800 秒，服务端默认四小时来自契约，未核实部署。<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:515–531</code> 的 <code>currentSessionLocked</code> 在轮换时复核用户和设备，<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:548–590</code> 以请求开始的单调时间和启动计数校准，壁钟回拨容差 120,000 ms。</li>
+<li id="L48"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/GitHubAuthPreferences.kt:89–120</code> 委托会话，<code>apps/android/src/main/java/com/kiyori/integration/ai/github/GitHubAccountSession.kt:199–269</code> 的 <code>claim/commit/refresh/logout</code> 互斥，消费回调前匹配入口及状态，刷新拒绝旧代及身份变化，401 只标当前代。<code>apps/android/src/main/java/com/kiyori/integration/ai/github/GitHubAccountSession.kt:44</code> 的网页尝试期限为 10 分钟。<code>apps/android/src/main/java/com/kiyori/integration/ai/github/GitHubDeviceLogin.kt:57–93</code> 在等待后及提交前复核期限，<code>SlowDown</code> 至少加 5 秒。与 <code>docs/doc-src/contracts/github_account.md:37–50</code> 相符。</li>
+<li id="L49"><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountRepository.kt:35–57</code> 的 <code>login/refresh</code> 在验证后检查取消，刷新核 UID，仅明确退出才失效。<code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountRepository.kt:115–148</code> 对失效记录拒绝转游客，<code>persistLocked</code> 在不可取消区先写目录与活动指针再发布。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeBangumiAccount.kt:111–148</code> 的 <code>login/logout</code> 关闭自动写入，<code>refresh</code> 传播取消，身份只作投影；<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeAutomaticSync.kt:34–39</code> 在 <code>withSession</code> 内复读开关，<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt:210–211</code> 执行预览前重校 profile ID。符合 <code>docs/doc-src/contracts/kazumi_anime.md:265–267</code>，无依据要求四类账号共用一套登录状态。</li>
+</ul>
+<p id="L51"><strong>控屏热点。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt:74–111</code> 注册 RUN、WINDOW、OBSERVE、ACT 四项。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/ScreenControlTools.kt:367–407</code> 的 <code>executeObserve</code> 仅显式请求截图，小窗核对活动任务、句柄与物理屏，单步观察限 4 MiB、5 秒并在 finally 归还租约；<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/ScreenControlTools.kt:437–484</code> 可能返回语义摘要或图片链接，主屏另走页面与截图工具，不能把小窗限额套给主屏。<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:254–270</code> 将收尾摘要脱敏并限 120。<code>docs/doc-src/contracts/accessibility_automation.md:18</code> 和 <code>docs/doc-src/contracts/accessibility_automation.md:140</code> 分别界定模型输入与诊断留存，未证明日志含明文。</p>
+<ul>
+<li id="L53"><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:69–88</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:281–299</code> 定义三屏、闲置 300,000 ms、每 30,000 ms 扫描，按 uptime 计算。仅已收起且不忙的精确快照可领回收权。默认收起倒计时 3 秒，自动销毁 2 秒，保持打开取消倒计时。调度、休眠和释放耗时使五分钟无法作为墙钟完成保证。</li>
+<li id="L54"><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/ControlArbiter.kt:26–78</code> 的 <code>epochCounter</code> 从 1 开始，<code>isEpochCurrent</code> 同查 AI 所有权。<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/PhoneAutomationCoordinator.kt:343–366</code> 的 <code>requestHandoff</code> 等待确认并比较代次，<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/PhoneAutomationCoordinator.kt:239–255</code> 的 <code>commitOutcomeOnce</code> 持锁提交。<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/PhoneAgent.kt:1508–1509</code> 传入 <code>stepEpoch</code>。预览另用 <code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/PhoneAutomationCoordinator.kt:530–554</code> 的 <code>previewEpoch</code>，不可当成控制权。<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/PhoneAutomationCoordinator.kt:28–29</code> 限制保留 24 个已结束会话、每快照 60 步。</li>
+</ul>
+<p id="L56"><strong>番剧与 B 站热点。</strong> <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRepository.kt:67–105</code> 的 <code>update/importRules</code> 先持久化再发布，资料 16 MiB、规则 500 条；<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeModels.kt:195–207</code>、<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeModels.kt:236–237</code> 从 <code>AnimeRule.parse</code> 委托校验，导入文件 4 MiB。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:142</code> 的来源并发信号量为 12，<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:19–20</code> 常规解析并行度为 CPU 数减一再钳至 2–4。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:126–142</code> 的 <code>execute</code> 将错误片段限至 512 KiB，成功体 8 MiB，<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:352–359</code> 两个客户端调用均限 25 秒。<code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountApi.kt:28–32</code> 和 <code>apps/android/src/main/java/com/kiyori/platform/bilibili/BangumiApi.kt:23–26</code> 默认禁连接重试、禁重定向、20 秒，登录及内容响应上限分别为 256 KiB 和 4 MiB。此处只审宿主原生 API，不外推脚本或所有 CDN。</p>
+<h2 id="L58">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L60"><strong>状态提交的依据不统一。</strong> 内存可见、磁盘确认、远端状态是三个事实。账号退出将清除异常与退出成功投影混在一起，票据刷新异常沿用了上次校验结果。扫码在等待前看截止时间，插件在写入前先发布意图。对照 GitHub 已有的提交前代际检查，缺的是由原 owner 在最后一次挂起之后复核。</li>
+<li id="L61"><strong>业务终态与资源可复用性是两个条件。</strong> 仲裁器有代次、精确句柄和一次性业务结果，自动驱逐回调却只返回 Unit，待命逻辑也未消费 IME 恢复失败。<code>docs/doc-src/contracts/accessibility_automation.md:94–107</code> 的退出回执要求应覆盖自动路径。</li>
+<li id="L62"><strong>解析和错误传递丢失必要信息。</strong> 验证异常不带操作类型，UI 只能按搜索解释。网络字节数、调度并发已受限，单次动态匹配的计算量未单列。限流消息只剩展示文本，调用者无法利用等待时间。维护这些事实的组件应分别为规则引擎、请求发起页与 API 适配器。</li>
+</ol>
+<h2 id="L64">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L66">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L68">
+<td><code>F33-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:329–347</code> 的 <code>logout/clearLocalSession</code></td>
+<td>删除失败仍发布已退出，且异常跳过后续远端注销；重启可能再读旧记录</td>
+<td>持久化确认与状态发布分离</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L69">
+<td><code>F33-02</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliLoginController.kt:67–100</code> 的 <code>generateQr/poll</code></td>
+<td>只在三秒等待前校验截止，临界处可能多发一次轮询并受理迟到结果</td>
+<td>超时检查位置</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L70">
+<td><code>F33-03</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt:114–158</code> 的 <code>onApplicationReady/setEnabled</code></td>
+<td>启动读、乐观写及取消未共用提交条件，菜单或提示词可能与持久偏好不同步</td>
+<td>派生缓存代际</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L71">
+<td><code>F33-04</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:191–224</code> 的 <code>reserveSlot</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:857–910</code> 的 <code>reapIdleDisplays</code></td>
+<td>自动驱逐及回收丢弃释放布尔回执，三屏登记不能证明三屏实体已收敛</td>
+<td>容量结算缺少释放确认</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L72">
+<td><code>F33-05</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/HostedShowerSession.kt:1109–1124</code> 的 <code>releaseLocked</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/PhoneAgent.kt:918–948</code> 的运行收尾</td>
+<td>输入法恢复未获确认仍进入普通待命流程，可能过早开放复用</td>
+<td>释放结果未约束可用性</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L73">
+<td><code>F33-06</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:289–306</code> 的 <code>chapters</code>、<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:782–789</code> 与 <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSourcePage.kt:419–425</code> 的验证完成回调</td>
+<td>选集验证完成后调用搜索解析器，可能覆盖搜索列表且不恢复线路</td>
+<td>续办上下文丢失</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L74">
+<td><code>F33-07</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:160–165</code> 的 <code>validateAnimeRule</code> 与 <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:220–235</code> 的 <code>matchesCaptchaResponse</code></td>
+<td>动态模式仅做语法编译，匹配整段正文缺独立计算预算，复杂规则可能拖慢同批来源</td>
+<td>资源上限不完整</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L75">
+<td><code>F33-08</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/bilibili/BangumiApi.kt:142–173</code> 的 <code>get</code>、<code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountApi.kt:89–103</code> 的 <code>request</code></td>
+<td>两端对 HTTP 限流提示不一致，未消费等待指示，手动重试可能再次立即请求</td>
+<td>限流分类及等待语义</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L76">
+<td><code>F33-09</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:489–512</code> 的 <code>refreshEntitlementLocked</code></td>
+<td>网络异常按 verified 非空发布离线有效，刷新过程中到期的票据可能暂时显示有效</td>
+<td>失败分支未重验本地状态</td>
+<td>低</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L78"><strong>F33-01。</strong> <code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountSecurity.kt:100–103</code> 的 <code>EncryptedKiyoriAccount.clear</code> 删除后检查主文件与备份文件。检查失败会抛异常。内存 <code>gate/cache/verified</code> 已清空，这是重要保护，但 finally 仍执行 <code>render(&quot;signed_out&quot;)</code>。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAccountSection.kt:179–194</code> 的 <code>perform</code> 将普通异常映射为网络错误，无法说明本机清除未确认。<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:604–622</code> 的 <code>loadLocked</code> 在新进程读取同源记录并按原验证链检查，仅在文件仍可读且校验通过时可能重新投影。改密也调用同一清理函数，但 <code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:322–326</code> 先收到服务端成功，不能由此推断旧线上会话依然可用。</p>
+<p id="L80"><strong>F33-02、03。</strong> <code>docs/doc-src/contracts/bilibili_account.md:35–37</code> 规定最多三分钟。<code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliLoginController.kt:43–65</code> 的暂停保留原挑战，<code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliLoginController.kt:108–121</code> 以 generation 拦截失效发布，无法替代截止时间检查。服务端仍可返回已过期。插件 <code>enabledGeneration</code> 只在普通异常回读前比较，等待锁时取消或读回期间换代均可能失配。<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ScreenControlSettingsScreen.kt:289–300</code> 从页面协程保存，<code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/InputMenuTogglePluginRegistry.kt:127–145</code> 用同步缓存展示；<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt:191</code> 和 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt:209</code> 的提示钩子也读缓存。<code>apps/android/src/main/java/com/kiyori/data/preferences/DisplayPreferencesManager.kt:226–228</code> 缺值默认 true 是现有策略。未证明开关差异能直接触发系统操作。</p>
+<p id="L82"><strong>F33-04。</strong> 满额选取非忙且无活跃任务的最久闲置项，计入正在打开的预留，按精确句柄排斥重入。三个调用点 <code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/HostedShowerSession.kt:202–211</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:684–687</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:803–806</code> 均未向 <code>reserveSlot</code> 返还是否已释放。抛异常会关闭预留，但返回 false 和抛异常行为不同。闲置回收由 <code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:508–513</code> 的 <code>claimClosing</code> 先移除条目，调用返回即追加到 reclaimedIds，生产扫描未使用该列表。<code>libraries/shower/src/main/java/com/ai/assistance/showerclient/ShowerSessionClient.kt:691–709</code> 的 <code>releaseDisplay</code> 先清本地句柄再请求释放，异常可返回 false。无句柄时再次调用可直接返回 true，不能用作旧屏已释放的证明。反证是 <code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:540–562</code> 的 <code>destroyAllDisplaysWithReport</code> 已区分成功和失败。无法静态断定服务端泄漏、实际超过三屏或用户已收到错误成功提示。</p>
+<p id="L84"><strong>F33-05。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/HostedShowerSession.kt:1057–1069</code> 的 <code>revoke</code> 会核 IME 恢复和撤销代次；<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/HostedShowerSession.kt:1101–1106</code> 用锁共享终止释放结果。风险只在保留小窗且恢复失败时。<code>PhoneAgent</code> 记录 FAILED 后仍调用 <code>onVirtualTaskFinished</code>，<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:254–299</code> 清空 activeRunId；<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:53</code> 的 <code>isBusy</code> 仅依赖该字段。<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/HostedShowerSession.kt:135–154</code> 复用时会核实存活和交接代次，交接也可能失败，不能宣称用户键盘必然异常。需把恢复未确认与可供复用分开，保留 <code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/PhoneAutomationCoordinator.kt:294–297</code> 的 <code>finishRunCleanup</code> 归还运行租约。</p>
+<p id="L86"><strong>F33-06。</strong> <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:237–249</code> 和 <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:289–300</code> 的搜索与选集在异常带 <code>cfMitigated</code> 或状态为 403、429、503 且证据匹配时才转验证，其余明确抛原错误。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:28–29</code> 的 <code>AnimeCaptchaRequired</code> 只含规则与请求。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:585–589</code>、<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSourcePage.kt:115–135</code> 正常应写 roads，验证后两个回调只写搜索结果。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeUtilityPages.kt:475–483</code>、<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeUtilityPages.kt:512–514</code> 通过共享窗口显式读取同页 HTML 并清理原窗口；<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:260–275</code> 的 API 搜索分支期望 JSON，不能默认验证页 HTML 就是有效 API 数据。另有 <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:431–438</code> 的历史恢复需复核集数与名称。无证据支持对所有 403 自动重试或切源。</p>
+<p id="L88"><strong>F33-07。</strong> 动态检测类型 3 的保存校验与执行分别编译，运行时额外加忽略大小写和跨行选项。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:250–253</code> 的 <code>ensureActive</code> 发生在进入解析前，无法强制停止已开始的同步匹配。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimePlayback.kt:168–173</code> 的 <code>AnimeBrowserResolver.html</code> 直接取同页内容，两个验证回调在 IO 调度器调用 <code>parseSearch</code>，这条路径没有复用 HTTP 的 8 MiB 检查和常规解析并行度。此为正则耗时及资源竞争的条件风险，无实测耗时、无可利用性结论。不能把语法合法、调度线程或网络超时视为单次匹配上限。</p>
+<p id="L90"><strong>F33-08、09。</strong> 登录 API 对 HTTP 412/429 给专门提示，内容 API 用通用 HTTP 错误，二者对业务码 -352/-412 都明确失败。<code>apps/android/src/main/java/com/kiyori/platform/bilibili/BangumiPager.kt:46–75</code> 的 <code>loadMore/retry/load</code> 已在错误时停止自动加载、保留原列表与原页，风险集中在后续显式请求，未发现该路径自动重试循环。权益方面，<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:241–247</code> 的 <code>refreshLocalState</code> 可纠正过期；<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAccountSection.kt:263–273</code> 仅 FULL/DETAIL 在 STARTED 且有离线期限时每 15 秒复查。<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:212–226</code> 的 <code>evaluateEntitlement</code> 基于展示投影，实际强制门禁另行核时，不把短时错显判为越权。</p>
+<h2 id="L92">5. 分阶段打磨与重构方案</h2>
+<p id="L94">以下为后续开发建议。每个文件只归一张工单，测试随同一工单提交。标注“拟建”的文件及接口未在当前基线实现。多条发现共用同一个 owner 时合并工单，以免并发修改。先跑已存在的反证夹具，再提交能复现失败分支的测试，最后变更实现。</p>
+<h3 id="L96">Phase 1（低风险快赢）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L98">
+<th>工单</th>
+<th>独占文件</th>
+<th>接口、实施顺序与收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L100">
+<td>T33-A / F33-02</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliLoginController.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/accounts/bilibili/BilibiliLoginControllerTest.kt</code></td>
+<td>注入单调时钟，以原 180 秒截止计算剩余时间。<code>poll</code> 在 delay 后及结果交给 login 前复查期限、取消与本代，过期清除该轮挑战。明确确认后已开始的原子存储仍由账号 owner 完成。避免临界多询。</td>
+</tr>
+<tr id="L101">
+<td>T33-B / F33-03</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPluginTest.kt</code></td>
+<td>在插件内统一 <code>publishConfirmed(generation, enabled)</code>，启动读和写后回读都在发布时验代，串行写前拒绝已被替代的意图。取消应传播，禁止把未提交意图当作确认值。让缓存随原偏好更新，保留缺值默认策略，避免菜单与提示词相互矛盾。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L103">Phase 2（核心治本）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L105">
+<th>工单</th>
+<th>独占文件</th>
+<th>接口、实施顺序与收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L107">
+<td>T33-C / F33-01、09</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountSecurity.kt</code>、<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAccountSection.kt</code>、拟建 <code>apps/android/src/test/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountTransitionTest.kt</code></td>
+<td>由同一仓库拆清 <code>clearLocalSession(): ClearResult</code> 的 Cleared 与 StorageFailure。先关 gate，清除未确认时保持本进程无凭据且显式报本机存储异常，不渲染清除成功。主动退出时独立执行原定注销并区分结果，避免吞取消；不保存待重发凭据。原加密存储可先原子提交无会话记录再清旧文件，需证明旧读者不会将其作为会话，失败时保留错误，禁止承诺断电后必然清空。刷新 IOException 时按当前 cache 和 verified 调用 <code>localEntitlementError</code> 后再投影，过期或缺钥清失效投影，保留仍有效票据。</td>
+</tr>
+<tr id="L108">
+<td>T33-D / F33-04、05</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/HostedShowerSession.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/PhoneAgent.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/tools/agent/VirtualDisplayRegistryAndResolverTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/tools/agent/PhoneAutomationCoordinatorTest.kt</code></td>
+<td>将 <code>onEvict/onReclaim</code> 改为返回已有 <code>ReleaseResult</code>，按原句柄、runId 和服务代次在注册表里结算。锁内认领，锁外释放，回锁核原身份。只以已确认释放归还名额，未确认时保留不可操作的原占位并拒绝新开，直到原服务明确消亡或已有通道确认清理。避免锁跨 Binder 或盲目二次释放。<code>onVirtualTaskFinished</code> 接收清理结果，IME 未恢复不进普通待命，保留显式关闭能力，运行租约在独立 finally 结束。保持业务终态只写一次。</td>
+</tr>
+<tr id="L109">
+<td>T33-E / F33-06、07</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSourcePage.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimePlayback.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/anime/AnimeRuleEngineTest.kt</code>、拟建 <code>apps/android/src/test/java/com/kiyori/feature/anime/AnimeChallengeResumeTest.kt</code></td>
+<td>先令 <code>AnimeCaptchaRequired</code> 携带仅内存的 Search 或 Chapters(source) 类型，发起页保存原操作代次。<code>resumeVerified</code> 按类型调用原解析器，校验当前条目、规则、代次、返回格式和线路后再发布；不合格式明确失败，不自动重放或启动播放。将正常和验证页解析统一纳入既有并行度，读取验证页时在传回前限制大小，禁止截断伪造成功。再由 <code>validateAnimeRule</code> 和执行端共用 <code>compileDetector</code>。先用内置和获准的脱敏兼容夹具核对模式长度、语法子集及最大输入，超预算时保留原规则并明确报告。优先选有确定复杂度上界的兼容匹配子集；无法证明上界的旧规则须单列兼容审议，不能仅包一层协程超时或静默改写表达式。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L111">Phase 3（长尾清债）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L113">
+<th>工单</th>
+<th>独占文件</th>
+<th>接口、实施顺序与收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L115">
+<td>T33-F / F33-08</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/bilibili/BangumiApi.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountApi.kt</code>、拟建 <code>apps/android/src/main/java/com/kiyori/platform/bilibili/BiliRequestCooldown.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/bilibili/BangumiTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountApiTest.kt</code></td>
+<td>共享纯函数 <code>parseRetryAfter(value, wallNow)</code>，分别由原 API owner 保存本次限流截止，按服务端范围隔离登录与内容，对明确 HTTP 429 尊重合法等待值，支持秒数和 HTTP 日期，检查负值、溢出与过期。等待内同范围调用沿原错误出口明确提示，期限到达后仍须原调用方显式发起。缺失指示只报告，412 或业务限制不得自动推定等待期。无需保管 Cookie 或新建网络运行时。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L117">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L119">
+<th>核对项</th>
+<th>白名单与边界</th>
+<th>回滚与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L121">
+<td>账号和权益</td>
+<td>Kiyori Server 持有绑定与授权，主进程仓库持票，图片进程仅查询。保留 <code>KiyoriEntitlementProvider</code>、<code>KiyoriModuleId.TOOLBOX_MODEL</code>、<code>enforcedLocally = false</code>、原票据格式与时钟校验。GitHub 兼容入口、Bilibili 目录与当前 UID、<code>AnimeSyncCredentials</code> 及加密材料边界不迁移</td>
+<td>A/B/C 独立撤销代码。新旧读者对空记录语义不一致即停止 C 的存储变更，保留明确失败。不得恢复已退出凭据、复制私钥或撤销用户成功切换。</td>
+</tr>
+<tr id="L122">
+<td>控屏与隐私</td>
+<td><code>ControlArbiter</code> 独占控制代次，协调器持运行结果，注册表持名额，Shower 持底层显示。保留旧协议、IME 能力协商、系统授权和精确屏绑定。无截图、节点正文、输入内容、验证码、Cookie、原始响应进入审计</td>
+<td>D 整单回退。先停止新开并确认旧任务及屏幕结算，不能把未确认占位改成空闲，不以重启共享服务、切主屏或重复派发代替确认。</td>
+</tr>
+<tr id="L123">
+<td>规则与网络</td>
+<td><code>AnimeRepository</code> 独占资料；保留 schema 1、历史规则、API/XPath、正常来源、用户手动验证、共享 Browser Runtime、<code>APP_SERVICES</code> 和原下载/播放器所有权。禁静默切源、直连、降为游客或重试验证</td>
+<td>E、F 按单撤回。规则兼容失败保持原 JSON、来源次序和历史，不批量删规则；过期响应不重放，临时等待状态不落盘。</td>
+</tr>
+<tr id="L124">
+<td>受保护基础设施</td>
+<td>Android Kotlin/Compose 与现有 Rust/JNI；版本 <code>0.1.0 / 1</code>，应用 ID <code>com.kiyori</code>，namespace <code>com.ai.assistance.operit</code> 与 <code>com.ai.assistance.operit.terminal</code>。保留 <code>apps/android/src/compatibility/</code>、AIDL/JNI、native 协议、历史路由、<code>.operit/config.json</code>、<code>BuildConfig.OPERIT_MARKET_COMPAT_VERSION</code>、ObjectBox 版本及 UID 备份</td>
+<td>工单不得改变稳定标识、数据库和兼容层。<code>:reader</code> 不反依赖 <code>:app</code>，<code>:nightmare</code> 保留原版 MainActivity、HarnessViewModel、执行器及命名空间，<code>:webtoapp:shell</code> 保持独立，<code>libraries/terminal</code> 仅核父仓边界。</td>
+</tr>
+<tr id="L125">
+<td>构建输入与证据</td>
+<td>保留 Office、Ubuntu、FFmpeg、ONNX、Mihomo 离线能力及 <code>apps/android/libs/office-runtime-arm64</code>、AAR、<code>local.properties</code>、<code>work/</code>。不改根 README、<code>docs/TODO/history/</code> 及许可证</td>
+<td>新克隆缺本地输入时记录待验，禁止据此删依赖、替换为联网方案或改写历史实测记录。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L127">7. 防退化制度与自动化守卫设计</h2>
+<p id="L129">将下列纯 JVM 断言纳入对应工单，CI 按表中独占文件触发第 8 节同号测试组。首轮基线仅作锚点，不能把已有测试数量当作覆盖率。</p>
+<ul>
+<li id="L131"><strong>账号。</strong> <code>apps/android/src/test/java/com/kiyori/platform/accounts/kiyori/KiyoriTicketVerifierTest.kt:21–46</code> 已有有效期、设备及修订号断言。C 另用可控时钟和失败存储，模拟删除未确认、新进程重读与刷新跨到期点；断言无凭据投影、清除错误可辨、未过期离线仍可用。<code>apps/android/src/test/java/com/kiyori/integration/ai/github/GitHubAccountSessionTest.kt:113–143</code>、<code>apps/android/src/test/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountTest.kt:51–94</code>、<code>apps/android/src/test/java/com/kiyori/feature/anime/AnimeBangumiAccountTest.kt:129</code> 保留跨代拒绝、取消与失败投影测试，禁止日志快照包含凭据。</li>
+<li id="L132"><strong>时间与开关。</strong> <code>apps/android/src/test/java/com/kiyori/platform/accounts/bilibili/BilibiliLoginControllerTest.kt:12–49</code> 有切换、恢复和服务端过期三项，A 增加等待跨截止及迟到确认。B 在 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPluginTest.kt:104</code> 的四工具契约外加入启动读延迟、等待写锁取消、失败回读与新写交错，断言最终偏好与上屏、提示钩子一致。</li>
+<li id="L133"><strong>控屏。</strong> <code>apps/android/src/test/java/com/kiyori/runtime/tools/agent/VirtualDisplayRegistryAndResolverTest.kt:71</code>、<code>apps/android/src/test/java/com/kiyori/runtime/tools/agent/VirtualDisplayRegistryAndResolverTest.kt:166</code> 覆盖预留与回收中的排斥，<code>apps/android/src/test/java/com/kiyori/runtime/tools/agent/PhoneAutomationCoordinatorTest.kt:268</code> 覆盖交接后旧代失效。D 用确定次序的假回执分别返回成功、false、异常及迟到确认，断言按唯一实体去重后占用加新开预留不超过 3，失败不进已释放列表、旧确认不释放新会话、IME 未恢复不待命。抓取测试日志只检查合成标记是否消失，不记录画面。</li>
+<li id="L134"><strong>规则。</strong> <code>apps/android/src/test/java/com/kiyori/feature/anime/AnimeRuleEngineTest.kt:122–127</code> 已覆盖搜索 403 验证，<code>apps/android/src/test/java/com/kiyori/feature/anime/AnimeRuleEngineTest.kt:312</code> 覆盖非法配置。E 以合成静态内容覆盖搜索和选集两列、挑战头和正文两种证据、无证据错误、迟到返回与格式不符。用计数型假匹配器验证超预算输入不会进入执行器，常规与验证页共用并发限制；耗时单列设备验收。</li>
+<li id="L135"><strong>限流。</strong> <code>apps/android/src/test/java/com/kiyori/platform/bilibili/BangumiTest.kt:78–102</code> 的旧搜索和同页重试、<code>apps/android/src/test/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountApiTest.kt:62</code> 的错误脱敏保留。F 用内存响应与虚拟时钟统计等待前后请求次数。对 429、412、业务码、畸形等待值、取消逐一断言，禁止新自动请求、跨服务连带阻塞和原始响应外泄。</li>
+</ul>
+<h2 id="L137">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L139">下列命令均为建议，需在具备授权和完整本地输入的源码根目录串行执行。带“拟建”测试须先随对应工单落地。JVM 只使用本地替身；设备项用已经隔离的测试机、合成数据和本地夹具，禁止连接生产账号及真实第三方站点。设备命令只定位或启动采样，仍须完成同行操作与判据。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L141">
+<th>编号</th>
+<th>状态</th>
+<th>建议命令</th>
+<th>操作与验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L143">
+<td>V33-01</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*KiyoriAccountTransitionTest&quot; --tests &quot;*KiyoriTicketVerifierTest&quot; --tests &quot;*KiyoriEntitlementCatalogTest&quot;</code></td>
+<td>C 拟建转换测试。清除异常不报成功，重读结果可辨；跨截止网络失败不显示有效，未到期正常。有效模块现行准入策略不变。</td>
+</tr>
+<tr id="L144">
+<td>V33-02</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*GitHubAccountSessionTest&quot; --tests &quot;*BilibiliAccountTest&quot; --tests &quot;*AnimeBangumiAccountTest&quot;</code></td>
+<td>原三类身份夹具。迟到提交不能恢复旧账号，保存失败保留原记录，网络失败不伪造连接。</td>
+</tr>
+<tr id="L145">
+<td>V33-03</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BilibiliLoginControllerTest&quot;</code></td>
+<td>A 扩展夹具。截止前不足 3 秒、等待后到点和后台恢复三组不再发过期请求，旧结果不提交。</td>
+</tr>
+<tr id="L146">
+<td>V33-04</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*NativeScreenControlPluginTest&quot;</code></td>
+<td>B 扩展夹具。启动慢读、取消、连续相反写入后，菜单与提示跟随已确认偏好，四项工具契约不变。</td>
+</tr>
+<tr id="L147">
+<td>V33-05</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*VirtualDisplayRegistryAndResolverTest&quot; --tests &quot;*PhoneAutomationCoordinatorTest&quot; --tests &quot;*ScreenControlHardeningRegressionTest&quot;</code></td>
+<td>D 扩展夹具。299,999 ms 不回收，300,000 ms 仅收起空闲可认领；释放未确认不补位，旧 epoch 不可提交，任务租约最终释放。</td>
+</tr>
+<tr id="L148">
+<td>V33-06</td>
+<td>verification_pending</td>
+<td><code>adb shell dumpsys display</code></td>
+<td>Android 12+ 具备 IME 协商能力的隔离设备，仅核对合成显示数量。三屏满额、撤销、保持、收起后持续唤醒跨下一轮扫描、模拟释放未确认再恢复；对照登记与实体数量，核对键盘恢复或标明失败且禁止复用。禁止保存完整转储。</td>
+</tr>
+<tr id="L149">
+<td>V33-07</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*AnimeChallengeResumeTest&quot; --tests &quot;*AnimeRuleEngineTest&quot;</code></td>
+<td>E 拟建续办测试。两个页面的搜索只更新搜索、选集只更新线路，旧代和普通拒绝不恢复；超限明确失败，合法历史规则输出一致。</td>
+</tr>
+<tr id="L150">
+<td>V33-08</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BangumiTest&quot; --tests &quot;*BilibiliAccountApiTest&quot;</code></td>
+<td>F 扩展夹具。明确等待期间不重复发包，其他服务不受影响，期满无自动重试，手动重试同页，错误无明文。</td>
+</tr>
+<tr id="L151">
+<td>V33-09</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:assembleDebug --no-daemon --console=plain</code></td>
+<td>完整本地输入就绪后核对 <code>build/android/app/outputs/apk/debug/app-debug.apk</code>，确认编译及受保护标识不变。另在隔离机用合成账号重复退出失败与冷启动，确认无误报；构建成功不代替设备检查。</td>
+</tr>
+<tr id="L152">
+<td>V33-10</td>
+<td>verification_pending</td>
+<td><code>adb shell dumpsys gfxinfo com.kiyori framestats</code></td>
+<td>设备离线加载普通及预算边界的获准规则夹具，分别测单来源、12 来源、验证回调与取消。结合本地采样器检查主线程无正文解码或动态匹配，记录匹配耗时分位数、取消后占用和帧时，不以帧统计单独证明计算上界。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L154">可核验源码摘录</h3>
+<h4 id="L156">F33-01 · clearLocalSession</h4>
+<p id="L158"><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:342-346</code></p>
+<pre><code id="L160" class="language-kotlin">        try {
+            store.clear()
+        } finally {
+            render(&quot;signed_out&quot;)
+        }
+</code></pre>
+<p id="L168">本地清除抛错仍会发布退出态，异常返回也会截断上层注销流程。应分别核对持久清除回执与重启读回，界面变化不能证明删除成功。</p>
+<h4 id="L170">F33-02 · poll 的截止检查</h4>
+<p id="L172"><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliLoginController.kt:78-82</code></p>
+<pre><code id="L174" class="language-kotlin">        while (System.nanoTime() &lt; qrDeadlineNanos) {
+            delay(3_000)
+            val result = repository.pollQr(challenge.key)
+            currentCoroutineContext().ensureActive()
+            when (result.status) {
+</code></pre>
+<p id="L182">进入循环后再等待三秒，协程仍活动并不证明挑战仍有效。验收应把跨过期限的等待与迟到响应分开覆盖。</p>
+<h4 id="L184">F33-03 · onApplicationReady 的首次读取</h4>
+<p id="L186"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt:117-120</code></p>
+<pre><code id="L188" class="language-kotlin">        scope.launch(Dispatchers.IO) {
+            runCatching {
+                enabledCache = DisplayPreferencesManager.getInstance(appCtx).enableScreenControlPlugin.first()
+            }
+</code></pre>
+<p id="L195">首次读取直接写缓存。让它晚于新开关写入返回，检验菜单是否仍与最近确认值一致。</p>
+<h4 id="L197">F33-03 · setEnabled 的乐观发布</h4>
+<p id="L199"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt:138-141</code></p>
+<pre><code id="L201" class="language-kotlin">        val generation = enabledGeneration.incrementAndGet()
+        enabledCache = enabled
+        notifyStateChanged()
+        return writeMutex.withLock {
+</code></pre>
+<p id="L208">代次和通知先于互斥区。在等锁期间取消也应收敛到有效值，保留更新代的选择。</p>
+<h4 id="L210">F33-04 · reserveSlot 的驱逐结算</h4>
+<p id="L212"><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:215-218</code></p>
+<pre><code id="L214" class="language-kotlin">        try {
+            onEvict(victim)
+            removeEntry(victim.agentId, victim.sessionHandle)
+            return slot
+</code></pre>
+<p id="L221">回调正常返回就移除登记并交出名额。第 193 行的 Unit 回调无法表达释放返回 false，异常清理分支不能覆盖这种情况。</p>
+<h4 id="L223">F33-04 · ensureReaperRunningLocked 的回收回调</h4>
+<p id="L225"><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/VirtualDisplayRegistry.kt:907-910</code></p>
+<pre><code id="L227" class="language-kotlin">                reapIdleDisplays { victim -&gt;
+                    runCatching { VirtualDisplayOverlay.hide(victim.agentId, cancelAutomation = false) }
+                    releaseUnderlyingDisplay(victim.agentId, expectedSessionHandle = victim.sessionHandle)
+                }
+</code></pre>
+<p id="L234">第 860 行的 onReclaim 同样只接收 Unit。应按原句柄核对底层释放结果，再决定回收计数。</p>
+<h4 id="L236">F33-05 · releaseLocked 的恢复判定</h4>
+<p id="L238"><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/session/HostedShowerSession.kt:1117-1120</code></p>
+<pre><code id="L240" class="language-kotlin">            if (!restored &amp;&amp; imeEpoch == epoch) {
+                return ReleaseResult(CleanupState.FAILED, &quot;未能确认小窗已恢复本地键盘。&quot;)
+            }
+            imeEpoch = 0L
+</code></pre>
+<p id="L247">相同代次恢复未获确认时会明确报告 FAILED。后续复用判断应消费这个结果。</p>
+<h4 id="L249">F33-05 · PhoneAgent 的 onVirtualTaskFinished 调用</h4>
+<p id="L251"><code>apps/android/src/main/java/com/kiyori/runtime/tools/agent/PhoneAgent.kt:939-944</code></p>
+<pre><code id="L253" class="language-kotlin">                    VirtualDisplayRegistry.onVirtualTaskFinished(
+                        context = context,
+                        agentId = agentId,
+                        runId = runId,
+                        success = completionVerified,
+                        summary = finishSummary,
+</code></pre>
+<p id="L262">保留显示分支传入业务核验结果。第 925–932 行虽记录清理状态，验收还需检查失败时是否仍可普通复用。</p>
+<h4 id="L264">F33-06 · chapters 的 AnimeCaptchaRequired</h4>
+<p id="L266"><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:294-297</code></p>
+<pre><code id="L268" class="language-kotlin">            if (e.cfMitigated || (e.code in setOf(403, 429, 503) &amp;&amp; kotlinx.coroutines.withContext(animeRuleParsingDispatcher) {
+                    matchesCaptchaResponse(rule, e.bodySnippet)
+                })) {
+                throw AnimeCaptchaRequired(rule, request)
+</code></pre>
+<p id="L275">选集请求也能发出验证要求。恢复时应保留原线路和来源，验证结束本身不能确定原操作。</p>
+<h4 id="L277">F33-06 · AnimeScreen 的 AnimeVerificationDialog</h4>
+<p id="L279"><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:782-785</code></p>
+<pre><code id="L281" class="language-kotlin">    captcha?.let { request -&gt; AnimeVerificationDialog(request,{ captcha = null }) { html -&gt;
+        run(&quot;读取验证结果&quot;) {
+            val verified = withContext(Dispatchers.IO) { engine().parseSearch(request.rule,html,request.request).map { it.copy(ruleKey = request.rule.key) } }
+            sourceItems = sourceItems.orEmpty().filterNot { it.ruleKey == request.rule.key } + verified
+</code></pre>
+<p id="L288">该回调解析搜索并改写来源列表。选集验证样本必须只恢复原选集，搜索列表保持不变。</p>
+<h4 id="L290">F33-06 · AnimeSourcePage 的 AnimeVerificationDialog</h4>
+<p id="L292"><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSourcePage.kt:420-423</code></p>
+<pre><code id="L294" class="language-kotlin">        AnimeVerificationDialog(request, { captcha = null }) { html -&gt;
+            run(&quot;读取来源验证结果&quot;) {
+                results = withContext(Dispatchers.IO) { engine.parseSearch(rule, html, request.request).map { it.copy(ruleKey = rule.key) }.distinctBy { it.source } }
+                loadedSearch = submitted to revision
+</code></pre>
+<p id="L301">另一入口也发布搜索结果和已加载标记，两个入口均需覆盖搜索、选集和已失效请求。</p>
+<h4 id="L303">F33-07 · matchesCaptchaResponse</h4>
+<p id="L305"><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeRuleEngine.kt:226-229</code></p>
+<pre><code id="L307" class="language-kotlin">            val matched = if (detect.isNotEmpty()) when (captcha.optInt(&quot;captchaDetectType&quot;, 1)) {
+                2 -&gt; raw.contains(detect)
+                3 -&gt; Regex(detect, setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)).containsMatchIn(raw)
+                else -&gt; xpath(root, detect, queries).isNotEmpty()
+</code></pre>
+<p id="L314">类型 3 将整段 raw 交给同步匹配。第 164 行能编译表达式并不能证明计算预算受控，耗时仍待测。</p>
+<h4 id="L316">F33-08 · BangumiApi.get 的 HTTP 分支</h4>
+<p id="L318"><code>apps/android/src/main/java/com/kiyori/platform/bilibili/BangumiApi.kt:157-160</code></p>
+<pre><code id="L320" class="language-kotlin">                override fun onResponse(call: Call, response: Response) {
+                    val result = runCatching { response.use {
+                        if (!it.isSuccessful) throw BangumiException(&quot;哔哩哔哩请求失败（HTTP ${it.code}）&quot;)
+                        val source = it.body.source()
+</code></pre>
+<p id="L327">非成功响应直接报告 HTTP 状态。测试应分开核对服务端等待提示与业务码，不能据此推定存在自动重试。</p>
+<h4 id="L329">F33-08 · BilibiliAccountApi.request 的 HTTP 分支</h4>
+<p id="L331"><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountApi.kt:91-93</code></p>
+<pre><code id="L333" class="language-kotlin">                            if (!it.isSuccessful) throw BilibiliAccountException(
+                                if (it.code == 412 || it.code == 429) &quot;哔哩哔哩暂时限制了请求，请稍后再试&quot; else &quot;登录服务请求失败（HTTP ${it.code}）&quot;,
+                            )
+</code></pre>
+<p id="L339">登录侧有专门提示，但该分支没有计算下次允许时间。验证时区分 429 的合法等待值与没有等待依据的 412。</p>
+<h4 id="L341">F33-09 · refreshEntitlementLocked</h4>
+<p id="L343"><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:509-512</code></p>
+<pre><code id="L345" class="language-kotlin">        } catch (error: IOException) {
+            render(if (verified != null) &quot;active_offline&quot; else &quot;network_error&quot;)
+            throw error
+        }
+</code></pre>
+<p id="L352">网络异常分支只按已验对象是否存在发布离线状态。用刷新期间跨过期限的样本核对展示，实际强制门禁另验。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

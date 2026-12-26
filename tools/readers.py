@@ -8,6 +8,7 @@ import re
 import unicodedata
 from urllib.parse import unquote, urlsplit
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 from archive_store import location, CATEGORIES, require
 from findings import reader_path
@@ -138,7 +139,43 @@ def plain_article(text, title):
     return '<div class="literal">' + "\n".join(out) + "</div>", anchors, targets, toc
 
 
-def render_readers(library, rows, shell):
+def audit_markdown(text):
+    """Convert only the audit's empty ID markers to physical line destinations, never raw HTML."""
+    rows, aliases = text.splitlines(), {}
+    for i, row in enumerate(rows):
+        match = re.fullmatch(r'(\| )?<a id="([a-zA-Z0-9_-]+)"></a>(.*)', row)
+        if not match or (match[1] and not re.match(r"W\d{3} \|", match[3])):
+            continue
+        target = i
+        if not match[1]:
+            if match[3]:
+                continue
+            target = next((j for j in range(i + 1, len(rows)) if rows[j].strip()), -1)
+            require(target >= 0 and rows[target].startswith("#"), f"未找到标题 {match[2]}")
+        require(match[2] not in aliases, f"审计锚点重复 {match[2]}")
+        aliases[match[2]] = f"L{target + 1}"
+        rows[i] = (match[1] or "") + match[3]
+    return "\n".join(rows), aliases
+
+
+def audit_breaks(tokens):
+    # The file index separates citations with literal breaks. Preserve code and escape all other tags.
+    for token in tokens:
+        if not token.children or "<br>" not in token.content:
+            continue
+        children = []
+        for child in token.children:
+            if child.type == "text" and "<br>" in child.content:
+                for i, part in enumerate(child.content.split("<br>")):
+                    if i:
+                        children.append(Token("hardbreak", "br", 0))
+                    children.append(Token("text", "", 0, content=part))
+            else:
+                children.append(child)
+        token.children = children
+
+
+def render_readers(library, rows, shell, guides=None):
     md = MarkdownIt("commonmark", {"html": False, "typographer": False, "linkify": False}).enable(
         ["table", "strikethrough"]
     )
@@ -146,12 +183,14 @@ def render_readers(library, rows, shell):
     lookup = {}
     obj, plain = {}, {}
     contents = {}
+    published = {name: page for name, (_, page) in (guides or {}).items()}
     # Resolve cross-document anchors after collecting each page's heading map.
     for key, (rec, files) in library.items():
         for i, doc in enumerate(rec["documents"], 1):
             name = doc["path"]
             page = reader_path(rec, i, doc)
             docs[key, name] = page
+            published[location(rec) + "/" + name] = page
             contents[page] = ""
             if rec["source"].startswith("Kiyori/"):
                 src = rec["source"][7:] + "/" + name
@@ -164,8 +203,14 @@ def render_readers(library, rows, shell):
                 plain[page] = body, anchors
                 obj[page] = ([], targets, toc)
             else:
-                tokens = md.parse(clean(raw))
-                obj[page] = (tokens, *headings(tokens))
+                text, aliases = clean(raw), {}
+                if rec["parser"] == "full-audit-20261226":
+                    text, aliases = audit_markdown(text)
+                tokens = md.parse(text)
+                if aliases:
+                    audit_breaks(tokens)
+                targets, toc = headings(tokens)
+                obj[page] = (tokens, targets | aliases, toc)
             contents[page] = searchable(raw)
     lookup_rows = {}
     for item in rows.values():
@@ -206,6 +251,17 @@ def render_readers(library, rows, shell):
                 other = docs.get((key, rel)) or (
                     lookup.get(repo_path) if rec["source"].startswith("Kiyori/") else None
                 )
+                if rec["parser"] == "full-audit-20261226" and not other and not mark:
+                    # Resolve sibling handoff references from their original work/ location.
+                    path = posixpath.normpath(posixpath.join("work/full-audit-2026-12-26", rel))
+                    if path in published:
+                        return "../" + published[path]
+                    if re.fullmatch(r"work/20261226-blueprint-[a-e]-[a-z-]+/blueprint\.md", path):
+                        return "../" + path
+                    for linked in rec["links"]:
+                        prior, originals = library[linked]
+                        if "report.json" in originals and path == location(prior) + "/report.json":
+                            return "../" + path
                 if other in obj:
                     target = obj[other][1].get(mark) if mark else None
                     if mark and not target:

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>93 · 引导权限、设置检索与来源恢复 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/93_settings_onboarding_recovery.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L56">3. 制度性与根因诊断</a><a href="#L62">4. 发现清单（Findings）</a><a href="#L85">5. 分阶段打磨与重构方案</a><a href="#L116">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L132">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L66">F93-01</a><a href="#L67">F93-02</a><a href="#L68">F93-03</a><a href="#L69">F93-04</a><a href="#L70">F93-05</a><a href="#L71">F93-06</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html" aria-current="page">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　94 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L56">3. 制度性与根因诊断</a><a href="#L62">4. 发现清单（Findings）</a><a href="#L85">5. 分阶段打磨与重构方案</a><a href="#L116">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L132">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L66">F93-01</a><a href="#L67">F93-02</a><a href="#L68">F93-03</a><a href="#L69">F93-04</a><a href="#L70">F93-05</a><a href="#L71">F93-06</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html" aria-current="page">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">93 引导权限、设置检索与来源恢复</h1>
+<p id="L23"><strong>优先核对从系统设置返回后的最后一次读数。</strong> 权限页有两条协程能发布同一组数据，只有一条维护错误提示。较早的读取若较晚完成，用户看到的权限行可能与刚做出的选择不符。另一个容易混淆的场景是从详情回搜索应保留原词，退到设置首页后重新打开普通搜索应得到空输入。两者现在使用同一个保存键。</p>
+<h2 id="L25">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L27">两库 main 和提交见页首。已读双方 <code>AGENTS.md</code>、产品 <code>CONTEXT.md:136-149,151-166</code>、资料库入口和总索引。对照 <code>docs/doc-src/contracts/product_shell.md:52-56,125-137,228-238,247-259</code> 与 <code>docs/doc-src/architecture/kiyori_product_shell_and_navigation.md:648-662,669-687</code>。文档中的旧包称谓按当前 <code>integration/ai/onboarding</code> 源码定位。只用 Git 只读查询、PowerShell 文本读取和 rg。completed 仅指静态审计，未执行构建、测试、项目脚本、网络或设备操作。</p>
+<ul>
+<li id="L29">以 <code>git ls-files</code> 对应的 Android 主源集为界，<code>rg --files</code> 枚举引导目录，加搜索目录、页面、路由注册与历史存储四个文件。用 <code>rg -c '^'</code> 计含注释空行的物理行，按 <code>readKiyoriPermissionSnapshot</code>、<code>completeOnboarding</code>、<code>settingsSearchUiState</code>、<code>SettingsSearchHistoryStore</code> 和 <code>KiyoriSettingsAnchor</code> 反向追主壳、宿主、具体页面及测试。下表分母不含这些追踪文件。未枚举系统厂商设置页、反射运行结果、各语言所有命中词和全部外部工具的现场行为。</li>
+<li id="L30">旧批 <code>20261010-onboarding</code> 的 <code>05_legal_documents_review.md</code> 只作协议历史。Wave 0 界面报告 S04-01 与 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md:68</code> 关注重看标题和大字，<code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:1450-1454,2032-2038</code> 关注智能体设置导入。核对 A–E 交接图的同名路径及首启、搜索关键词，未将独立进程启动、旧导入替换、资料生成或性能推算转为本题缺陷。</li>
+<li id="L31">第 46 篇 G047 / F06-05 统计可见项与组头。第 12 篇第 92 行及 F12-06 已区分集中授权与语音场景。G144 / F19-02 / W086 的外观选择器、G145 / F19-03 / W078 的深层路由、G279 / F36-01 / W087 的多语键均排除。第 48 篇 R48-01 至 R48-10 优先，第 50 篇按文件分单。本文只统计 6 项新判断。</li>
+</ul>
+<h2 id="L33">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L35">
+<th>范围</th>
+<th>可复核分母</th>
+<th>核查结果及边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L37">
+<td>首启与权限</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/</code> 下 8 个 Kotlin 文件，4,930 行</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingContract.kt:5-12,93-126,128-175</code> 有 6 步、23 项、6 种状态。<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriPermissionPresentation.kt:51-103,128-143</code> 的 5 组依次 7、3、5、3、5 项，8 个动作种类含 NONE。逐组核 23 项分区，未逐项触发系统界面</td>
+</tr>
+<tr id="L38">
+<td>设置搜索</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchCatalog.kt:9-16,33-55,413-427,1068-1084</code> 与 <code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchPage.kt:59-84,271-290</code>，1,084 + 345 行</td>
+<td>3 类目标均追到派发点。目录按 <code>KiyoriSettingsAnchor.</code> 计 39 个显式引用行，提取成员名去重 29 个。详细追 5 个不同锚点，即通知 3 个、执行模式 1 个、语言 1 个。另 24 个未逐项证明可见。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/AgentSettingsCatalog.kt:62-275</code> 定义 4 组 21 行，循环展开与别名不计作独立锚点</td>
+</tr>
+<tr id="L39">
+<td>路由与历史</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/screens/ScreenRouteRegistry.kt:155-161,394-398,463-499,544-558</code> 计 694 行，<code>apps/android/src/main/java/com/kiyori/data/preferences/SettingsSearchHistoryStore.kt:13-41</code> 所在文件 41 行</td>
+<td>注册器优先复用原 Screen，必要时按参数构造，枚举支持名字与数值。历史有一个独立 DataStore、一个键、50 条上限，2 个消费页面。核心共 12 文件、7,094 行，未将路由条目数当可见行数</td>
+</tr>
+<tr id="L40">
+<td>测试原文</td>
+<td><code>apps/android/src/test/java/com/kiyori/integration/ai/onboarding/</code> 5 个文件 50 处 <code>@Test</code>，另选启动门、目录、导航、历史各 1 文件，分别 5、10、3、4 处</td>
+<td>共 9 文件 72 处注解。<code>apps/android/src/test/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingContractTest.kt:117-142,239-271,289-316,415-458</code> 和 <code>apps/android/src/test/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingPermissionsTest.kt:11-63</code> 保护默认与选择。<code>apps/android/src/test/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchTest.kt:15-69,121-196,232-244</code> 核映射与排序，<code>apps/android/src/test/java/com/kiyori/app/shell/KiyoriSettingsSearchNavigationTest.kt:8-34</code> 核栈与存取。注解数不代表通过数</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L42">2.1 首次进入、中断与重看</h3>
+<ol>
+<li id="L44"><code>apps/android/src/main/java/com/kiyori/app/startup/KiyoriMainStartupGateCoordinator.kt:19-27,36-46,116-131</code> 先判未完成，再判协议过期，最后才展示内容。<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingContract.kt:28-52</code> 新会话从 WELCOME 开始，跳过介绍最多到协议。<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:707-740,800-811</code> 阅读正文不等于同意，拒绝先确认退出或关闭重看。</li>
+<li id="L45"><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingPreferences.kt:12-39,48-53</code> 用键存在性区分未选过与明确清空。<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingContract.kt:192-220</code> 先取可处理交集，首次按媒体是否适用选择旧存储。<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingPermissions.kt:27-79,113-140,197-214,315-327</code> 保留 SDK 差异及使用时确认。<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriPermissionDisclosure.kt:240-272</code> 已区分已选待授权与部分授权。</li>
+<li id="L46"><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:214-226,276-283,317-348,366-389,401-464,467-485,743-787,2015-2083</code> 只持久化首启选择。运行时合批后等回调，外部设置等返回，停止推进代际。拒绝后未授予项仍可见，最后一轮的继续按钮走停止再完成，用户也可在未启动队列时明确跳过权限。未见授权返回自动完成或重发。重建丢弃队列、重读事实、重回第一页符合契约。</li>
+<li id="L47"><code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:1133-1145</code> 设置重看传入已同意与 <code>startFromBeginning = true</code>，两个关闭回调均交原 Shell。<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:819-839</code> 以独立窗口隔离输入。重看勾选从空开始，不应写初次选择或完成键。</li>
+</ol>
+<h3 id="L49">2.2 搜索目标及来源</h3>
+<ul>
+<li id="L51"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:310-315,351-357,1086-1089</code> 的权限和使用引导由 <code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchCatalog.kt:533-540,557-564,875-892</code> 投影，旧更多功能循环跳过重复项。<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:975-989,1133-1145</code> 的 Page 分派确有两个页面。Tool 由 <code>apps/android/src/main/java/com/kiyori/app/ai/shell/ToolSettingsDestination.kt:11-41</code> 的 7 个目标交原启动器，保留外部返回路径。</li>
+<li id="L52">Detail 经 <code>apps/android/src/main/java/com/kiyori/app/KiyoriApp.kt:1138-1143,1314</code> 到 <code>apps/android/src/main/java/com/kiyori/app/ai/screens/KiyoriSettingsDetailResolver.kt:24-27,53-54,83</code>，再到 <code>apps/android/src/main/java/com/kiyori/app/ai/screens/AiScreens.kt:1257-1276,1510-1532,1831-1850</code>。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchCatalog.kt:246-251,374-402,750-757</code> 的执行模式命中 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ToolPermissionSettingsScreen.kt:198-203,372-375,426-438</code>，不满足条件有说明分支，不能据隐藏控件判空页。通知三项见 F93-04。</li>
+<li id="L53">语言命中 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriAppearanceCenterPage.kt:166,644-669</code> 的语言标签与控件。只有显式选中不同语言才调用切换并请求重开任务。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchPage.kt:65-79,116-126</code> 按 Context 与 Configuration 重建目录，初始词单独消费。手动切语触发新任务与同会话详情返回分开验，历史仍保留原词，不自动翻译、不伪造跨任务返回。</li>
+<li id="L54"><code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriSettingsNavigationState.kt:6-23,71-96,108-136</code> 列 8 来源、5 呈现方式。<code>apps/android/src/main/java/com/kiyori/app/KiyoriApp.kt:1262-1291</code> 对智能体详情临时转到权限或搜索记录返回深度。<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriShellState.kt:318-335,407-444</code> 弹栈按来源处理，负一屏直达可直接返回。这里只核查询与提示，不改栈。</li>
+</ul>
+<h2 id="L56">3. 制度性与根因诊断</h2>
+<ul>
+<li id="L58"><strong>同一次首启有两处写入决策。</strong> 在内存里过滤旧选择后，后续比较失去原始偏好这个基准。完成时 UI 和启动门又各调用一次写入。首启所选、系统实际授予、首启是否完成应分别以原偏好、系统读数和启动门提交为准。</li>
+<li id="L59"><strong>回调的代际只覆盖部分刷新。</strong> 授权结束由操作代际把关，后台读取与提示本身还需一致的时序。系统通知是否可用、运行时权限是否适用、应用内回复通知偏好是不同事实。把其中任何一项当作另一项，会让设置命中的行看起来可用却无法解释系统拦截。</li>
+<li id="L60"><strong>搜索页有三个生命周期。</strong> 设置会话包含一次或多次搜索，单次搜索可暂时被详情覆盖，历史订阅又可在页面仍显示时终止。恢复键只有设置会话维度，读取成功布尔值也未刻画活跃订阅与失败终止的区别。</li>
+</ul>
+<h2 id="L62">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L64">
+<th>编号</th>
+<th>等级</th>
+<th>证据</th>
+<th>影响</th>
+<th>根因</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L66">
+<td>F93-01</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:195-213,253-264,467-481</code></td>
+<td>中断重建后，曾被过滤的勾选可能在下次撤销权限后再出现</td>
+<td>首次清洗未比较落盘原值</td>
+<td>中</td>
+<td>保留缺键和显式空的差别</td>
+</tr>
+<tr id="L67">
+<td>F93-02</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:267-273</code>、<code>apps/android/src/main/java/com/kiyori/app/startup/KiyoriMainStartupGateCoordinator.kt:40-45,101-104</code></td>
+<td>一个首启完成事件两次调用同一偏好写方法</td>
+<td>两处均承担提交</td>
+<td>低</td>
+<td>兼容入口只读，重看零写入</td>
+</tr>
+<tr id="L68">
+<td>F93-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriPermissionsSettingsPage.kt:145-202,206-218,223-231,331-338</code></td>
+<td>返回后旧快照可能覆盖新读数，错误提示可能与行状态分离</td>
+<td>两个不同键的协程独立发布</td>
+<td>中</td>
+<td>保留授权锁与集中请求</td>
+</tr>
+<tr id="L69">
+<td>F93-04</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/AgentGeneralSettingsScreens.kt:193-213,242-259,277-282,300-338</code></td>
+<td>通知系统拦截提示可能过期，三个搜索锚点的分组偏移沿用旧判断</td>
+<td>按 Context 缓存且读错按开启处理</td>
+<td>中</td>
+<td>只复查，禁止代改通知偏好</td>
+</tr>
+<tr id="L70">
+<td>F93-05</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchPage.kt:95-105,127-145,213-220,282-288</code></td>
+<td>曾成功后读流失败，重试入口消失，旧标签仍可操作</td>
+<td>失败只赋错误文字，未撤销就绪状态</td>
+<td>中</td>
+<td>不覆盖历史、不自动清空</td>
+</tr>
+<tr id="L71">
+<td>F93-06</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:268-272,975-987</code>、<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchPage.kt:74-80,87-94,116-126</code></td>
+<td>普通搜索退出再开可能恢复上次未提交词与首次进入标志</td>
+<td>搜索状态保存键比一次搜索活得久</td>
+<td>中</td>
+<td>W052 单写，保留详情返回与显式初始词</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L73"><strong>F93-01。</strong> 假设用户曾明确勾选相机，系统确认期间页面重建。新实例初读已授予，选集为空。再次读数仍相同时，<code>sanitizedSelection != selectedPermissionIds</code> 为假，旧偏好未被同步。若还没完成就离开，随后系统撤销该权限，再建实例会重新读到旧勾选。相同授权变化发生在存活实例时，第 261-263 行却会写空集。差异在提示与选择，后续仍需显式点击，没有证据表明自动申请。</p>
+<p id="L75"><strong>F93-02。</strong> <code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/main/MainActivity.kt:588-601</code> 将完成回调交给启动门。启动门第 45 行绑定同类偏好的 <code>complete</code>，该方法在 <code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingPreferences.kt:15-20</code> 写完成版本并移除选择。页面已有防双击开关，挡不住一次回调内部两次调用。当前两次目标值相同，不推断两次物理写盘或数据损失。<code>apps/android/src/test/java/com/kiyori/integration/ai/onboarding/KiyoriStartupExperienceSurfaceTest.kt:260-270</code> 还锁定页面直接写入的源码形状，调整时须同步改为行为断言。</p>
+<p id="L77"><strong>F93-03。</strong> 假设无障碍连接更新触发读取 A，系统返回触发读取 B。A 的键不含 <code>refreshRequestId</code>，B 的键不含连接状态。若 A 先取到旧状态而较迟恢复，B 先发布，A 仍能改写两份投影。A 没有 B 的失败与取消分支，B 的错误也不会随 A 成功同步清除。<code>operationGeneration</code> 守住回调结束，无法裁定两份读取结果。第 211-212、242-275 行正确区分 Activity 返回与等待结果，必须保留。风险涉及用户根据旧读数作下一次明确选择，未声称会扩大授权或已观察到崩溃。</p>
+<p id="L79"><strong>F93-04。</strong> 系统拦截横幅由 <code>areNotificationsEnabled()</code> 决定，提示音开关则随应用内回复偏好启用。用户在同一组合留存期间切出修改系统通知后，Context 不变就没有新读数。若页面已销毁再建则会重查，故不推断每次返回都错误。读数异常时直接采用 true 还会省略横幅。<code>apps/android/src/main/java/com/kiyori/ui/components/settings/KiyoriSettingsSpotAnchor.kt:158-179</code> 可把已组合目标带入视口，无法纠正上游的过期分组判断。现有滚动在动画完成前写已消费，动态分组下需实测命中。</p>
+<p id="L81"><strong>F93-05。</strong> 初读异常时第 215 行确有重试。若 <code>history</code> 已发过一组值再抛错，收集结束，<code>historyReady</code> 仍为真。下一次成功写入在第 99 行清除提示，也不会自行重建订阅。重进页面可重新收集。<code>apps/android/src/main/java/com/kiyori/data/preferences/SettingsSearchHistoryStore.kt:22-40</code> 的事务内解码会阻止坏记录被普通保存覆盖。<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriDataCleanupPage.kt:125-132,154-155,189-191,311-315</code> 另有明确清理入口，不能据此认定搜索页可恢复订阅。</p>
+<p id="L83"><strong>F93-06。</strong> 底栏 HOME → SEARCH → PERMISSIONS → SEARCH 应保留输入和滚动。随后退回 HOME 再开 SEARCH，<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriSettingsNavigationState.kt:71-96</code> 的 push 与 pop 通过 copy 沿用 sessionId。搜索保存容器仅见声明和按该键使用，未见弹出搜索时移除。第 271 行仅清理文件管理状态。故同一壳实例内，两条路径可能取到同一份 <code>query</code>、<code>entered</code> 与列表位置。新设置会话使用独立键，不认定跨来源串词；详情临时覆盖也不能无条件清空。</p>
+<h2 id="L85">5. 分阶段打磨与重构方案</h2>
+<h3 id="L87">5.1 第一阶段，统一返回后的读数</h3>
+<p id="L89">以第 50 篇逐路径查主写者，再查已归档 51–90 各篇的文件名和第 5 章。<code>KiyoriAppShell.kt</code> 由 W052 持有，第 78、81、82 篇仅引用其接线。以下其余拟改文件未命中第 50 篇逐文件 W 表或 51–90 新主单。第 06 篇 B 与旧图 B、D 的同路径约束仍需合并。表内为唯一修改清单，测试名称后标拟建表示本基线不存在。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L91">
+<th>工单与对应项</th>
+<th>唯一持有人及文件</th>
+<th>实施与回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L93">
+<td>93-A · F93-03 → V93-03</td>
+<td>第 06 篇 B 的权限设置页负责人合入，<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriPermissionsSettingsPage.kt</code>、<code>apps/android/src/test/java/com/kiyori/integration/ai/onboarding/PermissionSnapshotRefreshTest.kt</code>（拟建）</td>
+<td>连接变化、主动刷新和返回都提交到现有 refreshRequestId。一个读取者产出同代 snapshot 与 capabilities，仅当当前代仍匹配才一起发布并收尾。初读无有效对时显示未确认，后续失败保留上次值与旧值提示，取消继续抛出。保持有操作时禁止二次启动，撤回时只撤读取调度和新增断言，不覆盖 G047 的组头改动</td>
+</tr>
+<tr id="L94">
+<td>93-B · F93-04 → V93-04</td>
+<td>现有智能体通知页负责人，<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/AgentGeneralSettingsScreens.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/settings/screens/AgentNotificationVisibilityTest.kt</code>（拟建）</td>
+<td>使用原系统查询，在初显及前台恢复刷新。将已启用、已拦截、读取失败映射到可见提示，按实际渲染组键计算位置。目标组就位后再消费首次定位，完成后普通刷新不抢用户滚动。旧图 B 仅交导入差量，同一持有人重定位。撤回提示投影与定位，不写 DisplayPreferences</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L96">93-A 的提交条件为 <code>request == currentRequest &amp;&amp; ownerActive</code>，失败及 finally 同样校验。授权动作仍由 <code>finishOperation(generation)</code> 判定，观察到状态变化只发刷新信号，不能解除待回调状态。93-B 不用 SDK 低于 33 时的通知权限“不适用”推算系统通知总开关。</p>
+<h3 id="L98">5.2 第二阶段，校正首启选择与完成提交</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L100">
+<th>工单与对应项</th>
+<th>唯一持有人及文件</th>
+<th>实施与回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L102">
+<td>93-C · F93-01、F93-02 → V93-01、V93-02</td>
+<td>首启页负责人统一合入旧图 D 的 S04-01 文件差量。<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt</code>、<code>apps/android/src/test/java/com/kiyori/integration/ai/onboarding/KiyoriStartupExperienceSurfaceTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/integration/ai/onboarding/OnboardingChoiceRecoveryTest.kt</code>（拟建）</td>
+<td>先做选择，再做完成，分别验收。保留原偏好类与启动门。回滚先撤单次完成转交与配套测试，再撤初读比较，禁止重建已清除选择或改完成版本</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li id="L104">初读保留 <code>hadChoice</code>、原选集及当次过滤结果。只有未完成的首启、有显式选择、读数有效且过滤结果改变时，才在现有状态更新路径用 <code>saveSelectedPermissions</code> 写回。提交前复核当前选择尚未被用户改写，完成后禁止迟到写。空结果写显式空值；未选过保持缺键，重看不读取或写回首启选择。不能在 Composable 求值时直接写偏好。</li>
+<li id="L105">保留当前步骤、协议、授权、导航及防重复检查。首启点击只调用 <code>onComplete</code>，沿原回调交 <code>KiyoriMainStartupGateCoordinator.completeOnboarding</code> 一次，重看仍只退设置。替换原源码测试第 270 行对页面写入字符串的正断言，保留队列不自动完成及代际检查。以注入计数核整条转交，禁止通过删测消除失败。</li>
+</ol>
+<h3 id="L107">5.3 第三阶段，拆开订阅终止与搜索退出</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L109">
+<th>工单与对应项</th>
+<th>唯一持有人及文件</th>
+<th>实施与回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L111">
+<td>93-D · F93-05 → V93-05</td>
+<td>搜索页负责人，<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchPage.kt</code>、<code>apps/android/src/test/java/com/kiyori/app/ai/shell/SettingsHistoryReadStateTest.kt</code>（拟建）</td>
+<td>收集失败先撤就绪，再保留可见读错与重试，旧标签只读，编辑草稿不得擅自提交。独立区分写错，写成功不能清除已终止订阅的读错。重试重建原收集并按最新值重核待删词，普通检索与原未就绪导航路径仍可用。撤回页面状态与断言，保留存储</td>
+</tr>
+<tr id="L112">
+<td>W052 追加 · F93-06 → V93-06</td>
+<td>仅 W052 接收差量和断言，<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt</code>、<code>apps/android/src/test/java/com/kiyori/app/shell/SettingsSearchEntryStateTest.kt</code>（拟建随 W052）</td>
+<td>沿原 sessionId 保存，以一次 SEARCH 是否仍在有效设置会话中区分详情覆盖与退出。稳定状态确认已弹出 SEARCH 或会话已结束才对原键 removeState，保留挂起父会话、详情、转场中和暂时失焦的键。撤回按键释放及测试，保留 W052 原可见期工作</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L114">W078 只提供现有来源、挂起及恢复样本，W086 选择器与 W087 的 <code>strings_onboarding_redesign.xml</code> 各语言及 <code>OnboardingLocaleContractTest.kt</code> 均不领写权。各单完成先复定位，再按 93-A、93-B、93-C、93-D、W052 的顺序验收差量。遇冲突保留上游已验修改，按依赖顺序反向撤本次增量，禁止用清偏好、清库或重新申请权限代替回滚。</p>
+<h2 id="L116">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L118">
+<th>约束</th>
+<th>本题边界与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L120">
+<td>R48-01、05</td>
+<td>固定自有版本 0.1.0 / 1、自有库 0.1.0、com.kiyori 与 Gradle namespace com.ai.assistance.operit。历史路由、组件、枚举、Java 兼容入口、AIDL/JNI、协议不改。MainActivity 只读</td>
+</tr>
+<tr id="L121">
+<td>R48-02、03</td>
+<td>原门持有完成提交，系统持有授权，Shell 持有来源。只改读取与展示，不新增权限、后台申请、自动重试、自动跳转或隐式替代。读错不当开启，拒绝不当成功，取消向上传播</td>
+</tr>
+<tr id="L122">
+<td>R48-04、07</td>
+<td>reader 不依赖 app；Nightmare 的命名空间、原执行器与存储不动，webtoapp:shell 独立，上游和来源锁只读，terminal 仅父仓引用。保留离线输入与许可，缺少忽略的本机文件不计缺陷</td>
+</tr>
+<tr id="L123">
+<td>R48-06</td>
+<td>保留 <code>kiyori_onboarding_preferences_r9</code>、<code>completed_version</code>、<code>selected_permissions_r2</code>、<code>settings_search_history</code>、<code>queries_v1</code>、协议版本、ObjectBox 版本及 UID 备份。损坏历史仅由现有明确清理操作处理</td>
+</tr>
+<tr id="L124">
+<td>R48-08 至 10</td>
+<td>不改双语 README、历史资料、翻译资源、签名分发、CI 与生成物。旧图仅合入同路径的相关差量，禁止并行提交同文件。设备核验只用隔离样本与合成词，记录状态、次序与次数，不记录私人搜索词或授权细节</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L126">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L128"><strong>选择与完成。</strong> 用相同的相机选择和三帧模拟状态分别走活实例与重建，比较最终已选集、键存在性、启动门调用次数。把初读写回去掉、把空值改为缺键、把页面直接完成放回去，三种负例都须失败。<code>apps/android/src/test/java/com/kiyori/app/startup/KiyoriMainStartupGateCoordinatorTest.kt:9-84</code> 的目的地断言继续保留。</li>
+<li id="L129"><strong>读数与命中。</strong> 两个可控挂起点按 A 先读、B 先交、A 后到的顺序驱动，不依赖睡眠。断言旧代不能改任一字段、错误或刷新标志，回调型操作仍锁住。对通知的开、关、读错三种状态与三个锚点交叉核实际可见组键，禁止把条目存在或 <code>Screen</code> 非空等同于可见。</li>
+<li id="L130"><strong>订阅与来源。</strong> 模拟流首次报错、先有值再失败、失败时既有写入结束、重新订阅成功四段。观测重试可用性、写入次数、活动订阅数。搜索键守卫只允许退栈后释放，详情、浏览器暂挂与语言重开分别判定。<code>apps/android/src/test/java/com/kiyori/data/preferences/SettingsSearchHistoryStoreTest.kt:23-78</code> 继续核 50 条、事务、重开和损坏原件保护。</li>
+</ul>
+<h2 id="L132">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L134">各行均未执行。前提为获准开发后在产品根使用匹配的 Android 工具链、JDK、SDK 与本机必需输入，先实现第 5 章对应拟建用例。命令仅作后续建议。现场部分另需已获授权的隔离测试设备与同一候选包，单测通过不替代实际返回、滚动和键盘观察。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L136">
+<th>编号</th>
+<th>状态</th>
+<th>关联与前提、建议命令</th>
+<th>样本与通过标准</th>
+<th>失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L138">
+<td>V93-01</td>
+<td>verification_pending</td>
+<td>F93-01 / 93-C，拟建选择夹具。<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*OnboardingChoiceRecoveryTest&quot; --tests &quot;*KiyoriOnboardingContractTest&quot; --tests &quot;*KiyoriOnboardingPermissionsTest&quot;</code></td>
+<td>API 32、33、34，缺键、空键、相机选中。授权后重建，再撤销重建与存活刷新结果相同。拒绝保留明确选择，空键不回填，未点击不请求</td>
+<td>过滤项复现、重看改键、自动续队列或首步非欢迎</td>
+</tr>
+<tr id="L139">
+<td>V93-02</td>
+<td>verification_pending</td>
+<td>F93-02 / 93-C，补齐现有测试的计数夹具后。<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*KiyoriStartupExperienceSurfaceTest&quot; --tests &quot;*KiyoriMainStartupGateCoordinatorTest&quot;</code></td>
+<td>未同意跳至协议、拒绝退出、清空跳过、末轮拒绝后显式完成、重复点按、重看关闭。首启有效完成写一次，拒绝协议、未点击和重看写零次</td>
+<td>提前进内容、双写、重看改变完成值或协议过期未重确认</td>
+</tr>
+<tr id="L140">
+<td>V93-03</td>
+<td>verification_pending</td>
+<td>F93-03 / 93-A，拟建可控读取器。<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*PermissionSnapshotRefreshTest&quot; --tests &quot;*KiyoriOnboardingContractTest&quot;</code></td>
+<td>两次读取逆序返回，旧代异常、新代失败与取消，系统设置原路返回。仅最新一对可见，失败标旧、取消传播。回调型动作只用假结果，恢复前台不提前解锁</td>
+<td>混代、旧操作清除新请求的刷新标志、失败显示新鲜或新增申请</td>
+</tr>
+<tr id="L141">
+<td>V93-04</td>
+<td>verification_pending</td>
+<td>F93-04 / 93-B，拟建通知投影用例及窄屏现场。<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*AgentNotificationVisibilityTest&quot; --tests &quot;*KiyoriSettingsSearchTest&quot;</code></td>
+<td>3 锚点 × 3 读数，模拟同 Context 恢复与重建。横幅和分组匹配，目标可见，显式返回原详情。应用回复开关关闭时声音行仍按原规则禁用</td>
+<td>读错等同开启、返回仍显示旧提示、错组、自动更改偏好</td>
+</tr>
+<tr id="L142">
+<td>V93-05</td>
+<td>verification_pending</td>
+<td>F93-05 / 93-D，拟建异常流夹具。<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*SettingsHistoryReadStateTest&quot; --tests &quot;*SettingsSearchHistoryStoreTest&quot;</code></td>
+<td>四段流及 51 个合成词。读错可重试，无旧标签写入；重订阅仅一份，新鲜值可见。编辑返回不提交，显式提交去重保留 50 条</td>
+<td>写完成抹掉读错、失去重试、静默覆盖损坏值或查询触发网页记录</td>
+</tr>
+<tr id="L143">
+<td>V93-06</td>
+<td>verification_pending</td>
+<td>F93-06 / W052，拟建保存键判断用例及实体页面核验。<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*SettingsSearchEntryStateTest&quot; --tests &quot;*KiyoriSettingsSearchNavigationTest&quot; --tests &quot;*KiyoriSettingsSearchTest&quot;</code></td>
+<td>底栏、负一屏、智能体详情。输入未提交词，打开权限或重看再回，保留词、位置且不自动起键盘；真正退出后普通重开为空。显式初始词只消费一次。搜语言并切语重开，新目录按当前配置解析，既有历史原词不改</td>
+<td>暂挂丢词、退出复现旧词、手动切语后继续显示旧资源映射、返回错来源或结果点击直接改值</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L145">可核验源码摘录</h3>
+<h4 id="L147">F93-01 · selectedPermissionIds 的首次选择来源</h4>
+<p id="L149"><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:206-210</code></p>
+<pre><code id="L151" class="language-kotlin">                        when {
+                            startFromBeginning -&gt; emptySet()
+                            preferences.hasSelectedPermissionChoice() -&gt; preferences.readSelectedPermissions()
+                            else -&gt; kiyoriNotificationAndMediaSelection(initialPermissionSnapshot)
+                        },
+</code></pre>
+<p id="L159">外层第 203 行在构造初值时立即过滤。保留重看、已选择、未选择三种输入的差别，显式空值仍走第二支。</p>
+<h4 id="L161">F93-01 · refreshPermissions 的 persistSelection</h4>
+<p id="L163"><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:260-264</code></p>
+<pre><code id="L165" class="language-kotlin">        permissionSnapshot = updatedSnapshot
+        if (sanitizedSelection != selectedPermissionIds) {
+            selectedPermissionIds = sanitizedSelection
+            persistSelection(sanitizedSelection)
+        }
+</code></pre>
+<p id="L173">刷新只比较当前内存选集。重建初值已经过滤时，应额外核对本次恢复所读到的显式原值。</p>
+<h4 id="L175">F93-02 · KiyoriOnboardingScreen 的 completeOnboarding</h4>
+<p id="L177"><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:270-273</code></p>
+<pre><code id="L179" class="language-kotlin">        completionDispatched = true
+        // 重看是一段独立阅读会话，不改写初次安装的完成步骤与待授权选择。
+        if (!startFromBeginning) preferences.complete()
+        onComplete()
+</code></pre>
+<p id="L186">防双击标志与重看隔离均有效。初次完成会先调用偏好方法再进入宿主回调。</p>
+<h4 id="L188">F93-02 · KiyoriMainStartupGateCoordinator.completeOnboarding</h4>
+<p id="L190"><code>apps/android/src/main/java/com/kiyori/app/startup/KiyoriMainStartupGateCoordinator.kt:101-104</code></p>
+<pre><code id="L192" class="language-kotlin">    fun completeOnboarding() {
+        dependencies.completeOnboarding()
+        onboardingCompleted = true
+    }
+</code></pre>
+<p id="L199">宿主回调在此再次委托原偏好方法，随后更新内存投影。保留这一次调用与既有顺序。</p>
+<h4 id="L201">F93-03 · accessibilityConnection 触发的快照发布</h4>
+<p id="L203"><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriPermissionsSettingsPage.kt:176-180</code></p>
+<pre><code id="L205" class="language-kotlin">        val (nextSnapshot, nextCapabilities) = withContext(Dispatchers.IO) {
+            readKiyoriPermissionSnapshot(appContext) to readActiveCapabilitiesState(appContext)
+        }
+        snapshot = nextSnapshot
+        capabilities = nextCapabilities
+</code></pre>
+<p id="L213">连接或相关状态变化触发的读取在恢复后直接发布。它与刷新请求的结果应由同一个读取者排序。</p>
+<h4 id="L215">F93-03 · refreshRequestId 触发的成功发布</h4>
+<p id="L217"><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriPermissionsSettingsPage.kt:193-197</code></p>
+<pre><code id="L219" class="language-kotlin">            snapshot = nextSnapshot
+            capabilities = nextCapabilities
+            refreshFailed = false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+</code></pre>
+<p id="L227">另一条发布路径还更新错误标志并传播取消。把两份值与提示放在同代提交条件内，保留取消语义。</p>
+<h4 id="L229">F93-04 · AgentNotificationSettingsScreen 的 systemNotificationsEnabled</h4>
+<p id="L231"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/AgentGeneralSettingsScreens.kt:193-195</code></p>
+<pre><code id="L233" class="language-kotlin">    val systemNotificationsEnabled = remember(context) {
+        runCatching { NotificationManagerCompat.from(context).areNotificationsEnabled() }.getOrDefault(true)
+    }
+</code></pre>
+<p id="L239">同一个 Context 在组合留存时继续使用旧值，异常也会得到 true。恢复时重读并区分读取失败，不能据此推进授权操作。</p>
+<h4 id="L241">F93-04 · NOTIFY_SOUND 与后台分组位置</h4>
+<p id="L243"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/AgentGeneralSettingsScreens.kt:201-205</code></p>
+<pre><code id="L245" class="language-kotlin">            val offset = if (!systemNotificationsEnabled) 1 else 0
+            val idx = when (initialAnchor) {
+                KiyoriSettingsAnchor.NOTIFY_SOUND -&gt; offset
+                KiyoriSettingsAnchor.NOTIFY_KEEP_ALIVE,
+                KiyoriSettingsAnchor.NOTIFY_HIDE_RECENT -&gt; offset + 1
+</code></pre>
+<p id="L253">三个锚点共享横幅偏移。验收需同时比较实际横幅与目标是否在视口内，不能只核对枚举。</p>
+<h4 id="L255">F93-05 · historyReload 收集结束的异常分支</h4>
+<p id="L257"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchPage.kt:141-145</code></p>
+<pre><code id="L259" class="language-kotlin">        catch (cancelled: CancellationException) { throw cancelled }
+        catch (failure: Exception) {
+            KiyoriLogger.e(&quot;SettingsSearch&quot;, &quot;历史读取失败：${failure.javaClass.simpleName}&quot;)
+            historyError = &quot;搜索历史读取失败，请重试&quot;
+        }
+</code></pre>
+<p id="L267">第 137 行已将就绪标志置真时，后来的读错只修改错误文字。重试入口和读写资格都应反映当前收集已终止。</p>
+<h4 id="L269">F93-05 · historyError 的重试条件</h4>
+<p id="L271"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchPage.kt:213-216</code></p>
+<pre><code id="L273" class="language-kotlin">                            historyError?.let {
+                                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                if (!historyReady) TextButton(onClick = { historyReload++ }) { Text(&quot;重试&quot;) }
+                            }
+</code></pre>
+<p id="L280">同样的读错在第一次读到历史前后会得到不同的重试资格。恢复订阅后才允许继续管理历史。</p>
+<h4 id="L282">F93-06 · settingsSearchUiState 的 SaveableStateProvider</h4>
+<p id="L284"><code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:975-978</code></p>
+<pre><code id="L286" class="language-kotlin">                        KiyoriSettingsRoute.SEARCH -&gt;
+                            settingsSearchUiState.SaveableStateProvider(checkNotNull(state.settingsNavigation).sessionId) {
+                                KiyoriSettingsSearchPage(
+                                    onBack = { onStateChange(state.closeSettingsRoute()) },
+</code></pre>
+<p id="L293">保存键沿用整段设置会话。只有确认该次搜索结束才释放它，不能因详情短暂覆盖就释放。</p>
+<h4 id="L295">F93-06 · query 与 entered 的保存</h4>
+<p id="L297"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchPage.kt:77-80</code></p>
+<pre><code id="L299" class="language-kotlin">    var query by rememberSaveable { mutableStateOf(&quot;&quot;) }
+    var entered by rememberSaveable { mutableStateOf(false) }
+    val results = remember(entries, query) { searchKiyoriSettings(entries, query) }
+    val listState = rememberLazyListState()
+</code></pre>
+<p id="L306">历史未落盘也能保存本次输入和首次进入标志。分别核对详情返回与退出后重开，显式来源词沿用原消费规则。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

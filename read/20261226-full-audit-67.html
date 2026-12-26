@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>66 · 托管搜索引用、来源与证据卡片 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/66_hosted_search_provenance.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L35">2. 现状量化画像与热点分布</a><a href="#L55">3. 制度性与根因诊断</a><a href="#L71">4. 发现清单（Findings）</a><a href="#L84">5. 分阶段打磨与重构方案</a><a href="#L106">6. 兼容性、风险与红线核对表</a><a href="#L115">7. 防退化制度与自动化守卫设计</a><a href="#L121">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L75">F66-01</a><a href="#L76">F66-02</a><a href="#L77">F66-03</a><a href="#L78">F66-04</a><a href="#L79">F66-05</a><a href="#L80">F66-06</a><a href="#L81">F66-07</a><a href="#L82">F66-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html" aria-current="page">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　67 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L35">2. 现状量化画像与热点分布</a><a href="#L55">3. 制度性与根因诊断</a><a href="#L71">4. 发现清单（Findings）</a><a href="#L84">5. 分阶段打磨与重构方案</a><a href="#L106">6. 兼容性、风险与红线核对表</a><a href="#L115">7. 防退化制度与自动化守卫设计</a><a href="#L121">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L75">F66-01</a><a href="#L76">F66-02</a><a href="#L77">F66-03</a><a href="#L78">F66-04</a><a href="#L79">F66-05</a><a href="#L80">F66-06</a><a href="#L81">F66-07</a><a href="#L82">F66-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html" aria-current="page">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">66 托管搜索引用、来源与证据卡片</h1>
+<p id="L23">先把成功结果写成 ToolResult，再让卡片和模型各读一遍，就能区分三类问题。OpenAI 的写端与读端对搜索动作和来源的计数不一致。DeepSeek 的结果数可以越过请求上限。两者还共用一条交付链，长结果会在专用解析前变成文本预览，短结果在代理调用或下一轮历史中又可能带回本应排除的字段。优先让同一次搜索的来源、诊断和投影在所有入口一致。</p>
+<p id="L25">导航　<a href="#L27">范围</a> · <a href="#L35">量化</a> · <a href="#L55">根因</a> · <a href="#L71">发现</a> · <a href="#L84">工单</a> · <a href="#L106">红线</a> · <a href="#L115">守卫</a> · <a href="#L121">验证</a></p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">双 main 与上列 HEAD 一致。依据两库 AGENTS、<code>CONTEXT.md:107-110,141-144</code>、<code>docs/doc-src/contracts/extensions_workspace.md:324-342</code>、<code>docs/doc-src/contracts/ai_execution.md:429-440</code>，沿 Android 普通聊天工具路径核对独立包级绑定、请求、响应、序列化、结果发布、模型请求和历史复用。只读 Git、rg、PowerShell UTF-8 文本。未运行脚本、构建、测试、联网、设备或付费探测，未读真实账户、会话和密钥。P1 表示给定输入分支可造成证据失效或输出范围变化，无实际服务发生率或 P0 依据。</p>
+<ul>
+<li id="L31">报告库 <code>07-专项问题调查/2026-08-13_托管搜索日志分析与复核/10_20260813_field_matrix_deep_analysis_and_revision_7_plan.md:516-568</code> 讨论零证据保留，现有 NONE 与警告是反证。<code>09-技术调研与竞品分析/2026-12-17_联网搜索工具质量评估/OpenAI搜索测试报告_2026-12-17.md:10,44</code> 区分来源数与行内引用数，同目录 <code>搜索工具质量评估_2026-12-17.md:4,69</code> 记录固定条数和摘要体验。两者均未证明当前 Android 交付及重载完整。</li>
+<li id="L32">报告库 <code>work/20261226-wave0-arch-deadcode-docs/plan.md:864-865,2113</code> 仅定位两个独立编译入口及大测试文件。查 A–E 施工图两包名和专题类名，B 的 <code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:1039</code> 为视觉与工具能力字段，不覆盖来源判据。按 <code>_catalog/</code> 的正式批次记录关联。</li>
+<li id="L33"><a href="../read/20261226-full-audit-46.html">45</a> 的 F45-06/G360、F45-08/G362 同归 <a href="../read/20261226-full-audit-51.html">50</a> W019，已覆盖独立页面和端点文档偏差。另交 W019 核 <code>docs/doc-src/architecture/deepseek_web_search.md:40,59</code> 查询长度、可选参数与结构错误，以及 <code>docs/doc-src/contracts/extensions_workspace.md:330</code> 漏列 NONE。仅补事实，不计文档发现。<a href="../read/20261226-full-audit-47.html">46</a> 中 F25-05/G196/W012 是传输取消，F28-01/G213/W020 是消息提交，均不复报。34 的宽捕获表和 14 的列表命中不等同于证据错误。64 审普通模型准入，65 的费用口径不在此处计算。</li>
+</ul>
+<h2 id="L35">2. 现状量化画像与热点分布</h2>
+<p id="L37"><code>git ls-files 'apps/android/src/*.kt'</code> 得 3,891。<code>git grep -l -e DeepSeekWebSearch -e OpenAIHostedWebSearch -e OpenAIWebSearch HEAD -- 'apps/android/src/*.kt'</code> 去重得 74，main 43、test 31，compatibility 与 androidTest 各 0。3,817 个未命中字串的文件不能算已审，按实际调用另追通用发布与兼容层。74 份做路径分层，核心段落逐分支核，未通读全部测试。文件名含 WebSearch 的 67 份中排除通用结果卡及其测试、全屏搜索设备测试共 3 份，余 64 份均在 74 中。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L39">
+<th>热点</th>
+<th class="align-right">main / test 文件</th>
+<th>重点分母与反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L41">
+<td>OpenAI 运行时及包桥</td>
+<td class="align-right">18 / 18</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:74-405</code> 产出，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:177-665</code> 还原。<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParserTest.kt:506-552,588-653,815-870,946-1094</code> 分别检验部分缺失、打开页与引用重合、无证、重叠与越界，分支测试需再串联写回</td>
+</tr>
+<tr id="L42">
+<td>DeepSeek 运行时及包桥</td>
+<td class="align-right">12 / 9</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchResponseParser.kt:11-61</code> 只产出列表。<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchGatewayTest.kt:39-71,76-103</code> 已有请求五条返回一条与重试后空数组，<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchEvidenceParserTest.kt:111-113</code> 校验自报总数</td>
+</tr>
+<tr id="L43">
+<td>结果卡</td>
+<td class="align-right">OpenAI 3 / 1，DeepSeek 2 / 1</td>
+<td>两个 Presentation 文件分别管理来源/轨迹和列表/正文，OpenAI 另有解析日志。分批展示都为 8，不等同于请求条数</td>
+</tr>
+<tr id="L44">
+<td>文件名未含 WebSearch 的命中</td>
+<td class="align-right">8 / 2</td>
+<td>包配置、注册、脚本、分组、配对、XML 路由与投影。主模型和历史仍要追到词法分母外</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L46">请求与终态</h3>
+<p id="L48">精确身份见 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchModels.kt:12-13</code> 的 <code>deepseek_web_search:deepseek_search</code> 与 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchModels.kt:13-14</code> 的 <code>openai_web_search:openai_search</code>。前者接受条数和正文选项，后者在 <code>extensions/openai_web_search/src/packages/openai_web_search.ts:18-37,96-100</code> 声明查询与上下文并组装请求，不应从显示名、协议代理名或 JSON 形状推断工具。</p>
+<ol>
+<li id="L50">DeepSeek。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchBindingResolver.kt:165-184</code> 只取本包环境。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchToolPkgBridge.kt:29-50,80-183,392-405</code> 验调用者和参数后编译并执行。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchPolicy.kt:26-90,140-210,240-255</code> 与 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchModels.kt:16-30</code> 规定查询 10,000 个码点、原问题 128、可选 localization 长度 64、count 1–50 默认 10、超时 1–300 秒默认 60。<code>extensions/deepseek_web_search/src/packages/deepseek_web_search.ts:25-38,87-100</code> 与 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchRequestCompiler.kt:10-19</code> 确认 query、count、need_content 以及按需带原问题与位置。未据字段存在推断自动采集。</li>
+<li id="L51"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchGateway.kt:72-89,146-201,433-451,510-517</code> 限正文 4 MiB，关闭客户端重试和重定向，仅已收到 408、429、5xx 时至多三次尝试，单次退避上限 10 秒。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchRequestLifecycle.kt:113-149</code> 处理取消与终态。该既有策略不适用于未知提交、解析错误或 OpenAI。</li>
+<li id="L52">OpenAI。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchBindingResolver.kt:37-44,134-205,263-303</code> 与 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ToolPkgOpenAIWebSearchBridge.kt:425-435,505-517</code> 分开普通调用和明确探测，后者有 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchCompatibilityProbe.kt:131-144</code> 的 URL 引用条件。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchModels.kt:14-23</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchPolicy.kt:151-213,259-266</code> 限 query 8,000 个 UTF-16 单元、可选 max_output_tokens 1–64,000。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchRequestCompiler.kt:33-57,72-104</code> 将 return_token_budget 放在 web_search 工具内，外层 required、include sources、store/stream 关闭。两种预算都不约束本地 XML 长度。</li>
+<li id="L53"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchAdmissionController.kt:65-105,141-165</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchGateway.kt:45-69,99-117,143-167,329-350</code> 默认排队 60 秒、请求 300 秒、并发 1、RPM 0 不限，取得许可后一次请求，正文上限 4 MiB。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchRequestLifecycle.kt:242-285</code> 结算只领取一次。未把兼容探测、片段流或重复请求算作恢复路径。</li>
+</ol>
+<h2 id="L55">3. 制度性与根因诊断</h2>
+<h3 id="L57">两种成功载荷的证据含义</h3>
+<ul>
+<li id="L59">OpenAI revision 7 要求 completed、调用与非空输出，见 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:79-161</code>。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchUrlIdentity.kt:45-88,95-114</code> 保留展示地址，身份以协议、主机、非默认端口、编码路径和保序查询构成，忽略片段及 utm_、gclid、fbclid，保留有业务含义的区分。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:162-221,251-315,628-733</code> 先算通道差集，合并 URL 后在本次调用内从 S1 顺排，feed 接续编号，无 URL。重复引用可共享同一来源，同一末端对同号只插一次。动作来源缺项或有坏条目保留其余有效来源并记录覆盖与告警，非法行内区间则失败。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchAnswerNormalizer.kt:23-64</code> 删除非代码的空链接并平移区间，覆盖删除段会拒绝。标记只对应本次搜索回答。</li>
+<li id="L60"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:223-232,316-354</code> 有双通道、仅引用、仅动作 URL、结构化 feed、NONE 五类。仅有打开记录不等于检索证据。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:265-340,391-399,622-645</code> 检查来源 ID 唯一、引用和已引来源一致、URL 身份与区间、计数和 NONE 警告。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchModels.kt:649-688</code> 持久化形态同时含原回答、标记版和来源表。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchMainModelProjection.kt:49-95,97-111</code> 优先标记版，仅带已引来源、总数与必要诊断，Invalid 变为错误摘要。</li>
+<li id="L61">DeepSeek revision 1 的 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchResponseParser.kt:16-60,78-85</code> 要求整个数组逐项有效，authority 为 -1 到 4，rerank_score 有限且为 0 到 3。空数组成功，缺数组、坏项、坏 URL 不接受部分成功。重复 URL 仍保留各自位置和 rank，不能移植 S 编号。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchModels.kt:181-209</code> 由数组生成 result_count，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchEvidence.kt:98-179</code> 还原并核 rank 从 1 递增。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchMainModelProjection.kt:35-68,70-84</code> 留检索字段，去正文、站点图标，不产生回答或引用。</li>
+</ul>
+<h3 id="L63">从发布到读回</h3>
+<p id="L65"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt:1024-1053,1276-1313,1634-1657</code> 把预算处理注册为 prepare。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolResultPublication.kt:35-55</code> 在同一数组保存处理后的结果，按序发给界面并返回整批。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:2782-2796,2827-2847,2905-2958</code> 正常非覆盖分支再构建工具反馈。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt:78-103,132-207,252-299</code> 区分 UI 和后续模型，在两种专用 JSON 上做 XML 安全转义，依调用预留信封。两层限额分别约束单条内联与整批消息。</p>
+<p id="L67"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/part/CustomXmlRenderer.kt:983-1004,1054-1067,1145-1205</code> 在成功且工具名精确匹配时才解析，Invalid 提示后保留普通结果。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/part/DeepSeekWebSearchResultPresentation.kt:7-36,45-74,87-96</code> 配合 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/part/DeepSeekWebSearchToolResultDisplay.kt:63-78,123-138,169-176,381-382</code> 按请求和渲染实例管理列表与两类逐项展开，校验可点地址，空态独立。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/part/OpenAIWebSearchResultPresentation.kt:5-17,30-72,84-101</code> 配合 <code>apps/android/src/main/java/com/kiyori/feature/chat/components/part/OpenAIWebSearchToolResultDisplay.kt:63-92,147-176,197-238,846-849</code> 默认摘要收起，有已引项时先过滤，展示标记版、NONE 提醒、轨迹及警告。视觉过滤不重新编号。</p>
+<p id="L69">历史由 <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:3347-3393</code> 的持久化路径与 <code>apps/android/src/main/java/com/kiyori/runtime/chat/AssistantReplayHistoryProjection.kt:337-375</code> 维持工具闭合。<code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:1325-1355</code> 可将同角色完整消息作为 ASSISTANT 送入下一轮。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:800-820,894-909,971-978</code> 分解为 TOOL_RESULT 后只为 apply_file 特判。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt:471-489,906-925</code> 的原生路径把 content 值写入 functionResponse。<code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:1110-1134</code> 的摘要剪裁是另一条路径，不能据此认定普通历史也已裁剪。结论限实际保留的完整标准工具块，不推及已摘要历史、第三方 hook 或所有后端。</p>
+<h2 id="L71">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L73">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L75">
+<td>F66-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:178-194,430-438,456-483</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:576-606</code></td>
+<td>一次 search 给两个不同 query、无 sources、有合法引用。写端按一个 output 记 MISSING，读端按两个展开动作算 PARTIAL，合法引用随整卡被拒，模型得到 Invalid</td>
+<td>覆盖率分母丢失原动作粒度，missing 索引指向原 output</td>
+<td>中</td>
+<td>保留 revision 7 与原索引</td>
+</tr>
+<tr id="L76">
+<td>F66-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:159-175,223-253,448-453</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:375-389</code></td>
+<td>只有 open_page URL 和文字、没有引用或 action.sources 中的 URL 时选 NONE，却把打开页加入 all_sources，读端要求空集。仅有 feed 加打开页同样会被拒。已有其他来源时还会抬高总数</td>
+<td>诊断 URL 越过证据模式边界，去重只保护已重合的 URL</td>
+<td>中</td>
+<td>不改历史编号</td>
+</tr>
+<tr id="L77">
+<td>F66-03</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:177-178,325-339,647-659</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchMainModelProjection.kt:53-57</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/components/part/OpenAIWebSearchToolResultDisplay.kt:175-177</code></td>
+<td>历史合法引用仍为 S1，单独保留过期的标记串时，卡片与模型会照用错号。标记串为空时 UI 与模型还可能分读两个值</td>
+<td>校验引用表但只要求派生答案为字符串，未按真实区间比对。标准写端有生成逻辑，未证实常态损坏</td>
+<td>中</td>
+<td>只读原件，拒绝猜号</td>
+</tr>
+<tr id="L78">
+<td>F66-04</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:576-612,779-787</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:302-332,762-767</code></td>
+<td>普通负值、倒序和越界已拒。兼容返回小数偏移可经 optInt 收窄，合法数值范围内仍可能切开补充字符，插标破坏文本</td>
+<td>转换早于类型核验，范围检查未核 UTF-16 边界。发生率未知</td>
+<td>中</td>
+<td>保持现行坐标和错误码</td>
+</tr>
+<tr id="L79">
+<td>F66-05</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchResponseParser.kt:11-28</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchEvidence.kt:123-133,152-157,173-178</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchGateway.kt:146-180</code></td>
+<td>count 为 1 却回两条时，按数组顺序生成 rank 和 result_count，三者各自有效，模型仍获两条。若超过 50，批次展开也只延后展示</td>
+<td>接入端收到 request 却未传上限，还原仅核自洽，未核请求约束</td>
+<td>低</td>
+<td>不按 URL 去重或静默截断</td>
+</tr>
+<tr id="L80">
+<td>F66-06</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolExecutionLimits.kt:6-11</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolResponseBudget.kt:29-53,67-68</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt:260-299,410-415,433-446</code></td>
+<td>成功搜索 JSON 超过 24,000 单元会被路径或失败说明和预览替换，卡片与模型都不能按原 schema 解析。多条各自合格也可能按 64,000 总预算切断模型 JSON</td>
+<td>先统一保存预览再识别证据，末级仅保 XML 闭合，未保证内部 JSON 原子性</td>
+<td>高</td>
+<td>保留预算、原始审计与已执行事实</td>
+</tr>
+<tr id="L81">
+<td>F66-07</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt:148-151,190-215,1046-1052,1483-1513</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt:144-170</code></td>
+<td>已批准 package_proxy 调用精确搜索工具且结果在限内时，UI 按目标名呈现，模型侧却按外层名投影。两专用解析均 NotApplicable 后可能提交整页正文或未引来源</td>
+<td>协议工具名与目标工具名用于同一字段，精确匹配在外层名上失效</td>
+<td>高</td>
+<td>交 69 保持调用配对、权限、代理协议</td>
+</tr>
+<tr id="L82">
+<td>F66-08</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:800-820,894-909,971-978</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt:471-489,906-925</code></td>
+<td>直接调用成功且短结果写入可重放历史。下一轮同角色重载时完整标签被当工具反馈，可再次携带 DeepSeek content 或 OpenAI 未引 URL。即时请求已投影仍挡不住此路径</td>
+<td>历史做调用闭合和文件工具特判，缺少同一搜索投影</td>
+<td>高</td>
+<td>交 63-D，仅改请求副本</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L84">5. 分阶段打磨与重构方案</h2>
+<p id="L86">按最终文件名先查 50 的逐路径表，再检索 51–65 各篇第 5 章。以下为未来变更清单，未建测试全部标拟增。共享路径只由原主单合入，本篇交差量及断言。正文对证据和依赖的引用均不授予写权。</p>
+<h3 id="L88">阶段一　固定两份结果契约</h3>
+<ul>
+<li id="L90"><strong>66-A，OpenAI 证据维护者，F66-01 至 04 → V66-01 至 04、09。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt</code>，拟增 <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchIntegrityTest.kt</code>。先加当前写入再读取的失败样本，随后分三次提交。其一，保留原 output 索引和展开查询。写端仍据原动作分类。读端用已有事实验证可成立性，不再认定查询行数即动作数。无 search 要求 NOT_APPLICABLE，有损坏项的 search 走 PARTIAL。无坏项、有缺失且另有真实 search 来源时核 PARTIAL，仅有缺失时核 MISSING。混合 feed 或非 search 来源无法由旧格式唯一逆推时以原 coverage 为候选，核缺项非负、唯一、数量不超过可能的搜索动作数与 web_search_calls，拒绝确定矛盾，绝不反写旧索引。不可把原 output 索引拿去下标展开数组。</li>
+<li id="L91">其二，新结果只从真正的 action sources、citation、feed 建表，open_page 仍保留在动作、诊断、域名核对及已有跨通道匹配中。保留真实来源的首见顺序、同号多区间及 feed 排序。旧有混合记录保留原 S 号、原表和原回答，独立打开页若要排除只过滤展示副本并重算对应计数，不能把后继来源前移补号。旧 NONE/feed 自相矛盾记录若不能逐项证明独立打开页身份，仍走显式 Invalid 和原文入口。</li>
+<li id="L92">其三，共用 <code>checkedSpan(rawStart, rawEnd, text)</code> 与 <code>marked(answer, orderedSpans)</code> 纯函数。先确认整数类型、无溢出、正长度和两端均不分割代理对，按段偏移合并，再核正规化后位置。按结束位置分组、同端同号去重、倒序插入。读端只对比生成值与保存值，不扫描回答猜 URL，原文自带括号保留。矛盾走已有 CITATION_INVALID 或 EVIDENCE_INCONSISTENT。回滚按标记、来源、覆盖逆序逐对撤写读实现，保留历史与失败夹具，停止发布无法自读的候选。</li>
+<li id="L93"><strong>66-B，DeepSeek 响应维护者，F66-05 → V66-05、09。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchResponseParser.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchEvidence.kt</code>，拟增 <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchCardinalityTest.kt</code>。对既有 parseResults 复用一处数组长度判定，请求端传 request.count，还原端传已验 count，保留无参上限调用兼容并限至 MAX_COUNT。数组存在且类型正确后、分配列表前验 <code>0 &lt;= size &lt;= count</code>。越限明确报 results 结构错误，保留 rank、空数组及少于请求数的成功语义，不额外联网。若历史超额记录误伤，保留原件及无效说明，撤本单判定，不改原始数据。</li>
+</ul>
+<h3 id="L95">阶段二　把证据识别移到有界交付之前</h3>
+<ul>
+<li id="L97"><strong>66-C，聊天结果格式维护者，F66-06 至 08 → V66-06 至 08、10。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolResponseBudget.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt</code>，拟增 <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/enhance/HostedSearchDeliveryTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/enhance/HostedSearchReplayTest.kt</code>。先在内存建立一次性的交付结果 <code>prepare(targetName, original, remaining) → (visible, model)</code>。保留 24,000 单条预算、原始审计和既有大结果文件，完整 JSON 尚在时按精确目标生成模型投影。能内联的 UI 仍用原载荷。超限时沿用明确的保存结果与可复制入口，界面说明超限，不能把路径预览当 JSON 错误。写文件失败只报保存失败，不能同时宣称 raw_saved 成功，取消继续抛出。禁止重新读取任意路径、自动拉取或截断后重造来源。</li>
+<li id="L98">末级先对 XML 转义后的模型投影计量。每个搜索结果只允许完整投影或可解析的现有失败摘要。预算不足时明确报告投影不能交付，保留执行终态与调用 ID。先为全部调用预留必要信封和最小诊断再分配剩余，若最小集合也超限则在提交前显式停止，不发残片、不触发工具重跑。普通工具仍沿原预算。以同一纯函数支持历史读端，已经投影的受信请求内对象按类型复用，历史不能靠一个 projection 字段免验。</li>
+<li id="L99"><strong>69 工具执行主单接入差量。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt</code> 只归 69。请其在权限与账本之后、预览替换前按调用位置捕获已解析真实目标，分别保有 <code>targetName、invocation.tool.name、providerName、providerCallId、terminal、index</code>。发布回调用 visible，返回批次用同位置 model，保留协议名和匹配标识。避免模型结果又进完整证据解析器，可用仅本轮持有的内部类型标记，由 66-C 消费。不得以显示名替换协议名或根据 JSON 内容推断目标。若接口无法在现有只读兼容层传递，冻结该组合交付并复核，禁止用全局映射或改受保护入口。</li>
+<li id="L100"><strong>W015 界面差量。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/components/part/CustomXmlRenderer.kt</code> 按已确认预算状态区分保存预览与真正 Invalid，仍走现有通用复制入口。兼容旧预览不伪造卡片。W015 合入前先验标记来源，不能按文本前缀自由认定。回滚先撤 69、W015 的消费变更，再撤 66-C。保留账本、原存储与请求对应关系。</li>
+</ul>
+<h3 id="L102">阶段三　统一重载与跨轮验收</h3>
+<p id="L104"><a href="../read/20261226-full-audit-64.html">63-D</a> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt</code>。F66-08 的唯一接入差量为在 normalizeToolResultMarkupForModel 中，对已闭合、精确名称、成功的历史搜索块调用 66-C，保留标签、调用标识和顺序，只替换 content 副本。已投影历史要按提供方最小字段白名单及类型核验，无法证明完整性时用已有错误摘要，不能恢复不存在的引用。apply_file 和其他工具不变。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt</code> 归 <a href="../read/20261226-full-audit-63.html">62-F</a>，只交原生出站断言。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationInputProjection.kt</code> 留给 70，只交 XML 模式与长对话裁剪后的闭合断言。V66-08、10 校验过才接通，回滚先撤历史接线，切勿改写旧消息、清除历史或复制存储。</p>
+<h2 id="L106">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L108">
+<th><a href="../read/20261226-full-audit-49.html">48</a> 条款</th>
+<th>准入与停线条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L110">
+<td>R48-01、04、05</td>
+<td>固定自有 0.1.0/1、自有库 0.1.0、com.kiyori、原 namespace、兼容层、历史路由、AIDL/JNI、ToolPkg、两套 schema 和协议。reader 不依赖 app，Nightmare 原执行器与命名空间保留，WebToApp 上游及来源锁只读、shell 独立，terminal 仅父仓。意外改动即撤候选</td>
+</tr>
+<tr id="L111">
+<td>R48-02、03</td>
+<td>环境仓库持配置、各 lifecycle 持终态、原审计持事实、卡片只持展开。未知提交、取消或证据丢失不得换站、换模型、自动补搜、静默兜底或补引用。不得复制凭据、正文或 URL 到日志</td>
+</tr>
+<tr id="L112">
+<td>R48-06 至 08</td>
+<td>不变更存储、键、数据库、ObjectBox 版本及 UID 备份。保留历史、离线能力、许可、署名、双语 README、恢复资料和本机忽略输入。原文缺项不猜补</td>
+</tr>
+<tr id="L113">
+<td>R48-09、10</td>
+<td>不执行真实服务或远端操作。新锁与旧单按完整路径串行复核，历史报告保留。旧凭证、设备或构建数字不抵扣待验</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L115">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L117">在 66-A/B 的拟建测试中用固定虚构域名 <code>docs.example</code>、<code>atlas.example</code>，按请求编译、假响应、结果 toJson、证据解析、模型投影、卡片策略依次断言。OpenAI 校验每个引用恰有一个 URL 身份、所有标记由区间生成，允许多区间共用一号。DeepSeek 校验顺序、rank、数量和重复地址，禁止生成 answer。坏项与空态必须分别断言，不能只看 success。</li>
+<li id="L118">66-C 测试从实际发布入口注入内存保存器、失败保存器和取消，收集界面文本、同轮反馈、历史重载后的原生与 XML 请求。逐调用核对外层名、目标名、调用 ID、顺序、终态和内部 JSON。判定模型副本剔除字段时用唯一虚构哨兵，避免标题与正文偶然相同。测试失败仅记录向量编号、错误枚举与长度。</li>
+<li id="L119">后续授权开发时按第 8 章跑定向离线套件，断言未执行、过滤无匹配、出现意外出站、读端拒绝正常写端或旧件字节变化均阻断相应候选。无需改共享 CI 文件。UI 单测不替代实际设备展开和复制验证。</li>
+</ul>
+<h2 id="L121">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L123">统一前提为后续另获验证授权，在产品根已有 JDK、SDK、Gradle 与离线缓存，禁实网、真实凭据与付费探测。V66-01 至 08 的类均拟增且当前不存在。命令只列建议，本篇未执行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L125">
+<th>编号</th>
+<th>状态</th>
+<th>前提、工单与建议命令</th>
+<th>样本及通过和失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L127">
+<td>V66-01</td>
+<td>verification_pending</td>
+<td>F66-01，66-A 落地后 <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*OpenAIHostedWebSearchIntegrityTest.coverage*&quot;</code></td>
+<td>一个 search 设两查询且无来源、有引用，另测两个 search 仅一个缺项、全部缺项、一个坏来源。应依次 MISSING、PARTIAL、MISSING、PARTIAL。写入后自拒或坏项静默消失即失败</td>
+</tr>
+<tr id="L128">
+<td>V66-02</td>
+<td>verification_pending</td>
+<td>F66-02，66-A <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*OpenAIHostedWebSearchIntegrityTest.openPage*&quot;</code></td>
+<td>打开页单独、加 feed、同 URL 引用、独立 URL 加正常来源。分别 NONE 且有警告、仅 feed、一项真实引用、总数不增。打开页未入轨迹、误造 S 号或旧号改变即失败</td>
+</tr>
+<tr id="L129">
+<td>V66-03</td>
+<td>verification_pending</td>
+<td>F66-03，66-A <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*OpenAIHostedWebSearchIntegrityTest.markers*&quot;</code></td>
+<td>同末端重复引用及异号、空链接前移、原文自带方括号、过期标记和空派生串。正常重建字面一致，矛盾保留原文并显式 Invalid。错号送模型或误删原文即失败</td>
+</tr>
+<tr id="L130">
+<td>V66-04</td>
+<td>verification_pending</td>
+<td>F66-04，66-A <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*OpenAIHostedWebSearchIntegrityTest.span*&quot;</code></td>
+<td>多段、补充字符前后、正好到末尾、小数、负数、零宽、跨段、越界及切开代理对。合法定位与正文一致，其余明确失败。收窄成合法数字、拆字或猜测偏移即失败</td>
+</tr>
+<tr id="L131">
+<td>V66-05</td>
+<td>verification_pending</td>
+<td>F66-05，66-B <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*DeepSeekWebSearchCardinalityTest&quot;</code></td>
+<td>请求 1 回 0/1/2，50 回 49/50/51，重复 URL、错 rank、缺字段。正常空少足量保序，其余越限或坏项整组拒绝。部分冒充完整、去重重排或重复请求即失败</td>
+</tr>
+<tr id="L132">
+<td>V66-06</td>
+<td>verification_pending</td>
+<td>F66-06，66-C 与 69、W015 接好 <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*HostedSearchDeliveryTest.budget*&quot;</code></td>
+<td>两包序列化 23,999/24,000/24,001 单元，长正文短摘要、保存失败、取消及三份各 22,000 单元模型载荷。内联边界正确，完整模型 JSON 或明确无法交付，整批不超 64,000。预览误作证据、错误保存标志、残片或重跑即失败</td>
+</tr>
+<tr id="L133">
+<td>V66-07</td>
+<td>verification_pending</td>
+<td>F66-07，66-C 联 69 <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*HostedSearchDeliveryTest.proxy*&quot;</code></td>
+<td>直接与获准代理各一次，同名逆序完成和普通相似名称。UI 仍按目标，反馈保留外层调用 ID，搜索均去专属冗余字段，普通工具不变。串单、改协议名或多带正文即失败</td>
+</tr>
+<tr id="L134">
+<td>V66-08</td>
+<td>verification_pending</td>
+<td>F66-08，66-C 联 63-D、62-F、70 <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*HostedSearchReplayTest&quot;</code></td>
+<td>短结果先显示再模拟同角色重载，含已投影、普通工具及不闭合对照。原生与 XML 均无整页正文或未引来源，历史原文不变，未闭合不补结果。二次错误投影、原文入模或改库即失败</td>
+</tr>
+<tr id="L135">
+<td>V66-09</td>
+<td>verification_pending</td>
+<td>66-A/B 现有包策略与网关，限本地模拟传输 <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*DeepSeekWebSearch*Test&quot; --tests &quot;*OpenAIHostedWebSearch*Test&quot; --tests &quot;*ToolPkg*WebSearchBridgePolicyTest&quot;</code></td>
+<td>两套字符上限及上限加一、无绑定、取消、超出 4 MiB、限流、域名策略、跟踪参数与业务参数。应仅 DeepSeek 指定状态退避，OpenAI 单次，身份按约合并。换端点、坏身份合并或多终态即失败</td>
+</tr>
+<tr id="L136">
+<td>V66-10</td>
+<td>verification_pending</td>
+<td>66-C 及读端联验，现有策略类 <code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*WebSearchResultPresentationPolicyTest&quot; --tests &quot;*ThinkToolsXmlNodeGrouperTest&quot;</code>。另需获准的离线测试设备与预装含虚构会话的候选，<code>adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.kiyori</code></td>
+<td>从对话打开 0/8/9 项、同名不同请求、无证、损坏旧件与超限说明，重开会话。确认增量展开、已引筛选、正文独立、普通复制与无外访。错位、跨请求状态串用、错误项丢失或只跑策略未看设备均不销账</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L138">可核验源码摘录</h3>
+<h4 id="L140">F66-01 · OpenAIHostedWebSearchResponseParser.parseSearchAction</h4>
+<p id="L142"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:478-483</code></p>
+<pre><code id="L144" class="language-kotlin">        if (type == &quot;search&quot;) {
+            searchActionIndexes += outputIndex
+        }
+        if (type == &quot;search&quot; &amp;&amp; (sourceArray == null || sourceArray.length() == 0)) {
+            missingSourceActionIndexes += outputIndex
+        }
+</code></pre>
+<p id="L153">缺项集合记录原 output 索引。两条查询共用一个 search 时，集合中只有一个索引。</p>
+<h4 id="L155">F66-01 · OpenAIHostedWebSearchEvidenceParser 的 expectedCoverage</h4>
+<p id="L157"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:587-592</code></p>
+<pre><code id="L159" class="language-kotlin">                        sourceDiagnostics.missingSourceActionIndexes.isNotEmpty() &amp;&amp;
+                            sourceDiagnostics.missingSourceActionIndexes.size &lt;
+                                actions.count { action -&gt;
+                                    action.type ==
+                                        OpenAIHostedWebSearchEvidenceActionType.SEARCH
+                                }
+</code></pre>
+<p id="L168">还原时以展开后的 SEARCH 行数比较。一个缺项与两行查询就会落入部分缺失条件。</p>
+<h4 id="L170">F66-02 · OpenAIHostedWebSearchResponseParser.parseWithDiagnostics</h4>
+<p id="L172"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:237-242</code></p>
+<pre><code id="L174" class="language-kotlin">        openPageUrlsByIdentity.forEach { (identityKey, _) -&gt;
+            val identity = reportedUrlsByIdentity.getValue(identityKey)
+            mergeSource(
+                sourcesByIdentity = allSourcesByIdentity,
+                source = RawSource(identity = identity, title = null),
+            )
+</code></pre>
+<p id="L183">在模式已选定后，独立打开页也合入总表。核查既要保留轨迹，又要区分独立打开和同址真实引用。</p>
+<h4 id="L185">F66-02 · OpenAIHostedWebSearchEvidenceMode.NONE 的读端</h4>
+<p id="L187"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:384-389</code></p>
+<pre><code id="L189" class="language-kotlin">            OpenAIHostedWebSearchEvidenceMode.NONE -&gt;
+                validate(
+                    condition = allSources.isEmpty() &amp;&amp; citedSources.isEmpty(),
+                    code = OpenAIHostedWebSearchEvidenceInvalidCode.SOURCE_INVALID,
+                    fieldName = &quot;all_sources&quot;,
+                )
+</code></pre>
+<p id="L198">NONE 明确要求两张表为空。这里不能用生成虚构证据的方式消除冲突。</p>
+<h4 id="L200">F66-03 · OpenAIHostedWebSearchEvidenceParser.parseEvidence</h4>
+<p id="L202"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchEvidence.kt:653-657</code></p>
+<pre><code id="L204" class="language-kotlin">            evidenceMode = evidenceMode,
+            answer = answer,
+            answerWithSourceMarkers = root.requireString(&quot;answer_with_source_markers&quot;),
+            searchActions = actions,
+            citations = citations,
+</code></pre>
+<p id="L212">还原对象中标记回答直接取自字符串。须用前面已经核过的区间与来源逐字比对，保留正文自身的方括号。</p>
+<h4 id="L214">F66-03 · OpenAIHostedWebSearchMainModelProjection.buildParsedProjection</h4>
+<p id="L216"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchMainModelProjection.kt:53-57</code></p>
+<pre><code id="L218" class="language-kotlin">                if (evidence.answerWithSourceMarkers.isNotBlank()) {
+                    put(&quot;answer_with_source_markers&quot;, evidence.answerWithSourceMarkers)
+                } else {
+                    put(&quot;answer&quot;, evidence.answer)
+                }
+</code></pre>
+<p id="L226">非空标记串优先进入模型。既要验证错号被识别，也要验证正常答案只发一份。</p>
+<h4 id="L228">F66-04 · OpenAIHostedWebSearchResponseParser.parseAnnotations</h4>
+<p id="L230"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchResponseParser.kt:588-593</code></p>
+<pre><code id="L232" class="language-kotlin">            val startIndex = annotation.optInt(&quot;start_index&quot;, -1)
+            val endIndex = annotation.optInt(&quot;end_index&quot;, -1)
+            if (startIndex &lt; 0 || endIndex &lt;= startIndex || endIndex &gt; partText.length) {
+                throw OpenAIHostedWebSearchException(
+                    code = OpenAIHostedWebSearchErrorCode.CITATION_INVALID,
+                    message = &quot;OpenAI Web Search citation span is outside the answer text.&quot;,
+</code></pre>
+<p id="L241">比较发生在 optInt 之后。除了超界，需验证转换前的整数条件与字符边界。</p>
+<h4 id="L243">F66-05 · DeepSeekWebSearchResponseParser.parse</h4>
+<p id="L245"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchResponseParser.kt:11-14</code></p>
+<pre><code id="L247" class="language-kotlin">    fun parse(
+        responseJson: JSONObject,
+        request: DeepSeekWebSearchEffectiveRequest,
+    ): List&lt;DeepSeekWebSearchResultItem&gt; = parseResults(responseJson)
+</code></pre>
+<p id="L254">编译后的请求到达此处，但数组解析只接收响应。少于 count 可以成功，多于上限需显式处理。</p>
+<h4 id="L256">F66-05 · DeepSeekWebSearchEvidenceParser.parseEvidence</h4>
+<p id="L258"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchEvidence.kt:173-178</code></p>
+<pre><code id="L260" class="language-kotlin">        val resultCount = root.requireIntegralInt(&quot;result_count&quot;)
+        validate(
+            condition = resultCount == results.size,
+            code = DeepSeekWebSearchEvidenceInvalidCode.EVIDENCE_INCONSISTENT,
+            fieldName = &quot;result_count&quot;,
+        )
+</code></pre>
+<p id="L269">自报总数与数组长度相等并不能证明满足请求约束。用合法连续排名和过量条数单独隔离该条件。</p>
+<h4 id="L271">F66-06 · ToolResponseBudget.bound</h4>
+<p id="L273"><code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolResponseBudget.kt:31-35</code></p>
+<pre><code id="L275" class="language-kotlin">        val error = result.error.orEmpty()
+        val budget = ToolExecutionLimits.MAX_INLINE_TOOL_RESPONSE_CHARS
+        if (text.length &lt;= budget - error.length) return result
+        val full = if (error.isBlank()) text else &quot;Error: $error\n\n$text&quot;
+        val media = MediaLinkParser.extractAttachmentTags(text)
+</code></pre>
+<p id="L283">单条预算先合并正文与错误长度，超额才进入保存与预览逻辑。测试以处理后的字符串单元计量。</p>
+<h4 id="L285">F66-06 · ToolResultPublication.complete</h4>
+<p id="L287"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolResultPublication.kt:38-42</code></p>
+<pre><code id="L289" class="language-kotlin">        completed[index] = prepare(result)
+        while (publishedCount &lt; completed.size) {
+            val next = completed[publishedCount] ?: break
+            try {
+                publish(publishedCount, next)
+</code></pre>
+<p id="L297">发布者取得 prepare 的返回值，results 还会取同一数组。需要同时断言可见内容和模型输入。</p>
+<h4 id="L299">F66-06 · ConversationMarkupManager.truncatePayload</h4>
+<p id="L301"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt:443-445</code></p>
+<pre><code id="L303" class="language-kotlin">            return payload
+                .take(maxChars - TOOL_RESULT_TRUNCATION_SUFFIX.length)
+                .trimEnd() + TOOL_RESULT_TRUNCATION_SUFFIX
+</code></pre>
+<p id="L309">字符截取并追加后缀可以保住外层信封，但没有检查内部 JSON。应用多条等额分配的样本复核。</p>
+<h4 id="L311">F66-07 · ToolExecutionManager.providerResultForInvocation</h4>
+<p id="L313"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt:148-151</code></p>
+<pre><code id="L315" class="language-kotlin">    internal fun providerResultForInvocation(
+        result: ToolResult,
+        invocation: ToolInvocation,
+    ): ToolResult = result.copy(toolName = invocation.tool.name)
+</code></pre>
+<p id="L322">用于调用配对的名称取自外层 invocation。需保留该名称，同时将已解析目标交给搜索投影。</p>
+<h4 id="L324">F66-07 · ConversationMarkupManager.formatToolResult</h4>
+<p id="L326"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt:149-154</code></p>
+<pre><code id="L328" class="language-kotlin">                            toolName = result.toolName,
+                            serializedResult = rawResult,
+                        ) ?: DeepSeekWebSearchMainModelProjection.project(
+                            toolName = result.toolName,
+                            serializedResult = rawResult,
+                        ) ?: rawResult
+</code></pre>
+<p id="L337">两次分派都使用同一个结果名。外层代理名不命中时可返回原载荷，不能放宽到按 JSON 猜工具。</p>
+<h4 id="L339">F66-08 · ConversationService.normalizeToolResultMarkupForModel</h4>
+<p id="L341"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:899-904</code></p>
+<pre><code id="L343" class="language-kotlin">            val toolName =
+                ChatMarkupRegex.nameAttr.find(attrs)?.groupValues?.getOrNull(1).orEmpty()
+
+            if (!toolName.equals(APPLY_FILE_TOOL_NAME, ignoreCase = true)) {
+                return@replace matchResult.value
+            }
+</code></pre>
+<p id="L352">现行过滤仅针对文件工具。对已经闭合的搜索历史，应在请求副本上复用模型投影。</p>
+<h4 id="L354">F66-08 · GeminiProvider.parseXmlToolResults</h4>
+<p id="L356"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/GeminiProvider.kt:484-488</code></p>
+<pre><code id="L358" class="language-kotlin">            val functionResponse = JSONObject().apply {
+                put(&quot;name&quot;, toolName)
+                put(&quot;response&quot;, JSONObject().apply {
+                    put(&quot;result&quot;, resultContent)
+                })
+</code></pre>
+<p id="L366">原生响应对象接收上游交来的结果正文。历史专用字段是否已去除应在这一消费边界核验。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

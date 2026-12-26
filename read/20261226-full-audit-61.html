@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>60 · 多角色朗读、分段音轨与试听缓存 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/60_reader_cast_speech_segments.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L40">2. 现状量化画像与热点分布</a><a href="#L58">3. 制度性与根因诊断</a><a href="#L67">4. 发现清单（Findings）</a><a href="#L93">5. 分阶段打磨与重构方案</a><a href="#L127">6. 兼容性、风险与红线核对表</a><a href="#L138">7. 防退化制度与自动化守卫设计</a><a href="#L147">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L71">F60-01</a><a href="#L72">F60-02</a><a href="#L73">F60-03</a><a href="#L74">F60-04</a><a href="#L75">F60-05</a><a href="#L76">F60-06</a><a href="#L77">F60-07</a><a href="#L78">F60-08</a><a href="#L79">F60-09</a><a href="#L80">F60-10</a><a href="#L81">F60-11</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html" aria-current="page">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　61 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L29">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L40">2. 现状量化画像与热点分布</a><a href="#L58">3. 制度性与根因诊断</a><a href="#L67">4. 发现清单（Findings）</a><a href="#L93">5. 分阶段打磨与重构方案</a><a href="#L127">6. 兼容性、风险与红线核对表</a><a href="#L138">7. 防退化制度与自动化守卫设计</a><a href="#L147">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L71">F60-01</a><a href="#L72">F60-02</a><a href="#L73">F60-03</a><a href="#L74">F60-04</a><a href="#L75">F60-05</a><a href="#L76">F60-06</a><a href="#L77">F60-07</a><a href="#L78">F60-08</a><a href="#L79">F60-09</a><a href="#L80">F60-10</a><a href="#L81">F60-11</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html" aria-current="page">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">60 多角色朗读、分段音轨与试听缓存</h1>
+<p id="L23">优先把“这句由谁读、读到原文哪里、已有文件能否直接播”作为同一条播放计划的验收条件。当前可以从代码推得两个反例。把句中两字换成音效后，剩余语音的第三字可能被标成删掉的第一字。某章最后一句合成失败后，目录仍能亮起该章下载图标。两者都能在不连接任何真实语音服务的条件下设计回归。</p>
+<p id="L25"><a href="#L29">范围</a> · <a href="#L40">链路</a> · <a href="#L58">诊断</a> · <a href="#L67">发现</a> · <a href="#L93">施工</a> · <a href="#L127">红线</a> · <a href="#L138">守卫</a> · <a href="#L147">待验</a> · <a href="#L168">源码</a></p>
+<h2 id="L29">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L31">在两库 main 上按上述 HEAD 核查。产品工作树初查干净，报告库已有本轮未跟踪交接目录。只读两库 AGENTS、CONTEXT、报告入口、<a href="../read/20261226-full-audit-01.html">总索引</a>、<a href="../read/20261226-full-audit-47.html">46</a>、<a href="../read/20261226-full-audit-49.html">48</a> 与 <a href="../read/20261226-full-audit-51.html">50</a>。本轮只做静态文本审计，未执行构建、测试、设备操作、项目脚本或联网，未生成、提取或试听任何音频。等级表示静态影响，命中数不代表实际失败率。</p>
+<ul>
+<li id="L33">以产品根 <code>git ls-files libraries/reader/app/src/main/java/io/legado/app/ libraries/reader/app/src/test/java/io/legado/app/</code> 限定跟踪文件，路径匹配 <code>/readaloud/.+\.kt$</code>，按精确目录分组。生产 119 个、JVM 测试 47 个，均纳入文件索引。再用 <code>rg -n</code> 追踪 <code>buildSpeechPlan</code>、<code>speechText</code>、<code>playbackCursor</code>、<code>sourceKeyForCue</code>、<code>ReadAloudAudioStore</code>、<code>VoiceAudition</code> 与音轨回调，人工核对下表列出的执行分支。目录外服务、模型、用例、DAO、桥及测试另查，不混入 119/47。未逐行穷举所有提供方、导入导出 UI、设备编解码或音质。</li>
+<li id="L34"><code>CONTEXT.md:69,136-149</code> 与 <code>docs/doc-src/contracts/legado_md3_reading.md:14-21,56-64,160-175</code> 划分职责。书籍、分配和播放队列归阅读进程，宿主拥有语音服务配置。阅读里的声音池、某角色的 voiceId、宿主 profileId、安卓系统引擎名是不同身份。阅读有声书 AudioPlayService、系统中转和聊天播报各有消费者，不据名字合并。</li>
+<li id="L35">对照 <code>10-重构与演进方案/2026-12-26_blueprint-a-subprocesses-fusion/report.md:61-81,105-108</code> 和 <code>work/20261226-blueprint-a-subprocesses/blueprint.md:79-85,109-110</code>。首读、服务构造与外观门控归 A/RA1，沿用 W055 的启动次序。检索 2026-12-26 三批 Wave 0、A–E 和现有本地专题的同名类与路径，未将 TalkBack 朗读、配色和进程成本当作语音结果。仅 A 作为直接关联批次。</li>
+<li id="L36">旧主单继续持有 F13-02/G098、F17-03/G127 的焦点、锁与引擎切换（W049），F17-04/G128 的导入及 HTTP 朗读服务文件（W055），F13-03/G099、F20-01/G152 的宿主队列与前台中转（W050），F18-02/G136 的头像（W058），F24-04/G188 的 ACache（W031）。F03-07/G025 的 Provider 首次初始化和 F02-06/G015 的夹具隔离作为前提。第 24 篇枚举的下载区写点在此核对实际可播性。第 51 篇分页、55 正文缓存及 56 远端进度各自保留，未重计。</li>
+</ul>
+<h2 id="L40">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L42">
+<th>精确目录后缀（生产 / JVM 文件数）</th>
+<th>代表入口与已有保护</th>
+<th>审计深度</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L44">
+<td>help/readaloud/cast 25 / 14，segment 3 / 3，resolve 1 / 1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/segment/RuleBasedSpeechSegmenter.kt:185-218</code> 保留段内起止与章节起点，仅连并相邻同角色、来源、情绪的片段</td>
+<td>追到规则、覆盖、命中删除和按角色补音色。AI 内容质量不评</td>
+</tr>
+<tr id="L45">
+<td>help/readaloud/playback 20 / 9，effect 2 / 0，speech 2 / 1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/HttpTtsAudioSynthesizer.kt:150-159</code> 区分音色、情绪、源速和修订，保留旧默认离线键</td>
+<td>四引擎分派、两类播放缓存与下载区、两条附属轨。未把未命名测试推作零覆盖</td>
+</tr>
+<tr id="L46">
+<td>domain/model/readaloud 14 / 6，feature/reader/core/readaloud 2 / 2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/domain/model/readaloud/ReadAloudPlaybackQueue.kt:27-34,64-86,97-111,122-142</code> 对正文区间校验、排序、防重叠，标题零跨度并取旁白</td>
+<td>核正向定位、反向 seek、空队列和标题偏移</td>
+</tr>
+<tr id="L47">
+<td>service/readaloud 2 / 4，feature/readaloud 3 / 0，ui/book/readaloud 45 / 7</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/readaloud/ReadAloudBookSession.kt:84-104,182-209</code> 换书章升代，准备返回检查代际，界面活跃且同书时让出落库</td>
+<td>核会话、改配置、试听。悬窗和电池设置只作入口索引</td>
+</tr>
+<tr id="L48">
+<td>目录外，另计</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:449-504,539-598</code> 与 <code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:414-483,633-744,885-1042,1331-1389</code></td>
+<td>同一章节比较实时、段间续播、预下载及手动下载，另查系统直读和宿主 Profile</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L50"><strong>分析到选角。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/domain/usecase/PrepareChapterSpeechPlanUseCase.kt:34-78</code> 决定解析版本，做本地解析、可选细化后交计划。 <code>libraries/reader/app/src/main/java/io/legado/app/domain/usecase/AnalyzeChapterSpeechUseCase.kt:26-51</code> 以书、章、内容摘要及解析版本命中 Success/Partial，否则重新分段。 <code>libraries/reader/app/src/main/java/io/legado/app/domain/usecase/BuildSpeechPlanUseCase.kt:52-147</code> 将首选、备选和人物表现交给覆盖层。 <code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/CastSpeechOverlay.kt:52-87,107-157,177-216</code> 读角色标记、段级效果和正则，规则音色优先。 <code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/CastVoicePicker.kt:17-35</code> 已选且存在则保持，缺项才按池内使用次数补选并同步绑定。另一路 <code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/RegexCastRuleStore.kt:247-277,303-305</code> 固定项取其 ID，未指定项可随机取启用成员。两次独立准备可能选不同成员，比较下载与播放先固定成员，不能强行让不同音色共键。</p>
+<p id="L52"><strong>路由和落盘。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/domain/model/readaloud/SpeechVoiceRouter.kt:17-50</code> 先过滤禁用、不可用、排除和执行器不支持项，再按顺序取可执行项或既有默认。 <code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:906-1008,1056-1117,1212-1278,1639-1719</code> 先裁减当前句、去标记，再按系统、统一语音、云、HTTP 合成。系统键含音色修订，云键含情绪、人物版本与角色类型，HTTP 非默认键含源属性。文件缓存与按书永久下载同名，流式另走 SimpleCache。音高、变速和会话级效果在播放端另施加。失败占位不等于有效离线合成。</p>
+<p id="L54"><strong>进度与播放状态。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/model/ReadAloudSessionStore.kt:10-44</code> 只发布进程内状态、播放摘要、计时和跟随。 <code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:792-811,865-890,1146-1161</code> 用位置投影摘要、同步 BGM、更新书会话。 <code>libraries/reader/app/src/main/java/io/legado/app/service/TTSReadAloudService.kt:403-415,791-816,913-918,968-988</code> 保存还原表，以话语身份和会话拒绝旧回调、去重推进。文件播放则用媒体位置估算，不能把直读保护外推给文件或附属轨。</p>
+<h2 id="L58">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L60"><strong>后端选择早于实际计划。</strong> 多角色开关、正则生效、流式选项和本句能执行的引擎分别判断。队列空只表示走普通段落，仍有默认引擎。显示层的 <code>cue.voice</code> 又先于实际路由，可能留下计划名。应以本代最终路由统一决定播放方式和显示来源。</li>
+<li id="L61"><strong>三套位置混用。</strong> 原文 UTF-16 位置、删除标记或音效词后的可读字符、媒体时间各有单位。当前队列按连续文字计算结束，重排取进入句子时的游标，文件进度从媒体时间启动后按墙钟递增。已有代理对边界、准备代际和页起点保护仍应保留，另需同一份可逆位置映射。</li>
+<li id="L62"><strong>文件、清单与消费者的成功条件不同。</strong> 键值可能漏掉有效配置，持久下载和流缓存的命中域不同，句级失败被过滤后仍可提交章记录。为每个结果明确输入、完成条件和使用者，避免拿非零长度或有行当作完整证明。</li>
+<li id="L63"><strong>资源生命周期未随语义变化。</strong> 切换播放项会取消部分任务，音效 Handler 和试听组合仍可持有旧参数。BGM 还把用户暂停与场景停播分别处理。应以已有所有者的实际播放代、当前项和试听请求作为核验条件，不能靠缩短延迟或额外播放器解决。</li>
+</ol>
+<h2 id="L67">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L69">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L71">
+<td><code>F60-01</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/model/ReadAloud.kt:67-108,134-160</code> getReadAloudClass、findCoordinatorHttpSeed，<code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:606-639</code> buildSpeechPlan，<code>libraries/reader/app/src/main/java/io/legado/app/service/TTSReadAloudService.kt:462-477</code> systemVoiceForCue，<code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:438-439,1609-1619,1716-1719,1743-1759,1787-1798</code></td>
+<td>系统默认、关闭多角色，独立正则指定非系统音色，计划可选到但直读会过滤。另在统一语音默认、无计划、开流式时可能把占位源作为 HTTP 查询而失败</td>
+<td>后端探测只看绑定或已有 cue，未覆盖正则和无 cue 默认。路由器只在可用后端集合内保护</td>
+<td>高</td>
+<td>W049、W055 合并，禁止静默换源</td>
+</tr>
+<tr id="L72">
+<td><code>F60-02</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/RegexCastSplitter.kt:78-95,100-122</code> split，<code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/CastSpeechOverlay.kt:125-130</code> speechFor，<code>libraries/reader/app/src/main/java/io/legado/app/domain/model/readaloud/ReadAloudPlaybackQueue.kt:122-139</code> from，<code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:1997-2022</code> resolveReadAloudMediaSeek</td>
+<td>一句中部音效代替文字，尾部高亮、跳转和进度提前，甚至选中下一句</td>
+<td>删除命中后两段拼为一条，仅保留首点与缩短长度，连续区间校验无法还原中间缺口</td>
+<td>高</td>
+<td>不改正文、数据库和单句请求数</td>
+</tr>
+<tr id="L73">
+<td><code>F60-03</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadAloudCastDelegate.kt:580-594</code> refreshAloudCast，<code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:452-458,585-597,874-887,968-1012,1119-1125,1402-1419</code> castAnchorPosition</td>
+<td>听到长句中间再改角色，旧句被停止后可能从句首或上次跳转点重读，手动脱离跟随也被恢复</td>
+<td>nearest 匹配有保护，但句内偏移取入口游标，实时更新只写 currentProgress。内部重排复用新会话入口</td>
+<td>中</td>
+<td>保留暂停、跟随和手动定位契约</td>
+</tr>
+<tr id="L74">
+<td><code>F60-04</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:222-234,1978-2016,2025-2039</code> upPlayPos，<code>libraries/reader/app/src/main/java/io/legado/app/service/readaloud/ReadAloudBookSession.kt:193-222</code> updateProgress</td>
+<td>文件语音变速、缓冲时，文字与 BGM 场景可提前或滞后，后台窄写可能保存偏移值</td>
+<td>起点读播放器，循环用原时长等分 delay，变速只更新播放参数，缓冲分支未暂停该循环。正常跳转取消任务能防跨队列，不能校正本句</td>
+<td>中</td>
+<td>W055 持文件，56 持远端</td>
+</tr>
+<tr id="L75">
+<td><code>F60-05</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:137-152,360-361,1597-1605,1676-1692,1829-1834</code> sourceKeyForCue，<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:184-198</code> synthesizeToAudioFile</td>
+<td>宿主同 ID 同名改语速、音调或清洗规则后，同句可继续命中旧音频。相反仅改播放倍速再建服务却可失去离线命中</td>
+<td>统一语音键只用引擎 ID 与显示名，总键混入服务初始全局语速。音色修订保护仅部分引擎具备</td>
+<td>高</td>
+<td>兼容设计，保持旧离线数据与桥协议</td>
+</tr>
+<tr id="L76">
+<td><code>F60-06</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:345-351,438-439,461-480,1331-1364,1493-1538,1829-1832</code> createDataSourceFactory，<code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudAudioStore.kt:88-93</code> downloadedFile</td>
+<td>纯 HTTP 开流式，已下载完整章节，流缓存冷时仍可能访问合成源，离线无法直接使用已有文件</td>
+<td>文件分支先取下载，流式和段间流式复播直接装流源。同名请求键不会让 SimpleCache 自动读取按书目录</td>
+<td>中</td>
+<td>不能丢离线能力或改变代理</td>
+</tr>
+<tr id="L77">
+<td><code>F60-07</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:670-723</code> downloadChapterAudio，<code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudAudioStore.kt:124-142</code> record、delete，<code>libraries/reader/app/src/main/java/io/legado/app/data/dao/ReadAloudAudioDownloadDao.kt:22-37</code>，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/toc/TocViewModel.kt:501-550</code></td>
+<td>单句超时或全失败仍可能亮章标。重下失败可覆盖旧清单。同书同标题同句复用文件，删任一章可破坏另一章</td>
+<td>过滤 null 后无条件 upsert，目录只看行，删除只看本行。失败计数与进度原子更新不验证剩余引用</td>
+<td>高</td>
+<td>保留旧表、原路径，禁按章盲删</td>
+</tr>
+<tr id="L78">
+<td><code>F60-08</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:756-786,871-883,1219-1229,1839-1879,1882-1898</code> withSpeakFileLock、commitSpeakPart，<code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudAudioStore.kt:89-111</code> saveFrom</td>
+<td>三路同键在首个任务失败或取消时可并写同一 part，系统下载也可绕开锁。复制中断留下正式名非空片段，再次被当成有效下载</td>
+<td>锁释放方无条件摘表，未计等待者。缓存改名失败和永久下载均可直接复制到可读路径，长度检查不足</td>
+<td>高</td>
+<td>W055 合并，保全在用音频</td>
+</tr>
+<tr id="L79">
+<td><code>F60-09</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:728-730,750-751,774-788,865-870</code>，<code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:1952-1975</code> resumeReadAloud，<code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudBgmPlayer.kt:114-124,150-168,207-230,251-258,279-285</code></td>
+<td>保留媒体项暂停后继续，正文能播而配乐仍暂停。淡出途中切到无场景时，待接手的曲目还可能起播</td>
+<td>普通恢复不走 play 的 BGM resume。同场景只调音量，空场景 stop 在 player 为空时早退，未取消准备中的切换</td>
+<td>中</td>
+<td>不动焦点和后台策略</td>
+</tr>
+<tr id="L80">
+<td><code>F60-10</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:189-218,279-285,515-524,2084-2100</code> scheduleCueSounds，<code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:831-858</code> takeCueSounds，<code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudEffectPlayer.kt:35-54,67-83</code></td>
+<td>前一项音效已排到下一帧，跳转后可能用新媒体时长触发旧音效。返回同一对象可能反而被去重</td>
+<td>变声预排有代际，音效 Handler、媒体消息与 prepareAsync 只有路径或释放状态，未随访问作废</td>
+<td>中</td>
+<td>保留音效串及单次语义</td>
+</tr>
+<tr id="L81">
+<td><code>F60-11</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/VoiceAudition.kt:28-44,60-65</code> synthesize，<code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/VoiceAuditionButton.kt:90-129,135-169</code> rememberVoiceAuditionController，<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/readaloud/cast/VoiceEffectScreen.kt:330-335</code></td>
+<td>变声草稿或角色选择在合成中变化，迟到结果仍能按旧参数播放。不同按钮试听同一音色可写同一文件</td>
+<td>busy、播放器与释放仅约束单组合实例，输出仅按音色 id 的 hashCode 命名，未检查新参数或读者</td>
+<td>中</td>
+<td>维持试听不打断正文，不建全局语音配置</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L83">4.1 可复核的分支与反例</h3>
+<ul>
+<li id="L85"><strong>F60-01、05、06。</strong> 关闭多角色且没有正则时，计划为空是正常分支。统一语音明确选择时生成 Long.MIN_VALUE 的协调占位源，文件路径无 cue 时识别统一语音，流路径却构造 HTTP 默认音色并查真实表。开关默认关闭，见 <code>libraries/reader/app/src/main/java/io/legado/app/domain/model/settings/ReadAloudSettings.kt:72</code>，用户可在 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/readaloud/player/ReadAloudPlayerViewModel.kt:160</code> 修改。纯 HTTP 有真实源时另测 F60-06，必须固定音色、情绪、标题、原句和起点，排除半句重新合成导致的合理未命中。</li>
+<li id="L86"><strong>F60-05 的两端。</strong> <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/SpeechServiceProfilesPreferences.kt:236-254</code> 可更新原配置。 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsBridgeProvider.kt:69-91,118-151</code> 列摘要时包含可变字段，按 profileHint 委托合成。 <code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderTtsBridge.kt:54-84,108-147</code> 列表和文件合成独立，现有摘要未证明涵盖清洗规则等全部修订。仅把显示名换成音色 ID 仍不够。HTTP 默认音色保留旧键有明确测试，不能一刀切换键。</li>
+<li id="L87"><strong>F60-02、03、04。</strong> <code>libraries/reader/app/src/test/java/io/legado/app/help/readaloud/cast/RegexCastSplitterTest.kt:53-62</code> 要求“前面爆炸后面”变为一个“前面后面”。章起点为 0 时，“后”的发声下标是 2，原文下标是 4，当前 cue 却结束于 4。另用无标记、无音效、全章唯一长句隔离 F60-03，入口偏移 0，位置已到 20，重排仍从 0 截取。F60-04 用恒速假时钟，无缓冲时 10 秒原时长的 100 字句在 2 倍速经过 2 秒后，媒体约在第 40 字，原循环约在第 20 字。这里是可控模型中的推算，真实字时长并不均匀。</li>
+<li id="L88"><strong>F60-07、08。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/data/entities/ReadAloudAudioDownload.kt:13-29</code> 保存逗号清单，空列表的句数为零。删除入口见 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/toc/TocViewModel.kt:915-916</code>。同书两章同标题重复句可自然同名，不需假设摘要碰撞。锁反例取 A 已持锁、B 已等待、A 失败退出并移除映射、C 新建锁，B 与 C 均未见成品。正常 A 成功后 B 会再查命中，故不能断言每次重复合成。流复制每块检查取消、提交前检查活性，保护不覆盖直接复制到正式路径。 <code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:553-562,597-609</code> 也已用任务身份防大部分过期收尾，不能替代句级提交检查。</li>
+<li id="L89"><strong>F60-09 至 11。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudBgmPlayer.kt:78-137,194-203</code> 会取消上次查询、处理音量、释放作用域。暂停恢复反例须保留原播放项且未翻页，空列表调用 playNextParagraph 会重新走 super.play。变声预排在 <code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:297-329</code> 校验 pitchGeneration，独立音效消息没有同等检查。试听端 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/readaloud/casting/CastRoleEditing.kt:239-262,342-351</code> 可切换绑定，<code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/VoiceAuditionButton.kt:187-200,255-267</code> 两个入口共用实现，实际状态按组合实例创建。试听本来允许与正文并行，独立目录不命中正文缓存。风险限于试听之间以及同一按钮参数变化，不主张强制暂停正文。</li>
+</ul>
+<h2 id="L93">5. 分阶段打磨与重构方案</h2>
+<p id="L95">先提交可执行反例，再按以下互斥写集实施。表中每行第一项为唯一持有人。已有 W 的文件只由该 W 合并，跨卡传递输入与验收条件。没有授权的兼容设计保留待验，禁止靠删旧数据取得绿灯。</p>
+<h3 id="L97">5.1 第一阶段，固定播放计划和坐标</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L99">
+<th>持有人与追踪</th>
+<th>独占写集</th>
+<th>实施及回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L101">
+<td>60-A 播放计划，F60-01、02，V60-01、02</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/RegexCastSplitter.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/CastSpeechOverlay.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/domain/model/readaloud/ReadAloudSpeechModels.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/domain/model/readaloud/ReadAloudPlaybackQueue.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/domain/model/readaloud/SpeechVoiceRouter.kt</code></td>
+<td>在临时 Part→SpeechPlanItem→cue 上传保留区间和尾哨兵，合成位置映回原文，删区内 seek 前推到下一可读字符，尾端按既有章尾规则。用语义端点检查非重叠，保留标题零跨度。按一次解析的可执行候选返回实际路由，普通段也传默认引擎。撤消费者后撤运行时字段，持久模型不变</td>
+</tr>
+<tr id="L102">
+<td>W049 选型，F60-01、03，V60-01、03</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/model/ReadAloud.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadAloudDelegate.kt</code></td>
+<td>在 F17-03 的后台准备中判定有效规则与所需引擎。无明确命中保留既有默认，独立规则走能执行该项的服务。避免再次随机选池。旧实例仍由原类停止，确认后才交接。无法执行明确报告，撤换类接线前排空旧请求</td>
+</tr>
+<tr id="L103">
+<td>60-B 朗读服务，F60-01 至 04、09、10，V60-01 至 04、09、10</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/service/TTSReadAloudService.kt</code></td>
+<td>准备返回在一处核书、章、generation 后安装队列。以已消费语义位置计算句内偏移，组合标记和音效映射，手动起播才恢复跟随。区分当前句结束、主动跳转和暂停重排，新角色在句界采用，不按旧下标索引新队列。摘要投影实际声线。第三阶段统一发送暂停、恢复、作废到两条附属轨。错页或重复推进时冻结旧回调，成组撤回计划消费者</td>
+</tr>
+<tr id="L104">
+<td>60-C 朗读进度接点，承接 F56-02、06，V60-12</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/readaloud/ReadAloudBookSession.kt</code></td>
+<td>按 <a href="../read/20261226-full-audit-57.html">56 的交接</a> 在 uploadProgress 冻结原书、章节、位置、时间和会话代，交 56-A/B 的可写判定。只有原请求被确认且同一书籍代仍有效，才委托 56-D/W025 接收窄回执。读失败保持未确认。保留 193-223 的活跃页让写和本地窄写，回滚先停止在途回执，不反写远端</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L106">5.2 第二阶段，保证离线文件能被相同输入消费</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L108">
+<th>持有人与追踪</th>
+<th>独占写集</th>
+<th>实施及回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L110">
+<td>W055 HTTP 服务，F60-01、02、04 至 10，V60-01、02、04 至 10</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt</code></td>
+<td>在 RA1 后分步合入。① 同一不可变句输入供实时、间隔恢复、预合成和下载，先验本书精确下载命中，再决定是否用流源；空队列按实际默认路由。② 用播放器有效位置按已裁尾段映回原文，缓冲冻结，换项取消旧采样。③ 锁登记含持有者与等待者，最后一人退出才移除，系统下载走同一路，独立临时文件仅经同卷完整提交可读。④ 每次切项作废 Handler、消息和旧预备音效。先断新发布、等任务退出，再逆序撤各步，保留已确认成品</td>
+</tr>
+<tr id="L111">
+<td>60-D 下载区，F60-07、08，V60-07、08</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudAudioStore.kt</code></td>
+<td>由 store 在同书串行区接收预期句及每句结果。全套有效才替换清单，失败不覆盖上次完整版本。按旧行与其他行的引用差集回收，重名只删最后引用且无租约的文件，删除失败保留待核记录。暂存验证长度和成功关闭后再发布，旧行仅能验证现有文件，不能反推缺失句总数。回滚停写、留原表和原文件，不以清库恢复</td>
+</tr>
+<tr id="L112">
+<td>60-E 阅读桥消费，F60-05，V60-05</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderTtsBridge.kt</code></td>
+<td>仅经现有接口投影已公开的非敏感合成字段，交 W055 比较有效参数。由宿主原 owner 确认能否提供覆盖全配置的兼容修订，缺证不宣称完整失效。保留旧键及可核对旧下载，无资格自动匹配的历史项保留并明确状态，不能静默联网重做或把旧音当新配置。回滚先撤新读端，不改桥方法或历史文件名</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L114"><strong>F60-05 放行条件。</strong> 同一服务内只改变全局播放倍率，合成身份应保持；重建服务也须复用。源级合成倍率、声线和影响输出的清洗配置变化应区分。旧文件无修订证据时不能由文件名推断其配置，须由既有持有人先交兼容读写与回退样本。若摘要不足，保持此项待验，本单不改 Provider 或受保护偏好实现。</p>
+<h3 id="L116">5.3 第三阶段，核对配乐、音效和试听交替</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L118">
+<th>持有人与追踪</th>
+<th>独占写集</th>
+<th>实施及回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L120">
+<td>60-F 附属轨，F60-09、10，V60-09、10</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudBgmPlayer.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudEffectPlayer.kt</code></td>
+<td>BGM 以正文已播放、配置允许、非标题和当前场景共同决定是否起播。无场景先作废切换，再处理空 player，淡出旧资源由原任务 finally 释放。音效按访问代和项校验 ready、异步完成和起播，重复事件一次，跳转后的新访问单独判定。撤销前取消任务并释放各自实例，不动正文</td>
+</tr>
+<tr id="L121">
+<td>60-G 试听，F60-11，V60-11</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/VoiceAudition.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/VoiceAuditionButton.kt</code></td>
+<td>每次请求独占输出，组合以音色、文本、效果与草稿值生成当前请求身份。替换时取消旧任务，合成返回及播放器回调都校验，finally 只结束本次 busy。释放后只回收自己的无读者文件。撤回时先停试听，保留正文、草稿和下载</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L123"><strong>夹具写集。</strong> 各持有人只写下列拟增文件，均尚不存在。60-A 持 <code>libraries/reader/app/src/test/java/io/legado/app/domain/model/readaloud/CastRouteAndOffsetTest.kt</code>，60-B 持 <code>libraries/reader/app/src/test/java/io/legado/app/service/CastRefreshPositionTest.kt</code>，60-C 持 <code>libraries/reader/app/src/test/java/io/legado/app/service/readaloud/ReadAloudDavReceiptTest.kt</code>，W055 持 <code>libraries/reader/app/src/test/java/io/legado/app/service/ReadAloudMediaInputTest.kt</code>，60-D 持 <code>libraries/reader/app/src/test/java/io/legado/app/help/readaloud/playback/AudioDownloadCommitTest.kt</code>，60-E 持 <code>libraries/reader/app/src/test/java/io/legado/app/embedded/ReaderProfileIdentityTest.kt</code>，60-F 持 <code>libraries/reader/app/src/test/java/io/legado/app/help/readaloud/playback/ReadAloudAuxTrackTest.kt</code>，60-G 持 <code>libraries/reader/app/src/test/java/io/legado/app/ui/widget/components/VoiceAuditionRequestTest.kt</code>。既有测试只作为回归入口。W058 头像、W074 播放页和 W025 的 ReadBook 不在新写集。</p>
+<h2 id="L127">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L129">
+<th>约束</th>
+<th>实施边界和拒收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L131">
+<td>R48-01、04、05</td>
+<td>自有应用 0.1.0/1、库 0.1.0，com.kiyori、com.ai.assistance.operit 命名空间、旧路由、兼容层、AIDL/JNI、协议和服务身份冻结。reader 不反依赖 app。Nightmare 原执行器与命名空间、webtoapp:shell 独立及上游来源锁不碰，terminal 仅父仓引用</td>
+</tr>
+<tr id="L132">
+<td>R48-02、03</td>
+<td>书会话持位置，服务持播放，SessionStore 投影进程状态，AudioStore 持下载，试听仅持本次资源。既有明确备选按原顺序；不可用、取消、未知结果不静默换源、不补发、不伪造成功。拒收旧代覆盖和第二份宿主配置</td>
+</tr>
+<tr id="L133">
+<td>R48-06、07</td>
+<td>Room 表、偏好、文件名兼容读取、ObjectBox 版本和 UID 及备份保持。原书、离线音频、旧清单和许可保全。来源不明、在读、失配或写失败均保留原件。忽略的本机输入缺失不算产品缺陷</td>
+</tr>
+<tr id="L134">
+<td>R48-08 至 10</td>
+<td>双语 README、历史证据、许可署名不改，按原工单持有人串行合并。无真实书、配置值、密钥、路径样本或外发日志。验证未授权不得执行，构建结果不代替现场</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L138">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L140">将参数矩阵输入同一纯函数，结果只比较匿名路由、合成请求次数、原文区间和命中来源。正例有可用角色、已下载整句、同参数跨服务。反例放入无 cue 占位源、被禁用分组、同名不同配置与句中删字。对每个保留字符断言 <code>seek(storedOf(i)) == i</code>，标题不参与正文二分，代理对不拆，删除区另断言前推。</li>
+<li id="L141">采用受控调度器和可暂停的合成替身，分别挂起锁申请、写完前、清单确认前、播放器准备回调、远端回执。输出仅为序号、时钟、匿名身份及成功标志。用事务前后清单和读者数核对旧章不丢、临时文件不曝光、同键活跃写者最多一个、上一代结束不清当前 busy。延迟时间本身不算证明。</li>
+<li id="L142">现有 <code>libraries/reader/app/src/test/java/io/legado/app/help/readaloud/playback/ReadAloudAudioStoreProgressTest.kt:21-78</code> 验原子进度，<code>libraries/reader/app/src/test/java/io/legado/app/service/HttpReadAloudParagraphResumeTest.kt:148-205</code> 验暂停和续播，<code>libraries/reader/app/src/test/java/io/legado/app/service/ReadAloudMediaSeekServiceTest.kt:92-142</code> 验计时与暂停跳转。对 reader 的 test 和 androidTest 用 <code>rg -l 'ReadAloudAudioStore|VoiceAudition|ReadAloudBgmPlayer|ReadAloudEffectPlayer|castAnchorPosition|md5SpeakFileName|sourceKeyForCue|withSpeakFileLock|soundedCue'</code> 仅命中上述进度测试和 <code>libraries/reader/app/src/test/java/io/legado/app/help/readaloud/playback/HttpTtsAudioSynthesizerTest.kt</code>，仅计文本直接命中，不能排除间接覆盖。</li>
+<li id="L143"><code>libraries/reader/app/build.gradle.kts:144-176</code> 保留显式过滤与隔离机制。新增用例先定向运行，恢复 Main、Koin、播放器替身、全局设置及临时目录，排空回调再交还测试池。后续在原 CI 所有者批准后接入对应模块，零命中、失配或样本缺失不得算成功。</li>
+</ul>
+<h2 id="L147">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L149">以下均未执行。共同前提为另获授权，在产品根具备既有工具链、本机合法离线输入和第 5 章对应拟建夹具。用合成文字、假 DAO、假媒体时钟和文件状态替身，不访问真实凭据或语音源。命令均须实际命中相应用例。设备项另需授权隔离机和对应构建，按场景记录脱敏状态转换；命令本身不能证明真实设备时序。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L151">
+<th>验证</th>
+<th>状态</th>
+<th>前提与建议命令</th>
+<th>样本和通过、失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L153">
+<td>V60-01</td>
+<td>verification_pending</td>
+<td>F60-01，60-A/B、W049、W055 接齐后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*CastRouteAndOffsetTest&quot; --tests &quot;*SpeechVoiceRouterTest&quot;</code></td>
+<td>系统默认、独立正则指定云音色，另测停用分组及统一语音空计划开流式。应仅执行选定有效路由，显示一致，查询占位源或误用旁白即失败</td>
+</tr>
+<tr id="L154">
+<td>V60-02</td>
+<td>verification_pending</td>
+<td>F60-02，60-A/B、W055 完成映射后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*CastRouteAndOffsetTest&quot; --tests &quot;*RegexCastSplitterTest&quot; --tests &quot;*ReadAloudMediaSeekTest&quot;</code></td>
+<td>用 4.1 六字例、双命中、标题及代理对。单句只请求一次，第三个发声字符回到原文 4，正反向一致。落入已删字、错句或拆代理对即失败</td>
+</tr>
+<tr id="L155">
+<td>V60-03</td>
+<td>verification_pending</td>
+<td>F60-03，60-B、W049 完成后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*CastRefreshPositionTest&quot; --tests &quot;*ReadAloudMediaSeekServiceTest&quot;</code></td>
+<td>唯一长句与重复句，读到 20 后改音色、增长标记并分别暂停或脱离跟随。当前句不被从头重放，下一句用新配置。抢页、误恢复或重读即失败</td>
+</tr>
+<tr id="L156">
+<td>V60-04</td>
+<td>verification_pending</td>
+<td>F60-04，W055 与 60-B 假时钟就绪后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReadAloudMediaInputTest&quot; --tests &quot;*HttpReadAloudParagraphResumeTest&quot;</code></td>
+<td>100 字 10 秒、半句起播、0.5 倍和 2 倍速、缓冲及前后跳。稳定采样按实际媒体位置换算，误差至多一次采样对应字符。冻结期增长或迟到旧采样更新新句即失败</td>
+</tr>
+<tr id="L157">
+<td>V60-05</td>
+<td>verification_pending</td>
+<td>F60-05，60-E 与 W055 兼容读端就绪后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReaderProfileIdentityTest&quot; --tests &quot;*HttpTtsAudioCacheKeyTest&quot;</code></td>
+<td>同配置仅改播放倍速重建服务仍命中，同 ID 名称改合成参数不能误认旧声。覆盖默认 HTTP 旧键。旧件被删、未经识别命中或静默重做即失败，缺修订证据保持待验</td>
+</tr>
+<tr id="L158">
+<td>V60-06</td>
+<td>verification_pending</td>
+<td>F60-06，W055 双分支替身就绪后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReadAloudMediaInputTest&quot;</code></td>
+<td>冷流缓存、已有同键完整下载，开关流式并跨段间隔。初播与续播均不请求源；改文本后不得错用旧件。重复访问或跨句命中即失败</td>
+</tr>
+<tr id="L159">
+<td>V60-07</td>
+<td>verification_pending</td>
+<td>F60-07，60-D 与 W055 假库接齐后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*AudioDownloadCommitTest&quot; --tests &quot;*ReadAloudAudioStoreProgressTest&quot;</code></td>
+<td>首次全失败、最后一句超时、重下失败、两章共一句。新残章无完整标志，旧清单保全，删首章次章仍可读。假完成或引用丢失即失败</td>
+</tr>
+<tr id="L160">
+<td>V60-08</td>
+<td>verification_pending</td>
+<td>F60-08，60-D 与 W055 写入屏障就绪后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*AudioDownloadCommitTest&quot; --tests &quot;*ReadAloudMediaInputTest&quot;</code></td>
+<td>A 取消、B 等待、C 在移锁窗口进入，另测系统下载与实时同键、复制中断。只一写者，可见文件只为旧完整或新完整。半件、串写、旧任务删新临时件即失败</td>
+</tr>
+<tr id="L161">
+<td>V60-09</td>
+<td>verification_pending</td>
+<td>F60-09，60-B/F、W055 后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReadAloudAuxTrackTest&quot; --tests &quot;*HttpReadAloudParagraphResumeTest&quot;</code></td>
+<td>配乐开且同场景带媒体项暂停恢复，再测空列表、关配乐、标题和淡出中切静音。该播时一条、该停时零条，失声或旧曲迟起失败</td>
+</tr>
+<tr id="L162">
+<td>V60-10</td>
+<td>verification_pending</td>
+<td>F60-10，60-B/F、W055 后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReadAloudAuxTrackTest&quot; --tests &quot;*ReadAloudMediaInputTest&quot;</code></td>
+<td>在下一帧、媒体消息及准备回调前三次分别跳转。旧访问零次，当前正常命中一次，同一访问重复回调不再触发。迟响、重响或新访问被旧去重吞掉即失败</td>
+</tr>
+<tr id="L163">
+<td>V60-11</td>
+<td>verification_pending</td>
+<td>F60-11，60-G 请求替身后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*VoiceAuditionRequestTest&quot;</code></td>
+<td>两按钮同音色异文，旧请求最后返回，期间换声、改草稿或退出。只有各自有效请求可交播放器，正文队列、暂停态、计时及 BGM 不变。共享可写文件或旧状态回灌即失败</td>
+</tr>
+<tr id="L164">
+<td>V60-12</td>
+<td>verification_pending</td>
+<td>接 F56-02、06 的 V56-02、06，60-C、56-A/B/D 与 W025 就绪后 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReadAloudDavReceiptTest&quot; --tests &quot;*ReadAloudBookSessionTest&quot;</code></td>
+<td>同书旧进度上传期间前进、换书、删后同键重建及远端读失败。仅可写且同一代确认时一次窄回执，正常本地位置保留。错误覆盖、失败仍写或回执落新书即失败。本项不另计 F</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L168">可核验源码摘录</h3>
+<h4 id="L170">F60-01 · ReadAloud.findCoordinatorHttpSeed</h4>
+<p id="L172"><code>libraries/reader/app/src/main/java/io/legado/app/model/ReadAloud.kt:140-143</code></p>
+<pre><code id="L174" class="language-kotlin">        if (!settings.useMultiSpeaker) return null
+        return runCatching {
+            val bookUrl = (bookSession.book ?: ReadBook.book)?.bookUrl ?: return@runCatching null
+            val (httpVoices, systemRoutes) = runBlocking {
+</code></pre>
+<p id="L181">开关关闭即不探测文件后端。这里核对独立正则所需能力，等待方式归 F17-03。</p>
+<h4 id="L183">F60-01 · BaseReadAloudService.buildSpeechPlan</h4>
+<p id="L185"><code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:638-639</code></p>
+<pre><code id="L187" class="language-kotlin">        val regexOn = runCatching { RegexCastRuleStore.hasRulesFor(bookUrl) }.getOrDefault(false)
+        if (!multiSpeakerOn &amp;&amp; !regexOn) return emptyList()
+</code></pre>
+<p id="L192">计划层允许正则独立生效。必须再看实际命中和所选音色，不能仅凭存在规则就换引擎。</p>
+<h4 id="L194">F60-02 · RegexCastSplitter.split</h4>
+<p id="L196"><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/RegexCastSplitter.kt:117-122</code></p>
+<pre><code id="L198" class="language-kotlin">            } else {
+                hit.effect.soundPath?.let { pending += it to hit.start }
+            }
+        }
+        append(cursor, raw.length)
+        close()
+</code></pre>
+<p id="L207">音效命中保留路径与起点，后续文字接回原块。应在此保留拼接前后的原文区间。</p>
+<h4 id="L209">F60-02 · ReadAloudPlaybackQueue.from</h4>
+<p id="L211"><code>libraries/reader/app/src/main/java/io/legado/app/domain/model/readaloud/ReadAloudPlaybackQueue.kt:125-128</code></p>
+<pre><code id="L213" class="language-kotlin">                    text = segment.text,
+                    chapterStart = segment.chapterPosition,
+                    chapterEnd = segment.chapterPosition + segment.text.length,
+                    paragraphIndex = segment.paragraphIndex,
+</code></pre>
+<p id="L220">这里仍假定原文连续。删除句中词后，应以原文映射确定终点。</p>
+<h4 id="L222">F60-03 · BaseReadAloudService.castAnchorPosition</h4>
+<p id="L224"><code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:1005-1009</code></p>
+<pre><code id="L226" class="language-kotlin">        if (bestStart &lt; 0) return null
+        val offset = (playbackCursor?.offset ?: 0).coerceIn(0, cue.text.length)
+        // 进度正好落在标记中间就当这句还没开口，整句重来
+        if (CastMarkers.markerRanges(cue.text).any { it.first &lt; offset &amp;&amp; offset &lt; it.second }) {
+            return spoken.storedOf(bestStart)
+</code></pre>
+<p id="L234">即使唯一匹配成功，偏移仍来自游标。以无标记长句核对实时已读位置和入句偏移的差异。</p>
+<h4 id="L236">F60-04 · HttpReadAloudService.upPlayPos</h4>
+<p id="L238"><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:1992-1996</code></p>
+<pre><code id="L240" class="language-kotlin">            val sleep = exoPlayer.duration / speakTextLength
+            val start = httpReadAloudParagraphOffset(
+                contentList[nowSpeak].length, startOffset,
+                exoPlayer.currentPosition, exoPlayer.duration,
+            )
+</code></pre>
+<p id="L248">起始估算已有媒体位置，后续 sleep 取原时长等分。变速及缓冲应继续采样媒体位置。</p>
+<h4 id="L250">F60-05 · HttpReadAloudService.sourceKeyForCue</h4>
+<p id="L252"><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:1677-1681</code></p>
+<pre><code id="L254" class="language-kotlin">            ReadAloudVoice.ENGINE_SYSTEM -&gt;
+                &quot;system:${routedVoice.id}:${routedVoice.revision}:${routedVoice.engineId}:${routedVoice.speakerId}&quot;
+
+            ReadAloudVoice.ENGINE_KIYORI -&gt;
+                &quot;kiyori:${routedVoice.engineId}:${routedVoice.displayName}&quot;
+</code></pre>
+<p id="L262">系统分支显式带音色修订。统一语音只带 ID 和展示名，不能区分同名配置内部更新。</p>
+<h4 id="L264">F60-05 · KiyoriTtsRelayEngine.synthesizeToAudioFile</h4>
+<p id="L266"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:189-190</code></p>
+<pre><code id="L268" class="language-kotlin">            val rate = (rateOverride ?: profile.speechRate).coerceIn(0.4f, 3.0f)
+            val pitch = (pitchOverride ?: profile.pitch).coerceIn(0.4f, 2.5f)
+</code></pre>
+<p id="L273">宿主实际采用配置中的合成参数。不能将这里的倍率和阅读播放器的全局变速混在一起。</p>
+<h4 id="L275">F60-06 · HttpReadAloudService.downloadAndPlayAudiosStream</h4>
+<p id="L277"><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:1355-1360</code></p>
+<pre><code id="L279" class="language-kotlin">                    val dataSourceFactory = createDataSourceFactory(
+                        synthesis.httpTts, speakText, synthesis.voice, synthesis.emotion
+                    )
+                    val downloader = createDownloader(dataSourceFactory, fileName)
+                    downloaderChannel.send(downloader)
+                    val mediaSource = createMediaSource(dataSourceFactory, fileName)
+</code></pre>
+<p id="L288">这里直接派发流下载器。相同输入已有完整本书文件时，验收须同时核对下载器和播放器均未访问远源。</p>
+<h4 id="L290">F60-07 · HttpReadAloudService.downloadChapterAudio</h4>
+<p id="L292"><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:685-690</code></p>
+<pre><code id="L294" class="language-kotlin">            }.awaitAll().filterNotNull().let(files::addAll)
+            base = end
+        }
+        ReadAloudAudioStore.record(bookUrl, chapterIndex, prepared.chapterTitle, files)
+        ReadAloudAudioStore.updateProgress {
+            it.copy(chapterDone = chapterDone, failed = audioDownloadFailed.get())
+</code></pre>
+<p id="L303">失败句从列表消失，记录仍提交。失败计数不能替目录判断完整性。</p>
+<h4 id="L305">F60-07 · ReadAloudAudioStore.delete</h4>
+<p id="L307"><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudAudioStore.kt:138-142</code></p>
+<pre><code id="L309" class="language-kotlin">        val row = appDb.readAloudAudioDownloadDao.getOne(bookUrl, chapterIndex) ?: return 0
+        val dir = dirOf(bookUrl)
+        row.fileNames.forEach { File(dir, &quot;$it.mp3&quot;).delete() }
+        appDb.readAloudAudioDownloadDao.delete(bookUrl, chapterIndex)
+        return row.sentenceCount
+</code></pre>
+<p id="L317">删除依据单章文件名，返回清单句数。同书另一章仍引用时不得回收共享文件。</p>
+<h4 id="L319">F60-08 · HttpReadAloudService.withSpeakFileLock</h4>
+<p id="L321"><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:877-882</code></p>
+<pre><code id="L323" class="language-kotlin">        val mutex = speakFileLocks.getOrPut(fileName) { Mutex() }
+        return try {
+            mutex.withLock { block() }
+        } finally {
+            speakFileLocks.remove(fileName, mutex)
+        }
+</code></pre>
+<p id="L332">身份比较能避免误删不同锁，不能证明同一把锁没有等待者。需让第三个并发请求进入这一窗口。</p>
+<h4 id="L334">F60-08 · ReadAloudAudioStore.saveFrom</h4>
+<p id="L336"><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudAudioStore.kt:107-111</code></p>
+<pre><code id="L338" class="language-kotlin">        if (!source.isFile || source.length() &lt;= 0L) return null
+        return runCatching {
+            source.copyTo(target, overwrite = true)
+            target
+        }.getOrNull()
+</code></pre>
+<p id="L346">直接复制进目标名，失败返回空。还应验证复制中途及重试时能否看到不完整的目标。</p>
+<h4 id="L348">F60-09 · HttpReadAloudService.resumeReadAloud</h4>
+<p id="L350"><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:1970-1974</code></p>
+<pre><code id="L352" class="language-kotlin">                playNextParagraph()
+            } else {
+                exoPlayer.play()
+                upPlayPos()
+            }
+</code></pre>
+<p id="L360">有媒体项时直接恢复 ExoPlayer，未经过重新起播的配乐恢复调用。分别验证有项、无项两条分支。</p>
+<h4 id="L362">F60-09 · ReadAloudBgmPlayer.stop</h4>
+<p id="L364"><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/ReadAloudBgmPlayer.kt:279-283</code></p>
+<pre><code id="L366" class="language-kotlin">    private fun stop() {
+        val media = player ?: return
+        currentPath = null
+        player = null
+        fadeJob?.cancel()
+</code></pre>
+<p id="L374">换曲期间 player 可为空，此时取消淡出任务之前已经返回。空场景也须使待起播任务失效。</p>
+<h4 id="L376">F60-10 · HttpReadAloudService.scheduleCueSounds</h4>
+<p id="L378"><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:208-212</code></p>
+<pre><code id="L380" class="language-kotlin">                    exoPlayer.createMessage { _, _ -&gt; readAloudEffect.play(path) }
+                        .setType(SOUND_MESSAGE_TYPE)
+                        .setLooper(Looper.getMainLooper())
+                        .setPosition(exoPlayer.currentMediaItemIndex, target)
+                        .setDeleteAfterDelivery(true)
+</code></pre>
+<p id="L388">取的是排程时的当前媒体项。投递一次仍需确认原访问有效，特别是外层 post 到达前已经跳转的情况。</p>
+<h4 id="L390">F60-11 · VoiceAudition.synthesize</h4>
+<p id="L392"><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/cast/VoiceAudition.kt:30-33</code></p>
+<pre><code id="L394" class="language-kotlin">        val koin = GlobalContext.get()
+        val voice = koin.get&lt;ReadAloudVoiceGateway&gt;().getVoice(voiceId) ?: return null
+        val output = File(File(context.cacheDir, &quot;voice_audition&quot;), &quot;${voice.id.hashCode()}.audio&quot;)
+        val success = when (voice.engineType) {
+</code></pre>
+<p id="L401">同一音色不同文本写同一路径。每次都会重新合成，风险在并发写读和晚到播放，单凭此处不能认定存在旧文本缓存命中。</p>
+<h4 id="L403">F60-11 · rememberVoiceAuditionController</h4>
+<p id="L405"><code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/VoiceAuditionButton.kt:161-164</code></p>
+<pre><code id="L407" class="language-kotlin">                    runCatching {
+                        exo.setMediaItem(MediaItem.fromUri(file.absolutePath))
+                        exo.playbackParameters = VoiceEffectAudio.parameters(preset, 1f)
+                        exo.prepare()
+</code></pre>
+<p id="L414">合成返回后按旧调用捕获的预设施加参数。验收应在同一组合仍存活时改草稿，核对过期结果未入播放器。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

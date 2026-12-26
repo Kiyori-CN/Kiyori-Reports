@@ -1,0 +1,1529 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>45 · 领域契约与用户指南深度内容漂移核查（增量深挖） · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/45_markdown_docs_drift_and_todo_governance.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L126">3. 制度性与根因诊断</a><a href="#L133">4. 发现清单（Findings）</a><a href="#L329">5. 分阶段打磨与重构方案</a><a href="#L349">6. 兼容性、风险与红线核对表</a><a href="#L360">7. 防退化制度与自动化守卫设计</a><a href="#L372">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L137">F45-01</a><a href="#L138">F45-02</a><a href="#L139">F45-03</a><a href="#L140">F45-04</a><a href="#L141">F45-05</a><a href="#L142">F45-06</a><a href="#L143">F45-07</a><a href="#L144">F45-08</a><a href="#L145">F45-09</a><a href="#L146">F45-10</a><a href="#L147">F45-11</a><a href="#L148">F45-12</a><a href="#L149">F45-13</a><a href="#L150">F45-14</a><a href="#L151">F45-15</a><a href="#L152">F45-16</a><a href="#L153">F45-17</a><a href="#L154">F45-18</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html" aria-current="page">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　46 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L126">3. 制度性与根因诊断</a><a href="#L133">4. 发现清单（Findings）</a><a href="#L329">5. 分阶段打磨与重构方案</a><a href="#L349">6. 兼容性、风险与红线核对表</a><a href="#L360">7. 防退化制度与自动化守卫设计</a><a href="#L372">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L137">F45-01</a><a href="#L138">F45-02</a><a href="#L139">F45-03</a><a href="#L140">F45-04</a><a href="#L141">F45-05</a><a href="#L142">F45-06</a><a href="#L143">F45-07</a><a href="#L144">F45-08</a><a href="#L145">F45-09</a><a href="#L146">F45-10</a><a href="#L147">F45-11</a><a href="#L148">F45-12</a><a href="#L149">F45-13</a><a href="#L150">F45-14</a><a href="#L151">F45-15</a><a href="#L152">F45-16</a><a href="#L153">F45-17</a><a href="#L154">F45-18</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html" aria-current="page">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">45 领域契约与用户指南深度内容漂移核查（增量深挖）</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">读者最容易因三处误导作出有后果的决定。设置默认工作区会同步另一处偏好，开启父对话的计划模式不能保证子智能体只读，选中扩展来源后确认清理会删除扩展日志。应先修这些操作说明，避免用户对文件位置、写权限和诊断记录形成错误预期。没有静态证据证明已发生数据损失或权限绕过。</p>
+<p id="L27">已核对报告库的 <code>20261226-blueprint-c-docs-standard</code> 正式稿及 <code>work/20261226-blueprint-c-docs/blueprint.md</code>。施工图 C 以较早的 <code>68fc7760</code> 为基线，已有模块数、Room 版本、旧脚本示例、TODO 冲突、目录命名、Markdown 规范及文档检查器增强方案。本篇不重复计数。新增核对的是正文声称的行为能否从当前调用链、策略分支、首选项、资源、扩展注册和限制条件中得到证明。没有修改产品、历史、README、检查器或既有报告，也不建议为兑现旧文字恢复已撤功能。</p>
+<ul>
+<li id="L29">在 <code>F:\Project\Kiyori</code> 枚举三个目录的 HEAD 跟踪文件，以 <code>git grep -l -e '.*' HEAD -- docs/doc-src/architecture docs/doc-src/contracts docs/user-guide</code> 对照非空文件。逐份读取正文，按段落标题区分现行承诺、旧实测、规范和规划，抓取包、类、文件、入口、数字与条件，再按符号及相关调用方回查源码。第 2 节列每份文档的复核点，第 4 节列命中段、反例和建议措辞。行号含空行，范围端点均计入。</li>
+<li id="L30">对路由沿“可见菜单或工具注册 → 投影过滤 → 资源名称 → 点击目标”反查。对行为沿“UI 保存 → 唯一所有者 → 结果或失败分支”反查。对数字保留比较运算符、单位、适用对象和顺序。类名搜索无结果时另查文件级函数、别名、兼容源集与历史限定，不能单靠零命中判定退役。</li>
+<li id="L31">盘点覆盖 75 份全文。逐份索引只列代表锚点，不代表每条能力都做过动态证明。无从静态裁决的真机、账号、服务端、打包资产及跨进程结果留到第 8 节。未执行应用、构建、脚本、测试、Lint 或联网请求。未跟踪的二进制与本地配置不参与缺失判定。</li>
+</ul>
+<h2 id="L33">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L35">
+<th>目录</th>
+<th class="align-right">文件</th>
+<th class="align-right">行</th>
+<th class="align-right">字节</th>
+<th class="align-right">命中文件</th>
+<th class="align-right">文件与发现关联</th>
+<th class="align-right">未证漂移</th>
+<th class="align-right">历史限定</th>
+<th class="align-right">设计规范</th>
+<th class="align-right">待实测为主</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L37">
+<td><code>docs/doc-src/architecture/</code></td>
+<td class="align-right">26</td>
+<td class="align-right">10,134</td>
+<td class="align-right">758,832</td>
+<td class="align-right">10</td>
+<td class="align-right">18</td>
+<td class="align-right">7</td>
+<td class="align-right">5</td>
+<td class="align-right">4</td>
+<td class="align-right">0</td>
+</tr>
+<tr id="L38">
+<td><code>docs/doc-src/contracts/</code></td>
+<td class="align-right">27</td>
+<td class="align-right">4,855</td>
+<td class="align-right">612,079</td>
+<td class="align-right">17</td>
+<td class="align-right">31</td>
+<td class="align-right">8</td>
+<td class="align-right">1</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L39">
+<td><code>docs/user-guide/</code></td>
+<td class="align-right">22</td>
+<td class="align-right">2,932</td>
+<td class="align-right">267,700</td>
+<td class="align-right">13</td>
+<td class="align-right">29</td>
+<td class="align-right">7</td>
+<td class="align-right">1</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L40">
+<td>合计</td>
+<td class="align-right">75</td>
+<td class="align-right">17,921</td>
+<td class="align-right">1,638,611</td>
+<td class="align-right">40</td>
+<td class="align-right">78</td>
+<td class="align-right">22</td>
+<td class="align-right">7</td>
+<td class="align-right">4</td>
+<td class="align-right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L42">“命中文件”按文件去重，后一列按（路径，发现编号）去重，同一段可能涉及标签和行为两件事。40 份共关联 18 条发现。每篇有命中即优先归入命中文件，其余四类按本次主要裁决互斥计入。设置导航涉及 25 份，工具箱名称或展示条件涉及 12 份。优先联审 <code>docs/doc-src/architecture/kiyori_product_shell_and_navigation.md:61</code> 与 <code>docs/user-guide/toolbox.md:79</code>（各 6 条），再审 <code>docs/user-guide/extensions.md:27</code>（5 条），一次处理文件内所有冲突。</p>
+<h3 id="L44">逐份实证索引</h3>
+<p id="L46">首列的 D00–D74 仅供本报告精确引用，指向同一行的完整路径。后文 D 编号后接冒号表示该文行号。数字对应 F45 的末两位，<code>=</code> 表示该复核点未证漂移，<code>史</code> 表示有历史限定，<code>规</code> 表示设计要求，<code>待</code> 表示仍需实测。锚点相对产品库根。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L48">
+<th>文档与抽核行</th>
+<th>裁决</th>
+<th>实现或直接反证</th>
+<th>对照结果与保留项</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L50">
+<td>D00 <code>docs/doc-src/architecture/DEFAULT_TOOLS_ARCH.md:43</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolRegistration.kt:6</code></td>
+<td>registerAllTools 协调注册。JsTools 是脚本封装所在文件，不能按无同名 class 判缺失。</td>
+</tr>
+<tr id="L51">
+<td>D01 <code>docs/doc-src/architecture/RENDERER_ARCH.md:21</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/common/markdown/StreamMarkdownRenderer.kt:531</code></td>
+<td>拦截流进入 nativeMarkdownSplitByBlock，557 行另一支同走 native，旧 KMP 工具不能反推当前主路径。</td>
+</tr>
+<tr id="L52">
+<td>D02 <code>docs/doc-src/architecture/anima_local_generation.md:3</code></td>
+<td>史</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/anima/AnimaGenerationRoute.kt:28</code></td>
+<td>旧路由进 NightmareRoute，历史 LocalImageTab、模型包与转换证据保留。</td>
+</tr>
+<tr id="L53">
+<td>D03 <code>docs/doc-src/architecture/anima_qnn_flexible_canvas.md:3</code></td>
+<td>史</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/anima/AnimaGenerationRequest.kt:19</code></td>
+<td>画布按 modelId 白名单校验，25 行另验 generationSupported。172 图与秒数是旧设备记录，不套给新入口。</td>
+</tr>
+<tr id="L54">
+<td>D04 <code>docs/doc-src/architecture/browser_extension_development.md:62</code></td>
+<td>=</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/extension/BrowserExtensionPackage.kt:119</code></td>
+<td>1 MiB、64 文件，70 行另限 16 个 content entry。仓储单独限制安装数，未证页面子集超出约定。</td>
+</tr>
+<tr id="L55">
+<td>D05 <code>docs/doc-src/architecture/browser_plugin_platform.md:21</code></td>
+<td>15</td>
+<td><code>gradle/libs.versions.toml:36</code></td>
+<td>WebKit 依赖已变，日期内的原检验和长期 worker 方案另存。</td>
+</tr>
+<tr id="L56">
+<td>D06 <code>docs/doc-src/architecture/chat_runtime_foreground_service_plan.md:3</code></td>
+<td>史</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/ChatRuntimeHolder.kt:54</code></td>
+<td>MAIN 跟随全局，FLOATING 本地选择。160 行仍有跨会话同步接线，旧勾选表不证明完全没有同步。</td>
+</tr>
+<tr id="L57">
+<td>D07 <code>docs/doc-src/architecture/deepseek_web_search.md:31</code></td>
+<td>06,08</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchPolicy.kt:29</code></td>
+<td>空值才用官方地址，另有用户配置的 HTTPS 端点，工具包无独立页。</td>
+</tr>
+<tr id="L58">
+<td>D08 <code>docs/doc-src/architecture/document_engine_integration.md:204</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeTransfer.kt:12</code></td>
+<td>transferDocumentOfficeOutput 委托流式传递，24 行 consumeOfficeTransfer。DocumentOfficeTransfer 指文件。</td>
+</tr>
+<tr id="L59">
+<td>D09 <code>docs/doc-src/architecture/document_workbench.md:90</code></td>
+<td>09</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeTableDialog.kt:43</code></td>
+<td>表格限 50 行、20 列可证。仅将“分类胶囊”收窄为可选布局，文档内部设置保留。</td>
+</tr>
+<tr id="L60">
+<td>D10 <code>docs/doc-src/architecture/kiyori_cross_platform_architecture.md:3</code></td>
+<td>史</td>
+<td><code>settings.gradle.kts:10</code></td>
+<td>Flutter foundation 已退役，禁止按旧跨平台设计推导需补齐的产品。</td>
+</tr>
+<tr id="L61">
+<td>D11 <code>docs/doc-src/architecture/kiyori_file_manager.md:314</code></td>
+<td>01,04,10</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagementPage.kt:81</code></td>
+<td>五项候选与 154–158 行一致。设置路径、顶栏旧尺寸需纠偏。</td>
+</tr>
+<tr id="L62">
+<td>D12 <code>docs/doc-src/architecture/kiyori_iconography.md:28</code></td>
+<td>10</td>
+<td><code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriChromeGeometry.kt:42</code></td>
+<td>普通动作 48，图形 22。搜索字段 48。</td>
+</tr>
+<tr id="L63">
+<td>D13 <code>docs/doc-src/architecture/kiyori_material_surfaces.md:11</code></td>
+<td>规</td>
+<td><code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriSurfaceTokens.kt:393</code></td>
+<td>groupedPage 按深浅用 background 或 surfaceContainer，不能由令牌推断所有页面达标。</td>
+</tr>
+<tr id="L64">
+<td>D14 <code>docs/doc-src/architecture/kiyori_motion_system.md:23</code></td>
+<td>规</td>
+<td><code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriMotion.kt:50</code></td>
+<td>90/160/240/280/300/340 ms 与 380/260 ms 弹层规格在 50–69 行。减弱动效和设备流畅度另验。</td>
+</tr>
+<tr id="L65">
+<td>D15 <code>docs/doc-src/architecture/kiyori_product_shell_and_navigation.md:61</code></td>
+<td>01,02,04,09,11,16</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/navigation/AppRouteCatalog.kt:91</code></td>
+<td>宿主 route specs 与 ToolPkg 合流，95 行含工具箱投影。壳的权限、天气、快捷、文件和设置段混有旧版本现状。</td>
+</tr>
+<tr id="L66">
+<td>D16 <code>docs/doc-src/architecture/material_design_system.md:34</code></td>
+<td>规</td>
+<td><code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriSurfaceTokens.kt:393</code></td>
+<td>浅色分组画布投影吻合。11 行最小触控为应达到的要求，实际命中范围另验。</td>
+</tr>
+<tr id="L67">
+<td>D17 <code>docs/doc-src/architecture/memory_candidate_scoring_formula.md:25</code></td>
+<td>12</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2064</code></td>
+<td>关键词贡献还乘 BM25 与标题因子，重要性有下限。</td>
+</tr>
+<tr id="L68">
+<td>D18 <code>docs/doc-src/architecture/memory_knowledge.md:30</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/memory/MemoryLibraryPlugin.kt:25</code></td>
+<td>内置插件提供工具箱项，41 行启动自动保存调度。工具输入和索引并非页面独立持有。</td>
+</tr>
+<tr id="L69">
+<td>D19 <code>docs/doc-src/architecture/model_capability_and_resumable_execution.md:44</code></td>
+<td>=</td>
+<td><code>crates/kiyori_core/src/assistant/model_request.rs:126</code></td>
+<td>store 受 background_sequence_resume 门控，凭据套餐还走独立编译路径。图中层次名不必等于类名。</td>
+</tr>
+<tr id="L70">
+<td>D20 <code>docs/doc-src/architecture/music_player.md:86</code></td>
+<td>14</td>
+<td><code>apps/android/src/test/java/com/kiyori/runtime/player/MusicDetailPolicyTest.kt:1</code></td>
+<td>测试包迁移，旧 renderer 与上游音乐设计记录不批量改名。</td>
+</tr>
+<tr id="L71">
+<td>D21 <code>docs/doc-src/architecture/nightmare_mobile.md:6</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/NightmareLauncher.kt:18</code></td>
+<td>显式 MainActivity，20 行禁动画，21 行传外观。设备首帧未验。</td>
+</tr>
+<tr id="L72">
+<td>D22 <code>docs/doc-src/architecture/openai_hosted_web_search.md:439</code></td>
+<td>06</td>
+<td><code>extensions/openai_web_search/src/main.ts:2</code></td>
+<td>仅注册 AI 工具，无搜索工作台。保留结果卡、请求证据与 19 项包变量。</td>
+</tr>
+<tr id="L73">
+<td>D23 <code>docs/doc-src/architecture/repository_architecture.md:59</code></td>
+<td>11</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/anima/AnimaGenerationRoute.kt:21</code></td>
+<td>旧路由转 NightmareLauncher，未发现所述 integration/ai/anima 现行工作台。</td>
+</tr>
+<tr id="L74">
+<td>D24 <code>docs/doc-src/architecture/runtime_performance.md:21</code></td>
+<td>规</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LocalFileSearch.kt:58</code></td>
+<td>目录检索有界，59 行默认 10 万项目、2 千结果、4 MiB 内容。性能目标需要设备样本。</td>
+</tr>
+<tr id="L75">
+<td>D25 <code>docs/doc-src/architecture/tool_stream_reconcile_plan.md:3</code></td>
+<td>史</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/util/stream/RevisableTextStream.kt:40</code></td>
+<td>TextStreamEventType 仍有回滚事件，174 行说明异步修订时序，旧方案勾选不算新验收。</td>
+</tr>
+<tr id="L76">
+<td>D26 <code>docs/doc-src/contracts/README.md:18</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/reading/ReaderLauncher.kt:15</code></td>
+<td>索引目标确有书架和文档分流，32 行为 openDocument。索引有选择性，未把缺少快捷链接计为错误。</td>
+</tr>
+<tr id="L77">
+<td>D27 <code>docs/doc-src/contracts/accessibility_automation.md:87</code></td>
+<td>04</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt:72</code></td>
+<td>toolboxEntries 为空，原生工具仍注册，功能模型路径需改。</td>
+</tr>
+<tr id="L78">
+<td>D28 <code>docs/doc-src/contracts/ai_execution.md:585</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/agent/AgentProjects.kt:339</code></td>
+<td>须有有效目录，26 行上限 24，绑定不同于对话工作区。194 行累计计数不承诺保留未知扩展。</td>
+</tr>
+<tr id="L79">
+<td>D29 <code>docs/doc-src/contracts/ai_interaction.md:66</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:615</code></td>
+<td>首页拍照直接 launchPhotoWorkbench，反证旧壳文。PhotoCameraChrome、PhotoConversationGroups 是文件名。</td>
+</tr>
+<tr id="L80">
+<td>D30 <code>docs/doc-src/contracts/android_rust_runtime_boundary.md:49</code></td>
+<td>13</td>
+<td><code>crates/kiyori_core/src/assistant/usage.rs:88</code></td>
+<td>merge_fields 投影限定字段，未知扩展不按最新整份保留。与 40 共用一次修订。</td>
+</tr>
+<tr id="L81">
+<td>D31 <code>docs/doc-src/contracts/artifact_storage.md:14</code></td>
+<td>01,04</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ArtifactStorageSettingsScreen.kt:110</code></td>
+<td>保存产物根后同步双默认工作区，不能承诺互不影响。</td>
+</tr>
+<tr id="L82">
+<td>D32 <code>docs/doc-src/contracts/bilibili_account.md:5</code></td>
+<td>04</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountRepository.kt:93</code></td>
+<td>importBrowser 与 116 行 credentialForNativeRequest 留在产品账号 owner，修设置首跳。</td>
+</tr>
+<tr id="L83">
+<td>D33 <code>docs/doc-src/contracts/bilibili_bangumi.md:21</code></td>
+<td>04,10</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/bilibili/BiliSharedUi.kt:238</code></td>
+<td>BiliSearchTopBar 委托中性媒体搜索栏。19 行账号用词随设置更新。</td>
+</tr>
+<tr id="L84">
+<td>D34 <code>docs/doc-src/contracts/bilibili_library.md:54</code></td>
+<td>10</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/BiliFeatureHost.kt:13</code></td>
+<td>五栏同宿主并注入全屏下载。搜索栏直接依赖描述已变。</td>
+</tr>
+<tr id="L85">
+<td>D35 <code>docs/doc-src/contracts/browser.md:3</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardBrowserSessionTools.kt:221</code></td>
+<td>getSharedInstance 保持共享入口。267 行独立页面扩展与 AI 包分开。</td>
+</tr>
+<tr id="L86">
+<td>D36 <code>docs/doc-src/contracts/cross_platform_runtime_boundary.md:3</code></td>
+<td>史</td>
+<td><code>settings.gradle.kts:26</code></td>
+<td>原生模块仍装配，10 行拒绝旧 Flutter 入口。历史 MethodChannel、桌面端口不计缺失。</td>
+</tr>
+<tr id="L87">
+<td>D37 <code>docs/doc-src/contracts/extensions_workspace.md:178</code></td>
+<td>03,06,08,09</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:1388</code></td>
+<td>批准基于对话仓储，非脚本协调器。另核搜索、Shell 与环境变量。</td>
+</tr>
+<tr id="L88">
+<td>D38 <code>docs/doc-src/contracts/github_account.md:3</code></td>
+<td>04</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/GitHubAuthPreferences.kt:72</code></td>
+<td>同一进程内 deviceLogin，关闭弹窗不等于撤权。修设置首跳。</td>
+</tr>
+<tr id="L89">
+<td>D39 <code>docs/doc-src/contracts/image_processing.md:26–29</code></td>
+<td>18</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/imageprocessing/EditorNavigationAndLayoutRules.kt:47</code></td>
+<td>宽高和 IME 决定四种预算，须补两栏并重写临界值。旧工具 ID 迁移保持。</td>
+</tr>
+<tr id="L90">
+<td>D40 <code>docs/doc-src/contracts/kazumi_anime.md:21</code></td>
+<td>04,10</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:511</code></td>
+<td>番剧已直接用共享媒体顶栏，非 Bili 包装函数。账号入口随设置更新。</td>
+</tr>
+<tr id="L91">
+<td>D41 <code>docs/doc-src/contracts/kiyori_account.md:22</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/capability/entitlement/KiyoriEntitlementContract.kt:52</code></td>
+<td>本地强制关闭，23 行以后按启用时理解。只修与此相反的指南。</td>
+</tr>
+<tr id="L92">
+<td>D42 <code>docs/doc-src/contracts/legado_md3_reading.md:60</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/reading/ReaderLauncher.kt:32</code></td>
+<td>书架与文档按 URI/MIME 分流，未反向依赖 app。跨进程返回待验。</td>
+</tr>
+<tr id="L93">
+<td>D43 <code>docs/doc-src/contracts/media_downloads.md:30</code></td>
+<td>待</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserDownloadSupport.kt:490</code></td>
+<td>内部 BrowserDownloadManager 私有构造可证。实际线程与并发钳制、媒体源交接另验。</td>
+</tr>
+<tr id="L94">
+<td>D44 <code>docs/doc-src/contracts/network_proxy.md:7</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyModels.kt:232</code></td>
+<td>当前 schema 6。管理器及系统 VPN 路由分开，实网行为未验。</td>
+</tr>
+<tr id="L95">
+<td>D45 <code>docs/doc-src/contracts/performance_monitor.md:14</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:283</code></td>
+<td>runtime_performance 中文为性能监控、默认 DEVICE，旧名为关键词。</td>
+</tr>
+<tr id="L96">
+<td>D46 <code>docs/doc-src/contracts/platform_storage.md:150</code></td>
+<td>01,04</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriStoragePathsPage.kt:169</code></td>
+<td>目录已合并设置，聚合页仍区分日志和备份所有者。</td>
+</tr>
+<tr id="L97">
+<td>D47 <code>docs/doc-src/contracts/product_shell.md:113</code></td>
+<td>02,04,09,11</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/ToolboxPreferences.kt:26</code></td>
+<td>抽屉默认仅记忆库。页面布局、首启包、账号及工具入口另见勘误。</td>
+</tr>
+<tr id="L98">
+<td>D48 <code>docs/doc-src/contracts/speech_synthesis.md:5</code></td>
+<td>09</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/SpeechServiceProfilesPreferences.kt:114</code></td>
+<td>新 TTS 是 SIMPLE_TTS，同名说法需区分目录文字和语音中心。</td>
+</tr>
+<tr id="L99">
+<td>D49 <code>docs/doc-src/contracts/speech_transcription.md:5,34</code></td>
+<td>04,09</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/SpeechServicesPreferences.kt:91</code></td>
+<td>默认 SHERPA_NCNN，5 行表述保留配置职责，修账号路径并区分工作台和设置名称。</td>
+</tr>
+<tr id="L100">
+<td>D50 <code>docs/doc-src/contracts/toolbox_workbench.md:20</code></td>
+<td>04,06,07,09</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxToolList.kt:123</code></td>
+<td>网格、列表、胶囊三分支可证。搜索、日志和工具名称需改。</td>
+</tr>
+<tr id="L101">
+<td>D51 <code>docs/doc-src/contracts/unified_accounts_and_engines.md:76</code></td>
+<td>04</td>
+<td><code>apps/antigravity-runtime/build.gradle.kts:64</code></td>
+<td>主包 applicationId 与 83 行 clone 后缀吻合。管理入口须按可见标签更新。</td>
+</tr>
+<tr id="L102">
+<td>D52 <code>docs/doc-src/contracts/webtoapp_packaging.md:50</code></td>
+<td>17</td>
+<td><code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppAgentBridge.kt:102</code></td>
+<td>传输按字符串长度判定。另区分英文标题。</td>
+</tr>
+<tr id="L103">
+<td>D53 <code>docs/user-guide/README.md:3</code></td>
+<td>=</td>
+<td><code>apps/android/build.gradle.kts:500</code></td>
+<td>minSdk 26，518 行仅 arm64-v8a。总指南不意味着每个工具均支持 26。</td>
+</tr>
+<tr id="L104">
+<td>D54 <code>docs/user-guide/anima_local_generation.md:8</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/NightmareLauncher.kt:11</code></td>
+<td>SDK 31 门槛及显式启动吻合，旧 Android 15 描述已在 128 行隔离。</td>
+</tr>
+<tr id="L105">
+<td>D55 <code>docs/user-guide/bilibili_bangumi.md:15</code></td>
+<td>04</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/screens/AiScreens.kt:2703</code></td>
+<td>旧入口定位 BANGUMI，仍用模块账号。修设置首跳。</td>
+</tr>
+<tr id="L106">
+<td>D56 <code>docs/user-guide/bilibili_library.md:20</code></td>
+<td>04</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/bilibili/BiliHubScreen.kt:245</code></td>
+<td>MINE 与 221–244 行四个栏目并存，16 行偏好合并有实现。修账号入口。</td>
+</tr>
+<tr id="L107">
+<td>D57 <code>docs/user-guide/browser_page_tools.md:19</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/browser/BrowserConsoleSheet.kt:130</code></td>
+<td>去重历史 20，153 行结果尾部 100。输入限制另有 32,000 字符保护。</td>
+</tr>
+<tr id="L108">
+<td>D58 <code>docs/user-guide/document_workbench.md:21</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:233</code></td>
+<td>载入最近列表取至多 20。14 行文档内部设置不与工具箱设置冲突。</td>
+</tr>
+<tr id="L109">
+<td>D59 <code>docs/user-guide/extensions.md:27</code></td>
+<td>04,06,07,08,09</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/logcat/LogcatViewModel.kt:218</code></td>
+<td>能清理扩展日志。另修搜索端点、脚本入口、账号。</td>
+</tr>
+<tr id="L110">
+<td>D60 <code>docs/user-guide/files_and_workspaces.md:138</code></td>
+<td>01,04</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagementPage.kt:116</code></td>
+<td>两工作区并列，140 行单选与本文 13 行冲突。默认目录保存还会同步。</td>
+</tr>
+<tr id="L111">
+<td>D61 <code>docs/user-guide/getting_started.md:175</code></td>
+<td>02,03,04,07</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:153</code></td>
+<td>五页签中没有任务页。新手导航、旧操作说明和日志入口需同步。</td>
+</tr>
+<tr id="L112">
+<td>D62 <code>docs/user-guide/interface_gallery.md:86</code></td>
+<td>史</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:598</code></td>
+<td>截图有明确观察日期。只按新设置入口引导阅读，不据历史截屏推断今日 UI。</td>
+</tr>
+<tr id="L113">
+<td>D63 <code>docs/user-guide/kazumi_anime.md:96</code></td>
+<td>04</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:188</code></td>
+<td>MIRROR 走镜像周历，193 行另一支用原站。仅修账号导航。</td>
+</tr>
+<tr id="L114">
+<td>D64 <code>docs/user-guide/kiyori_account.md:21</code></td>
+<td>05,04</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:470</code></td>
+<td>不强制时直接返回 true。设备授权管理仍有效。</td>
+</tr>
+<tr id="L115">
+<td>D65 <code>docs/user-guide/memory_knowledge.md:40</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/knowledge/viewmodel/MemoryViewModel.kt:320</code></td>
+<td>图谱取前 200，348 行刷新同限。不要把图谱上限当工具分页。</td>
+</tr>
+<tr id="L116">
+<td>D66 <code>docs/user-guide/music_player.md:9</code></td>
+<td>待</td>
+<td><code>extensions/music.ts:33</code></td>
+<td>现有搜索返回 track_ref、catalog_ref，默认音源可选。旧安装激活偏好和设备发声另验。</td>
+</tr>
+<tr id="L117">
+<td>D67 <code>docs/user-guide/network_and_media.md:61</code></td>
+<td>04</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:345</code></td>
+<td>网络代理已是首页直达，播放器名改为视频。</td>
+</tr>
+<tr id="L118">
+<td>D68 <code>docs/user-guide/performance_monitor.md:3</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/performance/PerformanceMonitorActivity.kt:21</code></td>
+<td>前后台向同一 PerformanceMonitor attach、detach。设备指标非静态保证。</td>
+</tr>
+<tr id="L119">
+<td>D69 <code>docs/user-guide/privacy_and_data.md:65</code></td>
+<td>04,09</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/screens/AiScreens.kt:2715</code></td>
+<td>哔哩视频旧路由定位 MINE，账号、日志、协议路径需改。</td>
+</tr>
+<tr id="L120">
+<td>D70 <code>docs/user-guide/project_overview.md:9</code></td>
+<td>=</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardBrowserSessionTools.kt:221</code></td>
+<td>共享浏览入口可复核，用户模型与权限前提未被写成无条件能力。</td>
+</tr>
+<tr id="L121">
+<td>D71 <code>docs/user-guide/text_to_speech.md:5</code></td>
+<td>04,09</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:186</code></td>
+<td>中文入口为文本转语音，账号不应沿用旧根标签。</td>
+</tr>
+<tr id="L122">
+<td>D72 <code>docs/user-guide/toolbox.md:79</code></td>
+<td>02,04,06,07,08,09</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxPage.kt:526</code></td>
+<td>三态轮转。项目、搜索、日志、默认组与设置多处用旧版。</td>
+</tr>
+<tr id="L123">
+<td>D73 <code>docs/user-guide/video_player.md:4</code></td>
+<td>04</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/player/PlayerFrameInterpolationPanel.kt:86</code></td>
+<td>入口短名为视频，面板按刷新率建议上限。28–29 行锁帧效果作为目标待验。</td>
+</tr>
+<tr id="L124">
+<td>D74 <code>docs/user-guide/webpage_packaging.md:3</code></td>
+<td>09</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:220</code></td>
+<td>应用工坊是可见名称，网页打包为检索词，旧名称仍可搜。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L126">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L128"><strong>同名对象承担的角色不同。</strong> <code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:377–380</code> 仍定义兼容分组，598 行消费新分区。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:367–381</code> 先按 surface 过滤，再查展示元数据。仅验证常量存在会放过不可见的按钮、旧名称、仅限跳转的兼容路由。</li>
+<li id="L129"><strong>把所有者、保存入口、投影和最终生效条件合成一句话。</strong> <code>CONTEXT.md:62,67,83–89</code> 拆开对话工作区、项目归属、产物偏好和计划模式。两个设置页可以同步写两个已有偏好，授权策略亦有构建开关。照搬领域名或旧需求会漏掉这些前置条件。按 <code>AGENTS.md</code> 的唯一所有者约束，文档跟随现有 owner，不另造开关或状态。</li>
+<li id="L130"><strong>替换实现时只改了局部章节。</strong> D28 已说明取消硬只读，D61 还用它举例。D60 同时保留并列与单选。D07 错误码总表和响应段不一致。格式或链接检查都无法发现这些反例。应在变更原注册、目录、策略或阈值时同时复查使用指南与领域契约，历史证据只补适用基线。</li>
+<li id="L131"><strong>分级按读者后果。</strong> P1 涉及写权限、目录或日志、授权、网络目的地与费用，或大段核心任务无可执行入口。P2 影响检索、实现定位、复算、局部导航和边界测试。这里计文档缺陷，不将过时的安全承诺直接升级为产品 P0。</li>
+</ol>
+<h2 id="L133">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L135">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L137">
+<td><code>F45-01</code></td>
+<td>P1</td>
+<td><code>docs/doc-src/contracts/artifact_storage.md:14</code></td>
+<td>默认工作区与产物根被写成互不影响，可能误判后续文件位置</td>
+<td>跨偏好写入遗漏</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L138">
+<td><code>F45-02</code></td>
+<td>P1</td>
+<td><code>docs/doc-src/contracts/product_shell.md:113</code></td>
+<td>旧项目快捷入口、空项目与迁移条件仍被当作默认值</td>
+<td>历史投影</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L139">
+<td><code>F45-03</code></td>
+<td>P1</td>
+<td><code>docs/user-guide/getting_started.md:228</code></td>
+<td>子智能体只读承诺失效，旧审批与资料流程仍在指导执行</td>
+<td>执行模型更替</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L140">
+<td><code>F45-04</code></td>
+<td>P1</td>
+<td><code>docs/doc-src/contracts/product_shell.md:142</code></td>
+<td>按十二入口查权限、账号、配置与存储会走错层级</td>
+<td>兼容表误用</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L141">
+<td><code>F45-05</code></td>
+<td>P1</td>
+<td><code>docs/user-guide/kiyori_account.md:21</code></td>
+<td>错误地把有效票据列为当前本地图片运算前提</td>
+<td>忽略开关</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L142">
+<td><code>F45-06</code></td>
+<td>P1</td>
+<td><code>docs/user-guide/toolbox.md:270</code></td>
+<td>两个 AI 检索包被描述成可点击且付费前提示的独立页面</td>
+<td>注册与界面混淆</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L143">
+<td><code>F45-07</code></td>
+<td>P1</td>
+<td><code>docs/user-guide/extensions.md:27</code></td>
+<td>误称清理只影响应用日志，可能损失所选来源的诊断证据</td>
+<td>清理作用域过期</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L144">
+<td><code>F45-08</code></td>
+<td>P1</td>
+<td><code>docs/doc-src/architecture/deepseek_web_search.md:31</code></td>
+<td>误称 DeepSeek 只能发往官方，漏写端点配置及失败语义</td>
+<td>信任边界缺项</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L145">
+<td><code>F45-09</code></td>
+<td>P2</td>
+<td><code>docs/user-guide/toolbox.md:4</code></td>
+<td>工具布局、默认分组、显示名和兼容路由混用</td>
+<td>目录投影分层不清</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L146">
+<td><code>F45-10</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/architecture/kiyori_iconography.md:28</code></td>
+<td>搜索及动作尺寸、图标角色数和媒体组件调用链过期</td>
+<td>共享组件演进</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L147">
+<td><code>F45-11</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/architecture/kiyori_product_shell_and_navigation.md:62</code></td>
+<td>把旧包和已迁移的 Anima 工作台列作现行实现位置</td>
+<td>包名迁移</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L148">
+<td><code>F45-12</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/architecture/memory_candidate_scoring_formula.md:25</code></td>
+<td>公式无法重算检索关键词贡献</td>
+<td>遗漏排序因子</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L149">
+<td><code>F45-13</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/contracts/android_rust_runtime_boundary.md:49</code></td>
+<td>未知扩展保留及 4 MiB 限制被错误归到 usage 合并</td>
+<td>协议阶段混淆</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L150">
+<td><code>F45-14</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/architecture/music_player.md:86</code></td>
+<td>旧播放器测试包无法命中当前用例</td>
+<td>测试限定名迁移</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L151">
+<td><code>F45-15</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/architecture/browser_plugin_platform.md:991</code></td>
+<td>浏览器插件现行编译依赖版本写旧</td>
+<td>版本记录未分期</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L152">
+<td><code>F45-16</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/architecture/kiyori_product_shell_and_navigation.md:112</code></td>
+<td>天气出口、数据来源和相机动作仍按旧壳说明</td>
+<td>首页接线变化</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L153">
+<td><code>F45-17</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/contracts/webtoapp_packaging.md:50</code></td>
+<td>打包桥阈值单位、英文工具名有误</td>
+<td>字符串和字节混淆</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L154">
+<td><code>F45-18</code></td>
+<td>P2</td>
+<td><code>docs/doc-src/contracts/image_processing.md:26</code></td>
+<td>图像编辑布局缺失两栏和输入法条件</td>
+<td>分支覆盖不足</td>
+<td>低</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L156">F45-01　修改默认目录时另一处也会变</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L158">
+<th>文档行与原说法</th>
+<th>实现证据</th>
+<th>建议替换或限定</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L160">
+<td>D31:14 “修改它们不改写此偏好”，D60:269、290、294、296–297 将工作区入口和 AI 默认产物分两处说明</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ArtifactStorageSettingsScreen.kt:110–124</code> 先 <code>setRoots</code> 再更新文件管理两字段。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagerSettingsPage.kt:255–280</code> 反向同步。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriStoragePathsPage.kt:169–190</code> 两行都转 <code>ARTIFACT_STORAGE</code></td>
+<td>改成“设置 → 存储路径 → Android 工作区或 Linux 工作区。保存会同步该环境的文件管理默认入口与 AI 默认产物根。已有文件不会随之迁移，已有对话绑定、显式目标和权限仍按各自规则处理。”保留对第三方和远端文件系统的限制。</td>
+</tr>
+<tr id="L161">
+<td>D46:148–151 “首页二选一”，D60:138–140 “四个内置位置”“单选”，与 D60:13–14、D11:154–158 相抵</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagementPage.kt:66–81,116–120,148–151</code>，旧选择仅供迁移</td>
+<td>写明内部存储、Linux、Android 工作区、Linux 工作区、回收站是五个可管理的位置。区分可选集和当前显示列表，保留隐藏、排序、两内置工作区不可改名删除。</td>
+</tr>
+<tr id="L162">
+<td>D15:127、474 “其余空动作”“八个文件分类、七个快捷访问和四个存储位置”“固定为 0项”</td>
+<td>同页分类计数来自实际映射，<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileHomePage.kt:102–106,146,195–205</code> 有快捷集合和回收汇总</td>
+<td>改为六类计数、四项默认快捷及自定义项、按偏好展示位置。去掉“最近删除”恒为空动作的承诺，未加载与真实零值分开。</td>
+</tr>
+<tr id="L163">
+<td>D11:314、D46:153、D60:286 仍写“更多功能 → 存储与路径”</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriStoragePathsPage.kt:157,169–190</code></td>
+<td>改为设置首页“存储路径”，按用途委托，详见 F45-04。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L165">不能写成跨存储原子提交。设置页失败路径有条件补偿，<code>apps/android/src/main/java/com/kiyori/feature/files/FileManagerScreen.kt:670–688</code> 另有先改文件偏好再用 <code>runCatching</code> 调用 <code>setRoots</code> 的路径，局部未见消费该结果。侧栏可达性、两次写之间中断和恢复后的状态需 V45-01。此处不改变保存顺序，也不增设同步服务。</p>
+<h3 id="L167">F45-02　“项目”是历史选择维度，旧独立入口已退出主目录</h3>
+<ul>
+<li id="L169">D47:113–119、202–206 仍描述概览、对话、任务与资料四分区，写“项目”“记忆库”默认双快捷、<code>main.projects</code> 和 <code>native.projects</code>，宣称旧空清单补入项目并写 <code>ai_drawer_projects_managed_v1</code>。D15:291–292 和 D72:79–80 延伸为长按添加、按“项目与任务”搜索。<code>apps/android/src/main/java/com/kiyori/data/preferences/ToolboxPreferences.kt:26,97–99,211–216</code> 的默认值仅 <code>toolbox.memory_library</code>，已有清单去空白和重复，显式空清单保留。<code>apps/android/src/main/java/com/kiyori/app/ai/screens/ScreenRouteRegistry.kt:442–445</code> 按目录投影，没有上述独立项目注册。改为“未配置时仅默认提供记忆库。已有快捷顺序由用户配置决定。项目请从对话历史中的项目分区进入。”去掉已无当前接线的四分区和迁移写入说明，旧 ID 不做清理。</li>
+<li id="L170">D61:287–292 “工具箱 → AI 助手 → 项目”“新建空项目”“关联已有对话”，305–311 “任务 → 协作项目”“设为项目工作区来源”。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatHistoryProjectDrawer.kt:158–165,251,1335</code> 组织最近、项目和归档，<code>apps/android/src/main/java/com/kiyori/data/agent/AgentProjects.kt:26,332–341,418</code> 校验绝对目录，至少一条有效路径，最多 24 条。改为“从对话历史选择项目，在当前对话工作台查看项目和工作区。项目需要 1 至 24 条有效绝对目录路径。”按 D28:582–587 区分项目目录、对话归属、单个对话的工作区，不承诺不绑定目录的空项目或用某个对话当全项目来源。</li>
+</ul>
+<h3 id="L172">F45-03　旧任务验收链与当前执行权限冲突</h3>
+<p id="L174"><strong>优先纠正 D61:228–230。</strong> “主对话处于规划模式时，子智能体最多只能读取”与 D28:608 相反。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentRuntimeCoordinator.kt:1365</code> 确实传入父计划模式，但 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentToolPolicy.kt:187–224</code> 中该布尔量只保留兼容形参，实际求交的是请求或默认档、旧只读标记、父会话上限、全局开关和工具集合。应写“计划模式本身不限制为只读。需要只读时选择只读档并核对实际权限和工具范围。写入仍受权限、审批和工作区约束。必需能力不足时不会创建子对话。”保留 D61:243、246 正确的派生上限和新装默认。</p>
+<p id="L176"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationDetailsScreen.kt:153,239–241,555–663,2269–2273</code> 默认工作台，另有变更、编队、消息、审计。<code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationWorkbench.kt:150,739,864</code> 接入当前对话。结合 <code>CONTEXT.md:84–89</code> 明确移除的旧流程，按下表改写，不能凭“任务”字符串存在就恢复旧教程。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L178">
+<th>原文段与可识别字句</th>
+<th>当前可写入的操作或处理</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L180">
+<td>D61:172–182 “对话详情 → 任务 → 创建任务”、逐步验收</td>
+<td>“在当前对话详情打开工作台，查看目标和任务。AI 通过 <code>manage_conversation_plan</code> 更新清单。”保留用户核对输出的提醒。</td>
+</tr>
+<tr id="L181">
+<td>D61:184–206 “有界自主执行”、<code>6*7=42</code>、等式自动验收</td>
+<td>撤出当前步骤。工具回执不构成通用验收，执行限制也不等于旧算式策略。</td>
+</tr>
+<tr id="L182">
+<td>D61:208–220 “委派只读审查”、90 秒、验收并采纳、修改后重新核验</td>
+<td>删除这组按钮及超时承诺。成员协作和审批指向编队或谱系，历史核对指向消息和审计。</td>
+</tr>
+<tr id="L183">
+<td>D61:294–303 “项目中心的任务”“概览”“任务”</td>
+<td>用上述五页签和默认工作台替换。不要把其他对话的任务聚合、待验收筛选写为当前入口。</td>
+</tr>
+<tr id="L184">
+<td>D61:305–311 项目来源工作区与协作任务</td>
+<td>依 F45-02 重写项目关联段，不能从项目目录推导所有对话自动共享设置。</td>
+</tr>
+<tr id="L185">
+<td>D61:313–315 “资料 → 关联资料”、40 项，317–320 “对照资料”、256 KiB、40 行、12,000 码点</td>
+<td>从现行教程去掉整个专用资料流程。文件权限及泄密提醒可保留，不将旧阈值移植给通用文件读取。</td>
+</tr>
+<tr id="L186">
+<td>D61:322–328 核对版本、三步、每次 5 分钟共 9 次，330–333 引文和重做</td>
+<td>去掉该专用请求模板与次数承诺。当前工具能力、调用次数和内容核查分别以实际执行限制和审计为准。</td>
+</tr>
+<tr id="L187">
+<td>D61:335–339 “另存为 Markdown”、8 条保存记录，345–350 最近 40 项、未验收前禁归档或解绑</td>
+<td>不再承诺该报告导出、记录数和项目门槛。D61:341–343 的 <code>digest_only</code> 独立保留，只去掉旧任务验收暗示。352–354 工作区规则另有 <code>apps/android/src/main/java/com/kiyori/runtime/workspace/WorkspaceRuleFileReader.kt:21–22,64</code> 支持。</td>
+</tr>
+<tr id="L188">
+<td>D37:178–182 <code>PlanSubmissionCoordinator</code> “先保存计划，再关闭该聊天的计划模式”</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/planmode/NativePlanModePlugin.kt:124,413–428,1386–1408</code> 调 <code>approvePlanToConversation</code>，仅 <code>requestExecution</code> 为真再请求执行。按 D28:595 写成“批准将目标与任务提交到当前对话，是否请求执行另行判断。”去除文件串行、自动关闭偏好和旧重启回执保证，保留不盲重发原则。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L190">F45-04　设置首页逐段纠偏</h3>
+<p id="L192"><strong>用可见目录作对照。</strong> <code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:198–365,598,1110</code> 依次声明、遍历 <code>kiyoriSettingsHomeSections</code> 并优先读 <code>titleRes</code>。当前中文五组共 19 行如下。<code>apps/android/src/main/res/values/strings.xml:6360,6797–6798,6816</code> 和 <code>apps/android/src/main/res/values/strings_agent_settings.xml:3,15,17,50,54</code> 给出资源文本。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriDownloadSettingsPage.kt:85</code>、<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriAdBlockSettingsPage.kt:82</code>、<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriVoiceCenterSettingsPage.kt:42</code> 给出短标题。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L194">
+<th>分组顺序</th>
+<th>从上到下的中文标签</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L196">
+<td>1</td>
+<td>账号、智能体、工具箱</td>
+</tr>
+<tr id="L197">
+<td>2</td>
+<td>浏览器、下载器、文件管理、广告拦截</td>
+</tr>
+<tr id="L198">
+<td>3</td>
+<td>阅读、音乐、视频、语音</td>
+</tr>
+<tr id="L199">
+<td>4</td>
+<td>界面、权限、存储路径、数据管理</td>
+</tr>
+<tr id="L200">
+<td>5</td>
+<td>日志、网络代理、使用引导、关于Kiyori</td>
+</tr>
+</tbody>
+</table></div>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L202">
+<th>文档定位与原表述</th>
+<th>直接证据与建议措辞</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L204">
+<td>D15:46、128、131、476、480、516 “AI 助手”“四张…每张固定三行”“第九项”“数据备份”，D47:136、142–143、216–223 “界面定制”“十二入口”“固定为 54dp”“第三组”</td>
+<td>用上表替换整组及顺序，广告拦截为第 7 行。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:153,377–404,1100</code> 的 4×3 表仅供兼容，现行行高下限 52dp，可随文字增高。D15:516 的账号不能仅归 GitHub 偏好，按 D51:7 的平台分工说明。保留来源会话和已有存储 owner。</td>
+</tr>
+<tr id="L205">
+<td>D47:230–231 与 D61:47、51、57 “第一个搜索”“第二个扫码”“第三个更新”</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:551–559,589–594</code> 只给两个顶栏动作留位。改为“点设置页搜索框搜索，右上角可扫一扫或切换主题”。删除空更新按钮及四图标色序。</td>
+</tr>
+<tr id="L206">
+<td>D15:49、301、305–309、404、480 的 21 项、三组、更多功能，D61:29、D72:109 旧“权限管理”首跳</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingContract.kt:93–117</code>、<code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriPermissionPresentation.kt:34–40</code>。改“设置 → 权限”。保留 D15:307 的 23 项，用 D61:28 的五个用途组替换三组，区分可请求和已授权。</td>
+</tr>
+<tr id="L207">
+<td>D15:480、667 “窄屏和大字体单列”，D47:252、D61:31 “更多功能”底部重看</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingScreen.kt:1110–1115</code> 固定双列，长文增高滚动。改“设置 → 使用引导”，首启状态与重看分离。真机裁切仍需验。</td>
+</tr>
+<tr id="L208">
+<td>D15:480、D69:72 “更多功能”内协议并统一先返回该页</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:637–654,781–806</code>。改“设置 → 关于Kiyori → 开源协议、用户协议或隐私政策”，按实际来源返回，正文、版本与同意记录不改。</td>
+</tr>
+<tr id="L209">
+<td>D15:480、D61:37 “网页浏览器”，声称已移除重复过滤区</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriBrowserSettingsPage.kt:132,182,267,668</code>。改“设置 → 浏览器 → 网页主页”。广告拦截仍有浏览器内接线，保留同一存储，勿把首页直达解释成唯一入口。</td>
+</tr>
+<tr id="L210">
+<td>D11:73、263、321，D60:37、143、152 “设置 → 文件管理器”</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagerSettingsPage.kt:64</code>。首跳改“设置 → 文件管理”，保留“过滤与隐藏”等具体条目和应用内文件管理器称呼。</td>
+</tr>
+<tr id="L211">
+<td>D11:314、D46:153、173、D60:286、D69:46 “更多功能 → 存储与路径”，D31:14、D60:269 “AI 助手 → AI 产物保存位置”</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriStoragePathsPage.kt:157,169,248</code> 与 <code>apps/android/src/main/java/com/kiyori/app/ai/shell/AgentSettingsCatalog.kt:243–249</code>。改“设置 → 存储路径 → 日志与自动备份”或“设置 → 智能体 → 产物存储”。产物也可点两工作区行，参见 F45-01。</td>
+</tr>
+<tr id="L212">
+<td>D67:53、61、D73:4 “视频播放器”“更多功能 → 网络代理”</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriPlayerSettingsPage.kt:129</code>、<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:345</code>。写“设置 → 视频 → 在线播放缓存”“设置 → 网络代理”，保留工具箱代理入口与播放器内快捷面板。</td>
+</tr>
+<tr id="L213">
+<td>D51:7、49、76 “AI 助手 → 引擎管理”，D61:91 “模型与 API”调整上下文</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/AgentSettingsCatalog.kt:69–82</code> 区分“模型与服务商”和“智能体管理”。运行时从“设置 → 智能体 → 智能体管理”选择，Kiyori 的上下文进“上下文窗口与自动总结”，见 <code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriRuntimePage.kt:170–178</code>。不改引擎连接、会话和实际服务商标识。</td>
+</tr>
+<tr id="L214">
+<td>D27:87、D50:25、117、D72:184、220 “设置 → 功能模型”，D60:241 “上下文与总结”调整每轮上限</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriRuntimePage.kt:162–165,190–194,231</code>。自上述管理页进入 Kiyori，分别选“功能模型分配 → UI控制器”和“执行限制”中的请求上限。<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsSearchCatalog.kt:137–160</code> 另有“控屏模型”搜索直达，功能项标题见 <code>apps/android/src/main/res/values/strings.xml:1679</code>，不据此压短逐级路径。</td>
+</tr>
+<tr id="L215">
+<td>D47:223、D72:119 “个性化与交互”“上下文与工具”，D15:480 “只保留语音唤醒”</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/AgentSettingsCatalog.kt:228–249</code>。改“设置 → 智能体 → 语音与唤醒”或“产物存储”，配置与工作台的异名见 F45-09。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L217"><strong>账号首跳单列。</strong> <code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:205–206</code> 和 <code>apps/android/src/main/res/values/strings.xml:6797</code> 给出“账号”。以下路径只在指向设置首页时将“我的账号”改为“账号”，例如“设置 → 账号 → GitHub”。D47:167 的“前往我的账号”、D59:50 的等待中返回原页等须核对具体按钮或详情标题，不全局替换。账号根仍汇总各服务，授权不集中迁移。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L219">
+<th>影响段</th>
+<th>具体文档行</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L221">
+<td>平台与账号契约</td>
+<td>D32:5、D33:19、D38:3、13、D40:266、D47:7、167、D49:34、D51:7、39、130、149、156</td>
+</tr>
+<tr id="L222">
+<td>登录、媒体、语音与隐私指南</td>
+<td>D55:15、D56:20、D59:48、50、67、D63:96、D64:3、11、D69:14、D71:27、35、D72:135、168</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L224">F45-05　当前未把本地激活当成图片计算门槛</h3>
+<p id="L226">D64:21 “图片生成的模型运算需要本机有效授权”把启用后的行为提前写成无条件限制。D41:22–23 已分阶段。<code>apps/android/src/main/java/com/kiyori/capability/entitlement/KiyoriEntitlementContract.kt:52,60</code> 的 <code>enforcedLocally = false</code> 进入 <code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:470</code> 和 <code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriEntitlementProvider.kt:33</code> 的放行分支。建议写“当前版本不要求先激活本机票据才能执行本地图片生成。设备和票据仍可管理。若以后开启本地授权限制，再按授权状态处理。”保留 <code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/NightmareLauncher.kt:11</code> 的 SDK 31 门槛，不推断服务端、硬件、模型文件或未来发行政策。</p>
+<h3 id="L228">F45-06　搜索包只注册 AI 工具</h3>
+<p id="L230"><code>extensions/openai_web_search/src/main.ts:2</code> 和 <code>extensions/deepseek_web_search/src/main.ts:2</code> 均注明 <code>AI tool only</code>。两份 <code>extensions/openai_web_search/manifest.json:16</code>、<code>extensions/deepseek_web_search/manifest.json:16</code> 默认关闭。<code>extensions/openai_web_search/src/packages/openai_web_search.ts:96–115</code> 与 <code>extensions/deepseek_web_search/src/packages/deepseek_web_search.ts:83–101</code> 为 AI 工具声明。不能从宿主桥、结果卡或权限参数推导独立页面。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L232">
+<th>文档段落与原说法</th>
+<th>应改成的边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L234">
+<td>D22:439–442 “工具箱入口”“查询页”“服务配置”，551 “探测按钮”，D37:329 “设置页的明确动作”</td>
+<td>先在扩展包管理中配置并启用，供 AI 调用。保留绑定、主聊天证据、取消和显式探测约束。独立查询与配置子页退出当前操作说明，探测按钮是否由其他宿主页面展示待验。</td>
+</tr>
+<tr id="L235">
+<td>D50:51、172–185 OpenAI 控件圆角、最近八次、筛选、互斥和配置子页</td>
+<td>从当前工具箱契约移出专属页面规则，已退役部分可注历史。参数校验、凭据只由宿主持有、证据与调用约束仍按桥和包定义，不连带撤销。</td>
+</tr>
+<tr id="L236">
+<td>D72:191、270–274、276–279、281–285 两包列为目录项、8,000 字表单、回答与来源分区、历史恢复、折叠诊断</td>
+<td>从扩展页面清单移出两包。改为“配置对应包后，可在允许使用该工具的聊天中发起检索。查看聊天工具结果及来源，调用可能产生费用。”不把旧表单长度泛化为所有模型的输入限制。</td>
+</tr>
+<tr id="L237">
+<td>D07:42、52、73、77 工作台、发前提示、真机验收，D59:121、D72:289–295 打开服务配置、手输再点搜索、结果展开</td>
+<td>写“配置包环境变量，启用后按工具调用发起。设置前核实目标服务和费用。”保留空结果、请求参数、限流与失败说明，去掉每次弹窗和独立按钮保证。将真机验收对象改为包配置、工具调用与聊天结果卡，原待验状态保留。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L239">F45-07　清理按所选来源执行</h3>
+<p id="L241">D59:25–27 “只清当前应用日志”“独立插件日志保留”会误导清理操作。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/logcat/LogConsoleRecords.kt:10–16</code> 有五源，<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/logcat/LogcatViewModel.kt:208–249</code> 先取所选 source，再分别清应用、调用 <code>AppLogger.clearExtensionLogs()</code>、清阅读目录、清阅读崩溃目录或清图片生成归档，后者可按任务且保护活跃任务。建议写“先核对所选来源或目标任务，必要时先导出再确认清理。扩展日志也可被清理，图片生成运行中任务受保护。”不暗示一键同时清五源。</p>
+<p id="L243">D50:129–139 和 D72:234–240 只列“应用模块 / 扩展脚本”，把预览筛选和实时刷新泛化。改列“应用、扩展、阅读、阅读崩溃、图片生成”。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/logcat/LogConsoleScreen.kt:97–100,231–237</code> 只允许前三者在页面活跃、生命周期至少 STARTED 且开启实时刷新时每两秒轮询。文件预览与崩溃或任务列表分别说明。保留导出前人工核对与脱敏边界。D61:371 “应用运行日志”入口改“工具箱 → 日志”或“设置 → 日志”，与对话审计分开。</p>
+<h3 id="L245">F45-08　DeepSeek 收件端可配置</h3>
+<ul>
+<li id="L247">D07:10、31、35–38 “不提供用户可改的 endpoint”，D37:338 “固定调用”“只开放”四项，D59:119 及 D72:289、293、295 仅指官方。<code>extensions/deepseek_web_search/manifest.json:19–67</code> 第五类配置是 <code>DEEPSEEK_WEB_SEARCH_ENDPOINT</code>。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchBindingResolver.kt:9,34</code> 读取，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchPolicy.kt:29–90</code> 空值用官方，否则要求 HTTPS、有效主机，禁止用户信息、查询和片段，按既有路径规则补齐或替换后缀，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchGateway.kt:241–247</code> 使用解析后的地址。</li>
+<li id="L248">建议改为“默认使用官方 Search API。填写自定义端点后，请先核实服务方和密钥适用范围，查询及鉴权将发往解析后的服务地址。包级 Key、默认数量、正文选项、超时和端点独立配置。”D07:52、D72:291、293 的官方计费口径只适用于相应服务，不能据此推断第三方价格或已完成费用确认。不展示真实凭据。</li>
+<li id="L249">D07:50 已列 <code>RESPONSE_SCHEMA_INVALID</code>，59 行又写 <code>INVALID_RESPONSE</code>。按 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchResponseParser.kt:113</code> 统一为前者，端点校验补 <code>ENDPOINT_INVALID</code> 与 <code>ENDPOINT_NOT_HTTPS</code>。保持无效结构、无结果及网络错误分开，勿改 wire code。</li>
+</ul>
+<h3 id="L251">F45-09　工具箱先确定可见性，再取展示文字</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L253">
+<th>需要纠偏的段落</th>
+<th>对照与可落地文案</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L255">
+<td>D09:90、D15:478 只述分类胶囊，D47:196、D72:4–5 “两种布局”</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxPage.kt:526–528</code> 依次列表 → 胶囊 → 网格 → 列表。<code>apps/android/src/main/java/com/kiyori/data/preferences/ToolboxPreferences.kt:25,30,100–103,177</code> 优先判 <code>gridKey</code>，再读原模式，缺省列表。改为“三种布局沿用同一工具目录和用户设置”。保留初始常用文档和音乐，不能据此重写历史偏好。</td>
+</tr>
+<tr id="L256">
+<td>D15:402–403 “直接统计…TOOLBOX”，478 分类漏图片处理</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAiDrawer.kt:273</code> 调 <code>buildToolboxCatalog(...).size</code>。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:26–34,359–381</code> 合入文档、音乐、阅读、天气，再过滤去重。按构造后的目录计数，分组补图片处理。</td>
+</tr>
+<tr id="L257">
+<td>D47:216–223、D72:4、118–119 “页面布局”管理常用与分组</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriToolboxSettingsPage.kt:96–105,359,493–504</code>，<code>apps/android/src/main/res/values/strings.xml:6372,6374,6668</code>。改“设置 → 工具箱 → 工具布局”。常用、分组、快捷与工具管理分别有入口。语音配置条目不要与独立语音中心混排。</td>
+</tr>
+<tr id="L258">
+<td>D48:5 “文字转语音”，D49:5 “设置中的语音转文字”，D71:5、13 “文字转语音”</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:185–195</code>。工具箱为“文本转语音”“语音转文字”，工具箱设置为“文本转语音”“语音转文本”。只改按钮引用，不改正文自然用语和配置存储。</td>
+</tr>
+<tr id="L259">
+<td>D47:175、D50:20–21、143、D72:109、175、179–183、D74:3 “网页打包”“日志控制台”“性能诊断”</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:219–224,235–245,275–286,359–364</code>。当前列表写“应用工坊”“日志”“性能监控”，保留旧词供搜索。默认设备管理列入网络代理、性能监控，开发调试保留日志、应用工坊，影音阅读补天气。模型服务商仍为网页导航。用户已改分组优先。</td>
+</tr>
+<tr id="L260">
+<td>D59:19–23 “工具箱中的 Shell”，D37:308–309 的执行器页，D69:65 “工具箱 → 哔哩视频”</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/screens/ScreenRouteRegistry.kt:242–260,315–325,442–445,642</code> 中旧路由 surface 缺省为空，只有统一哔哩哔哩条目投影。<code>apps/android/src/main/java/com/kiyori/app/ai/screens/AiScreens.kt:2715</code> 定位 MINE。改“工具箱 → 哔哩哔哩 → 我的”。按 D47:176 将 Shell 说明限定在兼容入口，不能将命令终端当成同一页。</td>
+</tr>
+<tr id="L261">
+<td>D47:175 “手机自动化合并任务/配置”若作当前目录项，D72:184 已给出反例</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/screencontrol/NativeScreenControlPlugin.kt:72</code> 不提供工具箱条目。标明经 AI 对话使用。保留调试器、旧路由、权限和迁移语义。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L263">F45-10　共享顶栏与实际调用方</h3>
+<ul>
+<li id="L265">D12:27–28、35、39–40 “40dp”“42dp”“左槽位 40dp”，D11:332 与 D40:36 同沿用 40dp。<code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriChromeGeometry.kt:29–46</code> 规定普通动作 48dp、图形 22dp、末端 8dp，搜索左右槽与字段均 48dp，图形 21dp，间隔 6dp，栏高 64dp。<code>apps/android/src/main/java/com/kiyori/ui/components/KiyoriTopBarActions.kt:330</code> 是消费端。按此写共享几何，不以旧设置四图标定义。D12:49 “35 组”按 <code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriIconColors.kt:14–58</code> 的 40 个枚举成员纠正，优先写按角色取明暗配色，避免固定总数。不把成员数量等同不同色值数量。</li>
+<li id="L266">D11:60、332、334、355 的“搜索、筛选、排序、刷新”及五个常驻按钮均不完整。<code>apps/android/src/main/java/com/kiyori/feature/files/components/FileManagerChrome.kt:199–251</code> 宽度足够时显示搜索、筛选、排序、上一级，紧凑时显示搜索、上一级、更多视图操作，更多中有筛选、排序、刷新当前列。删去把刷新固定在顶栏的承诺及旧色序，保留双栏下拉刷新。D11:339 的日期记录不覆盖，分类检索页有独立刷新入口。</li>
+<li id="L267">D33:21、D34:54 “直接使用…<code>KiyoriFileSearchTopBar</code>”，按 <code>apps/android/src/main/java/com/kiyori/feature/bilibili/BiliSharedUi.kt:238</code> 改为 <code>BiliSearchTopBar</code> 委托 <code>KiyoriMediaSearchTopBar</code>。D40:21–22 的 <code>BiliTopBar</code>、<code>BiliSearchTopBar</code> 和底栏依赖，按 <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeScreen.kt:504,511–517,828</code> 改为直接使用 <code>KiyoriMediaSearchTopBar</code>、<code>KiyoriMediaTopBar</code>、<code>KiyoriMediaBottomBar</code>。搜索、历史、下载、刷新次序可保留。</li>
+</ul>
+<h3 id="L269">F45-11　包名要跟随实现源集</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L271">
+<th>旧声明</th>
+<th>对应实现及纠偏</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L273">
+<td>D15:61–62 注册和路由都归 <code>com.ai.assistance.operit</code>、<code>com.kiyori.integration.operit.navigation</code></td>
+<td><code>apps/android/src/main/java/com/kiyori/app/ai/screens/ScreenRouteRegistry.kt:1</code> 在 <code>com.kiyori.app.ai.screens</code>。<code>apps/android/src/main/java/com/kiyori/integration/ai/navigation/AppRouteCatalog.kt:1,6–18,91–95</code> 在 <code>com.kiyori.integration.ai.navigation</code>，汇集宿主、<code>com.kiyori.app.ai.navigation</code> 与 ToolPkg 投影。不能据 Gradle namespace 判断 Kotlin 包。</td>
+</tr>
+<tr id="L274">
+<td>D15:316、654，D47:250 <code>integration.operit.onboarding</code></td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/onboarding/KiyoriOnboardingPermissions.kt:1,113</code>。改为 <code>com.kiyori.integration.ai.onboarding</code>，保留首启和权限共享职责。</td>
+</tr>
+<tr id="L275">
+<td>D23:59–60 <code>integration/ai/anima</code> “任务协调和局域网工作台接线”</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/anima/AnimaGenerationRoute.kt:21,28</code> 和 <code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/NightmareLauncher.kt:18–21</code>。当前旧入口经路由转 Nightmare 原生启动器，原工作台归历史说明，不增加适配层。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L277">F45-12　关键词分数要能重算</h3>
+<p id="L279">D17:24–25 只列 <code>importance * keywordWeight * coverage / (60 + rank)</code>。<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:101–102,350–369,2053–2068</code> 按 1 起始排名对单候选累加。建议把关键词分路改写为下式，标签、语义、关系分路不变。</p>
+<pre><code id="L281" class="language-text">coverage = 1                         当匹配数或总数非正
+         = 1 + 0.6 * matched / total  其他情况
+n = clamp(bm25 / max(1, maxCandidateBm25), 0.15, 1.5)
+bonus = 1.25（标题精确命中）或 1
+keywordScore += max(importance, 0.1) * effectiveKeywordWeight
+                * coverage * (0.65 + 0.35 * n) * bonus / (60 + rank)
+</code></pre>
+<p id="L290">这里的权重已按模式处理。其余条件相同且归一值为 1 时，标题精确命中分量是普通命中的 1.25 倍。该比值只描述此分量，不承诺最终排序。</p>
+<h3 id="L292">F45-13　usage 的字段与大小限制分开写</h3>
+<p id="L294">D30:49–50 写“未知扩展仅保留最近一份”“合并结果…4 MiB”。<code>crates/kiyori_core/src/assistant/usage.rs:77–117,407–411,537–551</code> 从空对象开始，只投影 <code>COUNTS</code>、<code>DETAILS</code> 及列举的明细指标。已有测试文本对 <code>attribution</code> 等断言缺失。改“计数取最近非空值，保留显式零及已知嵌套计数对象。未知顶层或明细扩展不保证保留。”不能将明细对象的保留推广到整份供应商元数据。</p>
+<p id="L296"><code>crates/kiyori_core/src/assistant/responses.rs:12,140–144</code> 的流端合并后序列化超 4 MiB 拒绝替换。<code>crates/kiyori_runtime_jni/src/lib.rs:26–38</code> 的 <code>observeUsage</code> 分别限制 previous、update 为 16 MiB，不推导输出上限。与报告 40 的 F40-06 同一问题，跨报告汇总只计一次，D30 修订交 PR40-B。</p>
+<h3 id="L298">F45-14　播放器定向测试限定名</h3>
+<p id="L300">D20:86 使用 <code>com.ai.assistance.operit.core.player.Music*Test</code>。<code>apps/android/src/test/java/com/kiyori/runtime/player/MusicDetailPolicyTest.kt:1</code> 属 <code>com.kiyori.runtime.player</code>。当前验证块改用 V45-10 的完整命令，保留历史测试记录原样，后续以实际命中的测试类和非零执行数确认。</p>
+<h3 id="L302">F45-15　区分浏览器依赖与日期记录</h3>
+<p id="L304">D05:17–22、991、2001 把 <code>androidx.webkit:webkit:1.17.0</code> 标成当前值。<code>gradle/libs.versions.toml:36,175</code> 与 <code>apps/android/build.gradle.kts:1565</code> 的 <code>libs.androidx.webkit</code> 指向 1.18.0。给 2026-08-27 段加历史适用范围，现状段写“当前仓库声明 1.18.0，实际 feature 仍取决于系统 WebView provider 与能力查询”。不覆写旧元数据日期，不宣称打包了 Chromium 或长期 worker 计划已落地。</p>
+<h3 id="L306">F45-16　软件首页天气与相机分流</h3>
+<ul>
+<li id="L308">D15:112、227 “当前城市天气网页”“天气提交…新 WebSession”。<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:382–385</code> 点击和长按传不同布尔值，<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:1300–1304</code> 组合 <code>WeatherAppScreen</code>。改“点天气打开应用内天气页，长按打开城市管理”。网页搜索的新窗口规则只保留在实际网页搜索分支。</li>
+<li id="L309">D15:117、212 “附件/语音/相机 → AI 首页”“120×32dp”。同一首页文件 299–300、605–615 行给出 120×40dp，语音走 AI 快捷动作，相机直接 <code>launchPhotoWorkbench(context)</code>。按 D29:66 拆分相机动作，不改附件与语音权限语义。</li>
+<li id="L310">D15:263 “NETWORK_PROVIDER”“locality 是唯一城市字段”及单一 Open-Meteo 表述。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/weather/data/WeatherLocationResolver.kt:129–136,218</code> 有条件加入融合定位，另考虑网络和 GPS，城市候选还含 subAdminArea、adminArea。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/weather/data/WeatherRepository.kt:323–378,816</code> 依模式和配置选和风或免费源，免费源先 Open-Meteo，既有失败分支尝试 MET Norway。和风已配置时失败应显式报告。保留 30 分钟首页间隔，按实际服务商说明坐标传输，不把一家条款套到其他来源。</li>
+</ul>
+<h3 id="L312">F45-17　应用工坊与跨进程交接</h3>
+<p id="L314">D52:13 “App Studio”按 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:219–224</code> 改为 “App Workshop”，<code>toolbox.html_packager</code> 及检索词不动。D52:50 “超过 48 KB”按 <code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppAgentBridge.kt:81,102,428</code> 改为“请求 JSON 与成功回复分别按 Kotlin 字符串长度判断。至多 48,000 个 UTF-16 码元走内联，超过时文件交接。”恰好 48,000 仍内联。24,000 个非 BMP 单码点字符就可能达到这个长度，不能换算为 UTF-8 字节或 Binder 总配额。</p>
+<h3 id="L316">F45-18　图片编辑器必须按顺序判布局</h3>
+<p id="L318">D39:26–29 将窄窗及 600–839dp 一概写成单画布，横向从 600dp 起，三栏需高 480dp。按 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/imageprocessing/EditorNavigationAndLayoutRules.kt:36–47,62–65,79–83,100</code> 的 <code>resolveEditorLayoutBudget</code> 改为下表。使用可用宽高，先分别钳至最少 240dp、200dp，再自上而下取首个命中项。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L320">
+<th>条件</th>
+<th>结果</th>
+<th>边界反例</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L322">
+<td>宽 ≥ 840 且高 ≥ 440</td>
+<td><code>EXPANDED_THREE_PANE</code></td>
+<td>840×440 已三栏，首分支未另排除 IME</td>
+</tr>
+<tr id="L323">
+<td>宽 ≥ 560、高 &lt; 440、无 IME，扣除导轨和当前面板后仍有 ≥ 280</td>
+<td><code>COMPACT_LANDSCAPE</code></td>
+<td>560×400 且无活动工具可命中</td>
+</tr>
+<tr id="L324">
+<td>宽 ≥ 720、高 ≥ 440、无 IME</td>
+<td><code>MEDIUM_SPLIT</code></td>
+<td>720×440 有独立两栏分支</td>
+</tr>
+<tr id="L325">
+<td>其余</td>
+<td><code>COMPACT_PORTRAIT</code></td>
+<td>720×440 且 IME 可见回到紧凑布局</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L327">这里复核预算决策，旋转后的实际焦点、画布和缩放保留另验，不能直接从返回枚举推断。</p>
+<h2 id="L329">5. 分阶段打磨与重构方案</h2>
+<p id="L331">以第 2 节的 D 号为文件唯一键，一个工单负责同一文件的全部段落。40 个命中文件中，45 承担 39 个，另 1 个由既有 PR40-B 独占。各工单只改文本，在待修版本重新定位锚点，保持能复用的章节锚和跨文链接。若其他领域报告也要修同一段，合入该文件的唯一工单，不以功能域拆开并发改同一文档。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L333">
+<th>阶段</th>
+<th>独占工单</th>
+<th>精确文件键</th>
+<th>交付与验收</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L335">
+<td>1</td>
+<td>PR45-A</td>
+<td>D31、D46、D60、D64</td>
+<td>文件与账号。先改双向同步、并列目录与授权前提，保留历史迁移说明。</td>
+</tr>
+<tr id="L336">
+<td>1</td>
+<td>PR45-B</td>
+<td>D37、D59、D61、D72</td>
+<td>执行与操作指南。五页签、子智能体权限、旧项目、搜索、日志和同页路径一起改。</td>
+</tr>
+<tr id="L337">
+<td>1</td>
+<td>PR45-C</td>
+<td>D07、D22、D50</td>
+<td>检索架构与工具契约。同步两包入口、端点与日志来源，原协议证据保持。</td>
+</tr>
+<tr id="L338">
+<td>2</td>
+<td>PR45-D</td>
+<td>D11、D15、D27、D47、D51</td>
+<td>壳、文件与模型契约。依首选项、设置目录和投影修正，含首页天气、相机、权限及包名。</td>
+</tr>
+<tr id="L339">
+<td>2</td>
+<td>PR45-E</td>
+<td>D09、D32、D33、D34、D38、D40、D48、D49、D55、D56、D63、D67、D69、D71、D73、D74</td>
+<td>按上述入口表逐文档改显示文字与调用关系，保留各平台详情页原名和既有配置职责。</td>
+</tr>
+<tr id="L340">
+<td>3</td>
+<td>PR45-F</td>
+<td>D05、D12、D17、D20、D23、D39、D52</td>
+<td>回填公式、阈值、当前编译依赖、测试包、角色数和路由位置，日期记录分栏保留。</td>
+</tr>
+<tr id="L341">
+<td>3</td>
+<td>PR40-B</td>
+<td>D30</td>
+<td>外部依赖。只向报告 40 传本篇段落核查结论，45 不重复提改。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L343"><strong>Phase 1（低风险快赢）。</strong> 先纠正可能导致误写、误删、误判权限和计费的段落，PR45-B 与 C 在同一轮对照阅读。替代路径先给可执行入口，再说明限制，删除操作步骤时保持链接仍指向有效解释。</p>
+<p id="L345"><strong>Phase 2（核心治本）。</strong> PR45-D 明确现状目录、稳定标识、兼容作用域三者区别，PR45-E 仅在操作指令引用中文可见标签。接口草案只用于检查器输入，<code>reviewClaim(doc, heading, claimKind, ownerSymbol, conditions, expected, scope) -&gt; matched / drift / review</code>。从已有目录和策略产生比对值，不将报告的行号或名称表复制成运行时事实源。</p>
+<p id="L347"><strong>Phase 3（长尾清债）。</strong> PR45-F 把历史测试和现行复核命令分开，边界示例至少覆盖等值与刚越界。PR40-B 的协议测试与文字同时核对。守卫设计交报告 44、49 与施工图 C 的检查器维护者合并，本篇不分配第二个 <code>ci/script/check_documentation.py</code> 写工单。</p>
+<h2 id="L349">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L351">
+<th>核对项</th>
+<th>不可误改的文件、符号或边界</th>
+<th>风险控制与回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L353">
+<td>唯一状态所有权</td>
+<td><code>KiyoriArtifactStoragePolicy</code>、<code>FileManagerPreferences</code>、<code>ChatEntity</code>、<code>ConversationWorkspaceRepository</code>、<code>SubagentRepository</code>、<code>KiyoriSettingsNavigationState</code></td>
+<td>只解释同步与投影，不增加事实源。若保存实测与文字不同，退回相关说明为待验，不回写用户偏好。</td>
+</tr>
+<tr id="L354">
+<td>产品和进程</td>
+<td><code>0.1.0/1</code>、应用 ID <code>com.kiyori</code>，原生 Kotlin、Compose 和现有 Rust/JNI。<code>:reader</code> 不反向依赖 <code>:app</code>，<code>:nightmare</code> 的原版 <code>MainActivity</code>、<code>HarnessViewModel</code>、执行器、命名空间，<code>:webtoapp:shell</code> 独立模板，<code>libraries/terminal</code> 子模块</td>
+<td>不动 Manifest、打包、路由或进程。只回退相应工单的文字，不为对齐旧文恢复旧入口、旧执行器或跨平台分支。</td>
+</tr>
+<tr id="L355">
+<td>兼容与协议</td>
+<td><code>com.ai.assistance.operit</code>、<code>com.ai.assistance.operit.terminal</code>、<code>apps/android/src/compatibility/</code> 下 Java/AIDL、JNI 签名、native 协议、<code>BuildConfig.OPERIT_MARKET_COMPAT_VERSION</code>、<code>.operit/config.json</code>、历史路由和工具稳定 ID</td>
+<td>只校正源集引用与用户可见名。协议有分歧暂停相应文字合入，保留契约、原夹具与历史重放材料。</td>
+</tr>
+<tr id="L356">
+<td>持久格式</td>
+<td>数据库版本、Room 迁移、ObjectBox 版本与 UID 备份，<code>ai_drawer_shortcuts_v1</code>、<code>view_mode_v1</code>、双工作区键、聊天和日志存储</td>
+<td>不清空、重建、补键、降级或迁移。用隔离样本验收，若失败撤销文案且保留现场。</td>
+</tr>
+<tr id="L357">
+<td>资源、离线与第三方</td>
+<td><code>apps/android/libs/office-runtime-arm64</code>、Ubuntu、FFmpeg、ONNX、Mihomo、<code>local.properties</code>、<code>work/</code>、许可原文与 source lock</td>
+<td>不删除或转在线下载，不把新克隆缺本地资产记为漂移。试验只用模拟服务和无敏感信息样本。</td>
+</tr>
+<tr id="L358">
+<td>文档历史</td>
+<td>根 <code>README.md</code>、<code>README.en.md</code>、<code>docs/TODO/history/</code>、许可、历史截图、旧实测、原 <code>verification_pending</code> 与协议夹具</td>
+<td>均不在本轮写集内。根说明如另有需求须先履行五项说明与双语核对。按独占工单反向恢复文本差异，并复核段落锚点，禁止覆盖历史。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L360">7. 防退化制度与自动化守卫设计</h2>
+<p id="L362">下列为待建设的语义规则，不重复 C 的格式、目录或增量 Markdown 检查。先用当前勘误作失败样例，完成纠偏后只阻断新增且证据确定的漂移。每条输出文档行、判定条件、预期行为和 owner 符号。资源动态拼接、插件可选项和未识别的自然语言交人工核阅，不能从查无同名类直接报错。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L364">
+<th>守卫</th>
+<th>检测逻辑与样例</th>
+<th>防误报</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L366">
+<td>导航与语言</td>
+<td>JVM 从 <code>kiyoriSettingsHomeSections</code>、<code>AgentSettingsCatalog</code> 对应条目与 <code>buildToolboxCatalog</code> 输出具备显示条件的路径，检查指南里的逐级路径及目的地。D61 的“更多功能 → 权限管理”应失败，首页“权限”应通过。</td>
+<td>资源按语言解析，保留旧详情标题、搜索关键词、兼容路由和历史样本，不把搜索直达要求成完整栈。</td>
+</tr>
+<tr id="L367">
+<td>扩展表面与端点</td>
+<td>比较 manifest 的默认开关、变量名、工具声明、注册的可见 surface。若仅注册工具却写独立查询页，或允许配置地址却承诺固定发官方，输出对应段落。</td>
+<td>结果卡、桥、测试夹具和标题别名不算页面。只比字段和假值，不采集账号或密钥。</td>
+</tr>
+<tr id="L368">
+<td>权限与副作用</td>
+<td>JVM 参数化对照父计划布尔值、权限档、父上限、工具开关及工作区。日志遍历 <code>LogConsoleSource</code> 对照可实时和清理范围。工作区双向保存加入第二次写失败样例。</td>
+<td>新装默认与明确选择分开，不能凭假仓储测试推断跨进程原子性。</td>
+</tr>
+<tr id="L369">
+<td>边界和公式</td>
+<td>对 47,999、48,000、48,001 码元及非 BMP 输入，559/560、719/720、839/840 宽与 439/440 高、IME、活动工具组合做表驱动断言。检索检查标题奖励、下限、归一和空分母。</td>
+<td>从既有纯函数或测试样本读实际结果，文档表给出期望。禁止将实现复制到检查器自证。</td>
+</tr>
+<tr id="L370">
+<td>包与命令</td>
+<td>提取完整限定名和 <code>--tests</code> 过滤器，按源码 package 声明及测试类建立候选集。版本声明追踪 Gradle alias 到 TOML。变更触及既有锚点但未同步文档时输出复核单。</td>
+<td>区分文件级函数、typealias、包迁移、命名空间和历史日期块。仅在现行块且可证明无候选时阻断。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L372">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L374">下列 12 项均未执行，命令仅供配置齐备的开发环境在产品根使用。JVM 过滤器是现有入口，缺失场景按第 7 节另补，再记录命中数量、变体、设备、关键状态和失败证据。真机步骤在隔离测试资料上操作，启动命令只打开应用，不能代替手动验收。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L376">
+<th>ID</th>
+<th>状态</th>
+<th>推荐命令</th>
+<th>验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L378">
+<td>V45-01</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*KiyoriArtifactStoragePolicyTest'</code></td>
+<td>从两个设置页和可达侧栏分别保存两个环境，刷新、重启后比对偏好与既有会话。模拟第二次失败和中断，记录补偿范围。</td>
+</tr>
+<tr id="L379">
+<td>V45-02</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*AgentProjectTest' --tests '*ToolboxPreferencesTest'</code></td>
+<td>新装、显式空快捷、旧快捷、0/1/24/25 条路径样本，核实无补回、有效目录边界与项目入口。</td>
+</tr>
+<tr id="L380">
+<td>V45-03</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*NativePlanModeAndChangesTest' --tests '*SubagentCoreTest'</code></td>
+<td>比较保存与请求执行、父计划开关、只读继承、全局禁用和必需能力被拒绝。真机复核五页签及编队审批。</td>
+</tr>
+<tr id="L381">
+<td>V45-04</td>
+<td>verification_pending</td>
+<td><code>adb shell monkey -p com.kiyori -c android.intent.category.LAUNCHER 1</code></td>
+<td>中文与英文、窄屏大字、三种设置来源逐条对 19 行、搜索、五组权限、引导、协议返回。旧截图只标观察版本。</td>
+</tr>
+<tr id="L382">
+<td>V45-05</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*KiyoriEntitlementCatalogTest'</code></td>
+<td>核对当前开关与无票据状态，SDK 31 前后检查启动门槛，区分停用本地强制与服务端校验。</td>
+</tr>
+<tr id="L383">
+<td>V45-06</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*DeepSeekWebSearch*Test' --tests '*OpenAIHostedWebSearch*Test'</code></td>
+<td>用假 Key、模拟传输验证两包默认关闭、启用后的工具与页面投影、探测可达性、空值和非 HTTPS、解析错误、结果卡。不得用真实付费请求代测。</td>
+</tr>
+<tr id="L384">
+<td>V45-07</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*LogConsoleRecordsTest'</code></td>
+<td>五个来源均用隔离假日志。核对仅前三项实时、取消不清理、确认只影响目标、活跃图片任务跳过、导出仍需核对。</td>
+</tr>
+<tr id="L385">
+<td>V45-08</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*ToolboxCatalogTest' --tests '*KiyoriIconColorsTest' --tests '*ImageEditorLayoutTest'</code></td>
+<td>核对三态轮转、旧 ID 与可见项、主题与图形角色。真机测搜索栏、文件管理溢出菜单和四种图像布局，保留缩放证据。</td>
+</tr>
+<tr id="L386">
+<td>V45-09</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests '*MemoryRetrievalScorerTest'</code> 与 <code>cargo test -p kiyori_core usage</code></td>
+<td>对照同一候选集的逐项贡献。复用 PR40-B 对未知字段、非空计数、4 MiB 流边界与 JNI 入参的验证，另核 JNI 真实调用。</td>
+</tr>
+<tr id="L387">
+<td>V45-10</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests 'com.kiyori.runtime.player.Music*Test' --no-daemon --console=plain</code></td>
+<td>记录非零音乐类命中与结果。另用 <code>.\gradlew.bat :app:dependencyInsight --dependency androidx.webkit:webkit --configuration debugRuntimeClasspath</code> 查实际解析版本及系统能力差异。</td>
+</tr>
+<tr id="L388">
+<td>V45-11</td>
+<td>verification_pending</td>
+<td><code>adb shell monkey -p com.kiyori -c android.intent.category.LAUNCHER 1</code></td>
+<td>真机用模拟定位及服务检查天气、城市管理和相机来源。独立校验音乐既有安装激活、媒体任务并发、阅读进程返回、打包桥两方向阈值与独立壳隔离。</td>
+</tr>
+<tr id="L389">
+<td>V45-12</td>
+<td>verification_pending</td>
+<td><code>.\.venv\Scripts\python.exe -B ci/script/check_documentation.py --base dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></td>
+<td>修文后执行既有检查，再按第 7 节做语义复核。核对 40 个文件的工单归属、链接与历史原文，根 README 双份零差异。脚本通过不能替代前 11 项。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L391">完成标准是正文、现有实现和可复查证据一致。任一动态结果冲突均保留待验记录，先回到对应条件和所有者重新裁决。</p>
+<h3 id="L393">可核验源码摘录</h3>
+<h4 id="L395">F45-01 · KiyoriFileManagerSettingsPage 的 policy.setRoots</h4>
+<p id="L397"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriFileManagerSettingsPage.kt:270-275</code></p>
+<pre><code id="L399" class="language-kotlin">                            val normalized = policy.normalizeRoots(nextAndroid, nextLinux)
+                            policy.setRoots(context, normalized.android, normalized.linux)
+                            try {
+                                preferences.update { it.copy(
+                                    defaultWorkspacePath = if (current == FileSettingsPanel.ANDROID_WORKSPACE) path else it.defaultWorkspacePath,
+                                    linuxWorkspacePath = if (current == FileSettingsPanel.LINUX_WORKSPACE) path.ifBlank { &quot;/workspace&quot; } else it.linuxWorkspacePath,
+</code></pre>
+<p id="L408">对照 <code>docs/doc-src/contracts/artifact_storage.md:14</code>，保存工作区会先写产物根，再改文件偏好。277–280 行的补偿逻辑不能证明跨存储原子性，对话绑定仍须单独判定。</p>
+<h4 id="L410">F45-02 · defaultAiDrawerShortcuts</h4>
+<p id="L412"><code>apps/android/src/main/java/com/kiyori/data/preferences/ToolboxPreferences.kt:25-26</code></p>
+<pre><code id="L414" class="language-kotlin">internal val defaultToolboxFavorites = listOf(&quot;kiyori.document_workbench&quot;, &quot;kiyori.music&quot;)
+internal val defaultAiDrawerShortcuts = listOf(&quot;toolbox.memory_library&quot;)
+</code></pre>
+<p id="L419">对照 <code>docs/doc-src/contracts/product_shell.md:113-119</code>，抽屉缺省快捷仅记忆库，上一行是工具箱常用项。同文件 97–99 行仅对缺值取默认，空数组不能补项目。</p>
+<h4 id="L421">F45-03 · SubagentToolPolicy 的 parentPlanModeEnabled</h4>
+<p id="L423"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/subagent/SubagentToolPolicy.kt:201-205</code></p>
+<pre><code id="L425" class="language-kotlin">        @Suppress(&quot;UNUSED_EXPRESSION&quot;)
+        parentPlanModeEnabled
+        if (parentSessionProfile != null) {
+            val next = effective.intersect(parentSessionProfile)
+            if (next != effective || requested.rank &gt; parentSessionProfile.rank) {
+</code></pre>
+<p id="L433">对照 <code>docs/user-guide/getting_started.md:228-230</code>，父计划模式仅作兼容表达式，真正求交的是父会话档。192–198、210–224 行仍收紧旧只读、总开关和工具集合，不能据此承诺写入。</p>
+<h4 id="L435">F45-04 · kiyoriSettingsHomeSections</h4>
+<p id="L437"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:597-600</code></p>
+<pre><code id="L439" class="language-kotlin">            items(
+                items = kiyoriSettingsHomeSections,
+                key = { section -&gt; &quot;settings_home_section_${section.id}&quot; },
+                contentType = { &quot;settings_group_card&quot; },
+</code></pre>
+<p id="L446">对照 <code>docs/doc-src/contracts/product_shell.md:142-143</code>，用 198–365 行现行五组 19 行复核首页，不能拿 377–404 行兼容表计数。1100 行指定高度下限，文案不应承诺固定行高。</p>
+<h4 id="L448">F45-05 · KiyoriEntitlementCatalog 的 enforcedLocally</h4>
+<p id="L450"><code>apps/android/src/main/java/com/kiyori/capability/entitlement/KiyoriEntitlementContract.kt:47-52</code></p>
+<pre><code id="L452" class="language-kotlin">                key = KiyoriModuleId.TOOLBOX_MODEL,
+                defaultDisplayName = &quot;图片生成与模型工具&quot;,
+                defaultSummary = &quot;本地图片与视频创作工作台、工作流节点推理与模型工具权限&quot;,
+                category = KiyoriEntitlementCategory.MODEL_TOOLS,
+                // 当前不对未绑定激活码的账户限制任何模块与功能，保留契约供后续版本启用。
+                enforcedLocally = false,
+</code></pre>
+<p id="L461">对照 <code>docs/user-guide/kiyori_account.md:21</code>，当前内置模型工具关闭本地强制，<code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriEntitlementProvider.kt:31-38</code> 按该开关短路。设备管理与平台要求独立保留。</p>
+<h4 id="L463">F45-06 · openai_web_search 的 registerToolPkg</h4>
+<p id="L465"><code>extensions/openai_web_search/src/main.ts:1-4</code></p>
+<pre><code id="L467" class="language-typescript">export function registerToolPkg(): boolean {
+  console.log(&quot;[openai_web_search] plugin registered (AI tool only; no toolbox page)&quot;);
+  return true;
+}
+</code></pre>
+<p id="L474">对照 <code>docs/user-guide/toolbox.md:270-279</code>，此入口只声明 AI 工具注册，调用函数见 <code>extensions/openai_web_search/src/packages/openai_web_search.ts:96-115</code>。不能从结果卡推导独立查询表单或发前弹窗。</p>
+<h4 id="L476">F45-06 · deepseek_web_search 的 registerToolPkg</h4>
+<p id="L478"><code>extensions/deepseek_web_search/src/main.ts:1-4</code></p>
+<pre><code id="L480" class="language-typescript">export function registerToolPkg(): boolean {
+  console.log(&quot;[deepseek_web_search] plugin registered (AI tool only; no toolbox page)&quot;);
+  return true;
+}
+</code></pre>
+<p id="L487">对照 <code>docs/user-guide/toolbox.md:281-285,289-295</code>，同样应按启用包、调用工具、查看结果核对。实际入口为 <code>extensions/deepseek_web_search/src/packages/deepseek_web_search.ts:83-101</code>，配置和费用提醒仍需保留。</p>
+<h4 id="L489">F45-07 · LogcatViewModel.clearLogs</h4>
+<p id="L491"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/logcat/LogcatViewModel.kt:218-221</code></p>
+<pre><code id="L493" class="language-kotlin">                    LogConsoleSource.EXTENSIONS -&gt; {
+                        AppLogger.clearExtensionLogs()
+                        _preview.value = emptyList()
+                        _saveResult.value = context.getString(R.string.logcat_cleared)
+</code></pre>
+<p id="L500">对照 <code>docs/user-guide/extensions.md:27</code>，208、212 行按已选来源分派，选扩展会清扩展日志。验收应确认非目标来源保持原样，不把清当前来源写成清所有来源。</p>
+<h4 id="L502">F45-08 · DeepSeekWebSearchPolicy.normalizeEndpoint</h4>
+<p id="L504"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchPolicy.kt:67-71</code></p>
+<pre><code id="L506" class="language-kotlin">        for (suffix in versionedApiSuffixes) {
+            if (lowerPath.endsWith(suffix)) {
+                val prefix = withoutTrailingSlash.dropLast(suffix.length)
+                return &quot;$prefix/v1/tools/search&quot;
+            }
+</code></pre>
+<p id="L514">对照 <code>docs/doc-src/architecture/deepseek_web_search.md:31,35-38</code>，26–55 行空值走官方，否则校验地址，命中此分支时保留前缀并规范路径。接受兼容站点不代表它与官方共享费用或信任边界。</p>
+<h4 id="L516">F45-09 · ToolboxViewMode 轮换</h4>
+<p id="L518"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxPage.kt:525-529</code></p>
+<pre><code id="L520" class="language-kotlin">                                val targetMode = when (display.viewMode) {
+                                    ToolboxViewMode.LIST -&gt; ToolboxViewMode.CAPSULES
+                                    ToolboxViewMode.CAPSULES -&gt; ToolboxViewMode.GRID
+                                    ToolboxViewMode.GRID -&gt; ToolboxViewMode.LIST
+                                }
+</code></pre>
+<p id="L528">对照 <code>docs/user-guide/toolbox.md:4-5</code>，按钮依次轮换列表、胶囊、网格。显示模式不能决定用户已保存的工具顺序。</p>
+<h4 id="L530">F45-10 · KiyoriTopBarGeometry.action</h4>
+<p id="L532"><code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriChromeGeometry.kt:41-44</code></p>
+<pre><code id="L534" class="language-kotlin">object KiyoriTopBarGeometry {
+    const val action = 48
+    const val icon = 22
+    const val endPadding = 8
+</code></pre>
+<p id="L541">对照 <code>docs/doc-src/architecture/kiyori_iconography.md:27-28</code>，普通动作槽应按 48dp，图形仍为 22dp。29–37 行搜索栏有自己的槽位和图形尺寸。</p>
+<h4 id="L543">F45-11 · AppRouteCatalog 路由聚合</h4>
+<p id="L545"><code>apps/android/src/main/java/com/kiyori/integration/ai/navigation/AppRouteCatalog.kt:90-95</code></p>
+<pre><code id="L547" class="language-kotlin">        return AppNavigationModel(
+            routes = ScreenRouteRegistry.hostRouteSpecs(context) + toolPkgRoutes,
+            navigationEntries =
+                (
+                    ScreenRouteRegistry.mainSidebarEntries(context) +
+                        ScreenRouteRegistry.toolboxEntries(context) +
+</code></pre>
+<p id="L556">对照 <code>docs/doc-src/architecture/kiyori_product_shell_and_navigation.md:61-62</code>，本文件第 1 行为 <code>com.kiyori.integration.ai.navigation</code>，消费 <code>apps/android/src/main/java/com/kiyori/app/ai/screens/ScreenRouteRegistry.kt:1</code> 所在包的路由。文档定位随源集修正，稳定命名空间保留。</p>
+<h4 id="L558">F45-12 · MemoryRepository 的 weightedScore</h4>
+<p id="L560"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:2062-2066</code></p>
+<pre><code id="L562" class="language-kotlin">                val bm25Normalized = (candidate.bm25Score / maxBm25).coerceIn(0.15, 1.5)
+                val exactBonus = if (candidate.exactTitleMatch) 1.25 else 1.0
+                val weightedScore = baseScore * memory.importance.coerceAtLeast(0.1f) *
+                    effectiveKeywordWeight * coverageMultiplier * (0.65 + 0.35 * bm25Normalized) * exactBonus
+                scores[memory.id] = scores.getOrDefault(memory.id, 0.0) + weightedScore
+</code></pre>
+<p id="L570">对照 <code>docs/doc-src/architecture/memory_candidate_scoring_formula.md:24-25</code>，关键词分路要计入重要性下限、归一 BM25 和标题奖励。1.25 是同条件单分量倍率，不能套到总分。</p>
+<h4 id="L572">F45-13 · merge_fields 的字段投影</h4>
+<p id="L574"><code>crates/kiyori_core/src/assistant/usage.rs:88-93</code></p>
+<pre><code id="L576" class="language-rust">fn merge_fields(previous: &amp;Value, update: &amp;Value) -&gt; Value {
+    let mut merged = serde_json::Map::new();
+    for &amp;key in COUNTS {
+        if let Some(value) = latest(previous, update, key) {
+            merged.insert(key.into(), value.clone());
+        }
+</code></pre>
+<p id="L585">对照 <code>docs/doc-src/contracts/android_rust_runtime_boundary.md:49-50</code>，由空映射重建，95–117 行另投影明细，549–551 行断言未知顶层字段被剔除。与 F40-06 同属 G315，由 PR40-B 统一订正说明，保持协议和显式零。</p>
+<h4 id="L587">F45-13 · MAX_EVENT_BYTES 流端检查</h4>
+<p id="L589"><code>crates/kiyori_core/src/assistant/responses.rs:140-144</code></p>
+<pre><code id="L591" class="language-rust">            let merged = merge_response_usage(self.usage.as_deref().unwrap_or(&amp;Value::Null), usage);
+            if serialized_json_len(&amp;merged)? &gt; MAX_EVENT_BYTES {
+                return Err(ResponseProtocolError::Limit);
+            }
+            self.usage = Some(Arc::new(merged));
+</code></pre>
+<p id="L599">对照 <code>docs/doc-src/contracts/android_rust_runtime_boundary.md:49-50</code>，同文件第 12 行定义的 4 MiB 约束在流端替换状态之前检查，不能推广到所有 usage 合并。此项仍归 G315。</p>
+<h4 id="L601">F45-13 · observeUsage 的 previous 与 update</h4>
+<p id="L603"><code>crates/kiyori_runtime_jni/src/lib.rs:33-37</code></p>
+<pre><code id="L605" class="language-rust">        let previous = read_string(env, &amp;previous, 16 * 1024 * 1024)?;
+        let update = read_string(env, &amp;update, 16 * 1024 * 1024)?;
+        if previous.len() &gt; 16 * 1024 * 1024 || update.len() &gt; 16 * 1024 * 1024 {
+            return Err(&quot;RESPONSES_REQUEST_LIMIT&quot;.into());
+        }
+</code></pre>
+<p id="L613">对照 <code>docs/doc-src/contracts/android_rust_runtime_boundary.md:49-50</code>，JNI 逐个限制两个入参为 16 MiB，不从这里推断合并输出上限。归 G315，仅核对现有协议。</p>
+<h4 id="L615">F45-14 · MusicDetailPolicyTest 的 Kotlin 包</h4>
+<p id="L617"><code>apps/android/src/test/java/com/kiyori/runtime/player/MusicDetailPolicyTest.kt:1-8</code></p>
+<pre><code id="L619" class="language-kotlin">package com.kiyori.runtime.player
+
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+class MusicDetailPolicyTest {
+    @Test fun `desktop lyric settings preserve legacy switches and validate imported style`() {
+</code></pre>
+<p id="L630">对照 <code>docs/doc-src/architecture/music_player.md:86</code>，结合本文件 7–8 行，现行类限定名应以 <code>com.kiyori.runtime.player</code> 起始。按实际非零命中验收，历史命令留存。</p>
+<h4 id="L632">F45-15 · webkit 版本目录</h4>
+<p id="L634"><code>gradle/libs.versions.toml:36-36</code></p>
+<pre><code id="L636" class="language-toml">webkit = &quot;1.18.0&quot;
+</code></pre>
+<p id="L640">对照 <code>docs/doc-src/architecture/browser_plugin_platform.md:991</code>，本文件 175 行别名与 <code>apps/android/build.gradle.kts:1565</code> 声明消费此版本。设备 WebView 能力另验，不改写带日期的旧记录。</p>
+<h4 id="L642">F45-16 · KiyoriAppShell 的 WeatherAppScreen</h4>
+<p id="L644"><code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:1300-1304</code></p>
+<pre><code id="L646" class="language-kotlin">        if (state.weatherVisible &amp;&amp; !documentWorkspace.visible) {
+            WeatherAppScreen(
+                onBack = { latestOnStateChange(latestState.closeWeather()) },
+                initialOpenCityManager = state.weatherOpenCityManager,
+            )
+</code></pre>
+<p id="L654">对照 <code>docs/doc-src/architecture/kiyori_product_shell_and_navigation.md:112,227</code>，<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:382-386</code> 用点击和长按区分天气页和城市管理，壳层消费布尔值。网页搜索开窗另计。</p>
+<h4 id="L656">F45-16 · launchPhotoWorkbench</h4>
+<p id="L658"><code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriSoftwareHome.kt:612-615</code></p>
+<pre><code id="L660" class="language-kotlin">                    KiyoriHomeToolButton(
+                        icon = Icons.Outlined.PhotoCamera,
+                        contentDescription = stringResource(R.string.attachment_camera),
+                        onClick = { launchPhotoWorkbench(context) },
+</code></pre>
+<p id="L667">对照 <code>docs/doc-src/architecture/kiyori_product_shell_and_navigation.md:117,212</code>，相机按钮直接打开拍照工作台。附件、语音的导航不能由该动作类推。</p>
+<h4 id="L669">F45-17 · WebToAppAgentClient.execute</h4>
+<p id="L671"><code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppAgentBridge.kt:102-104</code></p>
+<pre><code id="L673" class="language-kotlin">            if (requestJson.length &gt; INLINE_PAYLOAD_LIMIT_CHARS) {
+                val staged = withContext(Dispatchers.IO) {
+                    val dir = effectiveHandoffRoot
+</code></pre>
+<p id="L679">对照 <code>docs/doc-src/contracts/webtoapp_packaging.md:50</code>，81 行常量为 48,000，按 Kotlin 字符串 UTF-16 码元计，恰等阈值仍内联。427–429 行成功回复独立判断，不能换算为 Binder 字节限额。</p>
+<h4 id="L681">F45-18 · resolveEditorLayoutBudget 的 MEDIUM_SPLIT</h4>
+<p id="L683"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/imageprocessing/EditorNavigationAndLayoutRules.kt:79-83</code></p>
+<pre><code id="L685" class="language-kotlin">    if (safeW &gt;= 720f &amp;&amp; safeH &gt;= 440f &amp;&amp; !imeVisible) {
+        val inspectorW = if (hasActiveTool) (safeW * 0.36f).coerceIn(250f, 300f) else 0f
+        val bottomBarH = 60f
+        return EditorLayoutBudget(
+            mode = EditorLayoutMode.MEDIUM_SPLIT,
+</code></pre>
+<p id="L693">对照 <code>docs/doc-src/contracts/image_processing.md:26-29</code>，先排除 47、62–65 行已命中的三栏与低高度分支。720×440dp 且无输入法可进两栏，输入法可见时不满足本分支。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

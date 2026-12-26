@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>90 · 文档批注、印刷坐标与编辑草稿 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/90_document_ink_print.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L44">3. 制度性与根因诊断</a><a href="#L59">4. 发现清单（Findings）</a><a href="#L74">5. 分阶段打磨与重构方案</a><a href="#L100">6. 兼容性、风险与红线核对表</a><a href="#L109">7. 防退化制度与自动化守卫设计</a><a href="#L116">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L63">F90-01</a><a href="#L64">F90-02</a><a href="#L65">F90-03</a><a href="#L66">F90-04</a><a href="#L67">F90-05</a><a href="#L68">F90-06</a><a href="#L69">F90-07</a><a href="#L70">F90-08</a><a href="#L71">F90-09</a><a href="#L72">F90-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html" aria-current="page">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　91 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L44">3. 制度性与根因诊断</a><a href="#L59">4. 发现清单（Findings）</a><a href="#L74">5. 分阶段打磨与重构方案</a><a href="#L100">6. 兼容性、风险与红线核对表</a><a href="#L109">7. 防退化制度与自动化守卫设计</a><a href="#L116">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L63">F90-01</a><a href="#L64">F90-02</a><a href="#L65">F90-03</a><a href="#L66">F90-04</a><a href="#L67">F90-05</a><a href="#L68">F90-06</a><a href="#L69">F90-07</a><a href="#L70">F90-08</a><a href="#L71">F90-09</a><a href="#L72">F90-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html" aria-current="page">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">90 文档批注、印刷坐标与编辑草稿</h1>
+<p id="L23"><strong>先核对三个版本。</strong> 打开本地 A.txt，编辑成 B 并另存副本，再改成 C，保留草稿后重启。恢复 C 并以 B 判断脏状态都符合预期。问题发生在选择“阅读原文档”时，私有源快照已由 B 重建，工作台可能把 B 交给阅读器。另两项优先检查是放大后“当前页”仍指向已被裁掉的前页，以及只打印一页却回报全部页。</p>
+<h2 id="L25">1. 审计目标、范围、前置基线与扫描方法</h2>
+<ul>
+<li id="L27">两库 main 的 HEAD 如上，产品工作区只读。已读双方 <code>AGENTS.md</code>、产品 <code>CONTEXT.md</code>、报告库入口与总索引。对照 <code>docs/doc-src/architecture/document_workbench.md:27-34,222-234,282-286,351-370,486-499</code> 和 <code>docs/doc-src/contracts/legado_md3_reading.md:71-83</code>，核实原版式、页框、草稿和输出版本。completed 仅指静态交付。</li>
+<li id="L28">用 <code>git ls-files &quot;*feature/documents/*&quot;</code> 枚举，按源集、扩展名分组。用 <code>rg -n 'DocumentInk|DocumentPageViewport|launchDocumentPrint|PageRange|persistDocumentDraft|restoreDraft|ReaderDocumentVersion|DocumentEditBatch'</code> 从声明追调用和测试。统计物理行含空行、注释。选页、坐标和版本案例均为手算或控制流推导，未执行工程、脚本、测试、构建或设备操作。</li>
+<li id="L29">历史 <code>08-测试与验收/2026-09-11_办公套件测评与回归/03-复测/pasted-text.txt:18-20</code> 是提表和转换。79 处理扩展交接，53 的本地书导入从下游接收者展开。本篇止于宿主交付的字节、纸框与回执。未审小说排版、工具包转换、打印驱动、PDF 引擎内部及真实文件。</li>
+<li id="L30"><code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:2344</code> 限定 Workspace 装配，D 图 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md:89,102</code> 已有清除按钮间距和方向，E 图 <code>work/20261226-blueprint-e-perf-apk/blueprint.md:5</code> 保护离线输入。A/C 的进程与资料治理没有新增写点。19 已区分私有草稿与原生驻留，24 已清点暂存入口。F10-03/G073 和 F11-04/G084 的工具栏仍归 W081，朗读归 87-B。</li>
+<li id="L31">46 的 G125/F17-01 聚焦主线程等待与取消，G244/F32-03 聚焦切窗关闭。50 的 W053 同持五个文件，此处只补内容和回执差量。对拟写文件名先查 50 逐路径表，再检索已归档 51–89 第 5 章，未发现其余同路径持有人。依 48 的强制约束派单。</li>
+</ul>
+<h2 id="L33">2. 现状量化画像与热点分布</h2>
+<p id="L35">生产 104 文件（97 Kotlin、7 Java），单测 64 文件（59 Kotlin、5 Java），设备测试 3 文件。八个指定核心文件共 1,195 行，全读 8/8。其余 96 个生产文件按符号定向查找，不宣称逐行覆盖。以下行数不重复计入八文件。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L37">
+<th>分组</th>
+<th>核心分母与热点</th>
+<th>静态测试证据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L39">
+<td>墨迹与页面</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt:10-86</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInkLayer.kt:15-147</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInkPdf.kt:19-138</code>，3 文件 371 行</td>
+<td><code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentInkTest.kt:11-33</code> 和 <code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentInkDrawingTest.kt:18-49</code> 共 5 个 @Test，另有不可变提交检查 <code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentRefactorTest.kt:115-140</code></td>
+</tr>
+<tr id="L40">
+<td>视口与打印</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPageViewport.kt:5-39</code> 与 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:32-320</code>，2 文件 359 行，3 个 onWrite</td>
+<td><code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentPageViewportTest.kt:8-54</code> 有 7 个 @Test。两测试源集文档目录检索 PageRange、onWriteFinished、launchDocumentPrint 均为 0</td>
+</tr>
+<tr id="L41">
+<td>编辑与恢复</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentEditBatch.java:38-145</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentDraftCodec.java:21-228</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentTextDraft.kt:11-92</code>，3 文件 465 行</td>
+<td><code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentEditBatchTest.java:22-167</code>、<code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentDraftCodecTest.java:32-174</code>、<code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentTextDraftTest.kt:11-75</code> 各 15、14、6 个 @Test</td>
+</tr>
+<tr id="L42">
+<td>跨层抽查</td>
+<td>核心外的 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1394-1680</code> 持批注和页面输出，<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentViewerScreen.kt:815-826,962-965</code> 把阅读页接到输出</td>
+<td><code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentWorkspaceTest.kt:742-762,792-817,1552-1562,1741-1754</code> 在全类 101 个 @Test 中抽查。设备 <code>apps/android/src/androidTest/java/com/kiyori/feature/documents/DocumentPageExportAndroidTest.kt:21-64</code> 已有双色 200×300 两页、第二页中心红线与实际 PDF 回读</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L44">3. 制度性与根因诊断</h2>
+<h3 id="L46">坐标与页身份要分开核验</h3>
+<ol>
+<li id="L48">PDF 预览 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPdfReader.kt:88-96,124-136,274-318</code> 取平台页宽高，用 DISPLAY 渲染，图片和墨层同处带边距的页框，整个列表再按中心缩放、水平平移。页内采样 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInkLayer.kt:90-103,132-145</code> 按本地宽高归一，绘制 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt:65-85</code> 按纸框还原并裁剪。这里只把图层变换逆算一次。DocumentPageViewport 的 1–5 倍约束仅检出测试构造，实际 PDF 用 1–4 倍，双指回调没有消费旋转角。没有找到用户旋转或裁切 PDF 的独立编辑入口。</li>
+<li id="L49">合成 PDF 若平台报告纸框 600×800，点 (0.25,0.75) 回读应在 (150,600)。设列表 640×900，页框左上 (20,-100)、大小 600×800，未放大位置 (170,500)，中心 (320,450)，2 倍放大、水平平移 +40 后为 (60,550)。逆算先减平移，再绕中心除 2，减纸框原点即还原 (150,600)。超出视口部分只影响可见性。另取内置 CropBox 的页面，按裁后左上原点、宽 600 高 800 的图像坐标定义标记；若平台顺时针转 90° 且返回 800×600，期望 (200,150)，180° 为 (450,200)，270° 为 (600,450)。这些是指定测试基准，PDF 底部原点需先换轴。DISPLAY 与 PRINT 的框、像素取整和实际旋转遵从度待设备验证，禁止重复施加旋转。</li>
+<li id="L50">Writer <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeReader.kt:588-605,1399-1428,1431-1467</code> 按居中后的 paperLeft 接收指针，渲染瓦片减页原 left 再加 paperLeft。取页原 left=360、显示 left=600，top=2000，宽高 12000×16000 twip，视口 (1000,3000)，scale=0.05，屏上 (130,550) 得 (3600,14000)，归一仍是 (0.25,0.75)。导出请求应取原页框中的 (3360,14000)，减原框并除 20 后是 (150,600) pt。Impress 以 part 和 slideTop 分页，间隔不落纸，Calc 连续网格不走批注页面输出。</li>
+<li id="L51"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInkPdf.kt:24-77,83-117</code> 核身份、代际、正文修订与渲染修订。PDF 不超过 200 页、4800 万像素，PNG 只画选页。<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeRenderPlan.kt:119-156</code> 等比收缩后取整，<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeEngine.kt:622-623</code> 限边 2048。600×800 页取 1440×1920 PNG，标记应在 (360,1440)。设备打印对照采用三页内容 A/B/C，区间 [1,1] 只应产生 B；另取 612×792 pt 画布，Office 固定边距 24 pt 时，600×800 比例的 Office 页面按 1400 目标宽取整为 1400×1867，缩放因子 744/1867，目标约 557.90×744 pt、左上约 (27.05,24)，底图同一点应落在 (166.52,582) 附近。同点是源页内预置的印刷标记。系统打印走 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentViewerScreen.kt:414-422</code> 和 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:40-55</code>，PDF 直通源文件，Office 取引擎瓦片，两者均未接收 ink。契约明确叠墨的是页面 PDF/PNG，不能把系统打印未叠墨判为违约或擅增合成功能。</li>
+</ol>
+<h3 id="L53">撤销、旧版记录与外部提交</h3>
+<ul>
+<li id="L55"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentFindPage.kt:42-52,78-79</code> 绑定 id、revision 和缓冲引用，拒绝截断结果的全替换。<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentEditBatch.java:65-99,110-126</code> 校验 UTF-16 边界、UTF-8 长度、历史权重和正反偏移。例 <code>aaZ</code> 同时删除相邻两个 a，beforeStart 为 0、1，afterStart 都是 0；逆向依序加回，两次空串匹配不多消耗 Z。<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:771-776,869-881,2015-2046</code> 再验归属、无变化不清 redo，50 条及 4 Mi 字符预算分别约束两栈。普通输入的大差异可能被预算裁掉，不能据此承诺无限撤销。</li>
+<li id="L56"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentDraftCodec.java:45-85,121-170,173-190</code> 保持 KIYORI2 元数据、两组 UTF-16 单元、尾部和代理对校验。Receipt 验总长和含随机提交 ID 的头，未逐字验证正文。旧 JSON 受 14 MiB 预算，<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentTextDraft.kt:13-21,63-91</code> 区分旧备份和未完成文件。<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:2100-2132,2248-2278</code> 写前冻结未知标记，正常输入防抖 500 ms，外部成功才更新基线。未知态恢复后禁止重提，已有测试 <code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentWorkspaceTest.kt:1712-1721</code>。</li>
+<li id="L57">批注按来源、环境及输入摘要分键，schema 1 核指纹，最多 512 笔、65536 点、每笔 4096 点和 4 MiB。不同来源同名、同路径换字节不会直接复用旧键。<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1394-1423,1427-1442,1456-1497</code> 维护 32 步历史，流式、待编辑或已改正文不得重放旧版式笔迹。正常分支不能证明底层已发布，也不能证明跨进程保留了撤销栈。</li>
+</ul>
+<h2 id="L59">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L61">
+<th>编号</th>
+<th>等级</th>
+<th>源码位置与符号</th>
+<th>触发与影响</th>
+<th>根因及现有保护边界</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L63">
+<td>F90-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:2156-2164,2269-2273</code> restoreDraft、<code>apps/android/src/main/java/com/kiyori/feature/documents/ReaderDocumentSource.kt:54-83</code> prepareReaderDocument</td>
+<td>A 另存为 B，再改 C 并恢复，选择“阅读原文档”可将 B 写入 A 的阅读键，原外部文件未改写</td>
+<td>保存基线被当作源字节。持久授权且同格式的 content URI 可直接返回，问题明确限定走私有快照的 TXT，含编码重建风险</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L64">
+<td>F90-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:283-286,1414-1419,1502-1524</code> persistDocumentInk</td>
+<td>平台结束写入却未发布新内容时，允许离开，再开可读到旧笔迹。仅余可恢复备份也会被当成无笔迹</td>
+<td>序号只裁决哪次完成，没有回读。参照文本 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentTextDraft.kt:25-51</code> 的提交后核验。只查主文件，未走与文本同等的 AtomicFile 恢复语义。外显异常已有失败保护</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L65">
+<td>F90-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPdfReader.kt:187-202,288-295</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentViewerScreen.kt:815-826,965</code></td>
+<td>视口高 800，4 倍放大后可见原列表 y=300–500。若前页仅余 y=0–80、后页跨 90–690，前页已不可见，当前页 PNG 仍取前页</td>
+<td>firstVisibleItemIndex 属布局坐标。图层缩放不重排列表，<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:919-936</code> 提字也消费旧页，复验同页无法发现页号推导错误</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L66">
+<td>F90-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPdfReader.kt:88-96,297-318</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInkLayer.kt:56-68,93-104</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt:13-15</code></td>
+<td>设备若可打开 8193 页的合成 PDF，页索引 8192 上落笔，预览或提交构造笔画触发 require，可能中断绘制或手势</td>
+<td>PDF 枚举全部页，未沿用笔画索引上限。64 MiB 输入限额不约束页数（<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:638-647</code>），200 页仅限制 PDF 导出。Office 有独立上限（<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeNativeBackend.kt:39-51</code>）</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L67">
+<td>F90-05</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt:54-62,74-80</code> documentInkHits、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1450-1453</code> eraseInkStroke</td>
+<td>纸上横线 y=.5，橡皮 x=.5，两采样点 y=.4、.6，路径横穿但两端都超出默认半径。600×1200 页面半径 .025 对应横 15、纵 30 像素</td>
+<td>只测离散橡皮点对笔画线段，归一平面欧距忽略纵横比。单点分支还缺少画笔半径，正常同页密集采样已有保护</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L68">
+<td>F90-06</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:154-165,210-214,288-310,319-320</code> 两个 onWrite</td>
+<td>三页 TXT 只请求零基第 1 页，实际一页却回报全部。Office 无交集时如能写出也宣称全部</td>
+<td>区间过滤与回执分开推导。Office 非空列表能逐页回报。PDF 90–105 行始终输出整份并回报全部，不能据此断言系统最终多打</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L69">
+<td>F90-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:51-55,257-269</code> launchDocumentPrint、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentNovelStorage.kt:38-43,59-64,118-129</code> append</td>
+<td>大 TXT 单行每 12000 字符可凭空多两个 LF，分页随是否建立编辑缓冲变化</td>
+<td>存储分片被当作段落。小 TXT 在 <code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:661-668</code> 无分隔拼接，大文件返回只读索引。异步搬移不能消除插入字符</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L70">
+<td>F90-08</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1530-1546,1574-1580,1604-1627,1632</code> prepareRetainedPageOutput</td>
+<td>输出已写部分非空字节但进程中止，重启后残件可被列出并再次选中，损坏字节能通过目标同摘要校验</td>
+<td>直接以最终扩展名创建候选，正常 finally 会清理，进程中止无法保证。重新出具票据只核路径、长度并按现值算摘要，跳过生成后的格式核验</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L71">
+<td>F90-09</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1653-1679</code> deliverInkPdf</td>
+<td>目标已回读一致，仅私有副本删除失败，用户仍看到“结果待确认”，可能误判后另存</td>
+<td>opened 只能区分是否进入写入窗口，清理异常与真正无法核对共用出口。文本交付已有独立残留提示</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L72">
+<td>F90-10</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeReader.kt:588-605,1270-1277,1298-1299</code> inkPoint、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt:78-82</code> drawDocumentInk</td>
+<td>一笔从页内 A 离开纸面沿外侧移动，再由同页 B 返回。A、B 被直接连线，屏幕及导出可出现未画过的横线</td>
+<td>无效坐标只跳过采样，未结束当前连续路径。纸框 clipRect 无法移除两端都在纸内的连线</td>
+<td>中</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L74">5. 分阶段打磨与重构方案</h2>
+<h3 id="L76">第一阶段，先固定样本与写锁</h3>
+<p id="L78">在 W023 前置与 W053 排期内接收差量，仍由 W053 单人合入所有 Workspace、ViewerScreen 和打印适配器接线。下列清单按文件互斥，拟增测试尚不存在。先补本文 V 的失败样本与正常对照，保留现有断言。新单只交纯计算或原类内判断，不接管文档、写流或导航。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L80">
+<th>唯一持有人与追溯</th>
+<th>文件边界</th>
+<th>实施与回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L82">
+<td>W053 工作台持有人，F90-01、02、03、05、06、07、08、09 → 同号 V，另 V90-11</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentViewerScreen.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentWorkspaceTest.kt</code>、原拟增 <code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentPrintCancellationTest.kt</code></td>
+<td>只交下述差量和断言，绝不再派本篇写者。保留 G125、G244 原验收，先排空引擎和选取器票据，逆序撤本篇接线，旧草稿、未决副本与原会话保留</td>
+</tr>
+<tr id="L83">
+<td>90-A 宿主来源维护者，F90-01 → V90-01</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/ReaderDocumentSource.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/documents/ReaderDocumentStoreTest.kt</code></td>
+<td>在写阅读键前拒绝把恢复基线当源字节。先撤消费者再撤判断，失效时保持显式失败，保留阅读键与原件</td>
+</tr>
+<tr id="L84">
+<td>90-B PDF 视口维护者，F90-03、04 → V90-03、04、11</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPdfReader.kt</code>、拟增 <code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentPdfViewportTest.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/feature/documents/DocumentPageExportAndroidTest.kt</code></td>
+<td>统一页号与超限手势判断，保留列表预热；撤显示和页号推导时保留输入上限，页号未定不发起当前页输出</td>
+</tr>
+<tr id="L85">
+<td>90-C 批注几何维护者，F90-04、05、10 → V90-04、05、10、11</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInkLayer.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeReader.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentInkTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentInkDrawingTest.kt</code></td>
+<td>同一几何函数供两阅读面调用，与 W053 同批切换内部回调。撤回先禁提交过期手势，再退回调用和算法，不改既存点集</td>
+</tr>
+<tr id="L86">
+<td>90-D 页面输出维护者，F90-08 → V90-08</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInkPdf.kt</code>、拟增 <code>apps/android/src/test/java/com/kiyori/feature/documents/DocumentInkRetentionTest.kt</code></td>
+<td>只抽取可重用的格式核验，不自行发布、清理或持票。撤调用后保留未核残件，禁止按龄删除</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L88">第二阶段，先核身份与提交，再解释内容</h3>
+<ul>
+<li id="L90"><strong>01、02。</strong> W053 给 WorkspaceDocument 增内部只读的快照来源标记，正常打开采用真实来源，restoreDraft 一律标为恢复基线。90-A 在原 SOURCE 分支保留有效同格式授权 URI；缺少可证原件时沿现有错误出口要求重新打开实际来源，不能把 savedText、EDITOR 或同名路径充作原件。EDITOR 仍由显式选择交接。文本头、saved、当前正文以及原 ABI 均不变。批注在同一个 inkStorageLock 内按序列冻结一次编码，完成写入后用 AtomicFile.openRead 限长回读并与本次字节精确比较，再次核序列后才解除失败保护。读取兼顾主文件和有效 .bak，仅 .new 不算提交，核路径和链接后由 AtomicFile 恢复。已调用 finishWrite 后验证失败不再 failWrite 已结束的流。</li>
+<li id="L91"><strong>03、04。</strong> 90-B 在同一坐标原点换算 <code>visibleY = centerY ± viewportHeight/(2*zoom)</code>，根据实际列表 contentPadding 和 item offset 换算纸框，选首个正面积相交页。快照流同时观察布局、偏移、尺寸和 zoom。让导航、HUD、选页回调共用结果，预热仍可按布局锚点。无交集或尺寸未知不发布可导出页。W053 在当前页动作确认事实有效。该修订不改滚动模型，不能直接替换为单页适配器。90-C 共用 schema 1 索引判定，90-B 在超限页传入禁用的画笔输入并给出已有错误提示样式，保留浏览。拒绝时不消费手势、不创建 stroke，不映射至末个合法页。</li>
+<li id="L92"><strong>05、10。</strong> 以纸宽为单位，把临时命中向量变为 <code>(x,y*height/width)</code>，半径按现有宽度比例计，单点与线段都加半笔宽。两端传原纸框比例，不持久化屏幕宽高。橡皮连续段和笔画段先按扩张包围盒过滤再算最短距离，避免对全部点对生成集合；限定每次检查量，长运算离开绘制回调，提交前由 W053 核身份、笔迹序列、版式与 busy。若采样明确出纸、跨页或纸框代际变化，终止原连续段，本次手势只提交出纸前有效前缀一次，抬起前不接续；多指取消仍清空。不修改旧笔迹或引入第二套历史。</li>
+<li id="L93"><strong>06、07。</strong> W053 在已冻结的布局上一次计算 <code>indices = (0 until count).filter(containsPage)</code>，升序去重，空交集在写流前走失败出口。文本与 Office 按实际 finishPage 成功的索引压缩连续区间，文件关闭完成才交回执。PDF 矢量直通仍仅声明实际完整输出，单独核系统对全件的页段过滤。无缓冲 TXT 分片按原顺序无分隔供给原分页器，跨片保留尚未断行的正文，原换行只消费一次，编辑缓冲优先。保留 W053 的异步取消与终态仲裁，勿为修正换行把整份 TXT 再复制一遍。</li>
+<li id="L94"><strong>08、09。</strong> W053 在最终列表之外用同卷私有暂存，写完关闭并沿 90-D 校验格式、非零页数、可解码性、预期页数或尺寸及预算后再原子发布。不能原子发布就明确失败，保留可核对材料。旧同名规则的历史件在出具票据前重新校验，缺少历史摘要不追认原始内容，损坏件不能写目标。区分写入前、已进入写入窗口、目标回读已确认、仅清理失败，核对成功后更新阶段再尝试删除。已确认且残留时只报告清理问题，取消按已达到的阶段处理，不自动重试。</li>
+</ul>
+<h3 id="L96">第三阶段，联合验收和撤回</h3>
+<p id="L98">先以合成件通过纯计算对照，再接 W053 的冻结快照、延迟回调和失败注入，最后验原生回读。任一旧件兼容失败先暂停对应发布，保留原记录和未决目标，排空写入、引擎和绘制租约。按 W053 消费端、90-A/B、90-C/D 的依赖倒序撤增量。不得删除恢复记录消除失败，不能把本次修正当作授权写回源文件。</p>
+<h2 id="L100">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L102">
+<th>约束</th>
+<th>放行判据与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L104">
+<td>R48-01、04、05</td>
+<td>自有 0.1.0/1、com.kiyori、com.ai.assistance.operit 命名空间、AIDL/JNI、兼容入口、协议和历史路由冻结。reader 不反依赖 app。Nightmare 旧执行器及命名空间、webtoapp:shell 独立边界、上游与来源锁均只读。terminal 仅核父仓引用</td>
+</tr>
+<tr id="L105">
+<td>R48-02、03、06</td>
+<td>Workspace 单写，Office 原引擎，系统只收一次交付；不得静默替换、重复提交或猜测未知。草稿路径、JSON 旧版、KIYORI2、批注 schema 1、来源环境、阅读键及 ObjectBox 模型版本与 UID 备份原样保留。错误不得携正文或真实路径</td>
+</tr>
+<tr id="L106">
+<td>R48-07、08</td>
+<td>保留离线 Office、本地忽略输入、授权与许可证、历史证据、中英 README。缺设备和受保护输入只列待验。禁止读取个人资料、批量清理暂存和覆盖源件</td>
+</tr>
+<tr id="L107">
+<td>R48-09、10</td>
+<td>只列后续验收，未执行 CI 或发版。W053 文件仅提交断言与差量，W081 和 87-B 均无写入，重复落点先停并重排唯一持有人</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L109">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L111">用同名不同内容的两份合成 TXT 和三代正文做字节断言。先比较来源标志、编辑串、saved 和实际交接字节，再断言失败时阅读键内容未变。伪造 AtomicFile 的测试替身仅在夹具中让 finishWrite 返回而保留等长旧值；必须看到失败锁且仅最新序列可解锁。</li>
+<li id="L112">对同一页记录四角内缩标记和非对称中心点，组合横竖屏、1/2/4 倍、平移、非零页边距以及前页只剩一条边。断言页号、墨迹中心和底图标记均一致。仅中心红线无法区分 180°。对超限页、跨页和稀疏橡皮采样明确检查历史栈变化次数。</li>
+<li id="L113">打印假回调收集请求页、完成页、实际 PDF 页标识和终态次数。正文分片前后按 UTF-16 比较，空区间、越界区间与取消分别断言。另验 612×792 pt 纸、左右 54/18 pt 和上下 48/36 pt 的非对称可印边界。<code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:196-208,249-255,302-305</code> 使用 24/36 pt 固定边距，设备若有裁切，按实际 pageContentRect 及画布原点复核，不能重复平移。该项没有设备结论。</li>
+<li id="L114">分别注入生成中止、目标打开前失败、写入后回读不符、已确认后私有删除失败。核发布列表、提交次数、消息与残留同时成立。固定历史件仅用脱敏副本，校验器失败不能删源。未来沿现有测试任务收集每个分支，不把命令退出成功替代具体用例计数。</li>
+</ol>
+<h2 id="L116">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L118">全部未执行。表中“本机”需工程正式 JDK、SDK、已有离线输入和可用 Gradle 环境，在产品根目录运行；“设备”另需获准的隔离 Android 设备、打印服务和可丢弃样本。所有新增分支断言、注入点及新类尚未实现，已有类只提供入口。命令不自动完成手势、打印服务或进程重启的现场部分。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L120">
+<th>验证</th>
+<th>状态</th>
+<th>前提与建议命令</th>
+<th>样本、通过及失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L122">
+<td>V90-01</td>
+<td>verification_pending</td>
+<td>W053、90-A，本机补夹具后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentWorkspaceTest&quot; --tests &quot;*ReaderDocumentStoreTest&quot;</code></td>
+<td>F90-01。本地 A→另存 B→改 C，恢复后正文 C、基线 B；选原件只准交 A 或明确不可证，选编辑交 C。再测已授权同格式 URI、旧 JSON 和新建草稿。交 B 冒充 A、改原件或污染阅读键均失败</td>
+</tr>
+<tr id="L123">
+<td>V90-02</td>
+<td>verification_pending</td>
+<td>W053，本机补 AtomicFile 替身后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentWorkspaceTest&quot; --tests &quot;*DocumentTextDraftTest&quot;</code></td>
+<td>F90-02。等长旧值、仅 .bak、仅 .new、两次相继保存和重试。旧值不解除离开保护，备份按原契约恢复，孤立临时件不发布。错指纹可编辑或旧序列解锁即失败</td>
+</tr>
+<tr id="L124">
+<td>V90-03</td>
+<td>verification_pending</td>
+<td>90-B、W053，本机新增类后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentPdfViewportTest&quot;</code>，设备补手势</td>
+<td>F90-03。高 800 的相邻双色页按第 4 章放大，4 倍时 HUD、提字、PNG 均选后页，回 1 倍选首个实际可见页；切屏和滚动再验。只剩不可见前页却仍输出前页即失败</td>
+</tr>
+<tr id="L125">
+<td>V90-04</td>
+<td>verification_pending</td>
+<td>90-B/C，本机补类与边界后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentPdfViewportTest&quot; --tests &quot;*DocumentInkTest&quot;</code></td>
+<td>F90-04。零基 8191 可提交，8192 可阅读且明确禁画，不创建无效笔迹。崩溃、夹到上一页或更改历史即失败</td>
+</tr>
+<tr id="L126">
+<td>V90-05</td>
+<td>verification_pending</td>
+<td>90-C、W053，本机补几何断言后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentInkTest&quot; --tests &quot;*DocumentWorkspaceTest&quot;</code></td>
+<td>F90-05。横竖纸框各测连续跨线、异页、单点和偏离路径。仅同页相交笔迹整笔移除，一次撤销恢复。稀疏采样漏删、误删邻线或重复入栈即失败</td>
+</tr>
+<tr id="L127">
+<td>V90-06</td>
+<td>verification_pending</td>
+<td>W053，本机补原拟增类后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentPrintCancellationTest&quot;</code>，设备按系统预览选页</td>
+<td>F90-06。三页带不同字标，选 [1,1]、[0,0]+[2,2]、重叠、无交集、全件与中途取消。文本和 Office 实际页与回执一致，空交集不写，取消仅一终态；PDF 直通另核系统最终范围和第 7 章非对称边距。少页报全、纸边截字或回调两次即失败</td>
+</tr>
+<tr id="L128">
+<td>V90-07</td>
+<td>verification_pending</td>
+<td>W053，本机补文本捕获后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentPrintCancellationTest&quot;</code></td>
+<td>F90-07。1,080,000 个 ASCII 字母无换行，90 个 12000 字符分片，旧拼接预计多 178 个 LF。另测 CRLF 和跨片代理对。入分页器文本与同源编辑缓冲一致才通过，多换行、漏字或错页即失败</td>
+</tr>
+<tr id="L129">
+<td>V90-08</td>
+<td>verification_pending</td>
+<td>90-D、W053，本机新增断言后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentInkRetentionTest&quot; --tests &quot;*DocumentWorkspaceTest&quot;</code>，设备补终止重开</td>
+<td>F90-08。非空截断 PDF、只有文件头的 PNG、正常旧件和新件。不可解析者不得签票写出，可核实旧件由用户明确另存。坏件复制成功、自动删除旧件或后台重放即失败</td>
+</tr>
+<tr id="L130">
+<td>V90-09</td>
+<td>verification_pending</td>
+<td>W053，本机补提供者和删除失败替身后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentWorkspaceTest&quot;</code></td>
+<td>F90-09。目标读回一致而删除失败仅报已交付且残留，摘要不符仍待确认，两者只提交一次。交换提示、自动重试或误删待核件即失败</td>
+</tr>
+<tr id="L131">
+<td>V90-10</td>
+<td>verification_pending</td>
+<td>90-C，本机补轨迹夹具后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentInkDrawingTest&quot; --tests &quot;*DocumentInkTest&quot;</code></td>
+<td>F90-10。Writer 出纸绕行、幻灯片间隙返回、正常连续与双指取消各一组。纸面不跨越无效区间连线，正常笔不断，取消不入栈；导出多出跨纸连线即失败</td>
+</tr>
+<tr id="L132">
+<td>V90-11</td>
+<td>verification_pending</td>
+<td>W053、90-B/C，设备扩展已有类后 <code>.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.feature.documents.DocumentPageExportAndroidTest</code>；本机 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*DocumentEditBatchTest&quot; --tests &quot;*DocumentDraftCodecTest&quot; --tests &quot;*DocumentWorkspaceTest&quot;</code></td>
+<td>F90-01、02、03、05、10 联验。第 3 章非对称标记随 0/90/180/270° 和裁后纸框回读，PDF 中心误差 ≤1 pt、PNG ≤2 px，按标记中心计。页数、邻页、保存未知、32 步墨迹及 50 项/4 Mi 字符文本限制、无变化保 redo 均正确；旧格式拒读、错位或重投即失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L134">可核验源码摘录</h3>
+<h4 id="L136">F90-01 · 保存副本后的 savedText</h4>
+<p id="L138"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:2269-2273</code></p>
+<pre><code id="L140" class="language-kotlin">                    val saved = current.copy(savedText = current.text)
+                    document = saved
+                    message = success
+                    try {
+                        writeDraft(saved)
+</code></pre>
+<p id="L148">本次交付成功更新的是脏状态基线，原件路径没有随之改指副本。校验须让两个版本拥有不同内容。</p>
+<h4 id="L150">F90-01 · restoreDraft 重建 snapshot</h4>
+<p id="L152"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:2156-2161</code></p>
+<pre><code id="L154" class="language-kotlin">                    val snapshot = File.createTempFile(&quot;source-&quot;, &quot;.snapshot&quot;, root)
+                    pendingSnapshot = snapshot
+                    snapshot.writeText(draft.saved, Charsets.UTF_8)
+                    WorkspaceDocument(
+                        UUID.randomUUID().toString(), name, source,
+                        (json.opt(&quot;environment&quot;) as? String)?.takeIf(String::isNotBlank), kind, snapshot,
+</code></pre>
+<p id="L163">重建字节来自上次保存的字符串。即使来源名仍正确，也不能据此把 UTF-8 重编码结果认作当初的原件。</p>
+<h4 id="L165">F90-01 · prepareReaderDocument 的 SOURCE 读取</h4>
+<p id="L167"><code>apps/android/src/main/java/com/kiyori/feature/documents/ReaderDocumentSource.kt:75-78</code></p>
+<pre><code id="L169" class="language-kotlin">        } else {
+            require(Files.isRegularFile(document.snapshot.toPath(), NOFOLLOW_LINKS)) { &quot;文档源快照已失效&quot; }
+            Files.newInputStream(document.snapshot.toPath(), NOFOLLOW_LINKS).use { input -&gt;
+                val buffer = ByteArray(32768)
+</code></pre>
+<p id="L176">未直接返回持久授权 URI 时会读这个文件。常规文件检查只能证明快照存在，授予阅读键前还需核来源。</p>
+<h4 id="L178">F90-02 · prepareDocumentInk 的恢复条件</h4>
+<p id="L180"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1414-1418</code></p>
+<pre><code id="L182" class="language-kotlin">                    val file = File(root, &quot;annotations/$key.json&quot;)
+                    val strokes = if (file.exists()) {
+                        require(file.isFile &amp;&amp; file.canonicalFile == file.absoluteFile &amp;&amp; file.length() &lt;= 4 * 1024 * 1024) { &quot;批注恢复文件无效或超过预算&quot; }
+                        decodeDocumentInk(file.readText(Charsets.UTF_8), fingerprint)
+                    } else emptyList()
+</code></pre>
+<p id="L190">只余旧备份时主路径可能不存在。应保留指纹与上限检查，区分可恢复备份和无记录。</p>
+<h4 id="L192">F90-02 · persistDocumentInk 的成功边界</h4>
+<p id="L194"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1515-1520</code></p>
+<pre><code id="L196" class="language-kotlin">                        val stream = atomic.startWrite()
+                        try { stream.write(encodeDocumentInk(value).toByteArray(Charsets.UTF_8)); atomic.finishWrite(stream) }
+                        catch (failure: Exception) { atomic.failWrite(stream); throw failure }
+                    }
+                }
+                if (sequence == inkSaveSequence) inkSaveFailed = false
+</code></pre>
+<p id="L205">序号仍是最新就解除失败状态。应在同锁内确认发布内容，再作这一裁决。</p>
+<h4 id="L207">F90-03 · DocumentPdfReader 的页号发布</h4>
+<p id="L209"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPdfReader.kt:196-201</code></p>
+<pre><code id="L211" class="language-kotlin">        navigation.snapshot = DocumentCanvasNavigationSnapshot(
+            facts = DocumentNavigationFacts(
+                ready = pages.isNotEmpty() &amp;&amp; !busy,
+                busy = busy,
+                index = listState.firstVisibleItemIndex,
+                count = pages.size,
+</code></pre>
+<p id="L220">导航页号取布局首项。视口缩放后须核实该项是否还与变换后的可见纸面相交。</p>
+<h4 id="L222">F90-03 · DocumentPdfReader 的 graphicsLayer</h4>
+<p id="L224"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPdfReader.kt:288-292</code></p>
+<pre><code id="L226" class="language-kotlin">                .graphicsLayer {
+                    scaleX = zoomScale
+                    scaleY = zoomScale
+                    translationX = panX
+                },
+</code></pre>
+<p id="L234">列表完成布局后再放大，水平平移也在此应用。核验要覆盖垂直裁切后前页完全消失的状态。</p>
+<h4 id="L236">F90-03 · preparePageImage 的索引来源</h4>
+<p id="L238"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentViewerScreen.kt:962-965</code></p>
+<pre><code id="L240" class="language-kotlin">                    pageCount = navigation.snapshot.facts.count,
+                    onDismiss = dismiss,
+                    onPdf = { dismiss(); workspace.prepareInkPdf { launchPageOutput(it, &quot;pdf&quot;) } },
+                    onImage = { dismiss(); workspace.preparePageImage(navigation.snapshot.facts.index) { launchPageOutput(it, &quot;png&quot;) } },
+</code></pre>
+<p id="L247">当前页图像直接使用导航事实。核验需要比对可见标记和实际输出页，仅有正确页数不够。</p>
+<h4 id="L249">F90-04 · DocumentInkStroke 的页域</h4>
+<p id="L251"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt:13-15</code></p>
+<pre><code id="L253" class="language-kotlin">internal data class DocumentInkStroke(val page: Int, val color: Int, val width: Float,
+    val highlighter: Boolean, val points: List&lt;DocumentInkPoint&gt;) {
+    init { require(page in 0..8191 &amp;&amp; width.isFinite() &amp;&amp; width in .0005f..0.05f &amp;&amp; points.size in 1..4096) }
+</code></pre>
+<p id="L259">构造时校验零基页号。输入上限应在创建预览对象前同样生效，历史格式保持不变。</p>
+<h4 id="L261">F90-04 · DocumentInkStrokeDraftBuffer.liveStrokeForDraw</h4>
+<p id="L263"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInkLayer.kt:56-59</code></p>
+<pre><code id="L265" class="language-kotlin">    fun liveStrokeForDraw(): DocumentInkStroke? {
+        if (!active || mutablePoints.isEmpty()) return null
+        return DocumentInkStroke(page, color, width, highlighter, mutablePoints)
+    }
+</code></pre>
+<p id="L272">只要有进行中的点就能尝试构造笔画，无需等保存入口。测试必须覆盖首次绘制。</p>
+<h4 id="L274">F90-05 · eraseInkStroke 的采样集合</h4>
+<p id="L276"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1450-1453</code></p>
+<pre><code id="L278" class="language-kotlin">    fun eraseInkStroke(page: Int, points: List&lt;DocumentInkPoint&gt;) {
+        if (!inkState.ready || !inkPreferences.enabled) return
+        val remaining = inkState.strokes.filterNot { stroke -&gt; points.any { documentInkHits(stroke, page, it) } }
+        if (remaining != inkState.strokes) changeInk(remaining)
+</code></pre>
+<p id="L285">任一橡皮点命中就移除整笔。两个采样点之间穿过笔画的情况没有参与这里的判断。</p>
+<h4 id="L287">F90-05 · documentInkHits 的半径判定</h4>
+<p id="L289"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt:54-57</code></p>
+<pre><code id="L291" class="language-kotlin">internal fun documentInkHits(stroke: DocumentInkStroke, page: Int, point: DocumentInkPoint, radius: Float = .025f): Boolean {
+    if (stroke.page != page) return false
+    if (stroke.points.size == 1) return hypot(stroke.points[0].x - point.x, stroke.points[0].y - point.y) &lt;= radius
+    return stroke.points.zipWithNext().any { (a, b) -&gt;
+</code></pre>
+<p id="L298">同页限制已存在。单点采用归一平面距离，需与线段及实际笔宽在同一纸面尺度下比对。</p>
+<h4 id="L300">F90-06 · PlainTextPrintAdapter.onWrite 的筛页</h4>
+<p id="L302"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:296-301</code></p>
+<pre><code id="L304" class="language-kotlin">                if (!containsPage(pages, pageIndex)) continue
+                val page = pdf.startPage(pageIndex)
+                val canvas = page.canvas
+                canvas.drawColor(Color.WHITE)
+                val startLine = pageIndex * linesPerPage
+                val endLine = min(wrappedLines.size, startLine + linesPerPage)
+</code></pre>
+<p id="L313">筛选发生在启动页面之前。请求子区间时实际内容可以只含一页。</p>
+<h4 id="L315">F90-06 · PlainTextPrintAdapter.onWrite 的回执</h4>
+<p id="L317"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:307-310</code></p>
+<pre><code id="L319" class="language-kotlin">                pdf.finishPage(page)
+            }
+            FileOutputStream(destination.fileDescriptor).use { pdf.writeTo(it) }
+            callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+</code></pre>
+<p id="L326">写入成功后始终报告全件。应逐页核对完成集合和返回区间。</p>
+<h4 id="L328">F90-06 · OfficeEnginePrintAdapter.onWrite 的空集</h4>
+<p id="L330"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:210-214</code></p>
+<pre><code id="L332" class="language-kotlin">                pdf.finishPage(page)
+                written += PageRange(index, index)
+            }
+            FileOutputStream(destination.fileDescriptor).use { pdf.writeTo(it) }
+            callback.onWriteFinished(if (written.isEmpty()) arrayOf(PageRange.ALL_PAGES) else written.toTypedArray())
+</code></pre>
+<p id="L340">有页时已收集真实索引。无页不应经过全件成功分支，需在写流前判定。</p>
+<h4 id="L342">F90-07 · launchDocumentPrint 的文本拼接</h4>
+<p id="L344"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentPrintAdapter.kt:52-55</code></p>
+<pre><code id="L346" class="language-kotlin">            val text = if (document.hasTextBuffer) document.text
+            else document.content.sections.joinToString(&quot;\n\n&quot;) { it.readText() }
+            require(text.isNotBlank()) { &quot;当前文档没有可打印的正文内容&quot; }
+            PlainTextPrintAdapter(context.applicationContext, text, jobName)
+</code></pre>
+<p id="L353">是否驻留编辑缓冲决定是否额外加入换行。测试要在分页前比较输入串。</p>
+<h4 id="L355">F90-07 · DocumentNovelWriter.append 的物理切点</h4>
+<p id="L357"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentNovelStorage.kt:41-43</code></p>
+<pre><code id="L359" class="language-kotlin">        // 尽量在段尾分片，超长无换行段落也有界，代理对绝不拆开。
+        if ((pending.length &gt;= 8000 &amp;&amp; value == '\n') || (pending.length &gt;= 12000 &amp;&amp; !value.isHighSurrogate()))
+            flush(continuesParagraph = value != '\n' &amp;&amp; value != '\r')
+</code></pre>
+<p id="L365">达到分片上限时可以处于段落中间。打印消费端须保留字符连续性。</p>
+<h4 id="L367">F90-08 · preparePageOutput 的候选路径</h4>
+<p id="L369"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1608-1613</code></p>
+<pre><code id="L371" class="language-kotlin">                    require((directory.listFiles()?.size ?: 0) &lt; 20) { &quot;批注私有输出已达 20 份，请先检查并清理已保留输出&quot; }
+                    File(directory, &quot;${UUID.randomUUID()}.${if (imagePage == null) &quot;pdf&quot; else &quot;png&quot;}&quot;).also { check(it.createNewFile()) }
+                }
+                candidate = file
+                if (imagePage == null) writeDocumentInkPdf(file, current, ink, engine)
+                else writeDocumentPagePng(file, current, ink, engine, imagePage)
+</code></pre>
+<p id="L380">最终扩展名文件先创建，再开始写内容。进程中断可能绕过正常清理，候选不能直接进入可交付列表。</p>
+<h4 id="L382">F90-08 · prepareRetainedPageOutput 的重新签票</h4>
+<p id="L384"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1574-1578</code></p>
+<pre><code id="L386" class="language-kotlin">                val ticket = withContext(ioDispatcher) {
+                    val file = pageOutputFile(name)
+                    require(file.length() in 1..(128L * 1024 * 1024))
+                    DocumentInkPdfTicket(current.id, file, file.length(), documentInkFileHash(file), preserveOnCancel = true)
+                }
+</code></pre>
+<p id="L394">摘要在重新选择时计算。能证明后续传输是否一致，不能证明此前的生成过程已完整结束。</p>
+<h4 id="L396">F90-09 · deliverInkPdf 的回读和清理</h4>
+<p id="L398"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1666-1669</code></p>
+<pre><code id="L400" class="language-kotlin">                    val hash = digest.digest().joinToString(&quot;&quot;) { &quot;%02x&quot;.format(it) }
+                    check(count == ticket.bytes &amp;&amp; hash == ticket.sha256) { &quot;目标回读摘要不一致&quot; }
+                    check(ticket.file.delete() || !ticket.file.exists()) { &quot;已导出，但私有输出清理失败&quot; }
+                }
+</code></pre>
+<p id="L407">目标长度和摘要先核实，随后才删除私有文件。删除失败不能抹掉已经确认的目标结果。</p>
+<h4 id="L409">F90-09 · deliverInkPdf 的失败归类</h4>
+<p id="L411"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentWorkspace.kt:1676-1679</code></p>
+<pre><code id="L413" class="language-kotlin">            catch (failure: Exception) {
+                error = if (opened) &quot;批注导出结果待确认，请检查所选文件；私有副本已保留，未自动重试。&quot;
+                    else failure.message ?: &quot;批注导出未开始&quot;
+            } finally { busy = false }
+</code></pre>
+<p id="L420">进入写入窗口后的异常共用未确认提示。验收需把目标未知和本地残留分开。</p>
+<h4 id="L422">F90-10 · DocumentOfficeReader 的下一采样点</h4>
+<p id="L424"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentOfficeReader.kt:1271-1276</code></p>
+<pre><code id="L426" class="language-kotlin">                                if (drawing) {
+                                    val next = latestInkPoint(change.position)
+                                    val draft = inkDraft
+                                    if (next != null &amp;&amp; draft != null &amp;&amp; next.first == draft.page &amp;&amp; draft.points.size &lt; 4096 &amp;&amp; next.second != draft.points.last())
+                                        inkDraft = draft.copy(points = draft.points + next.second)
+                                    change.consume()
+</code></pre>
+<p id="L435">无效坐标不追加，也没有结束这段草稿。再次进入同页时须防止把两个不相邻的有效采样直接相连。</p>
+<h4 id="L437">F90-10 · drawDocumentInk 的路径连接</h4>
+<p id="L439"><code>apps/android/src/main/java/com/kiyori/feature/documents/DocumentInk.kt:78-82</code></p>
+<pre><code id="L441" class="language-kotlin">            val path = Path().apply {
+                moveTo(left + first.x * width, top + first.y * height)
+                stroke.points.drop(1).forEach { lineTo(left + it.x * width, top + it.y * height) }
+            }
+            canvas.drawPath(path, paint)
+</code></pre>
+<p id="L449">所有后续点用连续直线连接。只裁掉纸框外的像素不能去掉错误的页内连线。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

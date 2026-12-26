@@ -46,6 +46,7 @@ MACHINE = {
     "performance-20261211",
     "enterprise-20261211",
     "webtoapp-20261211",
+    "full-audit-20261226",
     "simple-v1",
     "review-v1",
     "none",

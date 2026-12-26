@@ -134,6 +134,11 @@ def outline(rec, data):
         return
     if mode == "none":
         return
+    if mode == "full-audit-20261226":
+        from full_audit import observations
+
+        yield from observations(rec, data)
+        return
     if mode in {"numbered-tests", "ffmpeg-tests", "office-tests", "bili-tests", "toolchain-early"}:
         yield from field_observations(mode, docs, data)
     elif mode == "simple-v1":

@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>67 · 长期记忆自动保存、重建与增量确认 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/67_memory_rebuild_autosave.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L35">2. 现状量化画像与热点分布</a><a href="#L47">3. 制度性与根因诊断</a><a href="#L68">4. 发现清单（Findings）</a><a href="#L86">5. 分阶段打磨与重构方案</a><a href="#L116">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L133">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L72">F67-01</a><a href="#L73">F67-02</a><a href="#L74">F67-03</a><a href="#L75">F67-04</a><a href="#L76">F67-05</a><a href="#L77">F67-06</a><a href="#L78">F67-07</a><a href="#L79">F67-08</a><a href="#L80">F67-09</a><a href="#L81">F67-10</a><a href="#L82">F67-11</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html" aria-current="page">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　68 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L35">2. 现状量化画像与热点分布</a><a href="#L47">3. 制度性与根因诊断</a><a href="#L68">4. 发现清单（Findings）</a><a href="#L86">5. 分阶段打磨与重构方案</a><a href="#L116">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L133">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L72">F67-01</a><a href="#L73">F67-02</a><a href="#L74">F67-03</a><a href="#L75">F67-04</a><a href="#L76">F67-05</a><a href="#L77">F67-06</a><a href="#L78">F67-07</a><a href="#L79">F67-08</a><a href="#L80">F67-09</a><a href="#L81">F67-10</a><a href="#L82">F67-11</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html" aria-current="page">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">67 长期记忆自动保存、重建与增量确认</h1>
+<p id="L23"><a href="#L35">分布</a> · <a href="#L68">发现</a> · <a href="#L86">工单</a> · <a href="#L152">原码</a></p>
+<p id="L25">优先修正清队条件。自动批次用最早取到的时间认定覆盖，分析正文默认却只携带末十条历史。还存在提案只到内存、候选已删除的路径。先证明每个候选对应哪些有效输入，再证明该输入对应的处理结果已持久化。<strong>已送分析、已进审阅队列和用户已批准是三个不同结论。</strong></p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">两库 main 与 YAML 一致。按双方 AGENTS、产品 CONTEXT 的单一所有者和失败可见要求，核 <code>docs/doc-src/contracts/extensions_workspace.md:8-9</code>、<code>docs/doc-src/contracts/platform_storage.md:274-280</code>、<code>docs/doc-src/contracts/android_rust_runtime_boundary.md:140-146</code>、<code>docs/doc-src/architecture/memory_knowledge.md:101-103,147-149,225-234</code>。仅静态读 HEAD 和相应交接材料，无构建、测试、联网、设备状态或真实用户数据。下列时间线是按源码推演的合成输入。</p>
+<ul>
+<li id="L31"><code>git ls-files 'apps/android/src/**/*.kt'</code> 共 3,891 文件。对同一集合做 <code>git grep -c -E 'MemoryAutoSave|ChatMemoryRebuild|MemoryGovernance|ChatMemoryWindow' HEAD -- 'apps/android/src/**/*.kt'</code> 命中 19 文件、113 行，含声明、导入、注释。按文件核 13 main、2 compatibility、4 test 全部命中。其余 3,872 文件没有这组字面命中，按保存调用、DAO、设置、审阅、删除和日期继续反查，未逐一审阅无关文件。源码扫描不计外部模块或模型行为。</li>
+<li id="L32">旧批次 <code>02-产品与功能设计/2026-10-10_首次引导与协议风险核查/05_legal_documents_review.md:30</code> 已说明独立记忆与聊天删除分离。<code>work/20261226-wave0-arch-deadcode-docs/plan.md:1728,2185</code>、<code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:1113</code>、正式 B 图 <code>10-重构与演进方案/2026-12-26_blueprint-b-arch-deadcode-log/report.md:1162</code> 涉及日志及大文件清单。A–E 施工图按五个目标类名检索，未见对应清队协议。24 第 221 行、34 第 1789–1790、3991–3992 行、39 第 312 行是路径盘点或 B721，均未把确认边界作为整改。</li>
+<li id="L33">按<a href="../read/20261226-full-audit-01.html">总索引</a>、<a href="../read/20261226-full-audit-47.html">46</a> 的 G 表、<a href="../read/20261226-full-audit-49.html">48</a> 的 R48-01 至 10 以及<a href="../read/20261226-full-audit-51.html">50</a> 分工。F01-06/G006 处理生成器。F03-01/G019/W023、F05-01/G033/W022、F19-06/G148/W026 管偏好发布、维护准入和编辑恢复。F22-01 至 03/G169–171/W026 管索引、模型和句柄，F22-08/G176 与 68 管查询成本及评分。<a href="../read/20261226-full-audit-13.html">12</a> 第 111、136 行 F12-02/G090 的 12-D 已规划 <code>loadChatMessagesOrThrow(chatId)</code>。按 50 第 189、326、887、945 行，W030/61A 唯一提供严格读，W039 消费详情，67-D 消费重建。96 只计一次严格读，F67-07 仅计重建分母与结果核算。F29-03/G221/W030 与 61A 管聊天仓储，F63-06 管发言人设。这里只补记忆提取和确认的独立断点，不重计上述问题，也不改 65 的用量口径。</li>
+</ul>
+<h2 id="L35">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L37">
+<th>热点与规模</th>
+<th>核对路径与实际入口</th>
+<th>正常保护和剩余边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L39">
+<td>自动触发 1 路，手选入队 1 路</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:2675-2700</code> 在开关开启、非子任务、非空回复且有聊天时取显式空间或当前空间，以当前时钟入队。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/ChatScreenContent.kt:662</code> → <code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:4335-4339</code> → <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:2381-2430</code></td>
+<td>手选冻结聊天及非空、非流、非隐藏 user，再在协程内解析角色覆盖或活动空间。手选以消息时间入队。两种时间语义不可互换</td>
+</tr>
+<tr id="L40">
+<td>唯一轮询实例，60 秒检查一次</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:115,520</code> → <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/PluginRegistry.kt:44,93-94</code> → <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/memory/MemoryLibraryPlugin.kt:37-42</code> → <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:32-58,72-110,134-173</code></td>
+<td>每空间到期才恢复过期 processing。自动开关关闭仍允许手选。无手选时至少 5 条，按聊天时间先取 20 条再分两组。AtomicBoolean 隔离同实例重入</td>
+</tr>
+<tr id="L41">
+<td>两类候选，三个在库状态</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/MemoryAutoSaveCandidate.kt:8-29</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryAutoSaveCandidateRepository.kt:18-68,74-95,110-150</code></td>
+<td>pending、failed 可扫描，processing 更新时间距今至少 15 分钟才回收。成功逐 ID 移除。无每窗已分析位置或批准游标。候选只有聊天、触发时间、类型和处理字段</td>
+</tr>
+<tr id="L42">
+<td>两种查询，一个自动确认点</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ChatContentDao.kt:205-211,226-232,387-407</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:215-262,264-332</code></td>
+<td>手选按聊天和时间等值查一条，自动以最大触发时间为闭上界倒取最多 48 条再反转。清队含无消息、缺用户、空内容及保存正常返回四个分支，取消退待处理，一般异常转失败</td>
+</tr>
+<tr id="L43">
+<td>两个同步保存入口，另有手动旁路</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:121-198,337-409,759-797,906-929</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:3970-4002</code></td>
+<td>手动即时调用不消费候选。自动和重建均请求传播分析错误，互斥锁串行；合法空分析可以无写成功。默认历史 10，重建显式给出窗口实际长度。解题正文取 3000 字符，历史每条取 4000</td>
+</tr>
+<tr id="L44">
+<td>重建 8–48 条源消息，默认 32</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ChatHistorySettingsScreen.kt:150-151,1572-1630,2000-2008</code> → <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt:64-112,127-212</code> → <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryWindowPlanner.kt:8-72</code></td>
+<td>单任务串行，按消息时间过滤后排序。首个用户之前的孤立答复跳过，跨长回合只重复用户上下文，进度按源数算。完成态仍显示失败窗数</td>
+</tr>
+<tr id="L45">
+<td>四类提案、四种状态</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:18-62,153-220,317-330</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:4151-4288</code></td>
+<td>按空间锁住单次操作，提案/活动/拒绝指纹上限 200/300/500。CREATE、UPDATE、SUPERSEDE、MERGE 的确认与拒绝分开。提案不是已生效事实</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L47">3. 制度性与根因诊断</h2>
+<h3 id="L49">窗口与增量</h3>
+<p id="L51">用同一空间 P 的单一聊天 H，消息短且内容互异，库初始为空。以下只讨论输入是否进入分析与本地确认，不推断模型必然抽取事实。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L53">
+<th>合成顺序</th>
+<th>代码推演</th>
+<th>可证伪点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L55">
+<td>t=1 至 16 交替 U1、A1…U8、A8，触发点在各 A 之后、下一 U 之前</td>
+<td>8 条过门槛，抓到 16 行。8 个触发时间全在最早行之后。问题与解答另取 U8、A8，分析历史只有 U4 至 A8。正常返回清 8 条</td>
+<td>A1–A3 没有出现在本次直接历史。检索粗筛还取末 12 条（<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:801-817</code>），不代表将原对话交给分析</td>
+</tr>
+<tr id="L56">
+<td>新一轮仅有 5 个自动触发点，最早一个和其他四个相距超过 48 行</td>
+<td>最早一个未覆盖会被退回；其余四个完成后仅剩 1 条，后续无新消息或手选则每次不足 5 条</td>
+<td>没丢行，仍可能一直等待。这是既有累计规则，不能靠关闭阈值或复制候选推进</td>
+</tr>
+<tr id="L57">
+<td>t=20 手选 [U1,U1]，t=21 再选 U1，另一个选择项 U2 已删除</td>
+<td>单次 distinct 留一条，两次操作仍会形成两个 ID。查询按候选 ID 聚合，U1 可出现两遍，U2 查不到也在清理集合</td>
+<td>查无此项不应提取其他消息替代。记录为来源失效，与已分析分开。不能把相同正文但不同时间的两项合为一个</td>
+</tr>
+<tr id="L58">
+<td>日期选一天，跨日问题在开始前。另有区间内 U 和 10 个答复，窗宽 8</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryDateRange.kt:8-20</code> 以选择时区午夜建左闭右开区间，UTC 只解日期。跨日孤答不会回拉前一天。后者两窗源数 8+3，实际投影 8+4，第二窗重复 U</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryWindowPlanner.kt:34-41,60-66</code> 有意重叠上下文。不能按消息列表总长 12 推进 11 条源，也不能为消重删除第二窗上下文</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L60">中断、撤回与权限归属</h3>
+<ol>
+<li id="L62"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:182-198,215-218,310-332</code> 的持久化时间只控制何时运行。设最后一次处理标记为 t0，提案于 t1 落盘，t2 清队前进程被收回。重开后 t0+14 分钟仍在 processing，t0+15 分钟且已到期才可退回，仍受开关和门槛控制。若已删部分 ID，余下集合变化。反向次序中治理落盘失败被吞而候选已删，超时恢复无行可救。取消只对仍存 ID 退回，不能撤销已经发生的写入。</li>
+<li id="L63"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt:72-106,127-188</code> 只在内存累加。W1 成功、W2 抛普通异常、W3 前取消会保留 W1 写入，不会把 W2 变成候选。再次显式启动会从所选聊天重新规划。若走完，completedWindows 包含 W2，failedWindows 另记，不能将进度 100% 解释成确认全部。现有接口没有跨进程断点续跑承诺，不建议引入后台续传。</li>
+<li id="L64"><code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:1492-1536,1691-1745,2431-2481</code> 允许删除、编辑和截断。排队后、抓取前删除与计划后删除分开核。手选在执行时重查，自动只有上界，最新答复删除后可退到较早非空 AI。重建一次性计划 A、B，执行 A 时 B 被撤回，之后仍会用 B 的旧对象。仅阻止尚未发出的旧输入和失效后的新写入，不把撤回解释成远程撤销或级联抹去独立记忆。</li>
+<li id="L65"><code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:403-413,453-489</code> 切换活动空间只改当前选择。正常情况下已按 P 入队的工作不应漂到新空间 Q，重建也显式传已规划空间。无覆盖时自动在收尾取活动空间，手选在异步解析时取，重建在准备时取；固定卡按历史卡名匹配。取值前切换的意图需单验，不能反推所有入口都以按钮点击时刻为准。删除 P 与切到 Q 不同，P 已失去写资格。既有默认空间删除保护保留。</li>
+<li id="L66"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:406-432,439-464,513-567,599-647</code> 有同正文复用、仅活跃普通记忆唯一命中、合并须审阅等保护。<code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:153-172,212-220</code> 对拒绝指纹、待定项和活动各有判别，但返回旧提案仍可再记一次创建活动。自动来源带聊天，重建用默认 memory_analysis。两条不同来源或不同合并 UUID 集即使指纹不同，也可能由于动作、空目标、标题、正文相同复用旧提案。必须区分同一证据重放和另一批来源，不能仅靠显示文字判定。</li>
+</ol>
+<h2 id="L68">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L70">
+<th>编号</th>
+<th>等级</th>
+<th>证据与触发</th>
+<th>影响</th>
+<th>根因</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L72">
+<td>F67-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:249-261,298-319</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:43-46,153-173,922-927</code>，自动批次有超过 10 条有效历史</td>
+<td>前部候选可被清掉而相应问答不在分析正文</td>
+<td>Room 查询下界代替提示词实际覆盖，最新触发还是墙钟时间</td>
+<td>高</td>
+<td>守住现有输入预算，不能扩大请求或以时间猜消息 ID</td>
+</tr>
+<tr id="L73">
+<td>F67-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:650-668,683-689</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:3110-3117,3150-3162</code>，直接新增模式下独立实体创建抛错</td>
+<td>唯一实体未落库也可正常返回，自动清队或重建记成功。外层取消传播收不到该处已捕获异常</td>
+<td>局部 runCatching 转 null，缺少写入结果</td>
+<td>中</td>
+<td>不把合法空分析和业务失败合并，不重放已提交操作</td>
+</tr>
+<tr id="L74">
+<td>F67-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:169-172,207-220,275-314</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:310-319</code>，持续写失败或已损坏文件后再写</td>
+<td>流可见而重开无提案，候选已清；读坏继续按空快照写可覆盖旧证据</td>
+<td>发布在写前，失败只记日志，替换失败直接写原件</td>
+<td>高</td>
+<td>原路径、格式、未知旧件保留，拒绝静默成功</td>
+</tr>
+<tr id="L75">
+<td>F67-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:153-172,319-321</code>，已有 200 条待定再入不同第 201 条</td>
+<td>最老的未决提案被截掉，关联候选此前已清</td>
+<td>同一截断规则用于待办和历史</td>
+<td>中</td>
+<td>不扩无界队列，不清未决换容量</td>
+</tr>
+<tr id="L76">
+<td>F67-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:4159-4160,4190-4228,4247-4252,4270-4276</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:181-209</code>，批准读取后另一调用拒绝或删除使提案过期</td>
+<td>迟到解决可改写终态；事实已提交而解决失败时仍可能显示待定</td>
+<td>查 PENDING、写事实与标记分离，按 ID 无条件转态且未验返回</td>
+<td>高</td>
+<td>保留审批、拒绝与删除的单一终态，不把多存储宣称为一个事务</td>
+</tr>
+<tr id="L77">
+<td>F67-06</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt:93-107,127-161</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:348-350,388-408</code>，后窗在前窗等待期间被删除、修改或空间失效</td>
+<td>旧内容仍可进入后窗分析或落旧空间</td>
+<td>冻结了对象和空间却只检查协程存活，未核来源仍有效</td>
+<td>高</td>
+<td>不转写新空间，不抹已确认独立事实</td>
+</tr>
+<tr id="L78">
+<td>F67-07</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:3164-3175</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt:91-112,120-125,171-185</code>，A 正常，B 读取抛错或勾选项不在缓存</td>
+<td>B 可能计为零窗完成或直接不在分母，失败窗为零</td>
+<td>先由缓存过滤勾选项，再用计划数覆盖勾选数。即使已有严格读，未进入计划的 ID 也不会调用它</td>
+<td>中</td>
+<td>不伪造成功，不变更通用旧读端语义</td>
+</tr>
+<tr id="L79">
+<td>F67-08</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/knowledge/screens/MemoryScreen.kt:328-333</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:467-490</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:46-56</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:323-335</code>，删除有提案的非默认空间</td>
+<td>治理快照与进程缓存未随空间退出，可能保留提案正文和活动摘要</td>
+<td>删除只处理绑定、偏好和对象库，治理文件位于独立目录</td>
+<td>高</td>
+<td>限本人明确删除且确认归属的空间，历史孤件不自动扫删</td>
+</tr>
+<tr id="L80">
+<td>F67-09</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:50-60,72-102,215-218</code>、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/memory/MemoryLibraryPlugin.kt:37-42</code>，取得服务、仓库或标处理抛异常</td>
+<td>可能终止轮询或上抛至应用异常处理，后续空间及滞留恢复失去本次运行机会</td>
+<td>分组保护从标处理之后才开始，外层 finally 只复位标记</td>
+<td>中</td>
+<td>不吞取消，不自动重发提交未知请求</td>
+</tr>
+<tr id="L81">
+<td>F67-10</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryAutoSaveCandidateRepository.kt:36-52</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:224-239</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:157-168,212-218</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:418-432,443-459</code>，重复手选或中断后再次处理</td>
+<td>同一输入可重复拼接或重复记创建活动；相同显示文本的不同合并来源可只剩第一组</td>
+<td>仅单批去重，候选、提案和事件键不一致</td>
+<td>中</td>
+<td>不凭标题合并或重放，维持拒绝约束</td>
+</tr>
+<tr id="L82">
+<td>F67-11</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/knowledge/viewmodel/MemoryViewModel.kt:1099-1107</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/MemorySearchSettingsPreferences.kt:93-102</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:182-198</code>，首次取到期时间后调整间隔</td>
+<td>同进程继续按旧目标执行或显示，新进程可按新目标</td>
+<td>内存优先于已改偏好，轮末还能覆盖新设置</td>
+<td>低</td>
+<td>使用既有空间偏好键，仍按分钟节拍执行</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L84">F67-05 的范围尤其要收窄。<code>apps/android/src/main/java/com/kiyori/feature/knowledge/viewmodel/MemoryViewModel.kt:504-527,531-568</code> 有本实例 isSaving，故不能从仓储竞争直接推断单页面双击必现。普通原地更新传 expectedRevision。保留历史的替代分支先核修订却在创建时只传 UUID；<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:3109-3110,3186-3215</code> 默认 aiOnly 为 false，嵌入后事务的修订复核仅在 aiOnly 时执行。故即便没有两次审批，只要期间另一写者成功修订，也应拦截旧版批准。不能通过强开 aiOnly 改变人工权限。</p>
+<h2 id="L86">5. 分阶段打磨与重构方案</h2>
+<h3 id="L88">阶段一，冻结断言和现有接口</h3>
+<p id="L90">对第 50 篇文件表逐路径查 W，再检索已归档 51–66 各篇第五章的源文件名及拟建用例名。65 第 68 行引用 MemoryLibrary 的用量写入，未在第五章占有它。以下每个文件只有一位集成人。先以合成时钟、受控模型回包、临时目录和数据库副本记录从取样到确认的顺序。原端口和旧实体保持兼容，代码变动须另案批准，本篇仅给方案。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L92">
+<th>工单与唯一持有人</th>
+<th>独占写集，测试文件均拟建</th>
+<th>追踪、交付及撤回</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L94">
+<td>67-A 调度维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/library/MemoryQueue67Test.kt</code></td>
+<td>F67-01/09/10/11 → V67-01/09/10/11/12。接 B/C 的确认结果后才切清队，异常隔离和时钟分别提交。回滚先停调度并保留未决行</td>
+</tr>
+<tr id="L95">
+<td>67-B 提取维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/library/MemoryExtraction67Test.kt</code></td>
+<td>F67-01/02/03/06/10 → V67-01/02/03/06/10/12。只改内部结果、来源核验及提案调用，原手动和用量入口保持。撤回先断 A/D 新调用，不回放请求</td>
+</tr>
+<tr id="L96">
+<td>67-C 治理维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/repository/MemoryGovernance67Test.kt</code></td>
+<td>F67-03/04/05/08/10 → V67-03/04/05/08/10/12。原格式下提供确认与失效接口，日志迁移按 B721 先重定位。回滚前封写、核对旧快照及原子替换结果</td>
+</tr>
+<tr id="L97">
+<td>67-D 重建维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/library/MemoryRebuild67Test.kt</code></td>
+<td>F67-06/07 → V67-06/07/12。保留原规划器、日期和 UI 的公开状态。撤回先取消并等在途写者退出，再撤内部调用</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L99">阶段二，按依赖接入唯一写者</h3>
+<ol>
+<li id="L101">67-C 先在原空间锁内生成候选快照，成功写同目录临时件、同步并完成可验证原子替换后才发布 Flow。损坏、空损文件和无法保证替换时保持原件、上报明确不可写，不能直接覆写。提案与创建活动在同一次快照提交，返回 新增、已存在、已拒绝、容量不足、失败。保留全部未决，先用已解决历史名额，全部未决时拒收并保留上游工作。新提案判断同一动作、目标及源 UUID 集、来源、目标版本、目录和有效载荷，指纹只作候选索引。重复命中不再创建活动。历史拒绝指纹继续按旧规则生效。</li>
+<li id="L102">67-B 在既有互斥段内给出内部结果 <code>Analyzed(sourceIds, dispositions)</code>。先从合规非空消息构建有界批次，保存实际进入分析的源集合和仅作上下文的集合。对自动触发只承认有确定关联的有效用户与答复；墙钟不足以确定身份时明确悬置。手选只在同聊天、空间、来源、实际消息一致时共用一次分析并映射全部候选 ID。未找到、已撤回和清理后无效分别判定，不借邻近回答补齐。按原长度限制生成投影，不将额外检索命中视作源。显式合法空结果、已有同证据、已拒绝或写入确认分别记结果；局部写失败和取消向上传递。已产生部分效果的批次先核对原回执，不再整批调用模型。</li>
+<li id="L103">67-A 分清两种边界。先按原 48 行读取上限和 20 候选上限规划，按实际分析预算选择可完整表达的子集，其余留队，保持每组调用次数和门槛。只让已确认子集退出，取消前未提交者退回，未知提交不得排回普通自动发送。对旧 processing 尤其要区分可确认未发、已有本地效果和无法证明的间隙。现有三态和 15 分钟租约不足以证明是否已发。复用仓储既有失败分类与治理回执，无法兼容表达时暂停相关项并维持待验，禁止以超时推断远端结果，也不许承诺精确一次。只在轮询和空间边界处理可诊断的普通错误，取消继续抛，避免一处错误阻断无关空间。到期值以现有偏好为准，提交下一时刻前比较本次所读间隔和目标值，发现设置变化则放弃旧推进。</li>
+<li id="L104">67-D 以去重勾选 ID 为固定分母，逐项核持久元数据并复用 12-D 严格读。有效、合法空、缺失、读取失败四类互斥，合计等于勾选数。后两类进入已有失败态，不计成功；缓存缺项但持久记录仍在时不得漏读。复用原规划器。先冻结聊天、源时间序列、有效内容版本和目标空间，排队后、进入 B 互斥段发送前、模型返回写前复核来源与空间资格。查看页面或切到 Q 不应重定向 P；确已删除 P、绑定失效、源变动或取消则止步，已发部分区分未知和本地已提交。对运行中失败保留既有失败计数及取消传播，全部失败或有未决时不发布全成功。无新后台作业，无新进度数据库。</li>
+</ol>
+<h3 id="L106">阶段三，共用文件只交差量与断言</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L108">
+<th>既有主单，67 不另写</th>
+<th>串行并入的差量</th>
+<th>验证及回滚边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L110">
+<td>W026，50 第 842–845 行，<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryAutoSaveCandidateRepository.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/knowledge/viewmodel/MemoryViewModel.kt</code></td>
+<td>F67-01/02/03/04/05/09/10。按空间、候选 ID 及所领版本在原对象库事务复核并批量结算，未决阻止再次发送。批准和拒绝用同一空间的提案 ID 互斥，提交前重新判 PENDING、目标和修订，人工替代显式传原修订。解决仅允许 PENDING 转一次，必须核返回。跨库中断先比对原事实与活动，无唯一证明就报未决。批量确认逐项保留失败且传播取消，拒绝 false 不提示成功</td>
+<td>V67-01 至 05、09、10、12。不得在网络等待期间持数据库事务或 JVM 文件锁。停新确认、排空在途再撤差量，保留已提交事实及旧凭证</td>
+</tr>
+<tr id="L111">
+<td>W023，50 第 807 行，<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt</code></td>
+<td>F67-06/08。原删除入口先核默认空间保护与唯一归属，协调 W022/W026 停新写、排空后通知 67-C 失效实例，按同一删除意图处理已确认属于该空间的治理快照。旧路径映射碰撞、无主文件或部分失败明确阻断，保留恢复证据，不扫描其他目录</td>
+<td>V67-06/08。先在隔离副本演练，未决不宣称成功。回滚不复活用户已确认删除的数据</td>
+</tr>
+<tr id="L112">
+<td>W030 → 61A，<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt</code>；61D，<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ChatHistorySettingsScreen.kt</code>；63-C，<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt</code></td>
+<td>F67-06/07/10。复用 W030/61A 的 12-D 计划，只交来源复核断言，W039 的详情读取不另派。61D 只消费失败与分母，63-C 只交既有触发时点的绑定及去重断言，不接管记忆状态</td>
+<td>V67-06/07/10/12。消费者先撤，旧读端不动。兼容服务、DAO、实体、规划器及间隔偏好只作证据</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L114">合入顺序为断言 → 67-C 和既有仓储边界 → 67-B → 67-A/D。撤回按依赖逆序，禁止通过降级、清理队列或恢复旧用户状态掩盖差异。</p>
+<h2 id="L116">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L118">
+<th>基线</th>
+<th>本题强制约束与否决项</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L120">
+<td>R48-01、05</td>
+<td>自有版本 0.1.0/1、库 0.1.0、com.kiyori、com.ai.assistance.operit 命名空间、历史组件路由、AIDL/JNI、协议与兼容入口冻结。不修改兼容服务、DAO 或实体</td>
+</tr>
+<tr id="L121">
+<td>R48-02、03</td>
+<td>角色和偏好仍由原持有人决定。候选、事实、提案、进度分别由原仓储、治理文件和管理器负责。禁止将未知当未发，禁止重新 POST、换模型或静默换空间。外层吞取消或手动成功回调失真即阻断</td>
+</tr>
+<tr id="L122">
+<td>R48-04、07</td>
+<td>reader 不依赖 app，Nightmare 命名空间和原执行器、webtoapp:shell 独立性、上游及来源锁只读，terminal 只核父仓引用。不新增联网、权限或依赖；离线输入和许可保留，本机忽略项缺失不计问题</td>
+</tr>
+<tr id="L123">
+<td>R48-06</td>
+<td>Room 37、ObjectBox 5.4.2、<code>apps/android/objectbox-models/default.json</code> 和 <code>apps/android/objectbox-models/default.json.bak</code> 的身份与 UID 冻结。保留旧候选类型、历史空间、偏好键与治理 schema 1，不建设第二份事实库。旧证据不足时保留未决</td>
+</tr>
+<tr id="L124">
+<td>R48-08 至 10</td>
+<td>双语 README、署名、历史证据与门禁只读。拒绝真实用户样本、日志原文和外发请求。复核旧单归属后串行合并，未运行的守卫不得记成已通过</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L126">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L128"><strong>现有对照。</strong> <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/library/ChatMemoryWindowPlannerTest.kt:11-136</code> 7 例含 2000 回合与长答复，<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/library/ChatMemoryDateRangeTest.kt:11-37</code> 3 例含夏令时，<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/library/MemoryAnalysisProtocolTest.kt:8-111</code> 8 例核协议。另有 <code>apps/android/src/test/java/com/kiyori/data/repository/MemoryWriteAtomicityAndGovernanceTest.kt:311-425</code> 的提案、拒绝与超时恢复测试。它们不能证明调度到磁盘再到清队的端到端次序。</li>
+<li id="L129"><strong>守卫一。</strong> 用唯一合成编号作为源，假模型只记录编号集合与调用计数。每轮核对领到的 ID 恰好分成已确认、来源已失效、待处理、失败或未决，互斥且总数相等。直接进入分析的历史、上下文和检索词分别断言。故意把 takeLast 前所有行视为提交，应触发失败。</li>
+<li id="L130"><strong>守卫二。</strong> 在模型返回、事实提交、写临时件、替换、活动发布、候选清理前后设置可控暂停点。分别模拟取消、读错和重开，从新实例读取，禁止用旧 StateFlow 自证。对同一审批只允许一条终态，测试中强制交换解决与落库次序必须失败。</li>
+<li id="L131"><strong>守卫三。</strong> 以两个空间、两个对话和交错时钟验证互不串写；变更活动选择、删除来源和删除空间为三种不同事件。测试只输出计数及状态码。保留同一调用链手动保存和自动保存的不同回调语义。</li>
+</ul>
+<h2 id="L133">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L135">全部未执行。共用前提为获准的隔离 Android 开发环境、原工具链和已有本机依赖可用，产品根运行。67-A 至 D 四个测试类及下列方法均尚不存在，需先实现，采用本地假服务、可控时钟、合成消息、独立临时空间及原测试所需 ObjectBox 宿主依赖。禁用真实网络，缺环境或无用例命中继续待验。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L137">
+<th>编号</th>
+<th>状态</th>
+<th>追踪与建议命令</th>
+<th>样本、通过和失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L139">
+<td>V67-01</td>
+<td>verification_pending</td>
+<td>F67-01 · 67-A/B <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryQueue67Test.coverage&quot;</code></td>
+<td>5、8、20、21 轮和 49 行间隙。每个确认为已分析的 ID 都有实际输入，末十条外无依据清队或突破原预算即失败</td>
+</tr>
+<tr id="L140">
+<td>V67-02</td>
+<td>verification_pending</td>
+<td>F67-02 · 67-B <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryExtraction67Test.directCreate&quot;</code></td>
+<td>直接新增第二实体报错、取消、合法空分析。前两者不发全成功，已落第一条不重复；空分析可正常结束，混淆即失败</td>
+</tr>
+<tr id="L141">
+<td>V67-03</td>
+<td>verification_pending</td>
+<td>F67-03 · 67-C/B <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryGovernance67Test.diskFailure&quot;</code></td>
+<td>写失败、替换失败、损坏和正常冷重开。失败保留原件与待核行，正常重开提案与活动相符；仅内存成功或覆盖坏件即失败</td>
+</tr>
+<tr id="L142">
+<td>V67-04</td>
+<td>verification_pending</td>
+<td>F67-04 · 67-C <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryGovernance67Test.capacity&quot;</code></td>
+<td>199、200、201 条及含一条已解决。不得挤掉任何待定，全满拒收且未清上游，有可回收名额则成功。任一不符即失败</td>
+</tr>
+<tr id="L143">
+<td>V67-05</td>
+<td>verification_pending</td>
+<td>F67-05 · W026/67-C <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryGovernance67Test.resolutionRace&quot;</code></td>
+<td>批准与拒绝、批准与删除、嵌入等待期间修订。仅一个合法终态，旧批准不能归档新修订。终态逆转或未决报成功即失败</td>
+</tr>
+<tr id="L144">
+<td>V67-06</td>
+<td>verification_pending</td>
+<td>F67-06 · 67-D/B <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryRebuild67Test.sourceChanged&quot;</code></td>
+<td>A 运行时改删 B，另试在发送后删除 P、单纯切到 Q、固定卡 P。无效来源不得新发或写，单纯切换不改原目标。漂移或旧快照生效即失败</td>
+</tr>
+<tr id="L145">
+<td>V67-07</td>
+<td>verification_pending</td>
+<td>F67-07 · 67-D/61A <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryRebuild67Test.readFailure&quot;</code></td>
+<td>A 有效，B 分别为仅缓存缺项、合法空、持久缺失、严格读报错。四轮分母均为 2，首轮读到 B，末两轮可见失败。缩分母或混报空白即失败</td>
+</tr>
+<tr id="L146">
+<td>V67-08</td>
+<td>verification_pending</td>
+<td>F67-08 · W023/67-C <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryGovernance67Test.retireSpace&quot;</code></td>
+<td>P、Q、默认空间及归属不明旧件。只处理获准删除 P 的确定归属快照，旧实例禁止写回，其他原样。残留误报成功或误删即失败</td>
+</tr>
+<tr id="L147">
+<td>V67-09</td>
+<td>verification_pending</td>
+<td>F67-09 · 67-A <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryQueue67Test.scanFailure&quot;</code></td>
+<td>服务解析、首空间标处理分别抛错，随后恢复。普通失败可见，健康空间有后续机会；取消终止。轮询消失或未知请求重发即失败</td>
+</tr>
+<tr id="L148">
+<td>V67-10</td>
+<td>verification_pending</td>
+<td>F67-10 · 67-A/C <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryQueue67Test.replay&quot;</code></td>
+<td>双选同项、同文异时、重放待定、同文异合并源。重复只一份输入及创建活动，不同源分别核定，重复或串并即失败</td>
+</tr>
+<tr id="L149">
+<td>V67-11</td>
+<td>verification_pending</td>
+<td>F67-11 · 67-A <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryQueue67Test.deadline&quot;</code></td>
+<td>缓存 30 分钟目标后改 1 分钟，反向再试及轮中改值。重开前后以同一偏好目标为准，旧轮覆盖或不同步即失败</td>
+</tr>
+<tr id="L150">
+<td>V67-12</td>
+<td>verification_pending</td>
+<td>全链 · 67-A 至 D <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MemoryQueue67Test.restart&quot; --tests &quot;*ChatMemoryWindowPlannerTest&quot; --tests &quot;*ChatMemoryDateRangeTest&quot; --tests &quot;*MemoryAnalysisProtocolTest&quot; --tests &quot;*MemoryWriteAtomicityAndGovernanceTest&quot;</code></td>
+<td>重建第一窗后取消，提案已存清队前重开，租约 14/15 分钟及门槛 4/5，另测 23 小时日和 11 条长回合。已确认无重复效果、未决不猜测、合法上下文不推进，旧用例及新断言任何不符即失败。此处模拟重开，真机进程回收仍待独立现场核实</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L152">可核验源码摘录</h3>
+<h4 id="L154">F67-01 · processChatCandidateGroup 的覆盖下界</h4>
+<p id="L156"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:254-257</code></p>
+<pre><code id="L158" class="language-kotlin">                        coveredCandidateIds = candidates
+                            .filter { it.triggerMessageTimestamp &gt;= earliestCoveredTs }
+                            .map { it.id }
+                            .ifEmpty { listOf(candidates.maxBy { it.triggerMessageTimestamp }.id) }
+</code></pre>
+<p id="L165">判据只比较触发时间与取回下界，尚未检查最终分析历史。</p>
+<h4 id="L167">F67-01 · DEFAULT_ANALYSIS_HISTORY_MESSAGE_COUNT</h4>
+<p id="L169"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:41-44</code></p>
+<pre><code id="L171" class="language-kotlin">object MemoryLibrary {
+    private const val TAG = &quot;MemoryLibrary&quot;
+    private const val DEFAULT_ANALYSIS_HISTORY_MESSAGE_COUNT = 10
+    private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+</code></pre>
+<p id="L178">自动调用没有显式扩展默认 10 条历史。重建显式传窗口长度，不能混算。</p>
+<h4 id="L180">F67-01 · buildAnalysisMessage</h4>
+<p id="L182"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:922-926</code></p>
+<pre><code id="L184" class="language-kotlin">        val recentHistory = conversationHistory.takeLast(historyLimit)
+        if (recentHistory.isNotEmpty()) {
+            messageBuilder.appendLine(if (useEnglish) &quot;History:&quot; else context.getString(R.string.memory_analysis_history))
+            recentHistory.forEachIndexed { index, (role, content) -&gt;
+                messageBuilder.appendLine(&quot;#${index + 1} $role: ${content.take(4000)}&quot;)
+</code></pre>
+<p id="L192">只有末尾历史进入该段提示词。问题和解答单列，验证时须一并扣除已表达的源。</p>
+<h4 id="L194">F67-01 · saveMemoryNow 返回后的清队</h4>
+<p id="L196"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:316-321</code></p>
+<pre><code id="L198" class="language-kotlin">                profileIdOverride = profileId,
+                sourceReference = &quot;chat:$chatId&quot;
+            )
+            repository.deleteCandidates(coveredCandidateIds)
+            if (uncoveredCandidateIds.isNotEmpty()) {
+                repository.markPending(uncoveredCandidateIds)
+</code></pre>
+<p id="L207">实际删除的是此前由时间窗判出的集合。未覆盖部分已有退回保护。</p>
+<h4 id="L209">F67-02 · extractedEntities 中的 createMemory</h4>
+<p id="L211"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:650-654</code></p>
+<pre><code id="L213" class="language-kotlin">                        } else {
+                            memory = runCatching {
+                                memoryRepository.createMemory(
+                                    title = safeTitle,
+                                    content = safeContent,
+</code></pre>
+<p id="L221">实体走直接新增时另包了一层异常处理。审阅分支不经过此处。</p>
+<h4 id="L223">F67-02 · saveMemory 的 getOrNull</h4>
+<p id="L225"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:658-662</code></p>
+<pre><code id="L227" class="language-kotlin">                                    origin = MemoryCognitivePolicy.ORIGIN_CHAT_EXTRACTED,
+                                    evidenceRef = sourceReference,
+                                )
+                            }.getOrNull()
+                        }
+</code></pre>
+<p id="L235">该处把创建异常折成空引用，外层重新抛错的逻辑因而可能根本没有接到异常。</p>
+<h4 id="L237">F67-03 · enqueueProposal 的发布次序</h4>
+<p id="L239"><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:169-172</code></p>
+<pre><code id="L241" class="language-kotlin">        val updated = (listOf(proposal) + current).take(MAX_PROPOSALS)
+        _proposals.value = updated
+        persistLocked()
+        proposal
+</code></pre>
+<p id="L248">先更新流，持久化没有返回可验证的提交结果。成功须以重开后的状态核实。</p>
+<h4 id="L250">F67-03 · persistLocked 的替换失败分支</h4>
+<p id="L252"><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:308-313</code></p>
+<pre><code id="L254" class="language-kotlin">            if (!tmp.renameTo(storageFile)) {
+                storageFile.writeText(payload, Charsets.UTF_8)
+                tmp.delete()
+            }
+        }.onFailure { error -&gt;
+            AppLogger.w(TAG, &quot;Failed to persist memory governance store: ${error.javaClass.simpleName}&quot;)
+</code></pre>
+<p id="L263">替换失败会直接写原文件，后续失败只记日志。旧件与候选的保全须同时核验。</p>
+<h4 id="L265">F67-04 · enqueueProposal 的 take</h4>
+<p id="L267"><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:166-170</code></p>
+<pre><code id="L269" class="language-kotlin">        if (existingDuplicate != null) {
+            return existingDuplicate
+        }
+        val updated = (listOf(proposal) + current).take(MAX_PROPOSALS)
+        _proposals.value = updated
+</code></pre>
+<p id="L277">未命中重复时新项放在首位，截断前没有按解决状态选择可移除的项。</p>
+<h4 id="L279">F67-04 · MAX_PROPOSALS</h4>
+<p id="L281"><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:319-321</code></p>
+<pre><code id="L283" class="language-kotlin">        private const val MAX_PROPOSALS = 200
+        private const val MAX_ACTIVITIES = 300
+        private const val MAX_REJECTED_FINGERPRINTS = 500
+</code></pre>
+<p id="L289">三个上限适用于不同集合。活动和拒绝指纹上限不能证明未决提案仍存在。</p>
+<h4 id="L291">F67-05 · approveProposal 的前置判定</h4>
+<p id="L293"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:4159-4162</code></p>
+<pre><code id="L295" class="language-kotlin">        val proposal = requireNotNull(governanceStore.findProposal(proposalId)) { &quot;待确认建议不存在&quot; }
+        require(proposal.status == MemoryProposalStatus.PENDING) { &quot;该建议已被处理，请刷新&quot; }
+
+        val finalTitle = (overrideTitle ?: proposal.proposedTitle).trim()
+</code></pre>
+<p id="L302">批准前核过一次待定状态。后续写入和解决之间仍有等待区间。</p>
+<h4 id="L304">F67-05 · markProposalResolved</h4>
+<p id="L306"><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:183-188</code></p>
+<pre><code id="L308" class="language-kotlin">        val updated = _proposals.value.map { item -&gt;
+            if (item.proposalId == proposalId) {
+                val next = item.copy(
+                    status = status,
+                    resolvedAtMs = now,
+                    committedMemoryUuid = committedMemoryUuid ?: item.committedMemoryUuid,
+</code></pre>
+<p id="L317">匹配 ID 后直接更新状态，需防止已过期或已拒绝的提案被旧批准覆盖。</p>
+<h4 id="L319">F67-05 · createMemory 的事务内修订检查</h4>
+<p id="L321"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryRepository.kt:3203-3208</code></p>
+<pre><code id="L323" class="language-kotlin">                if (aiOnly &amp;&amp; oldTarget != null) {
+                    requireAiAccess(oldTarget)
+                    check(MemoryCognitivePolicy.revision(oldTarget) == preflightRevision) {
+                        &quot;REVISION_CONFLICT: re-read superseded entry.&quot;
+                    }
+                    check(oldTarget.updatedAt == preflightSupersededTarget?.updatedAt) { &quot;REVISION_CONFLICT: re-read superseded entry.&quot; }
+</code></pre>
+<p id="L332">此处的版本保护带 aiOnly 条件。人工保留历史的替代不能直接借用该保护作证明。</p>
+<h4 id="L334">F67-06 · rebuild 的 plannedChats</h4>
+<p id="L336"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt:97-102</code></p>
+<pre><code id="L338" class="language-kotlin">            val plannedChats = selectedHistories.map { history -&gt;
+                PlannedChat(
+                    history = history,
+                    windows = ChatMemoryWindowPlanner.plan(
+                        historyManager.loadChatMessages(history.id),
+                        windowMessageCount,
+</code></pre>
+<p id="L347">所有选中聊天先取消息规划。前一个聊天执行时，后一个的来源仍可能变化。</p>
+<h4 id="L349">F67-06 · saveMemoryWindowNow 的参数</h4>
+<p id="L351"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt:156-161</code></p>
+<pre><code id="L353" class="language-kotlin">                            conversationHistory = conversationHistory,
+                            content = content,
+                            aiService = memoryService,
+                            profileIdOverride = planned.memoryProfileId,
+                            analysisHistoryLimit = window.messages.size,
+                        )
+</code></pre>
+<p id="L362">目标空间与窗口长度来自旧计划，普通活动空间切换不会直接改写此参数。删除或撤回需另验。</p>
+<h4 id="L364">F67-07 · rebuild 的 selectedHistories</h4>
+<p id="L366"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt:91-95</code></p>
+<pre><code id="L368" class="language-kotlin">            _progress.value = Progress(status = Status.PREPARING, totalChats = chatIds.size)
+            val historyManager = ChatHistoryManager.getInstance(application)
+            val selectedHistories = historyManager.chatHistoriesFlow.first()
+                .filter { it.id in chatIds }
+            require(selectedHistories.isNotEmpty()) { &quot;No selected chat history found&quot; }
+</code></pre>
+<p id="L376">准备按勾选数起算，随后只对缓存交集建计划。严格读不会收到交集外的勾选项，必须独立核对分母。</p>
+<h4 id="L378">F67-07 · rebuild 的完成计数</h4>
+<p id="L380"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/ChatMemoryRebuildManager.kt:171-175</code></p>
+<pre><code id="L382" class="language-kotlin">                    completedWindows++
+                    processedSourceMessages += window.sourceMessageCount
+                }
+                completedChats++
+            }
+</code></pre>
+<p id="L390">聊天计数在窗口循环之后推进，空窗口集合也能推进。须核另一个聊天有窗时的混合结果。</p>
+<h4 id="L392">F67-08 · deleteMemorySpace</h4>
+<p id="L394"><code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:485-490</code></p>
+<pre><code id="L396" class="language-kotlin">            if (preferences[ACTIVE_MEMORY_SPACE_ID] == memorySpaceId) {
+                preferences[ACTIVE_MEMORY_SPACE_ID] = DEFAULT_PROFILE_ID
+            }
+        }
+        ObjectBoxManager.delete(context, memorySpaceId)
+    }
+</code></pre>
+<p id="L405">移除偏好后交给对象库删除。该调用没有携带治理实例或独立目录。</p>
+<h4 id="L407">F67-08 · ObjectBoxManager.delete</h4>
+<p id="L409"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/ObjectBox.kt:49-53</code></p>
+<pre><code id="L411" class="language-kotlin">                stores.remove(profileId)?.close() // 先关闭
+                val dbName = if (profileId == &quot;default&quot;) &quot;objectbox&quot; else &quot;objectbox_$profileId&quot;
+                val dbDir = File(context.filesDir, dbName)
+                if (dbDir.exists()) {
+                    dbDir.deleteRecursively()
+</code></pre>
+<p id="L419">删除目标是对象库目录。此处仅用于核实边界，不要求改动兼容层。</p>
+<h4 id="L421">F67-08 · MemoryGovernanceStore.forProfile</h4>
+<p id="L423"><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:326-330</code></p>
+<pre><code id="L425" class="language-kotlin">            val safeId = profileId.replace(Regex(&quot;[^a-zA-Z0-9._-]&quot;), &quot;_&quot;).ifBlank { &quot;default&quot; }
+            val root = File(context.applicationContext.filesDir, &quot;memory_governance/$safeId&quot;)
+            val file = File(root, &quot;governance.json&quot;)
+            val cacheKey = file.absolutePath
+            return instances.computeIfAbsent(cacheKey) { MemoryGovernanceStore(file) }
+</code></pre>
+<p id="L433">治理文件用另一目录并按绝对路径缓存。清掉对象库不能证明缓存和快照已退出。</p>
+<h4 id="L435">F67-09 · MemoryAutoSaveScheduler.start</h4>
+<p id="L437"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:56-59</code></p>
+<pre><code id="L439" class="language-kotlin">                while (isActive) {
+                    delay(LOOP_TICK_MS)
+                    runOnce()
+                }
+</code></pre>
+<p id="L446">循环直接调用 runOnce。若异常越过该层，本 Job 无法进入下一次 delay。</p>
+<h4 id="L448">F67-09 · processChatCandidateGroup 的 markProcessing</h4>
+<p id="L450"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:215-218</code></p>
+<pre><code id="L452" class="language-kotlin">        val candidateIds = candidates.map { it.id }
+        repository.markProcessing(candidateIds)
+
+        try {
+</code></pre>
+<p id="L459">标处理在组内 try 之前，故只在组内处理异常不足以覆盖这一段。</p>
+<h4 id="L461">F67-10 · enqueueSelectedUserMessages</h4>
+<p id="L463"><code>apps/android/src/main/java/com/kiyori/data/repository/MemoryAutoSaveCandidateRepository.kt:40-44</code></p>
+<pre><code id="L465" class="language-kotlin">        val normalizedTimestamps =
+            triggerMessageTimestamps
+                .filter { it &gt; 0L }
+                .distinct()
+                .sorted()
+</code></pre>
+<p id="L473">distinct 只覆盖本次传入集合。另一批相同选择不会自动复用前一行。</p>
+<h4 id="L475">F67-10 · enqueueProposal 的 existingDuplicate</h4>
+<p id="L477"><code>apps/android/src/main/java/com/kiyori/data/repository/memory/MemoryGovernanceStore.kt:159-164</code></p>
+<pre><code id="L479" class="language-kotlin">            it.status == MemoryProposalStatus.PENDING &amp;&amp;
+                ((proposal.evidenceFingerprint.isNotBlank() &amp;&amp; it.evidenceFingerprint == proposal.evidenceFingerprint) ||
+                    (it.action == proposal.action &amp;&amp;
+                        it.targetUuid == proposal.targetUuid &amp;&amp;
+                        it.proposedTitle.trim() == proposal.proposedTitle.trim() &amp;&amp;
+                        it.proposedContent.trim() == proposal.proposedContent.trim()))
+</code></pre>
+<p id="L488">指纹不同仍有第二条等价路径，未比较合并源列表。相同标题与正文不足以确定这两组来源一致。</p>
+<h4 id="L490">F67-10 · enqueueProposalSafely</h4>
+<p id="L492"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryLibrary.kt:418-423</code></p>
+<pre><code id="L494" class="language-kotlin">            fun enqueueProposalSafely(proposal: MemoryProposal): Boolean {
+                val enqueued = governance.enqueueProposal(proposal) ?: return false
+                governance.recordActivity(
+                    MemoryActivityEvent(
+                        type = MemoryActivityType.PROPOSAL_CREATED,
+                        targetUuid = enqueued.targetUuid,
+</code></pre>
+<p id="L503">返回既有待定项也会进入记录活动的路径。不能只断言队列条数未增加。</p>
+<h4 id="L505">F67-11 · saveAutoSaveIntervalMinutes</h4>
+<p id="L507"><code>apps/android/src/main/java/com/kiyori/data/preferences/MemorySearchSettingsPreferences.kt:96-101</code></p>
+<pre><code id="L509" class="language-kotlin">        searchPrefs.edit()
+            .putInt(KEY_AUTO_SAVE_INTERVAL_MINUTES, normalized)
+            .putLong(
+                KEY_NEXT_AUTO_SAVE_RUN_AT_MS,
+                System.currentTimeMillis() + normalized * 60_000L
+            )
+</code></pre>
+<p id="L518">调整间隔会同时写新目标时间，调度和展示都应读取同一版本。</p>
+<h4 id="L520">F67-11 · getOrInitNextRunAtMs</h4>
+<p id="L522"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/library/MemoryAutoSaveScheduler.kt:186-190</code></p>
+<pre><code id="L524" class="language-kotlin">        nextRunAtMsByProfileId[profileId]?.takeIf { it &gt; 0L }?.let { return it }
+        val preferences = MemorySearchSettingsPreferences(context, profileId)
+        val persisted = preferences.loadNextAutoSaveRunAtMs().takeIf { it &gt; 0L }
+        val target = persisted ?: (nowMs + intervalMsForProfile(profileId))
+        scheduleNextRun(profileId, target)
+</code></pre>
+<p id="L532">正值缓存直接返回，偏好新目标只有缓存未命中才会被读取。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

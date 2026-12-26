@@ -2,7 +2,7 @@
 
 [离线首页](index.html) · [使用说明](README.md) · [问题表格](_tracking/issues.csv) · [审查记录](_tracking/issues.json) · [批次数据](catalog.json)
 
-共 53 批、95 份正文、140 个原始文件、1 个恢复件与 3 份节选，收录 508 条原始编号和 68 条后续复核。
+共 54 批、197 份正文、242 个原始文件、1 个恢复件与 3 份节选，收录 1287 条原始编号和 68 条后续复核。
 
 原件按当时日期与证据解读。历史优先级不代表当前缺陷，交接材料不授予任何执行权限。此页由工具生成。
 
@@ -10,7 +10,7 @@
 
 | 分类 | 批次 | 正文 | 审查条目 |
 | --- | ---: | ---: | ---: |
-| [01　综合审查](index.html#library?category=01) | 2 | 19 | 246 |
+| [01　综合审查](index.html#library?category=01) | 3 | 121 | 1025 |
 | [02　产品与功能设计](index.html#library?category=02) | 3 | 4 | 0 |
 | [03　UI与交互设计](index.html#library?category=03) | 5 | 9 | 92 |
 | [04　架构与代码质量](index.html#library?category=04) | 3 | 4 | 17 |
@@ -52,6 +52,117 @@
 架构评审 · Codex · 结论以观察时的基线和证据为准。
 
 - [Route 4｜Kiyori 依赖边界、代码清理与 Markdown 治理审计](read/20261226-wave0-deadcode-arch-docs-01.html) · [生成正文](04-架构与代码质量/2026-12-26_wave0-deadcode-arch-docs/report.md) · `68fc7760d3534b1aef3dce568ac951cba609ddd8 · main · 干净`
+
+### 2026-12-26 · Kiyori 百篇静态审计与实施路线
+
+[阅读](read/20261226-full-audit-01.html) · [校验清单](_catalog/20261226-full-audit.json) · [779 条审查记录](index.html#issues?batch=20261226-full-audit)
+
+审查报告，归入综合审查。编号 `20261226-full-audit`。90 篇领域审计和 10 篇综合方案，附总索引与审校台账。第 96 篇按主组去重，第 97 至 100 篇给出排期、冲突、验证和工单。
+
+按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。
+
+- [百篇总索引与实施路线](read/20261226-full-audit-01.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/00_MASTER_INDEX.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理](read/20261226-full-audit-02.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/01_gradle_build_kapt_dependency.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [02 · 单测二阶提速与定向选测补盲](read/20261226-full-audit-03.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/02_unit_test_parallelism_and_mapping.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）](read/20261226-full-audit-04.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/03_multiprocess_cold_start_and_init.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）](read/20261226-full-audit-05.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/04_cross_process_fusion_and_chrome_sync.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复](read/20261226-full-audit-06.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/05_multiprocess_ipc_storage_and_leases.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [06 · dsh-Go UI 规范长尾盲区复核（增量深挖）](read/20261226-full-audit-07.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/06_dsh_go_ui_coverage_gaps.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计](read/20261226-full-audit-08.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/07_design_tokens_liquidglass_and_contrast.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查](read/20261226-full-audit-09.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/08_edge_to_edge_insets_and_deprecated_apis.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计](read/20261226-full-audit-10.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/09_predictive_back_and_back_arbitration.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计](read/20261226-full-audit-11.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/10_adaptive_layout_foldable_font_and_rtl.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计](read/20261226-full-audit-12.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/11_accessibility_talkback_and_touch_targets.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一](read/20261226-full-audit-13.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/12_error_empty_loading_and_permission_ux.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计](read/20261226-full-audit-14.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/13_audio_focus_mediasession_haptics_and_motion.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）](read/20261226-full-audit-15.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/14_compose_recomposition_and_stability.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计](read/20261226-full-audit-16.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/15_compose_lifecycle_flow_collection.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债](read/20261226-full-audit-17.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/16_structured_concurrency_and_cancellation.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）](read/20261226-full-audit-18.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/17_main_thread_io_runblocking_and_anr.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理](read/20261226-full-audit-19.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/18_memory_leaks_bitmaps_and_trim_memory.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [19 · 配置变更、深浅色切换与后台杀进程状态恢复审计](read/20261226-full-audit-20.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/19_process_death_and_state_restoration.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规](read/20261226-full-audit-21.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/20_battery_wakelock_fgs_and_broadcast_compliance.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计](read/20261226-full-audit-22.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/21_room_schema_indices_and_migrations.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计](read/20261226-full-audit-23.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/22_objectbox_and_questionbank_sqlite_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审](read/20261226-full-audit-24.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/23_backup_restore_recovery_and_cred_isolation.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计](read/20261226-full-audit-25.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/24_disk_cache_temp_files_and_storage_quota.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计](read/20261226-full-audit-26.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/25_okhttp_pooling_and_proxy_consistency.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）](read/20261226-full-audit-27.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/26_apk_size_assets_native_and_ondemand_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）](read/20261226-full-audit-28.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/27_r8_proguard_keep_rules_and_dead_deps.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计](read/20261226-full-audit-29.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/28_ai_chat_execution_streaming_and_engines_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [29 · 子智能体编队、对话项目/计划模式与完整审计链路体检](read/20261226-full-audit-30.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/29_subagent_workspace_plan_and_audit_trail.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计](read/20261226-full-audit-31.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/30_browser_webview_downloader_and_adblock_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计](read/20261226-full-audit-32.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/31_media_player_music_editor_and_studio_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计](read/20261226-full-audit-33.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/32_files_docs_qbank_weather_stt_perfmon_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计](read/20261226-full-audit-34.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/33_accounts_entitlements_screen_control_anime_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）](read/20261226-full-audit-35.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/34_null_safety_exceptions_and_date_locale_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）](read/20261226-full-audit-36.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/35_security_components_crypto_and_log_redaction.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案](read/20261226-full-audit-37.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/36_i18n_hardcoded_strings_and_locale_parity.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [37 · apps/android/lint-baseline.xml 全量告警分级清零路线](read/20261226-full-audit-38.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/37_lint_baseline_702_triage_and_burn_down.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）](read/20261226-full-audit-39.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/38_dead_code_dead_pages_and_junk_files_triage.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）](read/20261226-full-audit-40.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/39_architecture_boundaries_and_monolith_splitting.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计](read/20261226-full-audit-41.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/40_rust_crates_safety_clippy_and_ffi_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计](read/20261226-full-audit-42.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/41_cpp_native_libs_jni_and_16kb_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计](read/20261226-full-audit-43.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/42_extensions_js_ts_ecosystem_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [43 · WebChat 前端与 Codex/Antigravity 配套运行时审计](read/20261226-full-audit-44.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/43_webchat_and_companion_runtimes_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图](read/20261226-full-audit-45.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/44_ci_governance_and_contract_guard_blueprint.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [45 · 领域契约与用户指南深度内容漂移核查（增量深挖）](read/20261226-full-audit-46.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/45_markdown_docs_drift_and_todo_governance.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [46 · 跨报告去重、冲突仲裁与全局 Finding 总库](read/20261226-full-audit-47.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/46_synthesis_dedup_and_conflict_resolution.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图](read/20261226-full-audit-48.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/47_synthesis_priority_roadmap_and_roi_matrix.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [48 · 全方案红线、状态所有权与兼容性红队总复核](read/20261226-full-audit-49.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/48_synthesis_redlines_and_compatibility_audit.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [49 · 防退化自动化守卫与最小验证命令总矩阵](read/20261226-full-audit-50.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/49_synthesis_automated_guards_and_test_matrix.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [50 · 面向后续主开发机实施期的《无冲突可执行工单总集》](read/20261226-full-audit-51.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/50_synthesis_execution_work_orders.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [51 · 阅读分页、字符边界与语义位置回读](read/20261226-full-audit-52.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/51_reader_pagination_semantic_offsets.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [52 · 阅读翻页手势、仿真卷页与取消结算](read/20261226-full-audit-53.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/52_reader_page_turn_state.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [53 · 本地书籍多格式导入、章节寻址与重开](read/20261226-full-audit-54.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/53_reader_local_import_formats.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [54 · 书源解析、链式规则与分页去重](read/20261226-full-audit-55.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/54_reader_rule_extraction.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [55 · 离线章节队列、公平调度与缓存对账](read/20261226-full-audit-56.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/55_reader_offline_queue.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [56 · WebDAV 阅读进度、多端冲突与同步回执](read/20261226-full-audit-57.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/56_reader_webdav_progress.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [57 · 订阅源更新、文章去重与已读收藏一致性](read/20261226-full-audit-58.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/57_reader_rss_subscriptions.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [58 · 漫画跨章加载、双页布局与阅读位置](read/20261226-full-audit-59.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/58_reader_manga_session.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [59 · 漫画翻译图层、坐标变换与模型可用性](read/20261226-full-audit-60.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/59_reader_manga_translation.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [60 · 多角色朗读、分段音轨与试听缓存](read/20261226-full-audit-61.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/60_reader_cast_speech_segments.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [61 · 对话归档、回收站与历史还原](read/20261226-full-audit-62.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/61_chat_archive_lifecycle.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [62 · 多模态附件、引用与请求绑定](read/20261226-full-audit-63.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/62_multimodal_attachment_binding.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [63 · 人设、群聊与提示词激活](read/20261226-full-audit-64.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/63_persona_prompt_activation.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [64 · 推理请求并发、限流与配置换代](read/20261226-full-audit-65.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/64_provider_quota_scheduling.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [65 · 令牌计量、费用与统计对账](read/20261226-full-audit-66.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/65_usage_cost_reconciliation.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [66 · 托管搜索引用、来源与证据卡片](read/20261226-full-audit-67.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/66_hosted_search_provenance.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [67 · 长期记忆自动保存、重建与增量确认](read/20261226-full-audit-68.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/67_memory_rebuild_autosave.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [68 · 记忆检索评分、知识切片与分页稳定性](read/20261226-full-audit-69.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/68_memory_retrieval_ranking.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [69 · 工具调用登记、同意与结果投递](read/20261226-full-audit-70.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/69_tool_invocation_ledger.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [70 · 长对话摘要、裁剪与上下文重放](read/20261226-full-audit-71.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/70_conversation_compaction.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [71 · 工作流依赖、失败传播与定时触发](read/20261226-full-audit-72.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/71_workflow_dag_schedule.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [72 · 工具包发现、注册与热重载](read/20261226-full-audit-73.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/72_toolpkg_registry_reload.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [73 · 扩展钩子次序、预算与界面回执](read/20261226-full-audit-74.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/73_toolpkg_hook_delivery.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [74 · MCP 部署状态、共享连接与工具目录](read/20261226-full-audit-75.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/74_mcp_session_state.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [75 · 扩展市场下载、安装标识与本地状态](read/20261226-full-audit-76.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/75_market_install_consistency.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [76 · 工作区文本编辑、差异复核与撤销](read/20261226-full-audit-77.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/76_workspace_editor_integrity.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [77 · 浏览器用户脚本的更新、启停与同步](read/20261226-full-audit-78.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/77_userscript_lifecycle.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [78 · 浏览器书签导入、目录合并与回读](read/20261226-full-audit-79.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/78_browser_bookmarks_merge.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [79 · 办公扩展工具协议与文件往返](read/20261226-full-audit-80.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/79_office_extension_contract.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [80 · 外部对话任务、排队与流式回执](read/20261226-full-audit-81.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/80_external_chat_job_settlement.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [81 · 本地生图模型、断点传输与安装确认](read/20261226-full-audit-82.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/81_local_model_transfer.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [82 · Anima 画布、原生推理与资源复用](read/20261226-full-audit-83.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/82_anima_canvas_runtime.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [83 · 虚拟形象多后端渲染与情绪状态](read/20261226-full-audit-84.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/83_avatar_renderer_lifecycle.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [84 · 本地音乐扫描、歌单与备份往返](read/20261226-full-audit-85.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/84_music_library_roundtrip.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [85 · 字幕、弹幕时间轴与轨道切换](read/20261226-full-audit-86.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/85_player_timed_text.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [86 · 哔哩哔哩列表、分集与收藏对账](read/20261226-full-audit-87.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/86_bili_catalog_consistency.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [87 · 宿主语音合成队列、流式音频与中转](read/20261226-full-audit-88.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/87_speech_queue_and_relay.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [88 · 悬浮对话模式切换与语音转写交接](read/20261226-full-audit-89.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/88_floating_voice_handoff.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [89 · 代理配置切换、VPN 生命周期与进程回收](read/20261226-full-audit-90.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/89_vpn_reconfiguration.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [90 · 文档批注、印刷坐标与编辑草稿](read/20261226-full-audit-91.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/90_document_ink_print.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [91 · 文件文本窗口、分段替换与原件保护](read/20261226-full-audit-92.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/91_file_text_write_semantics.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [92 · 代码检索、结果续页与跨端上下文](read/20261226-full-audit-93.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/92_search_result_continuation.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [93 · 引导权限、设置检索与来源恢复](read/20261226-full-audit-94.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/93_settings_onboarding_recovery.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [94 · 长对话自有列表、窗口分页与滚动锚点](read/20261226-full-audit-95.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/94_chat_lazy_layout_anchor.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [95 · 可视化回答、结构化渲染与回放](read/20261226-full-audit-96.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/95_visual_answer_projection.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [96 · 百篇审计的增量归并与冲突裁决](read/20261226-full-audit-97.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/96_integrated_findings_register.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [97 · 跨域优先级、投入与分期验收](read/20261226-full-audit-98.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/97_integrated_priority_roadmap.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [98 · 增量方案红线复核及百篇实施约束](read/20261226-full-audit-99.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/98_integrated_redline_review.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [99 · 百篇证据映射与增量验证矩阵](read/20261226-full-audit-100.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/99_integrated_verification_matrix.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [100 · 百篇实施总工单与最终交接](read/20261226-full-audit-101.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/100_integrated_execution_orders.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
+- [审校台账与交接摘要](read/20261226-full-audit-102.html) · [原件](01-综合审查/2026-12-26_百篇静态审计与实施路线/00_PROGRESS_LEDGER.md) · `dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac`
 
 ### 2026-12-26 · 施工图 E｜全仓性能/ANR/重组、APK 瘦身/16KB/R8 与高危健壮性清债
 

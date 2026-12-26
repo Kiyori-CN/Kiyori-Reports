@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>82 · Anima 画布、原生推理与资源复用 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/82_anima_canvas_runtime.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L34">2. 现状量化画像与热点分布</a><a href="#L60">3. 制度性与根因诊断</a><a href="#L73">4. 发现清单（Findings）</a><a href="#L82">5. 分阶段打磨与重构方案</a><a href="#L101">6. 兼容性、风险与红线核对表</a><a href="#L109">7. 防退化制度与自动化守卫设计</a><a href="#L116">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L77">F82-01</a><a href="#L78">F82-02</a><a href="#L79">F82-03</a><a href="#L80">F82-04</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html" aria-current="page">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　83 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L34">2. 现状量化画像与热点分布</a><a href="#L60">3. 制度性与根因诊断</a><a href="#L73">4. 发现清单（Findings）</a><a href="#L82">5. 分阶段打磨与重构方案</a><a href="#L101">6. 兼容性、风险与红线核对表</a><a href="#L109">7. 防退化制度与自动化守卫设计</a><a href="#L116">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L77">F82-01</a><a href="#L78">F82-02</a><a href="#L79">F82-03</a><a href="#L80">F82-04</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html" aria-current="page">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">82 Anima 画布、原生推理与资源复用</h1>
+<p id="L23">优先隔离<strong>诊断初始化失败后的任务记录</strong>。新一轮即使未建档，仍可能把资源、工作流与终态写进上一轮。其次应分清批量运行的阶段读数。旧 Flexible 验证器和独立原生工具各有一处边界需要补强，二者都不能用来推断当前工作台发生了推理错误。</p>
+<h2 id="L25">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L27">两个 main 与页首提交一致。静态读双方 AGENTS、产品 CONTEXT 和 <code>docs/doc-src/architecture/nightmare_mobile.md:3-22,103-163</code>，以其入口与旧数据条款解释 <code>docs/doc-src/architecture/anima_local_generation.md:11-49</code> 及 <code>docs/doc-src/architecture/anima_qnn_flexible_canvas.md:330-354,381-388</code> 的历史口径。运行命令只列作后续验收，未执行脚本、构建、测试、模型、设备操作或网络访问。completed 仅指这次静态审计。</p>
+<ol>
+<li id="L29">用 <code>git ls-files tools/anima tools/local_image_generation/native tools/local_image_generation/qnn</code> 定分母，按文件尾缀和测试命名分类。从 <code>libraries/mnn/CMakeLists.txt:124</code> 追至 <code>libraries/mnn/anima.cmake:40-54</code>，逐一核对源表与行数。用 <code>rg -n 'AnimaGenerationBridge\.|AnimaTokenizerBridge\.|validateForGeneration\(' apps/android/src/main</code> 核直接调用，对固定上游含特殊字符的 Kotlin 文本用 <code>rg -a -n</code>。追生成脚本中的插入位置，不读取构建残留冒充现行输入。</li>
+<li id="L30">正式批次 <code>09-技术调研与竞品分析/2026-10-27_本地图片生成参考研究/reference_research.md:28-45,86-92</code> 给出旧设备、预设与任务边界，<code>09-技术调研与竞品分析/2026-11-12_Nightmare源码研究/01_source_and_architecture.md:9-22,41-45</code> 固定后续交接。旧图 A 的 <code>work/20261226-blueprint-a-subprocesses/blueprint.md:208-212,290-312</code> 覆盖退出诊断认领与语言，B 的 <code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:2595-2596,2714-2719</code> 保留独立工具和测试消费者。C、D、E 未给本题的图签名、工作区或任务分档另立写权。无旧图性能数字结转。</li>
+<li id="L31">对照 <a href="../read/20261226-full-audit-47.html">46 去重表</a>、<a href="../read/20261226-full-audit-49.html">48 强制约束</a> 与 <a href="../read/20261226-full-audit-51.html">50 逐路径分工</a>。F38-01/G296/W003 已管选测，F40-02/G311/W064 持有 Rust 异常出口和 <code>tools/android/test/jni_runtime/com/kiyori/platform/anima/AnimaTokenizerBridge.java</code> 测试替身。F41-06/G323 与 F41-09/G326 已含共编 observer 检查、释放与导出比对，沿 41-J 及 W065 的回调夹具验证。F45-11/G365 已管旧入口文档。W023 持启动器，W070 持适配源。24 的日志盘点与 34 的语法命中未裁决任务归属。以上均不重计。</li>
+<li id="L32">81 持两个模型库、下载、导入事务、交付与存储。本题只在旧清单校验函数和画布测试提出签名约束，交 81 “拒绝前不发布”断言。未取真实工作流、模型、凭据、生成作品或日志。目录命中仅证明材料存在，未核驱动二进制、私有包内容、现场误差、峰值或延迟。</li>
+</ol>
+<h2 id="L34">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L36">
+<th>层次</th>
+<th>分母与静态覆盖</th>
+<th>应分开判断的热点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L38">
+<td>共编和工程工具</td>
+<td><code>tools/anima/</code> 225 文件，70 cpp、31 h、115 py、另 9 项。70 cpp 中 28 份共编共 3,573 行，余 42 份含 13 个 <code>_test.cpp</code>、20 个 <code>_probe.cpp</code>。115 py 中 33 个 <code>test_*.py</code></td>
+<td>共编清单全数核名，重点追 JNI、两条生成管线、后端缓存和分块。其余按调用、测试对照检索，未逐算子复算</td>
+</tr>
+<tr id="L39">
+<td>旧独立运行档</td>
+<td><code>tools/local_image_generation/native/</code> 41 文件，13 hpp、10 cpp、2 c、11 py、另 5 项。9 个 C/C++ 测试、2 个 cpp 探针、2 个 Python 测试</td>
+<td>逐层对比画布、请求、DiT、VAE、图缓存、QNN/HMX 生命周期与现有宿主夹具。独立构建源不能证明 APK 正在运行它</td>
+</tr>
+<tr id="L40">
+<td>制作与验证</td>
+<td><code>tools/local_image_generation/qnn/</code> 65 文件，56 py 含 11 个测试，余 9 项。三目录合计 331 文件</td>
+<td>追打包器、图审计、模型合同测试和来源锁消费。整个实验目录及设备探针只作反证或测试参考，不能把探针当生产调用。未逐份复审转换算法</td>
+</tr>
+<tr id="L41">
+<td>Android 请求与诊断</td>
+<td>定向检查 <code>AnimaGenerationRequestTest</code> 3、<code>LocalImageFlexibleCanvasTest</code> 4、<code>GenerationLogStoreTest</code> 10，共 17 个 @Test 声明，另查上游分辨率、执行器及适配测试</td>
+<td>前两组分别覆盖修订和噪声、尺寸和回读。全包用例缺显式输入会跳过。第三组可覆盖顺序任务、终态写失败，尚缺 begin 调用之前抛错与多轮读数互串</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L43"><strong>现行入口。</strong> <code>apps/android/src/main/java/com/kiyori/feature/toolbox/ToolboxCatalog.kt:460</code> 及 <code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:314,1129</code> 直接打开工作台。旧路由 <code>apps/android/src/main/java/com/kiyori/integration/anima/AnimaGenerationRoute.kt:63-74</code> 保存 launched 并接回结果，<code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/NightmareLauncher.kt:10-26</code> 核 API 31、显式 MainActivity 与外观。模块接线见 <code>apps/android/build.gradle.kts:1495</code>、<code>libraries/nightmare/build.gradle.kts:9-13,25,54-75</code>。旧请求没有在此转发。</p>
+<ul>
+<li id="L45">可变 DiT 每轴 512–2048、步长 64，共 25 个格点。固定模型按自己的表取值。见 <code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/ModelCatalog.kt:1246-1275</code> 和 <code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/Fused.kt:2194-2213</code>。例如旧 Flexible 可接收 520×776，按现行可变 DiT 的 ditSnap 函数得到 512×768。仅说明函数合同差异，正常控件原本提供格点值。</li>
+<li id="L46"><code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/Graph.kt:953-974</code> 取类型、版本、排序参数及输入地址，排除批量范围。<code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/Executor.kt:2956-2973,3045-3075,3128-3142</code> 按驻留句柄、图片、视频或张量逐类淘汰，再以生效参数及输出端口取缓存。纯本地预览未问后端时保留未知驻留，后端不可达有显式失败，副作用节点不读缓存。不能拿同尺寸、同模型名或同一草稿替代命中证明。</li>
+<li id="L47"><code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/HarnessViewModel.kt:9697-9703,9757-9823</code> 先取得 RunLock，取消时中止在途请求再取消 Job，静默超过门槛的 DiT 才走停机分支。原 finally 清 breadcrumb、释放锁、收束日志；<code>tools/nightmare_mobile/ui_adaptation.py:939-948</code> 在 busy 解除前以不可取消上下文取消并等待资源采样。锁释放与采样退出是两个时点。不得用旁车锁住执行器。</li>
+</ul>
+<p id="L49"><strong>兼容路径和实验边界。</strong></p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L51">
+<th>路径</th>
+<th>已有约束及反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L53">
+<td>旧请求、分词和 JNI</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/anima/AnimaGenerationRequest.kt:15-27,32-51</code> 区分历史读取与计算，阻止旧修订和 Harem 禁缓存，噪声按 16 通道 latent 分配。<code>apps/android/src/main/java/com/kiyori/platform/anima/AnimaTokenizerBridge.kt:17-29</code> 核两路各 1–512 和有限权重，Harem 还要过 <code>tools/anima/harem_generation_pipeline.cpp:18-30</code> 的 T5 ≤256 与 EOS 校验。通用编码成功不代表 Harem 接受。主源直接调用检索仅见 <code>apps/android/src/main/java/com/kiyori/data/anima/AnimaDiagnostics.kt:74</code> 调请求校验，未见两个桥的点调用</td>
+</tr>
+<tr id="L54">
+<td>共编任务</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/anima/AnimaGenerationBridge.kt:6-26</code> 六个 external 对应 <code>tools/anima/android_generation_jni.cpp:68-98,103-107,128-148,164-197</code>。单注册、used 原子认领、running 时拒绝释放、守卫退出复位、最终取消检查早于返回数组。JNI 构造 HaremAssets 后才进入管线，<code>tools/anima/harem_assets.cpp:27-40</code> 已读图描述，不能把预取消解释为零文件访问</td>
+</tr>
+<tr id="L55">
+<td>共编 512 与 Harem</td>
+<td><code>tools/anima/generation_pipeline.cpp:12-22,44-75</code> 只接 8/12 步、65,536 个噪声值，开启缓存时源上限 512 MiB 和 20 张图；<code>tools/anima/neuron_backend.cpp:68-81,138-154</code> 固定前缀按块索引复用。Harem 五桶见 <code>tools/anima/harem_assets.cpp:14-25</code>，每桶 16,128 latent 点、258,048 个噪声值。四图源按请求受限，失败置不可复用，见 <code>tools/anima/neuron_harem_backend.cpp:35-64</code>。两路均先释放去噪资源再解码，Harem 见 <code>tools/anima/harem_generation_pipeline.cpp:63-90</code></td>
+</tr>
+<tr id="L56">
+<td>分块与全局预测</td>
+<td><code>tools/anima/harem_tiling.cpp:13-38,48-55,114-149</code> 要求偶数格点、重建计划核对、最多 64 块、端点覆盖且权重正。高分辨率函数虽同编，<code>tools/anima/harem_generation_pipeline.cpp:92-151</code> 未见上述 JNI 选择。另一套 <code>tools/local_image_generation/native/anima_native_tiles.hpp:42-64</code> 区分 NCHW/NCTHW，固定全局尺寸 1024–4096、8 对齐、≤4,194,304 像素，128 latent 解码块。<code>apps/android/src/main/java/com/kiyori/data/imagegeneration/LocalImageModel.kt:68-78,151-156</code> 要求匹配编译尺寸，拒绝旧局部 DiT 推理</td>
+</tr>
+<tr id="L57">
+<td>Flexible 画布</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/imagegeneration/LocalImageCanvas.kt:12-27,30-36</code> 与 <code>tools/local_image_generation/native/anima_flexible_engine.hpp:18-26,65-104,150-157,201-219</code> 均支持两轴 8–2048、8 对齐。65,536 个尺寸组合，每轴按 16 向上取整，奇数 latent 循环补齐，回写裁掉仅用于补齐的格点。1920×1080、1080×1920 都是 8,160 token，末批 480，RoPE 按双轴重建。注意力接完整有效序列，32 格 VAE 核心区使用 halo 和掩码，见 <code>tools/local_image_generation/native/anima_flexible_vae.hpp:63-94</code></td>
+</tr>
+<tr id="L58">
+<td>缓存与回收</td>
+<td><code>tools/local_image_generation/native/anima_flexible_request.hpp:17-38</code> 的提示词、两组 ID、权重位模式均入键，<code>tools/local_image_generation/native/localdream_anima_flexible.patch:32-51</code> 使用该键。仅凭局部补丁无法确认外部缓存目录隔离。图缓存按阶段实例和图名复用，借用者用 shared_ptr 延长实际存活，见 <code>tools/local_image_generation/native/anima_flexible_cache.hpp:27-53,66-74</code>。QNN 先释放 context 再释放系统描述，关闭前校验在用数与清理错误，见 <code>tools/local_image_generation/native/anima_flexible_qnn.hpp:35-44,159-174</code>。HMX 关闭后句柄归零，失败不重试，见 <code>tools/local_image_generation/native/anima_flexible_hmx.hpp:35-41</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L60">3. 制度性与根因诊断</h2>
+<p id="L62"><strong>任务身份晚于可能失败的操作。</strong> <code>tools/nightmare_mobile/ui_adaptation.py:922-936,943-946,960-965</code> 在 begin 实参中求工作流、模型详情、环境。若求值抛 Exception，先报告错误，执行照常，此时 begin 未入队。资源协程、实际工作流和 end 仍按非 health 任务处理。<code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogStore.kt:69-95,103-113,131-135,262-266</code> 的 active 在 begin 的队列动作中切换或在删除时重置，end 仅清 running。若 A 已完成且未删，B 环境读取失败，B 的事件可追加到 A，摘要又取最后终态。首次任务失败时也可能只形成环境记录。与 begin 已入队、磁盘落盘失败区分，后者已切换 active。风险限诊断、所选记录导出及删除保护，未发现作品文件或执行结果因此串写。已有测试见 <code>libraries/nightmare/src/test/java/com/abrah/nightmare/embedded/GenerationLogStoreTest.kt:132-167</code>，两个 begin 正常入队与磁盘失败均无法构造这个前置窗口。</p>
+<p id="L64"><strong>单次阶段名不足以代表一批。</strong> <code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/HarnessViewModel.kt:8882,8928-8951,8966-8968</code> 一次 batch 下重复 runWorkflow。摘要在 <code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogSummary.kt:17-45,47-55</code> 逐键覆盖阶段与尺寸，资源则另行统计。首轮采样、VAE 都成功，次轮只到采样就取消时，摘要可同时显示次轮采样与首轮 VAE。原始事件仍在，无法据此判断两次推理实际耗时或把两个阶段直接相加。</p>
+<p id="L66"><strong>清单自洽不等于调用签名匹配。</strong> <code>tools/local_image_generation/qnn/package_flexible_model.py:22-44,75-86</code> 和 <code>tools/local_image_generation/qnn/audit_flexible_graphs.py:84-102</code> 给出制品侧图绑定。旧导入 <code>apps/android/src/main/java/com/kiyori/data/imagegeneration/LocalImageModelStore.kt:156-163,180-187</code> 在原子发布前验证。172 张图为 56 个块图、59 个辅助图、36 个文本图、21 个 VAE 图，另加 4 个组件、172 份 metadata 和 1 份主清单，共 349 个必需文件名。若同一版本制作时图名或轴序一起漂移，绑定、元数据及各自摘要仍可一致。例如 aux-input 应由原生打开 anima_aux_input 并接收 [1,512,68]，两个描述若同时写成 [1,68,512]，逐项相等仍成立。实际二进制若随之变化，原生 bind 会拒绝。不能宣称已实际运行错误张量。DSP 摘要在 Kotlin 只核格式，独立档初始化才对照 accepted_kernel，不能将导入声明当设备验收。</p>
+<p id="L68"><strong>缓存上限没有覆盖同时存活的工作区。</strong> <code>tools/local_image_generation/native/anima_flexible_pipeline.hpp:99-127,133-155,159-170</code> 默认 off，bounded/adaptive 启动检查 2 GiB，新增图检查 1 GiB 加两倍图文件字节。bounded 拒绝驻留后仍按既有策略流式打开。释放去噪缓存后 VAE 启动时，check 只查活动状态和 QNN 健康，未按当前画布重新核可用内存。图缓存候选最多 3 + 28 + 56 = 87 项，低于 QNN 同时 96 个上下文的硬限，见 <code>tools/local_image_generation/native/anima_flexible_cache.hpp:58-64</code> 和 <code>tools/local_image_generation/native/anima_flexible_qnn.hpp:159-162</code>。只数上下文也推不出内存余量。注入检查点抛错能验证析构，无法证明此适配层读到了真实取消信号。</p>
+<ul>
+<li id="L70">2048 方图下，<code>tools/local_image_generation/native/anima_flexible_engine.hpp:107-115,124-141,170-175</code> 中 hidden、attended、三份 QKV 的 FP32 数据合计 5 × 16,384 × 2,048 × 4 = 640 MiB。每个条件另有 28 × 2 × 16 × 512 × 128 × 4 = 224 MiB 文本 KV。CFG 双条件串行共用大工作区，已知这部分合计 1,088 MiB，尚未包含 RoPE、图、临时块等。</li>
+<li id="L71"><code>tools/local_image_generation/native/anima_flexible_vae.hpp:10-17,47-54,75-80</code> 最后三级残差在 96 通道全分辨率上读源并新建目标，每份 96 × 2048² × 2 = 768 MiB，同时至少 1,536 MiB。不能把先前的 DiT 全部叠加进去。HMX 的 <code>tools/local_image_generation/native/anima_flexible_hmx.hpp:50-55</code> 还持有可复用输出容器，缩小 size 不能证明 capacity 已释放。另核 <code>tools/local_image_generation/qnn/flexible_canvas.py:44-73</code> 的候选容量公式及 <code>tools/local_image_generation/qnn/test_flexible_canvas.py:12-28</code> 的对齐枚举。两者指向容量与理论完整分数矩阵，未说明实际分配完整分数矩阵。上述工作区数字均为指定形状下数组净字节，不代表 PSS、DSP 内存、实测峰值或已发生 OOM。</li>
+</ul>
+<h2 id="L73">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L75">
+<th>编号</th>
+<th>等级</th>
+<th>证据与触发</th>
+<th>影响</th>
+<th>根因</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L77">
+<td>F82-01</td>
+<td>P1</td>
+<td><code>tools/nightmare_mobile/ui_adaptation.py:922-936,939-946</code> adapt_diagnostics 求值失败，<code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogStore.kt:89-94,103-113,131-135</code> 仍向 active 追加</td>
+<td>前一档案可混入下一任务细节和终态，当前任务未获运行中删除保护。用户若主动导出上一任务，所选边界可能失真</td>
+<td>记录身份在可能失败的快照之后才分配，末端无轮次检查</td>
+<td>中</td>
+<td>R48-02、03、04、06。只动自有旁车与既有适配面</td>
+</tr>
+<tr id="L78">
+<td>F82-02</td>
+<td>P2</td>
+<td><code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/HarnessViewModel.kt:8928-8954</code> 批次重复执行，<code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogSummary.kt:27-44</code> accept 同键覆盖</td>
+<td>后轮取消时可拼出来自不同轮次的阶段时间与尺寸，影响缓存、速度及画布判断</td>
+<td>阶段取末次匹配未标范围，单条测试不能验证多轮</td>
+<td>低</td>
+<td>R48-02、04、06。原事件与原任务终态不动</td>
+</tr>
+<tr id="L79">
+<td>F82-03</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/imagegeneration/LocalImageFlexibleManifest.kt:61-89</code> validate 对照同包描述，<code>tools/local_image_generation/native/anima_flexible_pipeline.hpp:181-188</code> 按 key 另取图名，<code>tools/local_image_generation/native/anima_flexible_qnn.hpp:203-206,247-259</code> 独立绑定</td>
+<td>同步漂移的旧包可能通过导入验证，但独立执行档不接受其图名或形状</td>
+<td>只验证声明之间一致，未核运行档固定约束。当前 Nightmare 不消费该包</td>
+<td>中</td>
+<td>R48-03、05、06、07。限新导入，不重写旧包</td>
+</tr>
+<tr id="L80">
+<td>F82-04</td>
+<td>P2</td>
+<td><code>tools/local_image_generation/native/anima_flexible_pipeline.hpp:105-123,146-155,167-170</code> 缓存准入与 VAE 切换，<code>tools/local_image_generation/native/anima_flexible_vae.hpp:47-54,75-80</code> 新建整图特征</td>
+<td>独立工具低可用内存或运行中承压时，可能到大额分配才失败；对现行 APK 无此归因</td>
+<td>源字节与单缓冲上限均未约束同时存活的工作区</td>
+<td>中</td>
+<td>R48-02、03、07。不得自动换尺寸、模型、精度或后端</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L82">5. 分阶段打磨与重构方案</h2>
+<p id="L84">对下列拟改路径先检索 50 的逐文件 W 表，再逐篇检索 51–80 第 5 章的完整路径及文件名，未见除 W070 外的新锁。测试同名按路径区分，W028 的 <code>tools/webtoapp/test_integration.py</code> 不在本单。先后顺序按以下三阶段，禁并写。实施前如主控新增持有人，合入该唯一持有人并保留分项验收。</p>
+<h3 id="L86">第一阶段　先固定任务边界与回归夹具</h3>
+<ul>
+<li id="L88"><strong>82-A，生图诊断维护者，F82-01 → V82-01、02、07</strong>。独占 <code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogStore.kt</code>、<code>libraries/nightmare/src/test/java/com/abrah/nightmare/embedded/GenerationLogStoreTest.kt</code>。拆成内部顺序操作 <code>openRecord(label) → attachSnapshot(id, frozen) → finishRecord(id, status)</code>。先取得 ID 并在同一 writer 排入切档、置 running、写任务头，再求易失败快照，快照失败只在本档记脱敏错误并保持可结束。结束校验匹配且未结束，终态写入失败仍在 finally 解本档删除保护。既有 begin 调用兼容，读写格式、路径和时间口径保持。不得用全局“最后一条”猜归属。无法创建队列项时明确报错并隔离此次诊断，禁止复用上一档，实际生成仍由原执行器处理。</li>
+<li id="L89"><strong>W070 既有持有人，F82-01 → V82-01、02、07</strong>。只交 <code>tools/nightmare_mobile/ui_adaptation.py</code> 的差量，先打开记录再求实参，沿用原回调和采样取消后 join 次序，finally 只结束本次记录。未建档的非任务事件单独归环境记录，不能附在已封口任务。保持 health 不建生成任务的规则。将 <code>tools/nightmare_mobile/test_integration.py</code> 断言交同一持有人，与旧图 A 同次集成，核生成顺序、异常支路、重复生成与来源不变。不得改上游或手编生成文件。回滚先撤适配调用，再撤 82-A 增量，保留原 JSONL 和失败标记。</li>
+</ul>
+<h3 id="L91">第二阶段　修正读数归属与旧包校验</h3>
+<ul>
+<li id="L93"><strong>82-B，诊断摘要维护者，F82-02 → V82-03</strong>。独占 <code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogSummary.kt</code> 与拟增 <code>libraries/nightmare/src/test/java/com/abrah/nightmare/embedded/GenerationLogSummaryTest.kt</code>。按事件顺序记录各阶段命中次数与最后值，明确“该阶段最近一次记录”的范围。无可靠轮次标识时不推断同轮、不累加或补零。单次兼容旧键，重复与中断时分别核采样、解码、输出尺寸及耗时。只撤读端投影即可回滚。</li>
+<li id="L94"><strong>82-C，旧画布合同维护者，F82-03 → V82-04、05</strong>。独占 <code>apps/android/src/main/java/com/kiyori/data/imagegeneration/LocalImageFlexibleManifest.kt</code> 和 <code>apps/android/src/test/java/com/kiyori/data/imagegeneration/LocalImageFlexibleCanvasTest.kt</code>。沿用 graphKeys 和 v1，按图族映射固定图名，在原逐维检查前拒绝空 IO、输入超过 32、输出超过 16、rank 不在 1–8 及不满足原生字节上界的形状。先对 aux-input 的 patches、out_hidden 核实际轴序，再用已核定的 v1 签名对照图族，不能靠包内期望自行生成验收基准。历史兼容样本未对齐时暂停收紧该族。只将新导入拒绝应早于发布的断言交 81，不持有 ModelStore。回滚撤新增校验，保留现有原生拒绝、不迁移数据。</li>
+</ul>
+<h3 id="L96">第三阶段　独立原生工具按阶段检查资源</h3>
+<ul>
+<li id="L98"><strong>82-D，独立原生工具维护者，F82-04 → V82-05、06</strong>。独占 <code>tools/local_image_generation/native/anima_flexible_pipeline.hpp</code>、<code>tools/local_image_generation/native/anima_flexible_cache.hpp</code>、<code>tools/local_image_generation/native/anima_flexible_cache_test.cpp</code>。给现有预算算法增加纯函数，输入为已核画布、CFG 分支数、阶段和可用字节，按有界乘加求阶段必需缓冲下界。去噪前扣未分配工作区再算可驻留源上限，避免将已分配的字节再扣一次。VAE 开始前复读可用值，既有 1 GiB 余量作为待校准策略，先用注入值比对，再按受权现场决定是否采用。off 同样核工作区。明确不足则在大分配前返回原错误通道，保留正常关闭与异常 cleanup。此下界只能拒绝确定不足，无法批准总内存安全。若无法保持旧工具合同，撤独立工具这组三文件，不重启旧 worker。</li>
+<li id="L99"><strong>只读对照</strong>。V82-05 的旧请求与现行 Executor 断言沿既有夹具核对，W064 的 Java 替身不持有 Kotlin 文件。V82-06 只在可用、已授权的独立验证环境复核，V82-07 在当前工作台验收；不得为取样把旧组件挂回工作台。</li>
+</ul>
+<h2 id="L101">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L103">
+<th>约束</th>
+<th>必须保持</th>
+<th>停止及回滚条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L105">
+<td>R48-01、02、04、05</td>
+<td>自有 APK 0.1.0/1、库 0.1.0，com.kiyori、com.ai.assistance.operit、历史路由与 AIDL/JNI/协议原样。Nightmare 的 com.abrah.nightmare、原 MainActivity、HarnessViewModel、执行器、存储、Foxlet、锁文件保持</td>
+<td>出现第二执行器、签名或描述符变化、直接改上游就撤整组接线。reader 不依赖 app，webtoapp:shell 独立，WebToApp 上游与来源锁只读，terminal 仅核父仓</td>
+</tr>
+<tr id="L106">
+<td>R48-03、06、07</td>
+<td>旧预设、模型、作品、诊断、格式、不可执行旧修订及明确错误保留。ObjectBox 版本与 UID 备份不动，数据与模型保留原路径、租约、离线能力和许可</td>
+<td>记录错归、默换后端或修改既有数据即停。未排空不回收，不恢复历史工作台，不以缺私有依赖开缺陷</td>
+</tr>
+<tr id="L107">
+<td>R48-08、09、10</td>
+<td>中英 README、署名、历史证据和来源锁只读。独立验收需留候选提交、脱敏样本编号、环境、选择与实收结果</td>
+<td>无授权、输入或可核证据则保留待验。不得因旧验证报告或本机缓存宣称通过，不导出原始提示词或用户材料</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L109">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L111">在既有适配测试对照生成前后来源清单和调用顺序。观察 <code>open(A), end(A), open(B), snapshotError(B), sample(B), cancel(B), end(B)</code>，以档案 ID、序号、终态数与删除保护判定。再让 A 的终态迟到，不能更改 B。现有 <code>tools/nightmare_mobile/test_integration.py:77-102</code> 只证明插入与 join 等锚点，补运行夹具后再认行为。</li>
+<li id="L112">用合成后端事件喂摘要，两轮数值刻意不同，第二轮在 VAE 前中止，过滤页面仍须得到同一口径。只看终态成功或测试日志包含一个耗时都不足。原任务与工作流数据不得作为测试夹具。</li>
+<li id="L113">将固定图名、端口、轴序和字节上界与制品描述分开作为双向判据。正例覆盖同 token 数横竖图，反例覆盖同元素转轴和同名同错描述。<code>tools/local_image_generation/qnn/test_flexible_package_contract.py:51-75</code> 的轻量 fixture 适合测组件集合，不能当完整 IO 签名。</li>
+<li id="L114">记录检查点序号、活跃图数、借用数、可用内存读数和申请字节。分别测源预算不足、工作区不足、设备释放失败。借用未还时 clear 允许 map 归零但对象继续存活。正常退出全部归零；任何失败均不得发布成功。保留 <code>tools/local_image_generation/native/anima_flexible_vae_test.cpp:73-101</code> 注入取消的测试边界。</li>
+</ol>
+<h2 id="L116">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L118">以下命令均待另外授权后在产品根执行。Windows 测试使用受管工具链及现有固定输入，禁止临时换版本。每项留存实际执行数与跳过数，空跑、缺输入和缺采样不计通过。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L120">
+<th>编号</th>
+<th>状态</th>
+<th>关联与前提</th>
+<th>建议命令</th>
+<th>样本与通过、失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L122">
+<td>V82-01</td>
+<td>verification_pending</td>
+<td>F82-01、82-A、W070。已有完整锁定来源和仓库虚拟环境，增量断言尚不存在</td>
+<td><code>.\.venv\Scripts\python.exe -B -m unittest discover -s tools/nightmare_mobile -p test_integration.py</code></td>
+<td>原始来源和重复生成保持一致，开档早于工作流与环境求值，取消后先 join 再封口。直接改原执行器、漏清理或顺序倒置均失败</td>
+</tr>
+<tr id="L123">
+<td>V82-02</td>
+<td>verification_pending</td>
+<td>F82-01、82-A、W070。Nightmare 宿主测试可用，新增快照失败与迟返夹具尚不存在</td>
+<td><code>.\gradlew.bat :nightmare:testDebugUnitTest --tests &quot;*GenerationLogStoreTest&quot; --no-daemon</code></td>
+<td>A 完成后 B 环境读取失败、取消，另测首轮失败、终态盘满、删除并重开。A 字节不变、B 单独建档、运行中不能删除、封口后可清才通过。串档或删除保护提前解除均失败。锁的实际时序另查 V82-01 与 V82-07，不由存储测试代证</td>
+</tr>
+<tr id="L124">
+<td>V82-03</td>
+<td>verification_pending</td>
+<td>F82-02、82-B。需拟增摘要测试，现有日志套件同跑</td>
+<td><code>.\gradlew.bat :nightmare:testDebugUnitTest --tests &quot;*GenerationLogSummaryTest&quot; --tests &quot;*GenerationLogStoreTest&quot; --no-daemon</code></td>
+<td>两轮采样 11/23 秒，只有首轮 VAE 5 秒，末轮取消。保留各自范围和真实终态，单次原键仍可读。将 23 和 5 称为同一轮或把未执行当零均失败</td>
+</tr>
+<tr id="L125">
+<td>V82-04</td>
+<td>verification_pending</td>
+<td>F82-03、82-C。已有 Robolectric，拟增同错元数据夹具尚不存在。全包样本须授权，环境变量指向专用副本</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*LocalImageFlexibleCanvasTest&quot; &quot;-Pkiyori.anima.testArchive=$env:ANIMA_TEST_ARCHIVE&quot; --no-daemon</code></td>
+<td>172 图有效包可取得及释放租约，错图名、rank 0/9、端口缺失、转轴和字节越界在发布前拒绝。误拒正常档或异常档被发布均失败。无包时去掉属性，仅运行合成部分，完整项仍待验</td>
+</tr>
+<tr id="L126">
+<td>V82-05</td>
+<td>verification_pending</td>
+<td>F82-03、F82-04，82-C、82-D 的隔离对照。需可生成原版测试源及完整 Android 宿主输入</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*AnimaGenerationRequestTest&quot; --tests &quot;*AnimaHaremDirectoryTest&quot; :nightmare:testDebugUnitTest --tests &quot;*ResolutionTest&quot; --tests &quot;*ExecutorTest&quot; --no-daemon</code></td>
+<td>核 Harem 五桶噪声长度、旧修订可读但拒启、DiT 网格与后端重启缓存淘汰。混用两套尺寸域、失效句柄仍复用即失败。JNI CheckJNI 由 V41-06 另验</td>
+</tr>
+<tr id="L127">
+<td>V82-06</td>
+<td>verification_pending</td>
+<td>F82-04、82-D。需 Windows 的 WSL、g++、Torch 与两个全新输出目录，预算注入用例尚不存在</td>
+<td><code>.\.venv\Scripts\python.exe -B tools/local_image_generation/native/verify_tiles.py --wsl-distribution $env:WSL_DISTRO_NAME --output build/audit82-tiles</code>；<code>.\.venv\Scripts\python.exe -B tools/local_image_generation/native/verify_flexible_engine.py --wsl-distribution $env:WSL_DISTRO_NAME --output build/audit82-engine</code></td>
+<td>宿主按工作区加余量少 1 字节、相等、超 1 字节及阶段间骤降测门槛，核 8×8、窄图、尾批、最大画布、取消检查点归还与缓存清空。大分配早于明确不足判定或残留借用即失败。</td>
+</tr>
+<tr id="L128">
+<td>V82-07</td>
+<td>verification_pending</td>
+<td>F82-01、F82-02，82-A、82-B 与 W070。已授权测试机、专用离线模型和合成工作流，已安装对应候选 APK，允许本机观测</td>
+<td><code>adb shell dumpsys meminfo com.kiyori:nightmare</code>，在既有工作台手动执行样本，前后比对自有诊断的会话序号、任务状态及采样时点</td>
+<td>当前工作台独立观测横竖方三轮、取消后重入，原锁可重获、资源采样停止、日志不跨轮才通过；无法重入或旧档被追加即失败。仅有 PSS 或宿主几何通过不得签认 DSP 峰值与设备推理</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L130">可核验源码摘录</h3>
+<h4 id="L132">F82-01 · adapt_diagnostics 在 begin 前取得环境</h4>
+<p id="L134"><code>tools/nightmare_mobile/ui_adaptation.py:925-929</code></p>
+<pre><code id="L136" class="language-python">            if (label != &quot;health&quot;) generationLogs.begin(label, canvas.workflow.toJson(nodeTypes),
+                quickModelRows.filter { it.selected }.joinToString(&quot;\\n&quot;) {
+                    &quot;${it.spec.id} · ${it.spec.label} · &quot; + com.abrah.nightmare.embedded.installedModelDetails(it)
+                }, com.abrah.nightmare.embedded.GenerationLogStore.environment(getApplication()))
+        } catch (error: Exception) {
+</code></pre>
+<p id="L144">这是适配源生成 Kotlin 的原始文本。若最后一个实参抛错，begin 没有入队，catch 仍允许本轮继续。</p>
+<h4 id="L146">F82-01 · adapt_diagnostics 的 resourceSampling</h4>
+<p id="L148"><code>tools/nightmare_mobile/ui_adaptation.py:933-936</code></p>
+<pre><code id="L150" class="language-python">        runJob = viewModelScope.launch {
+            val resourceSampling = if (label != &quot;health&quot;) launch(Dispatchers.IO) {
+                com.abrah.nightmare.embedded.sampleGenerationResources(getApplication(), generationLogs)
+            } else null&quot;&quot;&quot;)
+</code></pre>
+<p id="L157">资源采样仅排除 health。需把快照异常与采样启动组合验证。</p>
+<h4 id="L159">F82-01 · GenerationLogStore.write 与 append</h4>
+<p id="L161"><code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogStore.kt:89-94</code></p>
+<pre><code id="L163" class="language-kotlin">        file(active).appendText(entry.toString() + &quot;\n&quot;, Charsets.UTF_8)
+    }
+
+    fun append(source: String, message: String, node: String = &quot;&quot;, error: Boolean = false) {
+        if (message.isBlank()) return
+        submit { write(source, message, node, error) }
+</code></pre>
+<p id="L172">writer 保序，但落盘使用当前 active。上一任务未删除且本次未切档时，存在沿用旧 ID 的条件。</p>
+<h4 id="L174">F82-01 · GenerationLogStore.end</h4>
+<p id="L176"><code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogStore.kt:131-135</code></p>
+<pre><code id="L178" class="language-kotlin">    fun end(status: String, detail: String?) = submit {
+        // 磁盘写满也不能把已结束的任务永远标成“正在运行”而阻止用户清理。
+        try { write(&quot;终态&quot;, &quot;$status${detail?.let { &quot; · $it&quot; }.orEmpty()}&quot;, error = status == &quot;失败&quot;) }
+        finally { running = false }
+    }
+</code></pre>
+<p id="L186">终态写入失败仍解除运行保护。应在保留这一特性的同时核对终态属于本次操作。</p>
+<h4 id="L188">F82-02 · HarnessViewModel.runBatch</h4>
+<p id="L190"><code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/HarnessViewModel.kt:8928-8933</code></p>
+<pre><code id="L192" class="language-kotlin">        for ((i, overrides) in combos.withIndex()) {
+            if (cancelBatch) {
+                say(&quot;batch: stopped after $done of ${combos.size}&quot;, bad = true)
+                break
+            }
+            batchProgress = (i + 1) to combos.size
+</code></pre>
+<p id="L201">原执行器循环处理组合并可在轮间中止。这里仅证明一批有多轮，固定上游只读。</p>
+<h4 id="L203">F82-02 · GenerationLogSummary.accept</h4>
+<p id="L205"><code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/GenerationLogSummary.kt:38-42</code></p>
+<pre><code id="L207" class="language-kotlin">        if (entry.source == &quot;后端&quot;) {
+            patterns.forEach { (label, regex) -&gt; regex.find(entry.message)?.let { facts[label] = &quot;${it.groupValues[1]} 秒&quot; } }
+            Regex(&quot;Upscaling completed in (\\d+) ms: (\\d+x\\d+) -&gt; (\\d+x\\d+)&quot;).find(entry.message)?.let {
+                facts[&quot;超分阶段&quot;] = &quot;${it.groupValues[1]} ms · ${it.groupValues[2]} → ${it.groupValues[3]}（后端中间尺寸）&quot;
+            }
+</code></pre>
+<p id="L215">同一阶段后写覆盖前值，其他阶段各自保留上一次命中。要用后轮中止的批次检验显示范围。</p>
+<h4 id="L217">F82-03 · LocalImageFlexibleManifest.validate 图名</h4>
+<p id="L219"><code>apps/android/src/main/java/com/kiyori/data/imagegeneration/LocalImageFlexibleManifest.kt:70-74</code></p>
+<pre><code id="L221" class="language-kotlin">            val info = json(&quot;$key-metadata.json&quot;).getJSONObject(&quot;info&quot;)
+            valid(info.getInt(&quot;backendId&quot;) == 6 &amp;&amp; info.getInt(&quot;numGraphs&quot;) == 1 &amp;&amp;
+                info.getString(&quot;buildId&quot;).startsWith(&quot;v2.51.0.260929&quot;))
+            val graph = info.getJSONArray(&quot;graphs&quot;).getJSONObject(0).getJSONObject(&quot;info&quot;)
+            valid(graph.getString(&quot;graphName&quot;) == binding.getString(&quot;graph&quot;))
+</code></pre>
+<p id="L229">图名在两份描述间比较，未在此核对图族要求。同步改错应和只改一端一样被发现。</p>
+<h4 id="L231">F82-03 · LocalImageFlexibleManifest.validate 轴序</h4>
+<p id="L233"><code>apps/android/src/main/java/com/kiyori/data/imagegeneration/LocalImageFlexibleManifest.kt:84-88</code></p>
+<pre><code id="L235" class="language-kotlin">                    val dimensions = tensor.getJSONArray(&quot;dimensions&quot;)
+                    val wanted = expected.getJSONArray(tensorName)
+                    valid(dimensions.length() == wanted.length())
+                    for (dimension in 0 until dimensions.length()) valid(dimensions.getInt(dimension) &gt; 0 &amp;&amp;
+                        dimensions.getInt(dimension) == wanted.getInt(dimension))
+</code></pre>
+<p id="L243">两边轴序相同且为正只能证明自洽。验收还需与执行端接口对应。</p>
+<h4 id="L245">F82-03 · Dit.predict 的 aux-input</h4>
+<p id="L247"><code>tools/local_image_generation/native/anima_flexible_engine.hpp:177-181</code></p>
+<pre><code id="L249" class="language-cpp">      auto graph = open_(&quot;aux-input&quot;);
+      for (size_t begin = 0; begin &lt; c.tokens; begin += 512) {
+        check_(); patches(c, latent, begin, patch.data());
+        graph-&gt;execute({{&quot;patches&quot;, {patch.data(), {1, 512, 68}}}}, {{&quot;out_hidden&quot;, {tile.data(), {1, 512, 2048}}}});
+        if (!graph-&gt;validatesOutputs()) finite(tile.data(), tile.size());
+</code></pre>
+<p id="L257">独立执行档要求 patches 的轴为 1、512、68。测试应包含元素数量相同而轴序不同的描述。</p>
+<h4 id="L259">F82-04 · PipelineAnimaFlexible.beginDenoise</h4>
+<p id="L261"><code>tools/local_image_generation/native/anima_flexible_pipeline.hpp:113-118</code></p>
+<pre><code id="L263" class="language-cpp">      cache_ = std::make_unique&lt;kiyori::anima_qnn::flexible::PhaseGraphCache&gt;(uncachedGraphs(),
+          [this](const std::string &amp;name) { return std::filesystem::file_size(model_dir_ + &quot;/&quot; + name + &quot;.bin&quot;); },
+          [this](uint64_t bytes) {
+            check();
+            // 文件预算无法约束vendor/DSP内部副本；每次新增前还保留至少1GiB系统可用内存。
+            return availableMemory() &gt;= (1ULL &lt;&lt; 30) + bytes * 2;
+</code></pre>
+<p id="L272">此处判断的是新增驻留图字节和系统余量，不能据此判断解码阶段是否仍有足够空间。</p>
+<h4 id="L274">F82-04 · Vae.local</h4>
+<p id="L276"><code>tools/local_image_generation/native/anima_flexible_vae.hpp:75-79</code></p>
+<pre><code id="L278" class="language-cpp">  Feature local(const Feature &amp;source, const std::string &amp;name, size_t channels, size_t halo, size_t scale) {
+    check_();
+    const size_t side = 32 + 2 * halo, output_side = side * scale;
+    Feature result(channels, source.height * scale, source.width * scale);
+    std::vector&lt;float&gt; input(source.channels * side * side), mask(side * side), output(channels * output_side * output_side);
+</code></pre>
+<p id="L286">输入特征仍在借用时已申请目标和临时数组。预算基准要按同阶段同时存活的缓冲核算。</p>
+<h4 id="L288">F82-04 · PipelineAnimaFlexible.check</h4>
+<p id="L290"><code>tools/local_image_generation/native/anima_flexible_pipeline.hpp:167-170</code></p>
+<pre><code id="L292" class="language-cpp">  void check() const {
+    if (!active_ || !runtime_) throw std::runtime_error(&quot;ANIMA_FLEXIBLE_REQUEST_INACTIVE&quot;);
+    runtime_-&gt;healthy();
+  }
+</code></pre>
+<p id="L299">这里核验生命周期与运行时健康。既有检查点的异常夹具并未证明运行时已实现按画布预检内存。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

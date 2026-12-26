@@ -1,0 +1,978 @@
+{
+  "schema": 1,
+  "id": "20261226-full-audit",
+  "date": "2026-12-26",
+  "category": "01",
+  "folder": "百篇静态审计与实施路线",
+  "title": "Kiyori 百篇静态审计与实施路线",
+  "summary": "90 篇领域审计和 10 篇综合方案，附总索引与审校台账。第 96 篇按主组去重，第 97 至 100 篇给出排期、冲突、验证和工单。",
+  "tags": [
+    "全仓审计",
+    "实施工单",
+    "验证矩阵",
+    "dsh-Go",
+    "架构",
+    "性能",
+    "AI",
+    "阅读器"
+  ],
+  "kind": "审查报告",
+  "source": "本地交接/full-audit-2026-12-26",
+  "baseline": "dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac",
+  "note": "按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。",
+  "links": [
+    "20260813-web-search",
+    "20260828-browser-logs",
+    "20260905-bili",
+    "20260911-office",
+    "20260911-operit-sep",
+    "20260919-operit-compare",
+    "20261010-onboarding",
+    "20261018-player",
+    "20261027-anima",
+    "20261103-quality",
+    "20261112-nightmare",
+    "20261116-operit-decisions",
+    "20261122-ui-matrix",
+    "20261122-ui-plan",
+    "20261211-enterprise",
+    "20261211-perf",
+    "20261215-tools-early",
+    "20261215-tools-third",
+    "20261217-search-tools",
+    "20261217-subagents",
+    "20261218-full",
+    "20261226-blueprint-a-subprocesses-fusion",
+    "20261226-blueprint-b-arch-deadcode-log",
+    "20261226-blueprint-c-docs-standard",
+    "20261226-blueprint-d-dsh-ui-gaps",
+    "20261226-blueprint-e-perf-apk-security",
+    "20261226-wave0-deadcode-arch-docs",
+    "20261226-wave0-dsh-ui-gaps",
+    "20261226-wave0-perf-startup-apk"
+  ],
+  "documents": [
+    {
+      "path": "00_MASTER_INDEX.md",
+      "title": "百篇总索引与实施路线",
+      "date": "2026-12-27"
+    },
+    {
+      "path": "reports/01_gradle_build_kapt_dependency.md",
+      "title": "01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/02_unit_test_parallelism_and_mapping.md",
+      "title": "02 · 单测二阶提速与定向选测补盲",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/03_multiprocess_cold_start_and_init.md",
+      "title": "03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/04_cross_process_fusion_and_chrome_sync.md",
+      "title": "04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/05_multiprocess_ipc_storage_and_leases.md",
+      "title": "05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/06_dsh_go_ui_coverage_gaps.md",
+      "title": "06 · dsh-Go UI 规范长尾盲区复核（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/07_design_tokens_liquidglass_and_contrast.md",
+      "title": "07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/08_edge_to_edge_insets_and_deprecated_apis.md",
+      "title": "08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/09_predictive_back_and_back_arbitration.md",
+      "title": "09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/10_adaptive_layout_foldable_font_and_rtl.md",
+      "title": "10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/11_accessibility_talkback_and_touch_targets.md",
+      "title": "11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/12_error_empty_loading_and_permission_ux.md",
+      "title": "12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/13_audio_focus_mediasession_haptics_and_motion.md",
+      "title": "13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/14_compose_recomposition_and_stability.md",
+      "title": "14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/15_compose_lifecycle_flow_collection.md",
+      "title": "15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/16_structured_concurrency_and_cancellation.md",
+      "title": "16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/17_main_thread_io_runblocking_and_anr.md",
+      "title": "17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/18_memory_leaks_bitmaps_and_trim_memory.md",
+      "title": "18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/19_process_death_and_state_restoration.md",
+      "title": "19 · 配置变更、深浅色切换与后台杀进程状态恢复审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/20_battery_wakelock_fgs_and_broadcast_compliance.md",
+      "title": "20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/21_room_schema_indices_and_migrations.md",
+      "title": "21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/22_objectbox_and_questionbank_sqlite_audit.md",
+      "title": "22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/23_backup_restore_recovery_and_cred_isolation.md",
+      "title": "23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/24_disk_cache_temp_files_and_storage_quota.md",
+      "title": "24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/25_okhttp_pooling_and_proxy_consistency.md",
+      "title": "25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/26_apk_size_assets_native_and_ondemand_audit.md",
+      "title": "26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/27_r8_proguard_keep_rules_and_dead_deps.md",
+      "title": "27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/28_ai_chat_execution_streaming_and_engines_audit.md",
+      "title": "28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/29_subagent_workspace_plan_and_audit_trail.md",
+      "title": "29 · 子智能体编队、对话项目/计划模式与完整审计链路体检",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/30_browser_webview_downloader_and_adblock_audit.md",
+      "title": "30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/31_media_player_music_editor_and_studio_audit.md",
+      "title": "31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/32_files_docs_qbank_weather_stt_perfmon_audit.md",
+      "title": "32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/33_accounts_entitlements_screen_control_anime_audit.md",
+      "title": "33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/34_null_safety_exceptions_and_date_locale_audit.md",
+      "title": "34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/35_security_components_crypto_and_log_redaction.md",
+      "title": "35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/36_i18n_hardcoded_strings_and_locale_parity.md",
+      "title": "36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/37_lint_baseline_702_triage_and_burn_down.md",
+      "title": "37 · apps/android/lint-baseline.xml 全量告警分级清零路线",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/38_dead_code_dead_pages_and_junk_files_triage.md",
+      "title": "38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/39_architecture_boundaries_and_monolith_splitting.md",
+      "title": "39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/40_rust_crates_safety_clippy_and_ffi_audit.md",
+      "title": "40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/41_cpp_native_libs_jni_and_16kb_audit.md",
+      "title": "41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/42_extensions_js_ts_ecosystem_audit.md",
+      "title": "42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/43_webchat_and_companion_runtimes_audit.md",
+      "title": "43 · WebChat 前端与 Codex/Antigravity 配套运行时审计",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/44_ci_governance_and_contract_guard_blueprint.md",
+      "title": "44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/45_markdown_docs_drift_and_todo_governance.md",
+      "title": "45 · 领域契约与用户指南深度内容漂移核查（增量深挖）",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/46_synthesis_dedup_and_conflict_resolution.md",
+      "title": "46 · 跨报告去重、冲突仲裁与全局 Finding 总库",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/47_synthesis_priority_roadmap_and_roi_matrix.md",
+      "title": "47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/48_synthesis_redlines_and_compatibility_audit.md",
+      "title": "48 · 全方案红线、状态所有权与兼容性红队总复核",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/49_synthesis_automated_guards_and_test_matrix.md",
+      "title": "49 · 防退化自动化守卫与最小验证命令总矩阵",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/50_synthesis_execution_work_orders.md",
+      "title": "50 · 面向后续主开发机实施期的《无冲突可执行工单总集》",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/51_reader_pagination_semantic_offsets.md",
+      "title": "51 · 阅读分页、字符边界与语义位置回读",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/52_reader_page_turn_state.md",
+      "title": "52 · 阅读翻页手势、仿真卷页与取消结算",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/53_reader_local_import_formats.md",
+      "title": "53 · 本地书籍多格式导入、章节寻址与重开",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/54_reader_rule_extraction.md",
+      "title": "54 · 书源解析、链式规则与分页去重",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/55_reader_offline_queue.md",
+      "title": "55 · 离线章节队列、公平调度与缓存对账",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/56_reader_webdav_progress.md",
+      "title": "56 · WebDAV 阅读进度、多端冲突与同步回执",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/57_reader_rss_subscriptions.md",
+      "title": "57 · 订阅源更新、文章去重与已读收藏一致性",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/58_reader_manga_session.md",
+      "title": "58 · 漫画跨章加载、双页布局与阅读位置",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/59_reader_manga_translation.md",
+      "title": "59 · 漫画翻译图层、坐标变换与模型可用性",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/60_reader_cast_speech_segments.md",
+      "title": "60 · 多角色朗读、分段音轨与试听缓存",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/61_chat_archive_lifecycle.md",
+      "title": "61 · 对话归档、回收站与历史还原",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/62_multimodal_attachment_binding.md",
+      "title": "62 · 多模态附件、引用与请求绑定",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/63_persona_prompt_activation.md",
+      "title": "63 · 人设、群聊与提示词激活",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/64_provider_quota_scheduling.md",
+      "title": "64 · 推理请求并发、限流与配置换代",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/65_usage_cost_reconciliation.md",
+      "title": "65 · 令牌计量、费用与统计对账",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/66_hosted_search_provenance.md",
+      "title": "66 · 托管搜索引用、来源与证据卡片",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/67_memory_rebuild_autosave.md",
+      "title": "67 · 长期记忆自动保存、重建与增量确认",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/68_memory_retrieval_ranking.md",
+      "title": "68 · 记忆检索评分、知识切片与分页稳定性",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/69_tool_invocation_ledger.md",
+      "title": "69 · 工具调用登记、同意与结果投递",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/70_conversation_compaction.md",
+      "title": "70 · 长对话摘要、裁剪与上下文重放",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/71_workflow_dag_schedule.md",
+      "title": "71 · 工作流依赖、失败传播与定时触发",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/72_toolpkg_registry_reload.md",
+      "title": "72 · 工具包发现、注册与热重载",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/73_toolpkg_hook_delivery.md",
+      "title": "73 · 扩展钩子次序、预算与界面回执",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/74_mcp_session_state.md",
+      "title": "74 · MCP 部署状态、共享连接与工具目录",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/75_market_install_consistency.md",
+      "title": "75 · 扩展市场下载、安装标识与本地状态",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/76_workspace_editor_integrity.md",
+      "title": "76 · 工作区文本编辑、差异复核与撤销",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/77_userscript_lifecycle.md",
+      "title": "77 · 浏览器用户脚本的更新、启停与同步",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/78_browser_bookmarks_merge.md",
+      "title": "78 · 浏览器书签导入、目录合并与回读",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/79_office_extension_contract.md",
+      "title": "79 · 办公扩展工具协议与文件往返",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/80_external_chat_job_settlement.md",
+      "title": "80 · 外部对话任务、排队与流式回执",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/81_local_model_transfer.md",
+      "title": "81 · 本地生图模型、断点传输与安装确认",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/82_anima_canvas_runtime.md",
+      "title": "82 · Anima 画布、原生推理与资源复用",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/83_avatar_renderer_lifecycle.md",
+      "title": "83 · 虚拟形象多后端渲染与情绪状态",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/84_music_library_roundtrip.md",
+      "title": "84 · 本地音乐扫描、歌单与备份往返",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/85_player_timed_text.md",
+      "title": "85 · 字幕、弹幕时间轴与轨道切换",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/86_bili_catalog_consistency.md",
+      "title": "86 · 哔哩哔哩列表、分集与收藏对账",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/87_speech_queue_and_relay.md",
+      "title": "87 · 宿主语音合成队列、流式音频与中转",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/88_floating_voice_handoff.md",
+      "title": "88 · 悬浮对话模式切换与语音转写交接",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/89_vpn_reconfiguration.md",
+      "title": "89 · 代理配置切换、VPN 生命周期与进程回收",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/90_document_ink_print.md",
+      "title": "90 · 文档批注、印刷坐标与编辑草稿",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/91_file_text_write_semantics.md",
+      "title": "91 · 文件文本窗口、分段替换与原件保护",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/92_search_result_continuation.md",
+      "title": "92 · 代码检索、结果续页与跨端上下文",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/93_settings_onboarding_recovery.md",
+      "title": "93 · 引导权限、设置检索与来源恢复",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/94_chat_lazy_layout_anchor.md",
+      "title": "94 · 长对话自有列表、窗口分页与滚动锚点",
+      "date": "2026-12-27"
+    },
+    {
+      "path": "reports/95_visual_answer_projection.md",
+      "title": "95 · 可视化回答、结构化渲染与回放",
+      "date": "2026-12-26"
+    },
+    {
+      "path": "reports/96_integrated_findings_register.md",
+      "title": "96 · 百篇审计的增量归并与冲突裁决",
+      "date": "2026-12-27"
+    },
+    {
+      "path": "reports/97_integrated_priority_roadmap.md",
+      "title": "97 · 跨域优先级、投入与分期验收",
+      "date": "2026-12-27"
+    },
+    {
+      "path": "reports/98_integrated_redline_review.md",
+      "title": "98 · 增量方案红线复核及百篇实施约束",
+      "date": "2026-12-27"
+    },
+    {
+      "path": "reports/99_integrated_verification_matrix.md",
+      "title": "99 · 百篇证据映射与增量验证矩阵",
+      "date": "2026-12-27"
+    },
+    {
+      "path": "reports/100_integrated_execution_orders.md",
+      "title": "100 · 百篇实施总工单与最终交接",
+      "date": "2026-12-27"
+    },
+    {
+      "path": "00_PROGRESS_LEDGER.md",
+      "title": "审校台账与交接摘要",
+      "date": "2026-12-27"
+    }
+  ],
+  "parser": "full-audit-20261226",
+  "expected": 779,
+  "files": {
+    "00_MASTER_INDEX.md": {
+      "bytes": 716943,
+      "sha256": "aa7f8888951d6dec2f20ffe165de29b5eebedaa82ac71ccf62746e55b401d889"
+    },
+    "00_PROGRESS_LEDGER.md": {
+      "bytes": 86507,
+      "sha256": "c6b6b724411b970936fd851433b2adf8c4f3409f31cb16c28b420d87f3a19d4a"
+    },
+    "reports/01_gradle_build_kapt_dependency.md": {
+      "bytes": 51693,
+      "sha256": "103c603407abb4c0270b09a7e2ac578f18a4d97f6e2e8ff68b3adbc1d9137dc6"
+    },
+    "reports/02_unit_test_parallelism_and_mapping.md": {
+      "bytes": 57151,
+      "sha256": "b28e7de385f7a3b14d81e2ff4a09fe7bb0d3b6cfc81931cdabd82fc917d591ca"
+    },
+    "reports/03_multiprocess_cold_start_and_init.md": {
+      "bytes": 51679,
+      "sha256": "d060f5142a29bcfefbcc894cff7c6cd968bc169648bc47039ce5fac2c30cee26"
+    },
+    "reports/04_cross_process_fusion_and_chrome_sync.md": {
+      "bytes": 46672,
+      "sha256": "aa8def8f88ba753305e1b791b77a1b77ba480f97b7e9d81ccb898c8d4c10610d"
+    },
+    "reports/05_multiprocess_ipc_storage_and_leases.md": {
+      "bytes": 56999,
+      "sha256": "cfb5a5e458d98e36bc6352ef48a3bd3ad1f81462754eecac00230440dace947a"
+    },
+    "reports/06_dsh_go_ui_coverage_gaps.md": {
+      "bytes": 43764,
+      "sha256": "2aa485bc0f4bb24155998eaad90b53752e1d3050b96066665ff0c6b8ac465f97"
+    },
+    "reports/07_design_tokens_liquidglass_and_contrast.md": {
+      "bytes": 36956,
+      "sha256": "a2ce1ddb2076626545d2afb2f3e16289f75ab8ed4853883c4754cc71c841e03e"
+    },
+    "reports/08_edge_to_edge_insets_and_deprecated_apis.md": {
+      "bytes": 51707,
+      "sha256": "1717f34c67db10fb79a0e04ee87d0c2f2bcd5635bde18ff010a8102378de15eb"
+    },
+    "reports/09_predictive_back_and_back_arbitration.md": {
+      "bytes": 50262,
+      "sha256": "a567681692ee2cc66ee0e17a4d7d75f4a712a7215f215791ff85cc19fc5b13c7"
+    },
+    "reports/100_integrated_execution_orders.md": {
+      "bytes": 493416,
+      "sha256": "f8cdce48a6e3ccd0390aaa46d20b4dd560ca139d06595bbaa24e340dd0a96efc"
+    },
+    "reports/10_adaptive_layout_foldable_font_and_rtl.md": {
+      "bytes": 41424,
+      "sha256": "3e6493c0f61de0579afd3233f032bb39b9258c669ba6ba2682806e0888af44b6"
+    },
+    "reports/11_accessibility_talkback_and_touch_targets.md": {
+      "bytes": 37594,
+      "sha256": "7d47b912daa8598429957fd2511874267b517a8c1e8232a786f3659ebe893011"
+    },
+    "reports/12_error_empty_loading_and_permission_ux.md": {
+      "bytes": 43455,
+      "sha256": "5237a3a88397c0fcc8c956d1a7752b7c62297e1c3b4a11818c37a8fc3b8595c2"
+    },
+    "reports/13_audio_focus_mediasession_haptics_and_motion.md": {
+      "bytes": 49756,
+      "sha256": "9303a0cec4b3acdab8a7a2f56a859121661e110ca8834a9c2c8baabc380eaea8"
+    },
+    "reports/14_compose_recomposition_and_stability.md": {
+      "bytes": 161268,
+      "sha256": "094b87d287fe1fe49592185aad2121b987a4ca282619cd8c1a3a54dc15986d43"
+    },
+    "reports/15_compose_lifecycle_flow_collection.md": {
+      "bytes": 37438,
+      "sha256": "843acbcd2645ea652e8084a5d21ee33f790b665476f589b0a3555992d7462bf7"
+    },
+    "reports/16_structured_concurrency_and_cancellation.md": {
+      "bytes": 37092,
+      "sha256": "e1aa3d8df774269aa5e3ddfef86cd67df9e38a18cace7ac1812a43336424aa76"
+    },
+    "reports/17_main_thread_io_runblocking_and_anr.md": {
+      "bytes": 63138,
+      "sha256": "4bb0d13e7e5fc9144ca86e1e0d9689f32c443e5d6e71b999be8e07965adeac0d"
+    },
+    "reports/18_memory_leaks_bitmaps_and_trim_memory.md": {
+      "bytes": 69839,
+      "sha256": "472732b2dd088c42c3ee494a78d802e9b30d50e31209cb97b133f38f952427d5"
+    },
+    "reports/19_process_death_and_state_restoration.md": {
+      "bytes": 45914,
+      "sha256": "cd0262bc32982e54bb12c9fbe9c1e61624930cc9b432f2bf75b84189037eb880"
+    },
+    "reports/20_battery_wakelock_fgs_and_broadcast_compliance.md": {
+      "bytes": 57654,
+      "sha256": "c70b47249adb7809f4f7fd3d053b6144dd3ff4e6310f14788633713984ba1941"
+    },
+    "reports/21_room_schema_indices_and_migrations.md": {
+      "bytes": 54611,
+      "sha256": "9aeab301b299709e15bb0d91b58980a3fadcd014d4a6fb530cbb2a8484cd682a"
+    },
+    "reports/22_objectbox_and_questionbank_sqlite_audit.md": {
+      "bytes": 47414,
+      "sha256": "a2e87c95b4b146c4e0e22e6f6c81a52a155e544413e08b6f1e240005c6af3c37"
+    },
+    "reports/23_backup_restore_recovery_and_cred_isolation.md": {
+      "bytes": 47866,
+      "sha256": "80544939becfb54dc86ab28892dee590f64f8e2fd47e482995bd2b4a883781e3"
+    },
+    "reports/24_disk_cache_temp_files_and_storage_quota.md": {
+      "bytes": 230856,
+      "sha256": "c2177dc67ffbf2c9adc29c7a09073e521f4d89ddc0a45f9f9d4bd9c648d6827c"
+    },
+    "reports/25_okhttp_pooling_and_proxy_consistency.md": {
+      "bytes": 51725,
+      "sha256": "004c5ccd698db2d25a2fcad900e731b08f7c53d6519804dd18218a46f373179b"
+    },
+    "reports/26_apk_size_assets_native_and_ondemand_audit.md": {
+      "bytes": 45872,
+      "sha256": "7df2c82856608af23539a1cda124cfa3a6a06fc683f6573e118c2163ff263090"
+    },
+    "reports/27_r8_proguard_keep_rules_and_dead_deps.md": {
+      "bytes": 44447,
+      "sha256": "cc8dce1775fa55b8b8ccba65d87e498ee6d39293caed28a47d05795da776f50c"
+    },
+    "reports/28_ai_chat_execution_streaming_and_engines_audit.md": {
+      "bytes": 47112,
+      "sha256": "54b335246155d5bdaea0a28a586b5bd236ecdd0aac25b9df95c3db5434542f4e"
+    },
+    "reports/29_subagent_workspace_plan_and_audit_trail.md": {
+      "bytes": 38647,
+      "sha256": "32713643f44775fe2f9fe973d71d568bef0fa4dc17cbe2daca66841d8f4ef054"
+    },
+    "reports/30_browser_webview_downloader_and_adblock_audit.md": {
+      "bytes": 37865,
+      "sha256": "78e5b9f4fb96fe37bcad30d4562e5c0637753cd08cff0a4cee2c13e38f7d9aa3"
+    },
+    "reports/31_media_player_music_editor_and_studio_audit.md": {
+      "bytes": 52270,
+      "sha256": "63f8dc33c4acc0878da0ddb75abb27619c9d665fda3f36ab880e5affa2df144f"
+    },
+    "reports/32_files_docs_qbank_weather_stt_perfmon_audit.md": {
+      "bytes": 58589,
+      "sha256": "ae744cf022b4423ca6b7d8101afb219509c1771a915c49d2417ceab8f0f8a5d1"
+    },
+    "reports/33_accounts_entitlements_screen_control_anime_audit.md": {
+      "bytes": 47085,
+      "sha256": "583c4a3fc4a8f441a6cf7f0800f44368cbc4130be20447ab97522f269327700d"
+    },
+    "reports/34_null_safety_exceptions_and_date_locale_audit.md": {
+      "bytes": 823422,
+      "sha256": "ffbede59d0807b16b3cf9b310a5df76e0ea1c11a52144298e117b9528d3459a8"
+    },
+    "reports/35_security_components_crypto_and_log_redaction.md": {
+      "bytes": 39227,
+      "sha256": "4f880850fd1eb04b973a583d8dfea83384001a7677433870087825b6069ad936"
+    },
+    "reports/36_i18n_hardcoded_strings_and_locale_parity.md": {
+      "bytes": 121046,
+      "sha256": "0194203ac8a66d436616230428dbc3e7defa883f7d98faf282ceac16b64db027"
+    },
+    "reports/37_lint_baseline_702_triage_and_burn_down.md": {
+      "bytes": 51514,
+      "sha256": "7d1c33da85c629420791431c94d7e0cae0e0e4424d7d30cfda4561a3bc528386"
+    },
+    "reports/38_dead_code_dead_pages_and_junk_files_triage.md": {
+      "bytes": 38909,
+      "sha256": "a21d4cab9109dd5a76fb6a9eb51ba757c520d865da4d91be4897487cf274d25f"
+    },
+    "reports/39_architecture_boundaries_and_monolith_splitting.md": {
+      "bytes": 117759,
+      "sha256": "10a0793ec1131e3a056678c3d6ef45f864a4ab073307786f993f6824861b8fd4"
+    },
+    "reports/40_rust_crates_safety_clippy_and_ffi_audit.md": {
+      "bytes": 50859,
+      "sha256": "5387cf8f1624f47b80720c603c13ce489cc3361a0cefd23854e4bbfd1f927722"
+    },
+    "reports/41_cpp_native_libs_jni_and_16kb_audit.md": {
+      "bytes": 55243,
+      "sha256": "62b672e818344bcd49728be5ecd5255a03e4a96e4d6f82e3bfa489c7523ad8d7"
+    },
+    "reports/42_extensions_js_ts_ecosystem_audit.md": {
+      "bytes": 50851,
+      "sha256": "1b65f41e8e914a2f4a429189553f0a54476ec115d1ca3c9fca5e6e0f5fef3df3"
+    },
+    "reports/43_webchat_and_companion_runtimes_audit.md": {
+      "bytes": 52111,
+      "sha256": "1e2853027eb85504f9b62f07364b375b374396b66655e1a01d78d5cf75cac804"
+    },
+    "reports/44_ci_governance_and_contract_guard_blueprint.md": {
+      "bytes": 64978,
+      "sha256": "da54941534cce692166837dbfdc457e4ae8c8dd3a5c1c0ae48ba5509938b3458"
+    },
+    "reports/45_markdown_docs_drift_and_todo_governance.md": {
+      "bytes": 85534,
+      "sha256": "02ffe9f48ca6f26323c4efed3c21a645ca449182a442f1049fa0bce662effe37"
+    },
+    "reports/46_synthesis_dedup_and_conflict_resolution.md": {
+      "bytes": 124523,
+      "sha256": "349a0fa0367b36cf93f5935427aad0da567528225cca16198a560c5ee283328d"
+    },
+    "reports/47_synthesis_priority_roadmap_and_roi_matrix.md": {
+      "bytes": 55035,
+      "sha256": "fb862f932e23e70147cc228854b4794eabbc3b2b28e12c5e170a6ecdd536e012"
+    },
+    "reports/48_synthesis_redlines_and_compatibility_audit.md": {
+      "bytes": 66072,
+      "sha256": "5f1efdf78589c3cdcc72e3cb75a840601123096dae22f2fe14ba837289501e51"
+    },
+    "reports/49_synthesis_automated_guards_and_test_matrix.md": {
+      "bytes": 265025,
+      "sha256": "b770ec8defcddb5e15ebfb2d8877d861144efa4a37b75c094c33dfe03174e0bb"
+    },
+    "reports/50_synthesis_execution_work_orders.md": {
+      "bytes": 252532,
+      "sha256": "7f366a23c82b960916e7f237afe1bb2e16d62545309f1599d75480acb31e76e0"
+    },
+    "reports/51_reader_pagination_semantic_offsets.md": {
+      "bytes": 50657,
+      "sha256": "eb4dc945cbd525ea4278dd5a7c6e4d4bddda73c23325f9d7250a218d287b1d63"
+    },
+    "reports/52_reader_page_turn_state.md": {
+      "bytes": 33843,
+      "sha256": "f2bfd09913b6d14f2171e3918e8cb20ced919e9dbb1bc8c735939bb63e1819df"
+    },
+    "reports/53_reader_local_import_formats.md": {
+      "bytes": 55125,
+      "sha256": "fe6a76a42540251e0e1bac61f7ee236479310ef3299ef62477de812b535e609c"
+    },
+    "reports/54_reader_rule_extraction.md": {
+      "bytes": 46358,
+      "sha256": "d426ba7a7f58786df6620d79d27bbdbd00803cbe08ef2442630e7fe4203e98e3"
+    },
+    "reports/55_reader_offline_queue.md": {
+      "bytes": 48514,
+      "sha256": "9d4c1ddca17042d9bb80bebf07f4b16a5b3b0111d74cb6f4dc01dde9e17e439c"
+    },
+    "reports/56_reader_webdav_progress.md": {
+      "bytes": 45067,
+      "sha256": "b9de528c1adefedf972f8e946c590289a98d36ad691daebe95fb4bb2c96ea720"
+    },
+    "reports/57_reader_rss_subscriptions.md": {
+      "bytes": 49781,
+      "sha256": "5330f1252425929f89d4f4e1c7b2ef60a5a151571abf204ed88e86d0de0aab9d"
+    },
+    "reports/58_reader_manga_session.md": {
+      "bytes": 44707,
+      "sha256": "a62197f9cea5c16d6bd207812d016b3f4147c226674e85ff9d9b45a17c8955c0"
+    },
+    "reports/59_reader_manga_translation.md": {
+      "bytes": 47602,
+      "sha256": "a25fc1912c51decb08adf7150fdbe397645ee8c7edb1251313f36a4b05cf3ce0"
+    },
+    "reports/60_reader_cast_speech_segments.md": {
+      "bytes": 47130,
+      "sha256": "a6eacf3a0e410f65d0464e06952fe092b59f687ce2d2384bbe021058cde7fa03"
+    },
+    "reports/61_chat_archive_lifecycle.md": {
+      "bytes": 39478,
+      "sha256": "d1717b98624fcdd47f866808058d56d89f255991b677b807a325e118ab2c036b"
+    },
+    "reports/62_multimodal_attachment_binding.md": {
+      "bytes": 47105,
+      "sha256": "36ec399353769860b817d0df018e9e55952adf406748cea3d5edf0851c63e29c"
+    },
+    "reports/63_persona_prompt_activation.md": {
+      "bytes": 59843,
+      "sha256": "3c05342bac95f7157b8b1efbe72148f46700f61816eac63be1f89fe70f24ee2f"
+    },
+    "reports/64_provider_quota_scheduling.md": {
+      "bytes": 42875,
+      "sha256": "d7d790e255dbc920fa4bbdb901e4f59d8cd11788092ee65aaaeffb6e723fec1f"
+    },
+    "reports/65_usage_cost_reconciliation.md": {
+      "bytes": 45859,
+      "sha256": "fe3ce7498f8ecd21957f38bb15c3a4c146c6ba88dad2de3600004b7e04c2b2b2"
+    },
+    "reports/66_hosted_search_provenance.md": {
+      "bytes": 44028,
+      "sha256": "67ed3e904802f308b9b1a57ae2cc737014b36b2339f0d0fc8146990d6b98276b"
+    },
+    "reports/67_memory_rebuild_autosave.md": {
+      "bytes": 49425,
+      "sha256": "6684281eb4018c62972d82d845b5987f866d55b351556685921db49d637065bf"
+    },
+    "reports/68_memory_retrieval_ranking.md": {
+      "bytes": 42491,
+      "sha256": "d019bd15265ab97ed1d268c94e1aecf7fc529d583eaa89a017d77a4403adc8b5"
+    },
+    "reports/69_tool_invocation_ledger.md": {
+      "bytes": 43025,
+      "sha256": "8988b6424a6fb83e7ad98a6bf097c26b4242d99e8970cf0c52112d7a2de7c5c1"
+    },
+    "reports/70_conversation_compaction.md": {
+      "bytes": 35750,
+      "sha256": "0d4f25ba14c4d2930eaeb1d0460b1759e7e6fe942ce9207dff62126d1e6800af"
+    },
+    "reports/71_workflow_dag_schedule.md": {
+      "bytes": 38760,
+      "sha256": "6f499099fa742e061816e27d80d4abe72dc2fe240a0e3e8698d9acb96a160a70"
+    },
+    "reports/72_toolpkg_registry_reload.md": {
+      "bytes": 43711,
+      "sha256": "645bfd5a6282cd5034cd435db12a2a8dba09976d43a6159fe6a3178678e4ef59"
+    },
+    "reports/73_toolpkg_hook_delivery.md": {
+      "bytes": 47539,
+      "sha256": "2f4664286c0198d047426175b078546bb5461b333fd7c4b776209d55f56cce51"
+    },
+    "reports/74_mcp_session_state.md": {
+      "bytes": 37349,
+      "sha256": "359ef8102667163ef6e6c043aebe1b801ed5a5c5f9599c33554466bf3d13d374"
+    },
+    "reports/75_market_install_consistency.md": {
+      "bytes": 41834,
+      "sha256": "a3f84390cc1ddbf99e0ee1e7f5eaec6c378435d7625bf4a03bdd73d694382785"
+    },
+    "reports/76_workspace_editor_integrity.md": {
+      "bytes": 35826,
+      "sha256": "883d8879cb06abac721a6712a99231075cc00f8c2df78e989fc54f851f5cf73d"
+    },
+    "reports/77_userscript_lifecycle.md": {
+      "bytes": 32393,
+      "sha256": "69c6c2828341ba6c22437239b835a402a9250e12e37e68b48255c5d395b2aa0e"
+    },
+    "reports/78_browser_bookmarks_merge.md": {
+      "bytes": 31279,
+      "sha256": "75601ecde80ac80decb6a5f64b0fc1422a90a1e55afd152f2f6913969e717bd4"
+    },
+    "reports/79_office_extension_contract.md": {
+      "bytes": 44477,
+      "sha256": "e21c6cded8cbec332b591eb9b127212c0a4d69a180f46a9a185700af38d5e561"
+    },
+    "reports/80_external_chat_job_settlement.md": {
+      "bytes": 35055,
+      "sha256": "91053d7cb088041ee98b50afeba49eff2f3f23eb611f7d0a2da027376028bd72"
+    },
+    "reports/81_local_model_transfer.md": {
+      "bytes": 48948,
+      "sha256": "8ff5d222a09844cf245db107185b505e34933b36093f923f89bd34c44993957c"
+    },
+    "reports/82_anima_canvas_runtime.md": {
+      "bytes": 37032,
+      "sha256": "5d35111cb87ddd2d4e5fccaa35305e6a7a4e2982b7550a89d77ae50b8b56a044"
+    },
+    "reports/83_avatar_renderer_lifecycle.md": {
+      "bytes": 45612,
+      "sha256": "2423da4a28ba6aed7ee5aaa06ffc9e74bcd97a3ec35f67ea21dd4ad62f24c9cc"
+    },
+    "reports/84_music_library_roundtrip.md": {
+      "bytes": 40678,
+      "sha256": "f0a63d9a5b8ebd75f3e3e96ade618e715fc8a3ad837ac07cc891ba5d57be110b"
+    },
+    "reports/85_player_timed_text.md": {
+      "bytes": 31082,
+      "sha256": "7617e85961c1d65f246adc183eeb6ed741d57b1c0b81ec2494276e7da7042623"
+    },
+    "reports/86_bili_catalog_consistency.md": {
+      "bytes": 41641,
+      "sha256": "dbca453e78a5bb273305006848f76b116faf0716d6ff7861398a4aba6303baef"
+    },
+    "reports/87_speech_queue_and_relay.md": {
+      "bytes": 42870,
+      "sha256": "3c04f710c12e1f9c9eafbeb4abab1eb72ed11e95be5afa51cedd8267fcea7cd2"
+    },
+    "reports/88_floating_voice_handoff.md": {
+      "bytes": 39780,
+      "sha256": "5f10042c62b07ed0032ba5c1453166ee4a8acf96b52f4c8913e3d160772673e3"
+    },
+    "reports/89_vpn_reconfiguration.md": {
+      "bytes": 35725,
+      "sha256": "3f52c6b1c288bfe8edae1593c4ab5a9afc40c09259630e46a11a470508a21e59"
+    },
+    "reports/90_document_ink_print.md": {
+      "bytes": 45127,
+      "sha256": "fd7c7ed9b741ce0db5a7a085b087a18bdf1c94abd894901a89c821909e990cc8"
+    },
+    "reports/91_file_text_write_semantics.md": {
+      "bytes": 41747,
+      "sha256": "747b158be60c3b16a14fe7a8edba943c2640d4ca1f6c01b4fad734dee79c5f3e"
+    },
+    "reports/92_search_result_continuation.md": {
+      "bytes": 37381,
+      "sha256": "c781ae2a06bd5ac7fa6602a41877395deb097cd3894f75c6460c47a961c6c2fc"
+    },
+    "reports/93_settings_onboarding_recovery.md": {
+      "bytes": 35276,
+      "sha256": "bd6531b415e7a00ac8550573509349e719f62b801a13b9fe7f077cf19ecf0d62"
+    },
+    "reports/94_chat_lazy_layout_anchor.md": {
+      "bytes": 51172,
+      "sha256": "2e9ff2342e19aa3f9edea0a4cf5218e01ab3f9713bfd49b89b2bdf0285906bb8"
+    },
+    "reports/95_visual_answer_projection.md": {
+      "bytes": 42520,
+      "sha256": "f9ba187dd3e0b2b4bd1f80c9466d807cfad20555b97392746d2829f957d22434"
+    },
+    "reports/96_integrated_findings_register.md": {
+      "bytes": 205659,
+      "sha256": "9b442e91681cfa70337ac8236bda5fdffd644c869a0e3a72578476c549d964db"
+    },
+    "reports/97_integrated_priority_roadmap.md": {
+      "bytes": 45294,
+      "sha256": "f4a1d3ac42c10e8b68da5bb57c194d8846eb872663bd704a885e64a3e2ffd5c1"
+    },
+    "reports/98_integrated_redline_review.md": {
+      "bytes": 172938,
+      "sha256": "dac6afae8ee4b00bfa4e4229c31f73e745e86d2117bf4406efc0aa222393ad83"
+    },
+    "reports/99_integrated_verification_matrix.md": {
+      "bytes": 673624,
+      "sha256": "97c48383ec475d079d6ee2b7060eeeb3a0bce9afbf331c0cfc547e37a2b2900d"
+    }
+  }
+}

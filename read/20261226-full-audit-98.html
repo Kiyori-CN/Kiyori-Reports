@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>97 · 跨域优先级、投入与分期验收 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/97_integrated_priority_roadmap.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L54">2. 现状量化画像与热点分布</a><a href="#L199">3. 制度性与根因诊断</a><a href="#L207">4. 发现清单（Findings）</a><a href="#L219">5. 分阶段打磨与重构方案</a><a href="#L246">6. 兼容性、风险与红线核对表</a><a href="#L257">7. 防退化制度与自动化守卫设计</a><a href="#L269">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L213">F97-01</a><a href="#L214">F97-02</a><a href="#L215">F97-03</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html" aria-current="page">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-27</time><span>Kiyori 百篇静态审计与实施路线　/　98 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L54">2. 现状量化画像与热点分布</a><a href="#L199">3. 制度性与根因诊断</a><a href="#L207">4. 发现清单（Findings）</a><a href="#L219">5. 分阶段打磨与重构方案</a><a href="#L246">6. 兼容性、风险与红线核对表</a><a href="#L257">7. 防退化制度与自动化守卫设计</a><a href="#L269">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L213">F97-01</a><a href="#L214">F97-02</a><a href="#L215">F97-03</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html" aria-current="page">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">97 跨域优先级、投入与分期验收</h1>
+<p id="L23"><strong>先让两条 CI 在全新检出上完成真正的硬检查，再恢复准确选测。</strong> 90 个代表中，输入改写、语音目标、文件编辑和聊天导出新进前十。恢复停写、传输信任、敏感草稿、打包隔离虽移出前十，仍是对应交付的必过条件。Stage 2 集中 47 个代表，其中 22 个高难，先派存储和聊天仓储持有人。</p>
+<p id="L25"><a href="#L35">十项次序</a> · <a href="#L73">90 项复算</a> · <a href="#L219">分期</a> · <a href="#L269">待验</a> · <a href="../read/20261226-full-audit-01.html">总索引</a></p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">本机根 <code>F:\Project</code>。产品路径从 Kiyori 起算，报告路径从 Kiyori-Reports 起算。按两仓 AGENTS、产品 CONTEXT 和页首 main 对象，只以 PowerShell、rg、Git 读文本与父仓 gitlink。未运行脚本、构建、测试、Lint、设备或远端。completed 仅指本报告静态审计。</p>
+<p id="L31">以 <a href="../read/20261226-full-audit-47.html">46</a> 的 G、<a href="../read/20261226-full-audit-48.html">47</a> 的代表与权重、<a href="../read/20261226-full-audit-50.html">49</a> 的命令纠偏、<a href="../read/20261226-full-audit-51.html">50</a> 的路径表为起点。<a href="../read/20261226-full-audit-49.html">48</a> 的限制和 <a href="../read/20261226-full-audit-97.html">96</a> 的归组及补证裁决优先。本文 R 均属 97，引用旧位次明写 47:R。R 指取单先后，G 指同根问题，原 T 和 W 持有实现边界。没有为待交综合篇预分配文件。</p>
+<h3 id="L35">全局 Top 10 的取单顺序</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L37">
+<th>顺位</th>
+<th>动作标题</th>
+<th>原 ID</th>
+<th class="align-right">分</th>
+<th>阶段</th>
+<th>主要收益</th>
+<th>准入与验收</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L39">
+<td>R01</td>
+<td>先核并准备终端固定输入</td>
+<td>F44-01 · G345</td>
+<td class="align-right">24</td>
+<td>Stage 0</td>
+<td>PR 与 Build 得以在原树硬检</td>
+<td>47:R01，W001 / 44-A，无前置。缺任一文件仍拒，V44-01</td>
+</tr>
+<tr id="L40">
+<td>R02</td>
+<td>选到协议的两配套消费者</td>
+<td>F02-03 · G012</td>
+<td class="align-right">18</td>
+<td>Stage 1</td>
+<td>跨模块失败可反馈</td>
+<td>47:R02，R01 后 W003 / 02-A。G010–013 与 G296 同批分判，核宿主、两配套及工具自测真实命中，V02-02 至 04、V38-01 至 02</td>
+</tr>
+<tr id="L41">
+<td>R03</td>
+<td>发送采用钩子最终改写</td>
+<td>F73-01 · G559</td>
+<td class="align-right">21</td>
+<td>Stage 1</td>
+<td>避免把旧草稿交给模型</td>
+<td>新入，R02 后 73-A 只接改写。普通、排队各一次，阻断零次，V73-01。共用预算留 S3</td>
+</tr>
+<tr id="L42">
+<td>R04</td>
+<td>本机清除确认后才报退出</td>
+<td>F33-01 · G253</td>
+<td class="align-right">19</td>
+<td>Stage 1</td>
+<td>身份与重启读数一致</td>
+<td>47:R03，R02 后 W004 / T33-C。先关权益，分验本机失败和远端失败，V33-01</td>
+</tr>
+<tr id="L43">
+<td>R05</td>
+<td>显式语音目标失效拒发</td>
+<td>F87-09 · G667</td>
+<td class="align-right">19</td>
+<td>Stage 1</td>
+<td>避免本地文本改投其他引擎</td>
+<td>新入，R02 后 87-G 独测解析，缺目标零创建，合法别名保留，V87-09。离线另核 V60-05</td>
+</tr>
+<tr id="L44">
+<td>R06</td>
+<td>补丁按原始字节验证可编辑性</td>
+<td>F91-01 · G694</td>
+<td class="align-right">19</td>
+<td>Stage 1</td>
+<td>防跨工具写回损坏</td>
+<td>新入，R02 后 91-A 供严格读，W012 唯一接入。合法 BOM 保留，坏序列零写，V91-01、06</td>
+</tr>
+<tr id="L45">
+<td>R07</td>
+<td>本地最终提交后发完成</td>
+<td>F28-01 · G213</td>
+<td class="align-right">19</td>
+<td>Stage 2</td>
+<td>消息与回执一致</td>
+<td>47:R07，R04 后 W020 / 28-D。写失败无成功空回执，朗读失败不重写，V28-01</td>
+</tr>
+<tr id="L46">
+<td>R08</td>
+<td>网页派发后断连保留未知</td>
+<td>F43-01 · G334</td>
+<td class="align-right">19</td>
+<td>Stage 2</td>
+<td>避免首帧前误重发</td>
+<td>47:R08，W017 后 W021 / 43-D，与 R07 核同一请求结果。断连仅一次提交，拒绝单列，V43-01</td>
+</tr>
+<tr id="L47">
+<td>R09</td>
+<td>同秒导出独占新文件</td>
+<td>F61-07 · G468</td>
+<td class="align-right">19</td>
+<td>Stage 2</td>
+<td>防取消误删最后备份</td>
+<td>新入，R07 后 W030 / 61A。并发成功各自可读，失败不动旧件，V61-07</td>
+</tr>
+<tr id="L48">
+<td>R10</td>
+<td>恢复先核齐全部来源</td>
+<td>F23-03 · G180</td>
+<td class="align-right">19</td>
+<td>Stage 2</td>
+<td>保住完好原代</td>
+<td>47:R10，W018→W022 提供协议→各入口接入→G033 静默后，W022 / 23-C、F 预检。末件坏也零覆盖，V05-01、V23-03 至 04</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L50">冷启动准入的反证</h3>
+<p id="L52"><code>.github/workflows/pr-check.yml:36,63,127,235</code> 和 <code>.github/workflows/android-build.yml:112,123,136</code> 都先禁子模块自动检出，随后检查，再初始化。<code>ci/script/check_formal_readiness.py:266-275,302-319,409-419</code> 对 TerminalManager.kt 与 SSHFileConnectionManager.kt 缺失记错并返回 1。已有本地检出可掩盖顺序。父仓仅核到 <code>160000</code>、<code>libraries/terminal</code>、<code>5bbe6bd5ecf55c0101cbfd595a78ae1ea6579dcb</code>。干净原树先用独立受信清单核路径、精确 URL、候选对象与权限，准备并复核实体后运行完整检查。PR 保留双父及 ARCH014，不能用别的 clone、跳过或未核候选自证。无权限仍挡，远端结果待验。</p>
+<h2 id="L54">2. 现状量化画像与热点分布</h2>
+<p id="L56">直接读取 <code>work/full-audit-2026-12-26/reports/</code> 中 01–45、51–95 全部正文共 5,370,744 字节、720 个二级章。按章分段，第四章只收本篇首格 F、次格级别的七列行，忽略包裹反引号，按非转义竖线切列。第八章按首格 V 前缀计，兼容同格状态。每篇四数与 YAML 逐一比，附录、31 的对照表和交叉引用排除。下表难度全取第六列。原级 1/434/304，难度低中高 118/431/190。46 的 375 个旧映射逐条等于 96 的旧段，新增 364 个原号独立。按组取最高等级，G019、020、121、315 四对外均单项，得 735 组 1/433/301。811 个 V 不折叠。旧 46–50 的 26 F、41 V 与 96 的 2 F、4 V、本文页首各单列。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L58">
+<th>范围</th>
+<th class="align-right">原 F</th>
+<th class="align-right">P1</th>
+<th class="align-right">高难</th>
+<th class="align-right">V</th>
+<th>投入热点和复核条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L60">
+<td>01–45</td>
+<td class="align-right">375</td>
+<td class="align-right">201</td>
+<td class="align-right">83</td>
+<td class="align-right">388</td>
+<td>唯一 P0 在 44，先备 CI，再排恢复与原生</td>
+</tr>
+<tr id="L61">
+<td>51–55</td>
+<td class="align-right">40</td>
+<td class="align-right">28</td>
+<td class="align-right">12</td>
+<td class="align-right">45</td>
+<td>本地正文与离线实体，53 的异常不可固化，55 仍须验证实体完整</td>
+</tr>
+<tr id="L62">
+<td>56–60</td>
+<td class="align-right">50</td>
+<td class="align-right">38</td>
+<td class="align-right">22</td>
+<td class="align-right">55</td>
+<td>最高高难数。同步和朗读均需跨来源重开，优先保旧件</td>
+</tr>
+<tr id="L63">
+<td>61–65</td>
+<td class="align-right">41</td>
+<td class="align-right">26</td>
+<td class="align-right">12</td>
+<td class="align-right">49</td>
+<td>导出、附件、请求计量分开确认，W030 集成历史仓储</td>
+</tr>
+<tr id="L64">
+<td>66–70</td>
+<td class="align-right">40</td>
+<td class="align-right">26</td>
+<td class="align-right">12</td>
+<td class="align-right">50</td>
+<td>工具未决和记忆落库，重建勾选分母与检索分页分判</td>
+</tr>
+<tr id="L65">
+<td>71–75</td>
+<td class="align-right">38</td>
+<td class="align-right">30</td>
+<td class="align-right">14</td>
+<td class="align-right">43</td>
+<td>调度与启用代际，扫描成功不证明执行器已撤</td>
+</tr>
+<tr id="L66">
+<td>76–80</td>
+<td class="align-right">36</td>
+<td class="align-right">21</td>
+<td class="align-right">9</td>
+<td class="align-right">42</td>
+<td>文件提交与外部受理，保留部分完成和未知</td>
+</tr>
+<tr id="L67">
+<td>81–85</td>
+<td class="align-right">34</td>
+<td class="align-right">18</td>
+<td class="align-right">8</td>
+<td class="align-right">42</td>
+<td>模型集合、档案和媒体清单，先核离线旧代</td>
+</tr>
+<tr id="L68">
+<td>86–90</td>
+<td class="align-right">43</td>
+<td class="align-right">27</td>
+<td class="align-right">12</td>
+<td class="align-right">49</td>
+<td>固定语音目标、VPN 停止及笔迹发布均需真实确认</td>
+</tr>
+<tr id="L69">
+<td>91–95</td>
+<td class="align-right">42</td>
+<td class="align-right">19</td>
+<td class="align-right">6</td>
+<td class="align-right">48</td>
+<td>文本原件、历史窗口、首帧配置分别验异常与迟到</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L73">评分依据与读表方法</h3>
+<p id="L75">每篇抽一个能独立决定是否放行的代表，旧 45 保留 47 的原号和档位以隔离新增影响。新增优先选写入、隐私、显式选择或主结果，兼顾可定位的正反分支。每个代表只得一次分。只比较这 90 项，余下 649 个 F 不推定低分。每行最后列的 L 是对应原报告从 YAML 首行数起的物理行，可回到具体路径、影响、根因、原难度。第七列给出接触对象、受损事实和成立条件。原单指该篇第 5 章责任人，共享文件仍由 W 持有。</p>
+<ul>
+<li id="L77">U 为 0 工程内部、1 间接、2 领域操作、3 关键主链或跨入口结果。B 为 0 无直接构建作用、1 单套件或变体、2 共享检查或生成、3 跨模块选路或共用环境产物。业务链即便跨端也不给构建分。</li>
+<li id="L78">S 为 1 维护、2 错果或漏验、3 隐私、持久数据、重复提交、重要服务或硬阻断。C 为原行低 1、中 2、高 3。Q 为 2 配置、顺序或分支可直证，1 还依赖外部条件或调度。Q 不代表复现。譬如 73 的双路会把原草稿提交，91 的条件写可能永久损坏原件，两者 S3。62 的引用变空仅证明展示被替换，S2。</li>
+<li id="L79"><code>3U + 4B + 4S − 2C + Q</code>。73 得 9+0+12−2+2＝21，91 成本多一档得 19。只作专家排序，未估人天、金额、线上概率或收益。首排指开始安排代表项的证据或差量，末批指该专题余项裁决窗口。共享写集按原卡阶段接入，跨期复验不倒置前置。</li>
+</ul>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L81">
+<th>篇</th>
+<th>数量(P0/P1/P2/V)</th>
+<th>评分原号</th>
+<th>UBSCQ</th>
+<th class="align-right">分</th>
+<th>首排→末批</th>
+<th>责任与范围</th>
+<th>主组与原行</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L83">
+<td>01</td>
+<td>0/3/6/10</td>
+<td>F01-01</td>
+<td>02222</td>
+<td class="align-right">14</td>
+<td>S1→S5</td>
+<td>W008 · 壳任务执行期直读Project，适配再生共享任务会挡配置缓存</td>
+<td>G001 · L103</td>
+</tr>
+<tr id="L84">
+<td>02</td>
+<td>0/5/4/8</td>
+<td>F02-03</td>
+<td>03222</td>
+<td class="align-right">18</td>
+<td>S1→S5</td>
+<td>W003 · 契约反向表只列宿主，跨模块选路明确漏两配套</td>
+<td>G012 · L167</td>
+</tr>
+<tr id="L85">
+<td>03</td>
+<td>0/4/4/10</td>
+<td>F03-01</td>
+<td>30331</td>
+<td class="align-right">16</td>
+<td>S2→S4</td>
+<td>W023 · 首启语言读早于恢复，镜像未中才可能把旧代写回</td>
+<td>G019 · L132</td>
+</tr>
+<tr id="L86">
+<td>04</td>
+<td>0/4/3/8</td>
+<td>F04-02</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S3→S4</td>
+<td>W042 · 全屏结束看当前展示，旧窗迟退可夺新会话</td>
+<td>G028 · L87</td>
+</tr>
+<tr id="L87">
+<td>05</td>
+<td>0/7/4/11</td>
+<td>F05-01</td>
+<td>30332</td>
+<td class="align-right">17</td>
+<td>S2→S3</td>
+<td>W022 · 双进程各执本地锁，同名库替换没有全域排他证明</td>
+<td>G033 · L106</td>
+</tr>
+<tr id="L88">
+<td>06</td>
+<td>0/2/5/7</td>
+<td>F06-01</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S4→S4</td>
+<td>W077 · 救援查询失败分支保留上次结果，空与旧易混</td>
+<td>G043 · L84</td>
+</tr>
+<tr id="L89">
+<td>07</td>
+<td>0/2/4/6</td>
+<td>F07-02</td>
+<td>20212</td>
+<td class="align-right">14</td>
+<td>S4→S4</td>
+<td>W082 · 题库三组静态配色对比不足，影响辨认正误</td>
+<td>G051 · L92</td>
+</tr>
+<tr id="L90">
+<td>08</td>
+<td>0/4/4/8</td>
+<td>F08-01</td>
+<td>20221</td>
+<td class="align-right">11</td>
+<td>S4→S4</td>
+<td>W079 · 阅读回跳窗口少一层输入适配，遮挡视键盘和导航模式</td>
+<td>G056 · L100</td>
+</tr>
+<tr id="L91">
+<td>09</td>
+<td>0/4/3/8</td>
+<td>F09-02</td>
+<td>30221</td>
+<td class="align-right">14</td>
+<td>S4→S4</td>
+<td>W078 · 多栈返回按组合判权，驻留后台页可抢退</td>
+<td>G065 · L110</td>
+</tr>
+<tr id="L92">
+<td>10</td>
+<td>0/8/2/10</td>
+<td>F10-01</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S4→S4</td>
+<td>W079 · 聊天280dp排队态装饰与名称固定宽度冲突</td>
+<td>G071 · L78</td>
+</tr>
+<tr id="L93">
+<td>11</td>
+<td>0/4/4/8</td>
+<td>F11-03</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S4→S4</td>
+<td>W074 · 播放滑杆仅绘制拖动，三处缺可调动作</td>
+<td>G083 · L88</td>
+</tr>
+<tr id="L94">
+<td>12</td>
+<td>0/4/4/8</td>
+<td>F12-01</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S4</td>
+<td>W039 · 导入写后重读异常共用弹窗，异常详情可能含私密信息</td>
+<td>G089 · L100</td>
+</tr>
+<tr id="L95">
+<td>13</td>
+<td>0/5/3/9</td>
+<td>F13-01</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S3→S4</td>
+<td>W042 · 视频先加载后申请焦点，小窗切换有误发声窗口</td>
+<td>G097 · L105</td>
+</tr>
+<tr id="L96">
+<td>14</td>
+<td>0/4/4/9</td>
+<td>F14-02</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S4→S5</td>
+<td>W085 · 消息布局按长度复用，等长替换不使缓存键失效</td>
+<td>G106 · L572</td>
+</tr>
+<tr id="L97">
+<td>15</td>
+<td>0/2/4/8</td>
+<td>F15-01</td>
+<td>20221</td>
+<td class="align-right">11</td>
+<td>S3→S4</td>
+<td>W052 · 对话提示在隐藏时到时可提前出队</td>
+<td>G113 · L86</td>
+</tr>
+<tr id="L98">
+<td>16</td>
+<td>0/3/3/7</td>
+<td>F16-02</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S3</td>
+<td>W028 · 预览端口未认领即取消，迟到停止可中断后继</td>
+<td>G120 · L91</td>
+</tr>
+<tr id="L99">
+<td>17</td>
+<td>0/6/4/10</td>
+<td>F17-01</td>
+<td>20231</td>
+<td class="align-right">9</td>
+<td>S3→S5</td>
+<td>W053 · 打印系统回调同步等分页，阻塞程度依文档引擎</td>
+<td>G125 · L196</td>
+</tr>
+<tr id="L100">
+<td>18</td>
+<td>0/4/4/6</td>
+<td>F18-01</td>
+<td>20221</td>
+<td class="align-right">11</td>
+<td>S3→S5</td>
+<td>W057 · 头像先分配整图，内存影响取决于尺寸和并发</td>
+<td>G135 · L209</td>
+</tr>
+<tr id="L101">
+<td>19</td>
+<td>0/6/3/10</td>
+<td>F19-01</td>
+<td>20312</td>
+<td class="align-right">18</td>
+<td>S1→S4</td>
+<td>W006 · 弹幕未交秘密直接进入可恢复状态，增存副本</td>
+<td>G143 · L106</td>
+</tr>
+<tr id="L102">
+<td>20</td>
+<td>0/6/3/9</td>
+<td>F20-03</td>
+<td>30331</td>
+<td class="align-right">16</td>
+<td>S3→S3</td>
+<td>W051 · 录音前台提升失败后仍可识别，依系统拒绝条件</td>
+<td>G154 · L167</td>
+</tr>
+<tr id="L103">
+<td>21</td>
+<td>0/5/3/8</td>
+<td>F21-01</td>
+<td>30331</td>
+<td class="align-right">16</td>
+<td>S2→S5</td>
+<td>W024 · 主库关联先建再删父表，外键启用时可级联丢失</td>
+<td>G161 · L139</td>
+</tr>
+<tr id="L104">
+<td>22</td>
+<td>0/6/3/9</td>
+<td>F22-04</td>
+<td>30331</td>
+<td class="align-right">16</td>
+<td>S2→S5</td>
+<td>W027 · 题库双库改名间若退出，重启可新建空库</td>
+<td>G172 · L70</td>
+</tr>
+<tr id="L105">
+<td>23</td>
+<td>0/5/2/7</td>
+<td>F23-03</td>
+<td>30322</td>
+<td class="align-right">19</td>
+<td>S2→S2</td>
+<td>W022 · 恢复链先覆盖后验摘要，坏副本可毁原代</td>
+<td>G180 · L101</td>
+</tr>
+<tr id="L106">
+<td>24</td>
+<td>0/4/3/8</td>
+<td>F24-01</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S5</td>
+<td>W031 · 手动清缓存若遇在租附件，年龄检查无法保件</td>
+<td>G185 · L1110</td>
+</tr>
+<tr id="L107">
+<td>25</td>
+<td>0/5/2/7</td>
+<td>F25-01</td>
+<td>20321</td>
+<td class="align-right">15</td>
+<td>S1→S5</td>
+<td>W011 · 计划和向量请求缺模块路由，受内嵌代理规则影响</td>
+<td>G192 · L189</td>
+</tr>
+<tr id="L108">
+<td>26</td>
+<td>0/2/5/7</td>
+<td>F26-01</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S5</td>
+<td>W028 · 工坊包先删旧再下载，断网易丢离线能力</td>
+<td>G199 · L102</td>
+</tr>
+<tr id="L109">
+<td>27</td>
+<td>0/3/4/8</td>
+<td>F27-01</td>
+<td>11221</td>
+<td class="align-right">12</td>
+<td>S3→S5</td>
+<td>W071 · 收缩变体的回调清单缺项，能否按名找到依优化结果</td>
+<td>G206 · L123</td>
+</tr>
+<tr id="L110">
+<td>28</td>
+<td>0/3/3/7</td>
+<td>F28-01</td>
+<td>30322</td>
+<td class="align-right">19</td>
+<td>S2→S3</td>
+<td>W020 · 普通回合最终写失败仍发完成，持久记录和通知分裂</td>
+<td>G213 · L91</td>
+</tr>
+<tr id="L111">
+<td>29</td>
+<td>0/3/3/6</td>
+<td>F29-01</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S4</td>
+<td>W030 · 成员续聊遇限制变化可沿用旧预算，多耗受控资源</td>
+<td>G219 · L77</td>
+</tr>
+<tr id="L112">
+<td>30</td>
+<td>0/3/4/8</td>
+<td>F30-01</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S3→S4</td>
+<td>W060 · 浏览器关闭没有同步作废结果校验，旧回调仍可入场</td>
+<td>G225 · L81</td>
+</tr>
+<tr id="L113">
+<td>31</td>
+<td>0/8/2/10</td>
+<td>F31-07</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S4</td>
+<td>W035 · 编辑丢弃与自动保存重叠，重建可删旧草稿</td>
+<td>G238 · L82</td>
+</tr>
+<tr id="L114">
+<td>32</td>
+<td>0/7/4/11</td>
+<td>F32-02</td>
+<td>20321</td>
+<td class="align-right">15</td>
+<td>S2→S4</td>
+<td>W033 · 回收载荷若无法确认，先删清单可失恢复路径</td>
+<td>G243 · L75</td>
+</tr>
+<tr id="L115">
+<td>33</td>
+<td>0/5/4/10</td>
+<td>F33-01</td>
+<td>30322</td>
+<td class="align-right">19</td>
+<td>S1→S3</td>
+<td>W004 · 退出清除异常仍发布成功，持久身份未确认</td>
+<td>G253 · L68</td>
+</tr>
+<tr id="L116">
+<td>34</td>
+<td>0/5/4/9</td>
+<td>F34-02</td>
+<td>20321</td>
+<td class="align-right">15</td>
+<td>S2→S3</td>
+<td>W022 · 维护计时吃墙钟，跳时可过早结束阻写等待</td>
+<td>G263 · L5059</td>
+</tr>
+<tr id="L117">
+<td>35</td>
+<td>0/3/5/8</td>
+<td>F35-01</td>
+<td>30332</td>
+<td class="align-right">17</td>
+<td>S1→S3</td>
+<td>W007 · 阅读共享客户端构造覆盖平台信任默认，跨来源传输受影响</td>
+<td>G271 · L105</td>
+</tr>
+<tr id="L118">
+<td>36</td>
+<td>0/5/3/8</td>
+<td>F36-01</td>
+<td>30222</td>
+<td class="align-right">15</td>
+<td>S4→S5</td>
+<td>W087 · 首启115键无异语文案，授权选择缺可读说明</td>
+<td>G279 · L606</td>
+</tr>
+<tr id="L119">
+<td>37</td>
+<td>0/5/4/10</td>
+<td>F37-01</td>
+<td>02222</td>
+<td class="align-right">14</td>
+<td>S1→S5</td>
+<td>W015 · 共享Lint准入查错误，新增警告缺逐实例阻断</td>
+<td>G287 · L110</td>
+</tr>
+<tr id="L120">
+<td>38</td>
+<td>0/1/5/7</td>
+<td>F38-04</td>
+<td>01112</td>
+<td class="align-right">8</td>
+<td>S5→S5</td>
+<td>38 原单 · 单套夹具和内联样本并存，静态未见回放绑定</td>
+<td>G299 · L108</td>
+</tr>
+<tr id="L121">
+<td>39</td>
+<td>0/5/3/10</td>
+<td>F39-05</td>
+<td>11231</td>
+<td class="align-right">10</td>
+<td>S5→S5</td>
+<td>W089 · 题库拆分牵动单套事务回归，越过确认点依实际切法</td>
+<td>G306 · L76</td>
+</tr>
+<tr id="L122">
+<td>40</td>
+<td>0/2/6/8</td>
+<td>F40-01</td>
+<td>20321</td>
+<td class="align-right">15</td>
+<td>S3→S5</td>
+<td>W064 · 搜索导出未包展开失败，若触发可中断原生调用</td>
+<td>G310 · L138</td>
+</tr>
+<tr id="L123">
+<td>41</td>
+<td>0/5/4/10</td>
+<td>F41-02</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S3→S5</td>
+<td>W066 · 推理取指针后解锁，释放竞态下在途句柄可失效</td>
+<td>G319 · L96</td>
+</tr>
+<tr id="L124">
+<td>42</td>
+<td>0/4/3/8</td>
+<td>F42-01</td>
+<td>03222</td>
+<td class="align-right">18</td>
+<td>S1→S3</td>
+<td>W005 · 测试与正式生成共目录，后继打包共用载荷可多项</td>
+<td>G327 · L161</td>
+</tr>
+<tr id="L125">
+<td>43</td>
+<td>0/7/5/12</td>
+<td>F43-01</td>
+<td>30322</td>
+<td class="align-right">19</td>
+<td>S2→S4</td>
+<td>W021 · 网页提交首帧前异常映射未发送，诱发重复提交</td>
+<td>G334 · L71</td>
+</tr>
+<tr id="L126">
+<td>44</td>
+<td>1/5/4/10</td>
+<td>F44-01</td>
+<td>03312</td>
+<td class="align-right">24</td>
+<td>S0→S5</td>
+<td>W001 · 两流程硬检早于准备，干净工作树必缺终端输入</td>
+<td>G345 · L91</td>
+</tr>
+<tr id="L127">
+<td>45</td>
+<td>0/8/10/12</td>
+<td>F45-03</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S1→S5</td>
+<td>W019 · 编队说明仍承诺只读，与现行授权分工冲突</td>
+<td>G357 · L139</td>
+</tr>
+<tr id="L128">
+<td>51</td>
+<td>0/4/3/8</td>
+<td>F51-05</td>
+<td>20212</td>
+<td class="align-right">14</td>
+<td>S4→S4</td>
+<td>51 原单 · 重定位只枚举非重叠项，歧义选择会漏候选</td>
+<td>G376 · L106</td>
+</tr>
+<tr id="L129">
+<td>52</td>
+<td>0/2/2/6</td>
+<td>F52-01</td>
+<td>20221</td>
+<td class="align-right">11</td>
+<td>S3→S4</td>
+<td>52 原单 · 翻页动画被重排中断可残留待提交方向</td>
+<td>G379 · L80</td>
+</tr>
+<tr id="L130">
+<td>53</td>
+<td>0/9/2/11</td>
+<td>F53-01</td>
+<td>20332</td>
+<td class="align-right">14</td>
+<td>S2→S3</td>
+<td>53 原单 · 本地短章负差仍逆搬，后文存在覆盖路径</td>
+<td>G383 · L87</td>
+</tr>
+<tr id="L131">
+<td>54</td>
+<td>0/6/2/9</td>
+<td>F54-04</td>
+<td>20322</td>
+<td class="align-right">16</td>
+<td>S2→S3</td>
+<td>54 原单 · 解析检查关闭保存仍先改标题，污染持久章节</td>
+<td>G397 · L97</td>
+</tr>
+<tr id="L132">
+<td>55</td>
+<td>0/7/3/11</td>
+<td>F55-07</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S2→S3</td>
+<td>55 原单 · 下载以弱缓存短路，空文件也能被跳过</td>
+<td>G408 · L109</td>
+</tr>
+<tr id="L133">
+<td>56</td>
+<td>0/7/3/11</td>
+<td>F56-01</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S2→S4</td>
+<td>56 原单 / W072 · 主动拉取确认回送本地位置，远端选择失效</td>
+<td>G412 · L74</td>
+</tr>
+<tr id="L134">
+<td>57</td>
+<td>0/9/2/12</td>
+<td>F57-01</td>
+<td>20322</td>
+<td class="align-right">16</td>
+<td>S2→S4</td>
+<td>57 原单 · 订阅改址仍按旧下标保留状态，能改他源配置</td>
+<td>G422 · L87</td>
+</tr>
+<tr id="L135">
+<td>58</td>
+<td>0/8/2/11</td>
+<td>F58-01</td>
+<td>20312</td>
+<td class="align-right">18</td>
+<td>S2→S3</td>
+<td>58 原单 · 漫画显式缺键也落最近书，可能写错进度</td>
+<td>G433 · L90</td>
+</tr>
+<tr id="L136">
+<td>59</td>
+<td>0/6/2/9</td>
+<td>F59-05</td>
+<td>20321</td>
+<td class="align-right">15</td>
+<td>S2→S4</td>
+<td>59 原单 · 翻译词表快照若落后自动学习，整表可误删词</td>
+<td>G447 · L87</td>
+</tr>
+<tr id="L137">
+<td>60</td>
+<td>0/8/3/12</td>
+<td>F60-01</td>
+<td>20232</td>
+<td class="align-right">10</td>
+<td>S3→S4</td>
+<td>60 原单 / W049、W055 · 朗读直读过滤独立规则音色，已有选择无法兑现</td>
+<td>G451 · L71</td>
+</tr>
+<tr id="L138">
+<td>61</td>
+<td>0/6/2/8</td>
+<td>F61-07</td>
+<td>30322</td>
+<td class="align-right">19</td>
+<td>S2→S2</td>
+<td>61 原单 61A→W030 · 全局导出外层秒级同名直接打开，失败清理可删旧备份</td>
+<td>G468 · L86</td>
+</tr>
+<tr id="L139">
+<td>62</td>
+<td>0/4/3/9</td>
+<td>F62-02</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S2→S3</td>
+<td>62 原单 62-A / W012 · 引用只看载荷并补空，拒读可替换有效展示</td>
+<td>G471 · L96</td>
+</tr>
+<tr id="L140">
+<td>63</td>
+<td>0/7/3/12</td>
+<td>F63-02</td>
+<td>30222</td>
+<td class="align-right">15</td>
+<td>S2→S3</td>
+<td>63 原单 63-C / W057 · 普通发送空群和无群同路，可选错目标角色</td>
+<td>G478 · L86</td>
+</tr>
+<tr id="L141">
+<td>64</td>
+<td>0/4/4/10</td>
+<td>F64-01</td>
+<td>30231</td>
+<td class="align-right">12</td>
+<td>S2→S3</td>
+<td>64 原单 · 多服务排队先吃分钟额，跨窗挤占取决于并发</td>
+<td>G487 · L90</td>
+</tr>
+<tr id="L142">
+<td>65</td>
+<td>0/5/3/10</td>
+<td>F65-01</td>
+<td>30232</td>
+<td class="align-right">13</td>
+<td>S2→S3</td>
+<td>65 原单 · 请求计量混用总数与分桶，正读取量下少计或重计</td>
+<td>G495 · L107</td>
+</tr>
+<tr id="L143">
+<td>66</td>
+<td>0/5/3/10</td>
+<td>F66-01</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S2→S3</td>
+<td>66 原单 · 搜索双查询按输出与动作分算，有效卡被拒</td>
+<td>G503 · L75</td>
+</tr>
+<tr id="L144">
+<td>67</td>
+<td>0/9/2/12</td>
+<td>F67-02</td>
+<td>20322</td>
+<td class="align-right">16</td>
+<td>S2→S3</td>
+<td>67 原单 67-B / W026 · 记忆实体创建异常转空，未落库也可清队</td>
+<td>G512 · L73</td>
+</tr>
+<tr id="L145">
+<td>68</td>
+<td>0/5/3/10</td>
+<td>F68-01</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S2→S3</td>
+<td>68 原单 / W026 · 历史检索传播仍取现边，晚建关系改变分页</td>
+<td>G522 · L89</td>
+</tr>
+<tr id="L146">
+<td>69</td>
+<td>0/2/3/8</td>
+<td>F69-01</td>
+<td>30332</td>
+<td class="align-right">17</td>
+<td>S2→S3</td>
+<td>69 原单 · 工具执行未决降为失败反馈，持久调用可被误闭合</td>
+<td>G530 · L91</td>
+</tr>
+<tr id="L147">
+<td>70</td>
+<td>0/5/3/10</td>
+<td>F70-02</td>
+<td>30222</td>
+<td class="align-right">15</td>
+<td>S2→S3</td>
+<td>70 原单 70-B / W030、63-C · 发送阈值用容错空读，门槛可被低估放行</td>
+<td>G536 · L79</td>
+</tr>
+<tr id="L148">
+<td>71</td>
+<td>0/7/1/9</td>
+<td>F71-01</td>
+<td>20332</td>
+<td class="align-right">14</td>
+<td>S2→S3</td>
+<td>71 原单 / 调度归W036 · 工作流逆闭包放行非选分支，工具可有额外副作用</td>
+<td>G543 · L93</td>
+</tr>
+<tr id="L149">
+<td>72</td>
+<td>0/6/2/9</td>
+<td>F72-03</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S3</td>
+<td>72 原单 / W039 · 扩展扫描暂败时会用可运行集覆盖已启偏好</td>
+<td>G553 · L74</td>
+</tr>
+<tr id="L150">
+<td>73</td>
+<td>0/6/2/10</td>
+<td>F73-01</td>
+<td>30312</td>
+<td class="align-right">21</td>
+<td>S1→S3</td>
+<td>73 原单 73-A · 普通和排队发送只消费外层替换，原草稿可误交</td>
+<td>G559 · L90</td>
+</tr>
+<tr id="L151">
+<td>74</td>
+<td>0/5/2/7</td>
+<td>F74-04</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S3</td>
+<td>74 原单 / W039 · MCP加载间若禁用，旧工具仍可登记并供调用</td>
+<td>G570 · L71</td>
+</tr>
+<tr id="L152">
+<td>75</td>
+<td>0/6/1/8</td>
+<td>F75-01</td>
+<td>20322</td>
+<td class="align-right">16</td>
+<td>S2→S3</td>
+<td>75 原单 · 市场默认项与标记选择分离，可能写入另版包</td>
+<td>G574 · L78</td>
+</tr>
+<tr id="L153">
+<td>76</td>
+<td>0/6/3/10</td>
+<td>F76-01</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S3</td>
+<td>76 原单 / W060仅核 · 工作区编辑若并发外改，后端无条件写可覆盖他版</td>
+<td>G581 · L57</td>
+</tr>
+<tr id="L154">
+<td>77</td>
+<td>0/3/3/6</td>
+<td>F77-01</td>
+<td>20321</td>
+<td class="align-right">15</td>
+<td>S2→S3</td>
+<td>77 原单 · 用户脚本若仅返回头部，确认后可替换可用正文</td>
+<td>G590 · L75</td>
+</tr>
+<tr id="L155">
+<td>78</td>
+<td>0/1/4/7</td>
+<td>F78-01</td>
+<td>20322</td>
+<td class="align-right">16</td>
+<td>S2→S4</td>
+<td>78 原单 · 书签回写时间参与同序打破平局，重导可改错条目</td>
+<td>G596 · L89</td>
+</tr>
+<tr id="L156">
+<td>79</td>
+<td>0/7/3/11</td>
+<td>F79-02</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S3</td>
+<td>79 原单 · 文档多件回搬逐件发布，中断后可能遗留半批</td>
+<td>G602 · L74</td>
+</tr>
+<tr id="L157">
+<td>80</td>
+<td>0/4/2/8</td>
+<td>F80-04</td>
+<td>30331</td>
+<td class="align-right">16</td>
+<td>S2→S3</td>
+<td>80 原单 · 外部发送等待若超时，受理迟到缺观察可重复处理</td>
+<td>G614 · L87</td>
+</tr>
+<tr id="L158">
+<td>81</td>
+<td>0/5/5/11</td>
+<td>F81-01</td>
+<td>20331</td>
+<td class="align-right">13</td>
+<td>S2→S3</td>
+<td>81 原单 · 模型同名正式路径解包，失败时可丢旧目录</td>
+<td>G617 · L72</td>
+</tr>
+<tr id="L159">
+<td>82</td>
+<td>0/1/3/7</td>
+<td>F82-01</td>
+<td>20321</td>
+<td class="align-right">15</td>
+<td>S2→S3</td>
+<td>82 原单 / W070仅核 · 生图快照出错可串任务归档，影响所选导出内容</td>
+<td>G627 · L77</td>
+</tr>
+<tr id="L160">
+<td>83</td>
+<td>0/5/3/9</td>
+<td>F83-08</td>
+<td>20312</td>
+<td class="align-right">18</td>
+<td>S1→S3</td>
+<td>83 原单 83-F · 形象推断直接记录回复原文，通用过滤难保隐私</td>
+<td>G638 · L77</td>
+</tr>
+<tr id="L161">
+<td>84</td>
+<td>0/4/3/8</td>
+<td>F84-05</td>
+<td>20312</td>
+<td class="align-right">18</td>
+<td>S2→S3</td>
+<td>84 原单 · 曲库解码把错型当缺失，少项仍能提交</td>
+<td>G643 · L88</td>
+</tr>
+<tr id="L162">
+<td>85</td>
+<td>0/3/2/7</td>
+<td>F85-04</td>
+<td>20322</td>
+<td class="align-right">16</td>
+<td>S3→S4</td>
+<td>85 原单 · 弹幕账本写不管键数，删除历史可使重读失败</td>
+<td>G649 · L68</td>
+</tr>
+<tr id="L163">
+<td>86</td>
+<td>0/3/5/10</td>
+<td>F86-03</td>
+<td>20221</td>
+<td class="align-right">11</td>
+<td>S3→S4</td>
+<td>86 原单 · 视频切账号后返回快照若未撤销，可回旧详情</td>
+<td>G653 · L66</td>
+</tr>
+<tr id="L164">
+<td>87</td>
+<td>0/8/4/12</td>
+<td>F87-09</td>
+<td>30322</td>
+<td class="align-right">19</td>
+<td>S1→S3</td>
+<td>87 原单 87-G · 显式语音目标未命中仍取当前项，跨入口文本可改投</td>
+<td>G667 · L83</td>
+</tr>
+<tr id="L165">
+<td>88</td>
+<td>0/4/2/8</td>
+<td>F88-01</td>
+<td>30331</td>
+<td class="align-right">16</td>
+<td>S2→S3</td>
+<td>88 原单 · 录音到提交间换会话，迟绑定可把语音交错对象</td>
+<td>G671 · L83</td>
+</tr>
+<tr id="L166">
+<td>89</td>
+<td>0/6/1/8</td>
+<td>F89-07</td>
+<td>30331</td>
+<td class="align-right">16</td>
+<td>S1→S3</td>
+<td>89 原单 / W011 · 共享代理未确认退出若复用目录，可能双代占用</td>
+<td>G683 · L85</td>
+</tr>
+<tr id="L167">
+<td>90</td>
+<td>0/6/4/11</td>
+<td>F90-02</td>
+<td>20321</td>
+<td class="align-right">15</td>
+<td>S2→S3</td>
+<td>90 原单 / W053 · 笔迹写后无回读，平台未发布仍准离开可丢编辑</td>
+<td>G685 · L64</td>
+</tr>
+<tr id="L168">
+<td>91</td>
+<td>0/6/3/10</td>
+<td>F91-01</td>
+<td>30322</td>
+<td class="align-right">19</td>
+<td>S1→S2</td>
+<td>91 原单 91-A / W012 · 文件补丁首读容错改字节，跨工作区写回可损原件</td>
+<td>G694 · L64</td>
+</tr>
+<tr id="L169">
+<td>92</td>
+<td>0/4/4/10</td>
+<td>F92-01</td>
+<td>20222</td>
+<td class="align-right">12</td>
+<td>S3→S4</td>
+<td>92 原单 · 文件检索和行读取对单CR计行不同，位置互错</td>
+<td>G703 · L76</td>
+</tr>
+<tr id="L170">
+<td>93</td>
+<td>0/1/5/6</td>
+<td>F93-03</td>
+<td>20221</td>
+<td class="align-right">11</td>
+<td>S4→S4</td>
+<td>93 原单 · 设置返回双协程逆序可把权限读数改旧</td>
+<td>G713 · L68</td>
+</tr>
+<tr id="L171">
+<td>94</td>
+<td>0/4/5/11</td>
+<td>F94-01</td>
+<td>30222</td>
+<td class="align-right">15</td>
+<td>S2→S4</td>
+<td>94 原单 / W030、63-C · 历史消息范围读异常变空窗，同时丢双边界</td>
+<td>G717 · L83</td>
+</tr>
+<tr id="L172">
+<td>95</td>
+<td>0/4/6/11</td>
+<td>F95-01</td>
+<td>20221</td>
+<td class="align-right">11</td>
+<td>S3→S4</td>
+<td>95 原单 · 回答卡偏好未读先允挂载，实际创建依调度</td>
+<td>G726 · L94</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L174">入围、并列与敏感性</h3>
+<p id="L176">先定席位，再按依赖取单。以分降序、B 降序、篇号升序打破并列。原始前十依次是 44（24）、73（21）、23、28、33、43、61、87、91（同为 19）、02（18）。18 分档依次为 02、42、19、58、83、84。02 与 42 同为 B3，同分同杠杆才按较小篇号。下一档 05、35、69 各 17。十席不含双计主组。取单时 S0 先行，S1 先取 W003，余下就绪项沿用分序。S2 先走 W020、W021，W020 交付后可开 W030，W022 在等待齐套静默证明时同步交协议。第 1 章假定常规回执先于全域静默就绪。如果静默先齐，按同分篇号提早取 23，无须等待 61。没有 R09→R10 的新依赖。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L178">
+<th>旧席</th>
+<th>本次决定</th>
+<th>仍须保留的硬条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L180">
+<td>47:R01、02、03、07、08、10</td>
+<td>对应 R01、02、04、07、08、10</td>
+<td>账号先于本地完成，网页先验卡片，恢复预检先验停写</td>
+</tr>
+<tr id="L181">
+<td>47:R04、05</td>
+<td>同分让位，W005 / 42 甲和 W006 / 19-A 仍在 M1 前</td>
+<td>V42-02、03 交替生成不污染正式载荷，V19-02 重建不回填合成草稿</td>
+</tr>
+<tr id="L182">
+<td>47:R06</td>
+<td>17 分，W007 仍在 M1 前</td>
+<td>V35-01 平台信任与主机规则、代理及 Cronet 逐路通过，不恢复宽松校验</td>
+</tr>
+<tr id="L183">
+<td>47:R09</td>
+<td>17 分，W022 / 05-D 先于 G180</td>
+<td>V05-01 首次打开与在途写均静默才能替换，保留两次签收</td>
+</tr>
+<tr id="L184">
+<td>新增四席</td>
+<td>R03、05、06、09 占用四席，无单项互相替代关系</td>
+<td>其余 18 分项中 83-F 在 S1 与 W010 核日志，58-A、84-A 在 S2 首批验错书零写、坏字段整批拒，V83-09、V58-01、V84-05</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L186">只变 B 权重至 5，44 得 27，02 与 42 均得 21，按 B 先于 73，19 分档末位 91 移出。降到 3，44 与 73 同 21，44 仍先取，02 降到 15，19 篇以 18 分入围，W003 仍为公共前置。单独把 87 的 Q 降为 1 时变 18，02 与 42 占最后两席。若新基线消除 G345，先保留冷检复验，再移出施工排名，由 42 顺补。没有一处改变原 P 级。</p>
+<h3 id="L188">旧图和治理分账</h3>
+<p id="L190">分别核 <code>10-重构与演进方案/2026-12-26_blueprint-*/report.md</code> 与 <code>work/20261226-blueprint-*/blueprint.md</code> 的实施条件，两侧 report.json 的 13/5/2/4/3 个 ID 逐组同序。旧 A–E 的 2/18/7 不计收益与领域 P0。沿用 96 的 171 个 UID 与路径组合，109 同、4 异、58 无摘要。缺摘要保持待核。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L192">
+<th>旧图</th>
+<th>此次排法</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L194">
+<td>A 与 D</td>
+<td>RA1 交 W055 核构造期，NA2 只按实际差异复验。九项同写归 A，D 交验收，G01-01 只预检。W076 复核共用滑杆，三个定位不计三次收益</td>
+</tr>
+<tr id="L195">
+<td>B</td>
+<td>S0 的 W002 仅只读追 P0-LOG、P0-JS 的控制台、模型列表与动态登记，未证可达保持未定。M0 后才给已证残差派脱敏。B-DEAD 的 49 个候选逐件查消费者与恢复用途，不沿用删除许可</td>
+</tr>
+<tr id="L196">
+<td>C</td>
+<td>C-DRIFT 由 W019 同步权威事实，C-INDEX 后验目录和链接，不重写历史时间戳</td>
+</tr>
+<tr id="L197">
+<td>E</td>
+<td>E1 只比同入口重复配对，E2 经 W071 后到 W091，E3 补现有风险断言。<code>docs/TODO/android_focus/index.md:8-13</code> 的 42 套隔离池与零空隙记录已使旧假设失效，不能结转历史包体差额</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L199">3. 制度性与根因诊断</h2>
+<p id="L201"><strong>交付阶段会把同一功能拆成多个可观察结果。</strong> 复核 50 的 91 张 W 卡第三列，110 条已列前置均指向较早卡。唯一文件表 796 行、796 条不同路径。96 的旧表交点 47 行涉及 30 个 W。代表项中 16 个新增 F 命中该交点表，60 同时涉及 W049 和 W055。这里只算显式位置，不能据此给其余路径自动授权。W036 仅管 Android 工作流编辑、仓储和调度配合，CI 两条工作流由 W001 持有。</p>
+<ol>
+<li id="L203"><strong>输入改写与持久完成。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/toolpkg/ToolPkgChatInputHookBridge.kt:136-156</code> 在替换后更新内层 current，阻断和消费已有短路。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/ChatInputHookRegistry.kt:116-134</code> 只在 REPLACE 分支取新文本。若仅测桥返回的 text，会漏掉外层继续带旧草稿。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:2821-2853,3365-3393</code> 的写入确认即使修好，也只能证明给定回合完成。三处按同一合成提交标识留独立断言，73 的预算修复不挤占输入纠偏首批。</li>
+<li id="L204"><strong>显示成功与可逆编辑。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:829-859,3388-3420</code> 已在补丁入口挡明确失败，文本探测后 readText 成功仍不足以证明字节可逆。<code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:933-948,963-978</code> 还可把失败载荷投成空。若只验失败状态，第二类会漏。反之，禁止合法空文件或禁所有替换字符又会误挡正例。W012 将严格读限于条件编辑，62-A 单验事实可见。</li>
+<li id="L205"><strong>离线命中与引擎选择。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:1597-1605,1676-1692</code> 的统一语音项只取 ID 与显示名，其他引擎已有修订维度。<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:126-157,184-204</code> 显式目标缺失和无指定都可到 current，再创建服务。递归检查能挡特定系统配置，不能证明选择正确。若把热缓存当廉价回归样本，会缺失引擎选择现场。96 已分 G455 与 G667，本篇再规定两批证据的投入与失效时点，不另立业务缺陷。</li>
+</ol>
+<h2 id="L207">4. 发现清单（Findings）</h2>
+<p id="L209">以下只计交接方案的条件性风险。97-A 至 C 是验收分工，运行时改造全部并回原卡。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L211">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L213">
+<td>F97-01</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/toolpkg/ToolPkgChatInputHookBridge.kt:151-156</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/ChatInputHookRegistry.kt:116-134</code></td>
+<td>S1 若用桥内结果直接放行 S2 发送，实际投递错误仍能通过完成验收</td>
+<td>输入、受理、持久完成缺跨阶段同样本对照</td>
+<td>低</td>
+<td>R48-02/03/05，保留钩子协议</td>
+</tr>
+<tr id="L214">
+<td>F97-02</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:829-841,3399-3420</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:933-948</code></td>
+<td>S1 严格编辑与 S2 引用共用一个“读取通过”结论，可漏坏字节覆盖或误清引用</td>
+<td>同一输入的读权限和编辑资格没有分别核销</td>
+<td>低</td>
+<td>R48-02/06，保留旧读接口</td>
+</tr>
+<tr id="L215">
+<td>F97-03</td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:1676-1684</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:137-146,198-204</code></td>
+<td>S3 只重放热样本会掩盖 S1 目标解析回归，冷样本也不能证明旧件可复用</td>
+<td>缓存状态未进入复验成本与失效条件</td>
+<td>中</td>
+<td>R48-03/04/07，保护离线件与桥</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L219">5. 分阶段打磨与重构方案</h2>
+<h3 id="L221">三期六阶段的投入与退出</h3>
+<p id="L223">首排按代表低/中/高列出。只为安排复核席位。共 9/50/31，阶段间不能用档位相加换算工时。S2 的 22 个高难先分离存储、聊天、阅读、工作流责任人，单一共享路径排队。各专项其余 P1 在首排之前认领，凡涉及身份、写入、权限、隐私均在对应入口放行前验收。其余 P2 按末批及原号处理，若为硬前置则随前置提前。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L225">
+<th>期与里程碑</th>
+<th>首排低/中/高</th>
+<th>负责人、前置与工作</th>
+<th>退出、未通过时的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L227">
+<td>一 · Stage 0 · M0</td>
+<td>1/0/0</td>
+<td>W001 仅接两条流程顺序。W002 旧 B 只读并行</td>
+<td>两条冷原树的正确对象通过、缺件拒绝。撤新接线同时停交付，不能撤掉硬检</td>
+</tr>
+<tr id="L228">
+<td>一 · Stage 1 · M1</td>
+<td>3/9/2</td>
+<td>M0→W003→W004–019 按原卡。并入 R03、05、06 与 83-F，先验证固定目标、原文、凭据、产物隔离。W011 只取 89 的退出判据</td>
+<td>每个受影响模块有真实结果，W017 卡片准入、W018 排除规则先证。失效撤本次消费并恢复全量选测，冻结受影响输出</td>
+</tr>
+<tr id="L229">
+<td>二 · Stage 2 · M2</td>
+<td>2/23/22</td>
+<td>M1 后 W020–040。W018→W022 协议→W023 和 W010 首读接入→G033→G180。W024、026、027、034 分域关闭与重开另证。W020→W030→W039。71-A 先验未选分支零调用</td>
+<td>旧代不得回写，备份和文件无覆盖，未知不得重发。停副作用、排空并保留日记，整批可证才用同卷匹配副本，未证不降级</td>
+</tr>
+<tr id="L230">
+<td>二 · Stage 3 · M3</td>
+<td>0/10/6</td>
+<td>M2 后 W041–071。W025→W055 核离线，W023→W059，W039 与 72-C、W059 共用截止接好再验 73-A/B 的超时；W053 核打印与笔迹</td>
+<td>设备复核迟到、取消、缓存两态与进程重开，原生在途归零。撤消费者后撤共享接线，停错误路由，重验受影响静默条件</td>
+</tr>
+<tr id="L231">
+<td>三 · Stage 4 · M4</td>
+<td>2/8/0</td>
+<td>M3 后 W072–087。W023、W042→W072→W073→W078，W053 与 W078 后 W081。51 选择、93 权限、94 窗口、95 可见期分别回查</td>
+<td>来源返回、280dp、2.0 倍字体、RTL、七语与 TalkBack 逐格留证。撤新投影，保留原状态，不让后台页接管</td>
+</tr>
+<tr id="L232">
+<td>三 · Stage 5 · M5</td>
+<td>1/0/1</td>
+<td>M4 后 W088–091。W024 原 kapt 的 Room 37 基准和迁移样本、W025、W071 先于 W090。W015、071、089 先于 W091</td>
+<td>同候选、同池、同变体核回归与收益。撤处理器实验和收缩候选，留原模型、旧包与全部既有证据。无同口径对照不报收益</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L234">S0 只交 W001 的准备结果，后续 W005、013、014、015、071 报告由其在各自完成后接收。W022 的协议提供与静默签收也各设节点。节点按阶段、同阶段提供顺序、复验轮次递增，旧证据过期建新复验节点，禁止画回原提供节点。W002 继续只读直到 M0 后另核残差。M0–M5 均为未来条件，本次均未签收。</p>
+<h3 id="L236">互斥工单与回退点</h3>
+<p id="L238">三期依次为先固定失败样本、按原所有者接入、重算失效证据。下表每行只列与本篇判据有关的精确路径。所有改动均属未来原工单，97 只交验收差量，每个文件仅由列出的一个持有人动笔，已有测试只按原归属扩展。拟建项本轮未创建。路径变动先重查 50、96 和对应专项第 5 章。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L240">
+<th>单与唯一签收人</th>
+<th>一期样本与前置</th>
+<th>二期接入与文件持有人</th>
+<th>三期退出与回退</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L242">
+<td>97-A · 73-A 输入维护人，F97-01 → V97-01、02</td>
+<td>W003 后由 73-A 拟建 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/plugins/toolpkg/HookInput73Test.kt</code>，同一轮甲改乙，取直发、排队、消费三条轨迹</td>
+<td>73-A 独写 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/toolpkg/ToolPkgChatInputHookBridge.kt</code>，有有效变化才交 REPLACE，保留 notice。W020 只在 <code>apps/android/src/test/java/com/kiyori/platform/services/core/MessageProcessingDelegateTest.kt</code> 补写失败断言。W052 的 <code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:2308-2337,2530-2576</code> 只核两入口</td>
+<td>W039、72-C、W059 接入预算后重跑阻断和取消。撤本次桥增量，停止错误投递，未决不重发</td>
+</tr>
+<tr id="L243">
+<td>97-B · W012 文件工具维护人，F97-02 → V97-03、04</td>
+<td>W003 后 91-A 拟建 <code>apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/TextOriginGuardTest.kt</code>，62-A 拟建 <code>apps/android/src/test/java/com/kiyori/platform/services/core/AttachmentPreparationTest.kt</code>。同一合成原件分别给两条链</td>
+<td>91-A 在 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/LocalStagedTextWrite.kt</code> 提供严格读，W012 在 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt</code> 接首读和提交前复核。62-A 在 <code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt</code> 先验成功和类型再发布</td>
+<td>重验空、坏、取消和等属性外改。先撤消费端再撤助手接线，停未证条件写，保留竞争版与上次有效引用</td>
+</tr>
+<tr id="L244">
+<td>97-C · 87-G 语音维护人，F97-03 → V97-05、06</td>
+<td>R02 后 87-G 扩展 <code>apps/android/src/test/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngineTest.kt</code>，60-E 拟建 <code>libraries/reader/app/src/test/java/io/legado/app/embedded/ReaderProfileIdentityTest.kt</code>。先区分无指定和指定失效</td>
+<td>87-G 在 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt</code> 先决目标再建引擎。W025 后 60-E 仅在 <code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderTtsBridge.kt</code> 投影已公开字段，W055 独写 <code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt</code> 的复用判定</td>
+<td>保留历史键和离线件。缺完整修订证据不放行复用。先撤新读端，停止无法确认目标的调用，不回退到当前项</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L246">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L248">
+<th>范围</th>
+<th>冻结与否决条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L250">
+<td>身份与单一状态</td>
+<td>自有 APK 0.1.0/1、库 0.1.0，com.kiyori、com.ai.assistance.operit、终端命名空间、变体、市场兼容值、历史路由与存储保持。Shell、权限、账号、播放、下载、写入沿用原 owner。UI 只消费，未知不补发、不改模型、不静默直连</td>
+</tr>
+<tr id="L251">
+<td>协议与恢复</td>
+<td>Java 兼容入口、AIDL/JNI、native、ToolPkg/MCP、偏好、<code>.operit/config.json</code>、旧库及备份、ObjectBox 版本、模型和 UID 备份冻结。<code>docs/doc-src/contracts/platform_storage.md:12</code> 的恢复边界先验。禁止清库或降级。<code>docs/doc-src/contracts/ai_execution.md:434-440</code> 的协议保留</td>
+</tr>
+<tr id="L252">
+<td>模块隔离</td>
+<td>按 <code>docs/doc-src/contracts/legado_md3_reading.md:14-21</code> 保持 reader 不依赖 app。Nightmare 保持 com.abrah.nightmare、原 MainActivity、HarnessViewModel、执行器和存储。webtoapp:shell 独立。terminal 只核父引用</td>
+</tr>
+<tr id="L253">
+<td>受保护来源</td>
+<td>按 <code>docs/doc-src/contracts/webtoapp_packaging.md:5-10</code>，09-E、20-F、21-E、T25-A、26-D 共 24 条上游路径只作证据。上游目录、upstream.json、source-patches.json、来源与依赖锁只读。仅 W028 / 48-C 可在契约内评估 <code>tools/webtoapp/integration.py</code> 和 <code>tools/webtoapp/test_integration.py</code>，超出即停，拒绝手改生成物</td>
+</tr>
+<tr id="L254">
+<td>输入与历史</td>
+<td>保留 Office、Ubuntu、FFmpeg、ONNX、Mihomo 离线能力、许可和署名。本机忽略输入缺失只记环境待备。README.md 与 README.en.md 默认冻结，另案先记读者、理由、权威来源、排版验证、双语核对。历史材料、日志恢复证据和旧交付不可覆盖</td>
+</tr>
+<tr id="L255">
+<td>授权</td>
+<td>合成样本，不读真实日志、令牌和正文。按 <code>docs/doc-src/contracts/network_proxy.md:7-14</code> 区分合法显式路由和异常。签名、上传、服务、设备与远端另行授权，验证通过不自动触发分发</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L257">7. 防退化制度与自动化守卫设计</h2>
+<p id="L259">建议在原测试入口及交接复核中执行以下判定，不新增产品能力。</p>
+<ol>
+<li id="L261">维护者按 <code>F → G → 主责 / 唯一文件持有人 → 前置节点 → 原 V</code> 记录。保留候选、环境、输入分类、断言、实际命中、证据与撤回点。扫描时若 739 个原号有空组或多组、811 个 V 有漏项、等级与成员最高值不符、代表 C 不等于原难度、回算分或榜单不符，拒绝交接。以 G019 两原号各留断言为正例，将 G455 和 G667 并成一次验收为反例。</li>
+<li id="L262">先将共享路径、别名和生成来源折回实际文件，取并行写集交集。若非空，交原持有人合单或排先后。将协议提供和签收拆开，按前置数归零出队，每条边只扣一次。未入队者逐一查缺失或环。W022 全单先等 W023 全单是反例。评分变化只重排已就绪项。</li>
+<li id="L263">97-A 按输入代和提交身份比较 <code>outerText == acceptedText</code>，同时要求改写后的两者等于乙。只用合成枚举记账，不采集实际文本。阻断、消费时受理次数为零，受理后落盘失败完成次数也为零。预算或任一来源入口变化，两个断言都失效。</li>
+<li id="L264">97-B 以 <code>success &amp;&amp; expectedPayload &amp;&amp; sameRevision</code> 判可显示，以 <code>strictDecode &amp;&amp; originalBytesMatch &amp;&amp; sameTarget</code> 判条件写。成功空文本前者可真，容错展示不推出后者。工具公共读端变更时同时重跑两组，单改引用格式不替代原件测试。</li>
+<li id="L265">97-C 记录缓存命中位、目标类别和假引擎创建数。命中时零创建不能推出缺失目标被拒。显式失效必须另跑冷样本，命中与未命中均不允许静默重制。配置、键、解析或清洗规则改动时两系复验。分开记录通过、失败、受阻、跳过与未运行，任何结果不得凭旧 XML 代签。</li>
+</ol>
+<h2 id="L269">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L271">后续仅在获准的产品根、同一候选、可信工具链及离线依赖已备时串行执行。拟建类或新增断言须先落地并核发现数，未建、零命中、跳过或报告不属本轮均不得通过。这里只验治理差量，原 811 项、49 的纠偏、设备及远端结果继续独立记录。reader 和 app 分次执行，定向过滤不证明全量分池。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L273">
+<th>编号</th>
+<th>状态</th>
+<th>前提与建议命令</th>
+<th>样本、通过与失败</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L275">
+<td>V97-01</td>
+<td>verification_pending</td>
+<td>F97-01 / 97-A，73-A 拟建内外桥联测及普通、排队替身后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*HookInput73Test.replace*&quot; --tests &quot;*ChatInputHookSubmissionTest&quot;</code></td>
+<td>甲改乙后允许，外层和两入口分别只收乙一次。block、consume 零提交。只见桥内乙、外层回甲或二次受理均失败</td>
+</tr>
+<tr id="L276">
+<td>V97-02</td>
+<td>verification_pending</td>
+<td>F97-01 / 97-A，W020 已扩展，73-A/B 共用截止接齐，拟建失败样本后，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*HookInput73Test.failure*&quot; --tests &quot;*PendingQueueSubmissionTest&quot; --tests &quot;*MessageProcessingDelegateTest&quot;</code></td>
+<td>同标识分测阻断、父取消、已受理后最终写失败、朗读失败。取消传播，未落库不完成，已落库不重写。若混同取消和超时、再发或空成功即失败</td>
+</tr>
+<tr id="L277">
+<td>V97-03</td>
+<td>verification_pending</td>
+<td>F97-02 / 97-B，91-A 拟建并由 W012 接线，隔离本地目录，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*TextOriginGuardTest.origin*&quot; --tests &quot;*TextOriginGuardTest.concurrent*&quot; --tests &quot;*LocalStagedTextWriteTest&quot;</code></td>
+<td>合法 BOM 与 U+FFFD 保留，首 512 字节后坏序列或等长等时竞争版零提交，稳定合法版恰一次。损坏原件、误拒或残留本次暂存即失败</td>
+</tr>
+<tr id="L278">
+<td>V97-04</td>
+<td>verification_pending</td>
+<td>F97-02 / 97-B，62-A 拟建并配同一文件样本和目录工具替身，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;com.kiyori.platform.services.core.AttachmentPreparationTest&quot; --tests &quot;com.kiyori.platform.services.core.AttachmentMarkupCodecTest&quot;</code></td>
+<td>成功空文件和空目录可辨。已有有效引用后注入拒读、返回错误类型和迟到响应，旧引用不变。两类须分别有本轮 XML 且命中预期方法。后缀误中 MnnAttachmentPreparationTest 或仅另一类通过均不得代签。误报空、清旧或由展示成功推准写即失败</td>
+</tr>
+<tr id="L279">
+<td>V97-05</td>
+<td>verification_pending</td>
+<td>F97-03 / 97-C，87-G 扩展现有类及假的工厂计数，使用隔离空缓存，<code>.\gradlew.bat --offline :app:testDebugUnitTest --tests &quot;*KiyoriTtsRelayEngineTest&quot;</code></td>
+<td>无指定用原默认，有效别名命中目标，固定 ID 已删或过期前缀零创建。取当前项代替、误拒合法默认或缺少冷样本均失败</td>
+</tr>
+<tr id="L280">
+<td>V97-06</td>
+<td>verification_pending</td>
+<td>F97-03 / 97-C，W055 和 60-E 已有兼容读端、拟建修订样本，<code>.\gradlew.bat --offline :reader:testDebugUnitTest --tests &quot;*ReaderProfileIdentityTest&quot; --tests &quot;*HttpTtsAudioCacheKeyTest&quot;</code></td>
+<td>同 ID 同名改合成参数不复用旧声，仅改播放倍率重建仍命中，默认 HTTP 历史键可读。删除旧件、无提示重制或以热命中代替 V97-05 均失败。缺修订来源保持待验</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L282">可核验源码摘录</h3>
+<h4 id="L284">F97-01 · dispatchChatInputHooks 的提交返回</h4>
+<p id="L286"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/toolpkg/ToolPkgChatInputHookBridge.kt:151-156</code></p>
+<pre><code id="L288" class="language-kotlin">            if (current.eventName == ChatInputEvents.SUBMIT_REQUESTED) {
+                ChatInputHookResult(
+                    action = ChatInputSubmitActions.ALLOW,
+                    text = current.text,
+                    noticeMessage = timeoutNoticeMessage
+                )
+</code></pre>
+<p id="L297">返回携带当前文本，但动作是 ALLOW。97-A 要在外层另验实际受理的文本和次数。</p>
+<h4 id="L299">F97-01 · dispatchSubmitRequested 的替换分支</h4>
+<p id="L301"><code>apps/android/src/main/java/com/kiyori/feature/chat/components/style/input/common/ChatInputHookRegistry.kt:116-121</code></p>
+<pre><code id="L303" class="language-kotlin">            when (result.action.trim().lowercase()) {
+                ChatInputSubmitActions.BLOCK -&gt; return result.copy(action = ChatInputSubmitActions.BLOCK)
+                ChatInputSubmitActions.CONSUME -&gt; return result.copy(action = ChatInputSubmitActions.CONSUME)
+                ChatInputSubmitActions.REPLACE -&gt; {
+                    val replacement = result.text ?: current.text
+                    current =
+</code></pre>
+<p id="L312">两个短路分支已有保护，只有替换动作进入更新。外层通过后仍须单验持久完成。</p>
+<h4 id="L314">F97-02 · readFileFull 的文本成功条件</h4>
+<p id="L316"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:830-835</code></p>
+<pre><code id="L318" class="language-kotlin">            if (FileUtils.isTextLike(file)) {
+                val content = file.readText()
+                return ToolResult(
+                    toolName = tool.name,
+                    success = true,
+                    result =
+</code></pre>
+<p id="L327">文本探测后读取成功不证明可按原字节回写。条件编辑需要独立的原件与提交前检查。</p>
+<h4 id="L329">F97-02 · 工作区引用的 FileContentData 投影</h4>
+<p id="L331"><code>apps/android/src/main/java/com/kiyori/platform/services/core/AttachmentDelegate.kt:940-942</code></p>
+<pre><code id="L333" class="language-kotlin">        val content = (result.result as? FileContentData)?.content.orEmpty()
+        val boundedContent = boundWorkspaceMentionContent(content)
+        return buildString {
+</code></pre>
+<p id="L339">载荷转换失败也会得到空串。验收必须把真实空内容与失败保留旧版分开。</p>
+<h4 id="L341">F97-03 · sourceKeyForCue 的统一语音键</h4>
+<p id="L343"><code>libraries/reader/app/src/main/java/io/legado/app/service/HttpReadAloudService.kt:1676-1681</code></p>
+<pre><code id="L345" class="language-kotlin">        return when (routedVoice.engineType) {
+            ReadAloudVoice.ENGINE_SYSTEM -&gt;
+                &quot;system:${routedVoice.id}:${routedVoice.revision}:${routedVoice.engineId}:${routedVoice.speakerId}&quot;
+
+            ReadAloudVoice.ENGINE_KIYORI -&gt;
+                &quot;kiyori:${routedVoice.engineId}:${routedVoice.displayName}&quot;
+</code></pre>
+<p id="L354">系统项含修订，统一语音分支只拼引擎与显示名。改合成参数与只改播放速度需要成对验。</p>
+<h4 id="L356">F97-03 · resolveProfile 的固定目标与当前项</h4>
+<p id="L358"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsRelayEngine.kt:142-146</code></p>
+<pre><code id="L360" class="language-kotlin">            relayConfig.relayProfileId.isNotBlank() -&gt; snapshot.profiles.firstOrNull {
+                it.id == relayConfig.relayProfileId
+            }
+            else -&gt; null
+        } ?: snapshot.current
+</code></pre>
+<p id="L368">指定 ID 查空与无指定可同落当前项。用未命中样本验缺失固定目标时零引擎创建，热样本不能代签。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/05_multiprocess_ipc_storage_and_leases.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L41">2. 现状量化画像与热点分布</a><a href="#L96">3. 制度性与根因诊断</a><a href="#L102">4. 发现清单（Findings）</a><a href="#L134">5. 分阶段打磨与重构方案</a><a href="#L162">6. 兼容性、风险与红线核对表</a><a href="#L172">7. 防退化制度与自动化守卫设计</a><a href="#L179">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L106">F05-01</a><a href="#L107">F05-02</a><a href="#L108">F05-03</a><a href="#L109">F05-04</a><a href="#L110">F05-05</a><a href="#L111">F05-06</a><a href="#L112">F05-07</a><a href="#L113">F05-08</a><a href="#L114">F05-09</a><a href="#L115">F05-10</a><a href="#L116">F05-11</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html" aria-current="page">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　06 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L41">2. 现状量化画像与热点分布</a><a href="#L96">3. 制度性与根因诊断</a><a href="#L102">4. 发现清单（Findings）</a><a href="#L134">5. 分阶段打磨与重构方案</a><a href="#L162">6. 兼容性、风险与红线核对表</a><a href="#L172">7. 防退化制度与自动化守卫设计</a><a href="#L179">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L106">F05-01</a><a href="#L107">F05-02</a><a href="#L108">F05-03</a><a href="#L109">F05-04</a><a href="#L110">F05-05</a><a href="#L111">F05-06</a><a href="#L112">F05-07</a><a href="#L113">F05-08</a><a href="#L114">F05-09</a><a href="#L115">F05-10</a><a href="#L116">F05-11</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html" aria-current="page">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">05 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</h1>
+<p id="L23"><strong>最先处理恢复排他、播放器失联和 FFmpeg 取消。</strong> 静态路径可证同一快照可由两个进程各自进入维护、播放器断开不平衡解绑、取消返回早于可证的原生终态。尚无现场数据证明已经损坏数据库、永久挂起或泄漏。下文的 completed 只覆盖静态审计。</p>
+<p id="L25"><a href="#L41">量化</a> · <a href="#L96">根因</a> · <a href="#L102">发现</a> · <a href="#L134">工单</a> · <a href="#L172">守卫</a></p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">核对同 UID 各进程能否同时改写同一持久化对象、每笔请求和回复是否在发送前控制总量、远端或调用方消失后谁撤销资源、谁有权接收下一笔结果。非目标包括新增功能、更改产品身份、裁剪离线组件、重新计算冷启动与 APK 收益。</p>
+<p id="L31">读两仓 AGENTS、产品 CONTEXT、报告库入口和下列同日资料。旧批次观察提交 68fc7760，统计与实现均回查本篇 YAML 源码基线。下表路径相对报告库，其余实现路径相对源码库。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L33">
+<th>既有范围</th>
+<th>原文和施工图</th>
+<th>本轮增量</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L35">
+<td>Wave 0 三个工作区、服务和分派</td>
+<td><code>05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.md:65</code>、<code>work/20261226-wave0-perf-apk/plan.md:13–16</code></td>
+<td>从当前 Manifest 及适配逻辑重建表，另追恢复进程、连接终态和双向负载。旧 AXML 行号不作本轮组件数。</td>
+</tr>
+<tr id="L36">
+<td>A 首读、外观移交</td>
+<td><code>10-重构与演进方案/2026-12-26_blueprint-a-subprocesses-fusion/report.md:17</code>、<code>work/20261226-blueprint-a-subprocesses/blueprint.md:37–47</code></td>
+<td>只追同名文件读写、工坊内部多进程与阅读选段，避开外观和启动排期。</td>
+</tr>
+<tr id="L37">
+<td>E 性能与导出入口</td>
+<td><code>10-重构与演进方案/2026-12-26_blueprint-e-perf-apk-security/report.md:52</code>、<code>work/20261226-blueprint-e-perf-apk/blueprint.md:51–52</code></td>
+<td>保持组件可见性合同，只核对实际恢复调用、数据替换是否排他与服务租约代际。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L39">PowerShell 静态读 XML 中 application 直接子节点，按 activity、provider、service、receiver 计数。用 rg 扫全部可见 AndroidManifest.xml、AIDL、所列目录 Kotlin/Java，沿构造、发送、接收、持久化及释放回查。源集按物理目录计，不把适配前后重复相加当编译单元。排除第三方依赖合并结果、生成目录、构建产物、运行时反射和缺失的 terminal 子模块源码。未执行生成器、脚本、测试、构建或设备操作。</p>
+<h2 id="L41">2. 现状量化画像与热点分布</h2>
+<p id="L43"><strong>进程边界。</strong> 全仓可见 27 份 Manifest 含模板、变体和上游副本。宿主相关 4 份输入按下表拆分，显式及生成规则合计默认进程与 12 个独立后缀。Gecko 动态子进程另计，辅助 APK 不并入同一 UID。此处不声称最终安装清单或同时存活 PID 数。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L45">
+<th>物理输入与定位</th>
+<th class="align-right">源组件数</th>
+<th>候选进程及归属</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L47">
+<td><code>apps/android/src/main/AndroidManifest.xml:173</code>、<code>apps/android/src/main/AndroidManifest.xml:341</code>、<code>apps/android/src/main/AndroidManifest.xml:370</code>、<code>apps/android/src/main/AndroidManifest.xml:472</code>、<code>apps/android/src/main/AndroidManifest.xml:509–530</code></td>
+<td class="align-right">71</td>
+<td>默认 65，含性能监控、视频悬浮服务。:repair 2，:crash、:music_script、:player、:ffmpeg 各 1。音乐脚本另有 isolatedProcess。</td>
+</tr>
+<tr id="L48">
+<td><code>libraries/reader/app/src/main/AndroidManifest.xml:19–133</code></td>
+<td class="align-right">29</td>
+<td>:reader 含外部入口、服务、Provider。ReaderHost 桥窗口归宿主。</td>
+</tr>
+<tr id="L49">
+<td><code>libraries/nightmare/src/main/AndroidManifest.xml:17–43</code></td>
+<td class="align-right">5</td>
+<td>:nightmare。Activity、Provider、接收器及两服务。</td>
+</tr>
+<tr id="L50">
+<td><code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:260–314</code>、<code>libraries/webtoapp/upstream/app/src/main/AndroidManifest.xml:424</code></td>
+<td class="align-right">31</td>
+<td><code>tools/webtoapp/integration.py:297–328</code> 将 24 个默认组件改为 :webtoapp，另加 2 个桥服务。:webtoapp_previewSystemCa、:webtoapp_previewSystemAndUserCa、:webtoapp_previewUserCa 各 2，:webtoapp_nodejs 1。</td>
+</tr>
+<tr id="L51">
+<td><code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppRuntime.kt:13–26</code>、<code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:144–158</code></td>
+<td class="align-right">动态</td>
+<td>前缀与 Gecko 检测、UID 及阅读和生成分派。上游 shell 的 :nodejs 属独立导出模板。RealSR 为外部执行进程，见 <code>docs/doc-src/contracts/image_processing.md:66</code>，不套用 ServiceConnection 计数。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L53"><strong>量化口径。</strong> 下面每格为「匹配文件数/匹配行数」。K/J 为该目录 rg 可见 kt、java 文件数。依次用 <code>getSharedPreferences(</code>，<code>preferencesDataStore(</code> 或 MultiProcessDataStoreFactory.create、PreferenceDataStoreFactory.create，Room.databaseBuilder、SQLiteDatabase.open 或 openOrCreateDatabase(，putExtra( 或 putParcelableArrayListExtra(、putStringArrayListExtra(，onServiceDisconnected(，.linkToDeath(。同格多词按行去重，含包装定义和直接调用，不展开扩展函数、间接 Bundle 或反射。零只表示该规则未命中。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L55">
+<th>模块/源目录</th>
+<th class="align-right">K/J</th>
+<th class="align-right">SP</th>
+<th class="align-right">DataStore</th>
+<th class="align-right">DB</th>
+<th class="align-right">Intent</th>
+<th class="align-right">断开</th>
+<th class="align-right">死亡</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L57">
+<td>apps/android/src/main</td>
+<td class="align-right">2457</td>
+<td class="align-right">33/52</td>
+<td class="align-right">23/23</td>
+<td class="align-right">4/5</td>
+<td class="align-right">49/115</td>
+<td class="align-right">6/6</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L58">
+<td>apps/android/src/compatibility</td>
+<td class="align-right">215</td>
+<td class="align-right">4/4</td>
+<td class="align-right">5/5</td>
+<td class="align-right">2/3</td>
+<td class="align-right">14/43</td>
+<td class="align-right">3/4</td>
+<td class="align-right">3/3</td>
+</tr>
+<tr id="L59">
+<td>libraries/reader/app/src/main</td>
+<td class="align-right">1971</td>
+<td class="align-right">13/18</td>
+<td class="align-right">2/2</td>
+<td class="align-right">2/5</td>
+<td class="align-right">30/210</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L60">
+<td>libraries/reader/modules/book/src/main 与 rhino/src/main</td>
+<td class="align-right">78+35</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L61">
+<td>libraries/nightmare/src/main</td>
+<td class="align-right">16</td>
+<td class="align-right">2/4</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">1/1</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L62">
+<td>libraries/nightmare/upstream/app/src/main</td>
+<td class="align-right">216</td>
+<td class="align-right">15/57</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">3/8</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L63">
+<td>libraries/webtoapp/src/main</td>
+<td class="align-right">32</td>
+<td class="align-right">2/2</td>
+<td class="align-right">0/0</td>
+<td class="align-right">1/4</td>
+<td class="align-right">3/5</td>
+<td class="align-right">2/4</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L64">
+<td>libraries/webtoapp/upstream/app/src/main</td>
+<td class="align-right">843</td>
+<td class="align-right">30/56</td>
+<td class="align-right">5/5</td>
+<td class="align-right">2/2</td>
+<td class="align-right">37/120</td>
+<td class="align-right">2/2</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L65">
+<td>libraries/webtoapp/upstream/app/src/google</td>
+<td class="align-right">12</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L66">
+<td>libraries/webtoapp/upstream/shell/src/main（隔离对照）</td>
+<td class="align-right">5</td>
+<td class="align-right">0/0</td>
+<td class="align-right">1/1</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L67">
+<td>libraries/agent-runtime-contract/src/main</td>
+<td class="align-right">7</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L68">
+<td>apps/codex-runtime/src/main</td>
+<td class="align-right">8</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+</tr>
+<tr id="L69">
+<td>apps/antigravity-runtime/src/main</td>
+<td class="align-right">10</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">1/1</td>
+<td class="align-right">2/2</td>
+</tr>
+<tr id="L70">
+<td>libraries/shower/src/main</td>
+<td class="align-right">14</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">1/1</td>
+</tr>
+<tr id="L71">
+<td>tools/shower/app/src/main</td>
+<td class="align-right">27</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">1/1</td>
+<td class="align-right">0/0</td>
+<td class="align-right">3/3</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L73"><strong>存储热点按跨进程写入风险排序。</strong> 普通运行时未证实两个业务进程都调用 user_preferences.edit，也未确认常态下两份单进程 DataStore 同时写同一文件。确认的写入交叠入口是镜像 SP 与维护期整文件替换。SQLite 本身有锁，Room 多实例通知与文件替换互斥是两件事。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L75">
+<th>文件或键</th>
+<th>读写方、证据和反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L77">
+<td>databases/app_database、shared_prefs、files 下的 DataStore 及 databases 同名文件</td>
+<td>主设置 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ChatBackupSettingsScreen.kt:1301</code> 与 :repair 的 <code>apps/android/src/main/java/com/kiyori/feature/recovery/DataRecoveryViewModel.kt:134</code> 均执行 restoreFromBackupUri。恢复会替换快照包含的同名对象；独立的 dataDir/datastore 与 files/datastore 要分别追踪。</td>
+</tr>
+<tr id="L78">
+<td>files/datastore/user_preferences.preferences_pb 的 app_language 与 shared_prefs/kiyori_language_confirmed_mirror.xml 的 app_language</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:29–30</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:84</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:342–375</code>。主进程写事实与镜像。:player、:ffmpeg、:repair、:crash 读镜像，未命中时读事实并回写镜像。isolated 音乐、阅读、生成和工坊在此之前返回。</td>
+</tr>
+<tr id="L79">
+<td>legado_md3_legado.db、files/legado-md3/datastore/settings.preferences_pb</td>
+<td>:reader 经 <code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderContext.kt:19–23</code>、<code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderContext.kt:40–44</code>、<code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderContext.kt:79–80</code> 包装，<code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:130</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:339</code> 建库，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/SettingsRepository.kt:30–42</code> 做三段迁移。主进程不新建阅读库。</td>
+</tr>
+<tr id="L80">
+<td>nightmare.device_probe 的 hmx_self_test_bad</td>
+<td>:nightmare 的 <code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/DeviceProbe.kt:173–178</code>、<code>libraries/nightmare/upstream/app/src/main/java/com/abrah/nightmare/DeviceProbe.kt:247</code>，前缀见 <code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/NightmareContext.kt:43–44</code>。无宿主常态同键写证据。</td>
+</tr>
+<tr id="L81">
+<td>webtoapp.webtoapp.db、host_runtime_prefs 的 webapp_separate_tasks</td>
+<td>工坊与预览共用包装目录 <code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppContext.kt:23–36</code>。库名与多实例通知见 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/database/AppDatabase.kt:33</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/database/AppDatabase.kt:1345–1352</code>。预览跨进程按 ID 查库并观察 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/webview/WebViewActivity.kt:991–1015</code>。运行偏好 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/host/HostRuntimePrefs.kt:27</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/host/HostRuntimePrefs.kt:204</code> 走 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/host/PreviewPreferences.kt:17</code> 的多进程工厂。适配器 <code>tools/webtoapp/integration.py:229–238</code> 移除破坏式降级。</td>
+</tr>
+<tr id="L82">
+<td>files/crash-reports、cache/ffmpeg-runtime 下的 requestId.log</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/util/crash/CrashReportStore.kt:87–91</code> 单读，更新和写入走 <code>apps/android/src/main/java/com/kiyori/platform/util/crash/CrashReportStore.kt:214–237</code> 的 AtomicFile、.store.lock 文件锁，不能推断每个读取都加锁。FFmpeg 子进程写，主进程终态读取、删除，死亡时保留诊断。见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeProtocol.kt:24–34</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeProtocol.kt:178–184</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:244–267</code>。</td>
+</tr>
+<tr id="L83">
+<td>noBackupFilesDir/performance-monitor/prefs.json 和 records</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/performance/monitor/PerformanceMonitor.kt:38–42</code>、<code>apps/android/src/main/java/com/kiyori/runtime/performance/monitor/PerformanceMonitor.kt:73–90</code> 主进程持有单写通道。进程消失时 .pending 保留，正常 finish 原子转 .jsonl，列表标 interrupted，见 <code>apps/android/src/main/java/com/kiyori/runtime/performance/monitor/PerformanceRecords.kt:125–135</code>、<code>apps/android/src/main/java/com/kiyori/runtime/performance/monitor/PerformanceRecords.kt:155–172</code>。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L85"><strong>交易热点及已有保护。</strong> 全仓 29 份 AIDL，宿主兼容层 16 份、配套合同 13 份，8 个接口（4 个 oneway），21 个 parcelable 声明。以下大小均为源码上限或推演，Binder 事务共享进程缓冲区，常见约 1 MiB 的池不能视作单笔可用额度。UTF-16 字符量、UTF-8 文件量、Parcel 实际大小和共享内存映射分别计量。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L87">
+<th>链路</th>
+<th>发送、回包、断连与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L89">
+<td>Player</td>
+<td><code>apps/android/src/compatibility/aidl/com/ai/assistance/operit/core/player/runtime/IPlayerRuntime.aidl:8–27</code> 和 <code>apps/android/src/compatibility/aidl/com/ai/assistance/operit/core/player/runtime/IPlayerRuntimeCallback.aidl:68–74</code> 双向 oneway，Surface 传句柄，缩略图传 Bitmap、截图回路径。服务缓存 20 MiB 见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:1271</code>，缓存容量不能当作单笔 Binder 大小。</td>
+</tr>
+<tr id="L90">
+<td>FFmpeg</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeModels.kt:102–138</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeModels.kt:356–360</code> 在构造时限制命令或参数总量 65,536 字符，最多 1,024 项、单项 16,384、路径 4,096。日志文件上限 4 MiB，传输路径。探测输入、回复与取消另见 F05-03/07。</td>
+</tr>
+<tr id="L91">
+<td>配套 APK</td>
+<td><code>libraries/agent-runtime-contract/src/main/aidl/com/kiyori/engine/ipc/IAgentRuntime.aidl:11–22</code> 用 FD 交接文件和一次性授权，目录仍是 String。Codex <code>apps/android/src/main/java/com/kiyori/platform/engines/RuntimeConnector.kt:388–410</code>、<code>apps/android/src/main/java/com/kiyori/platform/engines/RuntimeConnector.kt:597</code> 持有一次解绑。Antigravity <code>apps/android/src/main/java/com/kiyori/platform/engines/antigravity/AntigravityRuntimeConnector.kt:477–502</code> 有断开、空绑定和 15 秒等待，<code>apps/antigravity-runtime/src/main/java/com/kiyori/antigravityruntime/AntigravitySessionService.kt:393</code> 监听 turn 的调用方死亡。Shower 旧代理卸载及死亡清缓存见 <code>libraries/shower/src/main/java/com/ai/assistance/showerclient/ShowerBinderRegistry.kt:49–73</code>。</td>
+</tr>
+<tr id="L92">
+<td>工坊、Node</td>
+<td><code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppAgentBridge.kt:81</code>、<code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppAgentBridge.kt:102</code>、<code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppAgentBridge.kt:428–446</code> 请求与成功响应超过 <strong>48,000 字符</strong> 改用文件，和 <code>docs/doc-src/contracts/webtoapp_packaging.md:50</code> 的 48 KB 口径不同。错误消息、进度不自动享受此界限。发送前后失联分别给 IPC_UNAVAILABLE 和 RESULT_UNKNOWN，释放见 <code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppAgentBridge.kt:156–165</code>、<code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppAgentBridge.kt:236–254</code>。构建桥只送路径及元数据，见 <code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppBuildBridge.kt:117–146</code>。预览 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/webview/WebViewActivity.kt:204–212</code> 可带整段 JSON，但未找到 startPreview 的直接生产调用，不据此判高危。Node 环境逐项装 Bundle，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeServiceClient.kt:127–142</code>，实际体积待测。</td>
+</tr>
+<tr id="L93">
+<td>音乐、阅读、TTS</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceIpc.kt:25–30</code> 脚本 512 KiB、总载荷 1 MiB、每帧 64 KiB，按帧应答。<code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceClient.kt:85–115</code> 断开/空绑定/失效和 10 秒超时，回收见同文件 47–50。阅读导入 <code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderImportActivity.kt:31–42</code> 仅转文本，文件走授权 URI；<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsBridgeProvider.kt:65</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/relay/KiyoriTtsBridgeProvider.kt:148</code> 音频走只读 FD/URI，配置清单仍是 JSON。</td>
+</tr>
+<tr id="L94">
+<td>性能和小窗</td>
+<td>两项服务和 owner 同主进程，进程同时消失时不能等 onDestroy 落盘。性能窗口撤权时保留记录见 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/performance/PerformanceMonitorService.kt:195–203</code>。视频窗口 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/PlayerFloatingService.kt:152–160</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/PlayerFloatingService.kt:339–354</code> 观察会话、检查当前归属并撤窗。死亡监听应位于连接 :player 的一侧。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L96">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L98"><strong>进程内单例与持久化对象的作用域不一致。</strong> 主进程、恢复进程各有 Kotlin object，接触的包目录却相同。已有日志、回滚、SQLite 完整性和多实例失效通知均不承担跨进程准入。<code>docs/doc-src/contracts/platform_storage.md:19–22</code> 已明示真实静默待验。镜像 SP 的读取路径还混入写入职责。</li>
+<li id="L99"><strong>服务身份、业务代际、操作终态分散校验。</strong> Player 事件有序，绑定死信却不捕获原身份。FFmpeg 远端已接受取消、终态送达和临时文件可删是不同事实。性能监控已有服务代际，异步动作仍可能超越所属 startId。与 CONTEXT 的旧服务不得覆盖新状态、结果未知不得重复提交要求存在差距。</li>
+<li id="L100"><strong>负载约束只落在部分字段。</strong> 目录限制条数，FFprobe 限输入文件，阅读在收到 Intent 后才截取，均不能证明实际发送帧有界。缺的门禁是双向序列化预算、失败时调用者可见的终态、旧代事件被拒三者同时成立。现有 <code>apps/android/src/test/java/com/kiyori/runtime/player/PlayerSurfaceLeasePolicyTest.kt:331</code> 测迟到角色令牌，<code>apps/android/src/androidTest/java/com/kiyori/runtime/ffmpeg/runtime/FFmpegRuntimeServiceAndroidTest.kt:232</code> 测排队取消，两者不能替代绑定乱序和原生活跃期取消。</li>
+</ol>
+<h2 id="L102">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L104">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L106">
+<td><code>F05-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:109–121</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:538–546</code></td>
+<td>主设置和修复进程可各持局部维护锁，替换同名库时其他 owner 仍可能开着文件。</td>
+<td>排他范围</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L107">
+<td><code>F05-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt:109–111</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt:650–664</code></td>
+<td>非预期失联先清 isBound，未对称解绑。旧死亡通知也可能落到新代。</td>
+<td>连接身份</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L108">
+<td><code>F05-03</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:220–233</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaExportEngine.kt:265–268</code></td>
+<td>超过 2.5 秒未确认停止仍撤销导出目录，可能与在途原生读写交错。</td>
+<td>取消与释放</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L109">
+<td><code>F05-04</code></td>
+<td>P1</td>
+<td><code>libraries/agent-runtime-contract/src/main/java/com/kiyori/engine/ipc/SandboxFilesystemContract.kt:24–25</code>、<code>libraries/agent-runtime-contract/src/main/java/com/kiyori/engine/ipc/SandboxFilesystemContract.kt:38–57</code></td>
+<td>两个配套服务最多 2,000 项目录列表可形成超大单笔字符串回复。</td>
+<td>聚合字节预算</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L110">
+<td><code>F05-05</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceClient.kt:281–304</code></td>
+<td>热会话传输或回复错误会重新初始化并再发原操作，存在重复外部请求窗口。</td>
+<td>结果未知重放</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L111">
+<td><code>F05-06</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/speechtotext/SpeechToTextScreen.kt:673–681</code>、<code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderHost.kt:36</code></td>
+<td>转写全文直接交给 chooser，阅读选段也先传后截，长文本可能使交接失败。</td>
+<td>Intent 发端预算</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L112">
+<td><code>F05-07</code></td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:631–654</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:777–788</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:210–220</code></td>
+<td>存活 Binder 的终态发送失败仅记日志，等待者无独立完成证据。普通 RemoteException 也会按进程死亡清整代。</td>
+<td>终态传输与死亡混淆</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L113">
+<td><code>F05-08</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:786–811</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:362–375</code></td>
+<td>多个普通子进程缺镜像时读取宿主 DataStore 并写同镜像，旧值可能迟到。</td>
+<td>读路径有写副作用</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L114">
+<td><code>F05-09</code></td>
+<td>P2</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeServiceClient.kt:191–210</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeRuntime.kt:96–101</code></td>
+<td>重启等待可能消费旧连接已完成的 deferred，接着过早重发启动。</td>
+<td>重连代际</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L115">
+<td><code>F05-10</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/performance/PerformanceMonitorService.kt:142–172</code>、<code>apps/android/src/main/java/com/kiyori/runtime/performance/monitor/PerformanceMonitor.kt:177–208</code></td>
+<td>覆盖层变更排队，调用方立即读取旧状态停服。旧异步停止也可能终止新 startId。</td>
+<td>命令与状态不同步</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L116">
+<td><code>F05-11</code></td>
+<td>P2</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/MpvPlayerEngine.kt:852–892</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:96–138</code></td>
+<td>轨道、章节完整聚合进 onFileLoaded，未见总帧上限，异常媒体可能丢加载回执。</td>
+<td>负载边界</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L118"><strong>F05-01。</strong> <code>apps/android/src/main/AndroidManifest.xml:527–530</code> 将 DataRecoveryActivity 放在 :repair。其 ViewModel 与主设置页分别调用同一入口，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:427–432</code> 的 Mutex 只在各自进程串行。DataMaintenanceCoordinator.withExclusiveMaintenance 用 ReentrantReadWriteLock 和本地租约，当前进程关闭 Room、ObjectBox、题库，随后 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:565–624</code> 依次替换文件、偏好、数据库并处理 sidecar。若快照包含活动阅读库或工坊库，其他进程的连接不会因本 JVM close 自动关闭。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt:463–471</code> 有候选校验，另有预写日志和未确认提交留档。缺口在替换前的进程间准入，不能由此断言历史恢复损坏。</p>
+<p id="L120"><strong>F05-02。</strong> <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt:319–373</code> 长期复用连接，BIND_AUTO_CREATE 成功后注册 deathRecipient。正常 disconnect 在 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt:379–398</code> 仅当 isBound 才 unbind。异常 handleDisconnected 只 unlink 并置 false，onServiceDisconnected 与 onBindingDied 均走此路径，系统可能仍持注册。死亡回调 post 后才读取可变 runtimeGeneration，故即使 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt:621–636</code> 拒绝旧业务序号，也挡不住旧死信被赋新代号。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:652–679</code> 复用同一连接，<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:2797–2856</code> 正确清 pending/active Surface、截图、seek，发布 DEAD 并退回浏览器。服务端还有 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:855–865</code> 和 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:1236–1237</code> 释放远端 wrapper。保留显式恢复，不自动重连，遵守 <code>docs/doc-src/dev-core/PLAYER_ARCHITECTURE.md:207</code>。</p>
+<p id="L122"><strong>F05-03。</strong> <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:709–739</code> 排队时能直接产生取消终态，已有 session 时 cancel 返回 true 只代表发起撤销。客户端等待超时后仍抛 CancellationException，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:270–272</code> 删除 pending。导出层 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaExportEngine.kt:96–110</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaExportEngine.kt:191</code> 在该目录保存进度、暂存输出及叠层，并在 finally 删除。已打开 FD 可能继续有效，后续按路径打开则无保证。与 <code>docs/doc-src/contracts/toolbox_workbench.md:104</code> 要求的等待退出存在差距，需核验该请求实际停止，常驻服务无需退出。</p>
+<p id="L124"><strong>F05-04。</strong> <code>libraries/agent-runtime-contract/src/main/java/com/kiyori/engine/ipc/SandboxFilesystemContract.kt:242–269</code> 收集 name、类型、大小、时间、占用及可写性。若 2,000 项平均 200 个 ASCII 字符，仅名称已约 800,000 字节，六个字段的 JSON 其余部分按每项至少 80 字符再加约 320,000 字节，可能超过常见共享缓冲。<code>apps/codex-runtime/src/main/java/com/kiyori/codexruntime/CodexRuntimeService.kt:164–173</code> 与 <code>apps/antigravity-runtime/src/main/java/com/kiyori/antigravityruntime/AntigravitySessionService.kt:468–477</code> 均按 epoch 检查后整串返回。接收端 decode 的数量保护在事务之后，文件 FD 路径不受此结论影响。</p>
+<p id="L126"><strong>F05-05。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceClient.kt:118–128</code> send 后等帧 15 秒，<code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceClient.kt:167–186</code> 缺字段、类型或解析失败为 RESPONSE。热复用分支遇 CONNECTION 或 RESPONSE 可进入 fresh 初始化并再调 action。<code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceProtocol.kt:38–47</code> 先执行网络再发 reply，<code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceClient.kt:323–353</code> 允许 POST/PUT。若网络已完成而脚本回复丢失，重建会再次运行同一操作。取消会向上抛、普通业务失败不在该分支，重复写仅在有副作用的脚本和相应时序下成立。</p>
+<p id="L128"><strong>F05-06。</strong> <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/speechtotext/SpeechToTextViewModel.kt:63</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/speechtotext/SpeechToTextViewModel.kt:181–182</code> 接受编辑和反复追加，分享只检查非空与空闲。以 55 万个 UTF-16 单元估算，正文约 110 万字节，还未计 chooser 包装。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:624–636</code> 传选段，<code>apps/android/src/main/java/com/kiyori/feature/reading/ReaderHostAiChatActivity.kt:99</code>、<code>apps/android/src/main/java/com/kiyori/feature/reading/ReaderHostAiChatActivity.kt:252</code> 接收后才取 1,500 字符。选段实际受可选页面约束，后者为低置信度伴随项，P1 主要来自转写。</p>
+<p id="L130"><strong>F05-07。</strong> 双向死亡通知存在，见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:358–365</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:163–170</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:221–242</code>。客户端按代清理、按事件游标接纳见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:447–481</code>。但完成时先 CAS 终态、移出 active，再投递 oneway 回复，发送端 emit 失败仅记录，连接存活就未必触发任何死亡通知。连接等待 10 秒不覆盖 pending.terminal.await。另一方向 submit 将所有 RemoteException 都当死亡，包含 TransactionTooLargeException，可能连累同代其他任务。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeMediaInformationParser.kt:73–83</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeMediaInformationParser.kt:177–179</code> 限 1 MiB 输入 JSON、128 流、字段 4,096 字符，实际投影远小于原始 JSON 的情形很常见。尚无实测证明正常探测超限，风险还包括并发缓冲压力。</p>
+<p id="L132"><strong>其余可证时序。</strong> F05-08 的 <code>apps/android/src/main/java/com/kiyori/platform/util/LocaleUtils.kt:116–132</code> 委托同 owner，镜像命中时不打开事实文件，未命中才跨进程参与刷新。F05-09 的 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeServiceClient.kt:59–88</code> 只在断开回调时重建 deferred；重启发出后若回调未到，8 秒等待可立即返回，固定 200 ms 不能证实新连接。启动请求按 ID 清理是已有保护，状态请求却共用一个槽，见 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeServiceClient.kt:217–234</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeServiceClient.kt:269–270</code>。F05-10 的 <code>apps/android/src/main/java/com/kiyori/runtime/performance/monitor/PerformanceMonitor.kt:94–114</code> 已按 token 防旧销毁，但 controls 忙时 setOverlay 排队、beginRecording 在 IO 中，隐藏窗口读到 recording=false 可先 stopSelf；<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/performance/PerformanceMonitorService.kt:445–455</code> 的销毁路径无力复原被误停的新动作。F05-11 的 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeModels.kt:234–235</code> 原样交接标题，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:996–1003</code> 回调异常仅记日志。字幕限制 16,384 字符见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/MpvPlayerEngine.kt:831</code>，不覆盖章节总量。</p>
+<h2 id="L134">5. 分阶段打磨与重构方案</h2>
+<p id="L136">工单按文件独占。相同连接或同一 Application 只由一单持有，按阶段串行提交内部步骤。括号内新增文件为拟议目标，不作为现存证据。先用测试固定当前兼容语义，再按下列切换条件接线。预算初值为工程保护线，需按实测校准。</p>
+<p id="L138"><strong>Phase 1（低风险快赢）。</strong> 先给高风险恢复、导出和绑定补失败时序测试，阻止新增同类边界。优先交付下列局部改造。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L140">
+<th>工单</th>
+<th>独占目标</th>
+<th>修改与验收目标</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L142">
+<td>05-A / F05-04</td>
+<td><code>libraries/agent-runtime-contract/src/main/java/com/kiyori/engine/ipc/SandboxFilesystemContract.kt</code>、<code>apps/android/src/test/java/com/kiyori/integration/ai/engines/SandboxFilesystemEngineTest.kt</code></td>
+<td>encodeDirListing 增加按转义后 UTF-16 长度累计的内部预算并预留包络，建议 128 KiB。越界返回现有 accepted=false 和明确错误，保留 MAX_DIR_ENTRIES 与原 truncated 语义，拒绝静默少列。两 APK 从同一合同重建。</td>
+</tr>
+<tr id="L143">
+<td>05-B / F05-05</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceClient.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/player/MusicSourceProtocolTest.kt</code></td>
+<td>每次操作记录是否尝试派发 action，派发后 CONNECTION/RESPONSE 返回结果未知，结束旧会话；只有确定未派发才允许既有首次初始化。测试网络已回、reply 断开时请求计数为 1。</td>
+</tr>
+<tr id="L144">
+<td>05-C / F05-06</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/speechtotext/SpeechToTextScreen.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderHost.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/toolbox/screens/speechtotext/SpeechToTextViewModelTest.kt</code></td>
+<td>在各自发端检查完整 Intent，含 chooser 嵌套。转写超预算明确告知沿用原导出入口，保留全文；阅读按既有消费者有效范围处理选段，确保先 trim、保留 1,500 字符及原显示语义，其他字段超预算明确失败。无反向依赖。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L146"><strong>Phase 2（核心治本）。</strong> 05-D 先行并独占 Application 接线，05-E 与 05-F 独立。恢复排他未通过前不要放开跨进程替换。与备份专题共用 05-D 的边界，不另建恢复引擎。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L148">
+<th>工单</th>
+<th>独占目标</th>
+<th>目标接口、收益与失败处理</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L150">
+<td>05-D / F05-01、08</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/backup/RawSnapshotBackupManager.kt</code>、<code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/backup/ProcessMaintenanceLease.kt</code>（拟新增）</td>
+<td>先将镜像刷新权限收回主 owner，普通子进程只消费经 owner 发布的只读确认投影，缺失时明确记录未就绪并向 owner 请求确认，避免 Application 互等，恢复入口不强启宿主。再给受影响进程在首个存储访问前登记共享文件租约，锁与维护意图置于恢复集合外的 noBackupFilesDir。独占入口先阻止新开，再等本地 owner 关闭及外进程退出或确认静默；普通进程自身仍有未关闭缓存时拒绝原地替换，经既有修复入口处理。绝不在持共享锁时升级，超时明确返回忙。提交后跨进程保留重启/恢复屏障，冷启动校验原 journal 后才清。先盘清 Provider 早于 onCreate 的入口，不能证明全部覆盖则不进入替换。</td>
+</tr>
+<tr id="L151">
+<td>05-E / F05-02</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/runtime/player/runtime/PlayerRuntimeServiceAndroidTest.kt</code></td>
+<td>每次 connect 建独立 Attempt，持 generation、ServiceConnection、binder、recipient 和注册标志。统一 finish(attempt, cause) 在主线程校验对象身份，先摘除再 unlink、unbindOnce，最后通知 listener。空绑定与死信复用收口。断开后下一次显式打开才建新代。</td>
+</tr>
+<tr id="L152">
+<td>05-F / F05-03、07</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaExportEngine.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/runtime/ffmpeg/runtime/FFmpegRuntimeServiceAndroidTest.kt</code></td>
+<td>首先发送前测完整结果，超限在原回调发有界失败。仅死亡证据可终结整代，其他异常报告单请求未知。再把导出目录释放绑定到 requestId 与 generation，取消时返回内部 Settled 或 AwaitingConfirmation，后者保留租约、禁止发布、让原 owner 继续观察，不把等待超时当作退出。服务端在终态分发失败时保留有界无敏感信息的完成凭据，客户端仅在失联/取消等异常时按同 ID 核对，凭据不可作成功结果重放。若始终无证据则显式待清理，重启确认旧进程无任务后再清。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L154"><strong>Phase 3（长尾清债）。</strong> 补足辅助进程、同进程租约和大媒体元数据的极端状态，按下表独立回滚。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L156">
+<th>工单</th>
+<th>独占目标</th>
+<th>修改与收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L158">
+<td>05-G / F05-09</td>
+<td><code>tools/webtoapp/integration.py</code>、<code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/NodeBindingEpoch.kt</code>（拟新增）</td>
+<td>通过既有 adapt_source 和 replace_once 定点适配 NodeServiceClient。重启前捕获当前代，等待大于旧代且 Binder 变更的新连接；失败时阻止后续 startServer。并发状态合并在同代单次查询，旧代断开完成所有等待者；补空绑定与绑定失效释放，不改固定上游和独立 shell。</td>
+</tr>
+<tr id="L159">
+<td>05-H / F05-10</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/performance/monitor/PerformanceMonitor.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/performance/PerformanceMonitorService.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/performance/monitor/PerformanceMonitorLifecycleTest.kt</code></td>
+<td>由 monitor 在 controls 锁内执行已排队的 applyServiceCommand(token, startId, action)，返回提交后的租约状态。服务按命令顺序串行，收尾检查最新 token 和未决动作，使用 stopSelfResult(startId)。撤窗保留正在启动的记录，保留预览计数和 .pending。</td>
+</tr>
+<tr id="L160">
+<td>05-I / F05-11</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/runtime/player/runtime/PlayerTrackPayloadAndroidTest.kt</code>（拟新增）</td>
+<td>onFileLoaded 发送前先廉价累计字段和条目，再测完整 parcel，超过预算用现有有界错误回调，不伪造空轨道。不要修改 mpv、JNI、AIDL 或 Surface 路径。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L162">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L164">
+<th>保护项</th>
+<th>白名单、边界及回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L166">
+<td>身份和持久格式</td>
+<td>保留 com.kiyori、com.ai.assistance.operit、com.ai.assistance.operit.terminal、0.1.0 / 1、历史路由、.operit/config.json、BuildConfig.OPERIT_MARKET_COMPAT_VERSION、ObjectBox 版本和 UID 备份。05-D 不改原库名、SP 键、schema 与快照格式。切换失败先保留锁、journal、回滚副本并停止替换，按原恢复流程确认一致后再退代码，不能降级绕过未决事务。</td>
+</tr>
+<tr id="L167">
+<td>状态归属</td>
+<td>语言事实仍归 UserPreferencesManager。05-D 的投影不接受业务写。主 PlayerSession、PerformanceMonitor、MediaStudioWorkspace、脚本和配套服务各守原边界。05-B/C/H 按单回退业务改动，先结束未决请求和记录，保留未封口证据，不重复外部提交。</td>
+</tr>
+<tr id="L168">
+<td>IPC、Native</td>
+<td><code>apps/android/src/compatibility/</code> 内系统组件身份、Java/JNI 签名、AIDL 描述符、顺序、parcelable 布局和原协议名受保护，仅评审内部实现。05-A 保持旧错误包络；05-E/F/I 切换前排空旧代，已发任务无证据不删文件，退回匹配的宿主/服务实现，不重放任务。</td>
+</tr>
+<tr id="L169">
+<td>模块、第三方与离线资源</td>
+<td>:reader 不反向依赖 :app，:nightmare 原 MainActivity、HarnessViewModel、执行器和命名空间不变，:webtoapp:shell 与宿主隔离。05-G 仅回退适配器和配套内部实现，固定上游不动。libraries/terminal 只审父仓引用。保留 Office、Ubuntu、FFmpeg、ONNX、Mihomo、office-runtime-arm64、local.properties 及 work 历史证据，不把缺失输入报作缺陷。</td>
+</tr>
+<tr id="L170">
+<td>文档与验收</td>
+<td>原生 Kotlin/Compose 与既有 Rust/JNI。无新功能、静默替代、强杀恢复或自动重放。默认不改 README.md / README.en.md，如另案变更先补五项说明和双语核对。不改 docs/TODO/history、许可或既有待验证记录。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L172">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L174"><strong>存储准入。</strong> 后续静态规则按清单进程、Context 包装、规范化路径和访问类型建立清单，区分偏好键写、整文件替换、SQLite 普通事务。发现跨进程同路径写需有唯一委托、MultiProcessDataStoreFactory 或同一文件锁及维护排他证明；未知动态名只进入人工核查。新增测试在进入维护、已静默、替换中及需重启四阶段尝试并发打开，两个恢复方至多一个可进入替换。</li>
+<li id="L175"><strong>事件乱序。</strong> 用 JVM 假连接和可控调度器排列 bind、注册、死亡、disconnect、重开、旧回执、cancel 和迟到 onDestroy。断言成功绑定至多解绑一次、终结后恰好一次，新代状态不变，任何目录删除前有对应请求终态或已证死亡。性能记录分别覆盖 token 不匹配和同 token 不同 startId，禁止旧命令撤销新租约。</li>
+<li id="L176"><strong>预算。</strong> JVM 对 UTF-16、JSON 转义、多字节、列表累加做边界测试。设备测试对完整请求、回包、错误、嵌套 Intent 调 writeToParcel/dataSize，记录帧长分位、在途数及失败类别，建议普通控制帧 128 KiB 预警、256 KiB 拦截起评，不能套用到 FD 映射文件大小。单独压测并发 oneway。新增 AIDL String 列表、大 Bundle、Bitmap 回调要求附超限语义和承担预算的测试。</li>
+<li id="L177"><strong>基线与隐私。</strong> 预检只阻断新增未说明边界，不按 linkToDeath 命中次数验收。用 <code>ci/script/check_architecture_boundaries.py:9270–9277</code> 现有路径清单作接入参照。适配器定位失败必须停止生成。只记匿名代次、事件类别、字节数与计数，不记文本、环境值、URL、凭据、真实文件名或完整请求。现有 JVM 测试仅作回归入口，新增案例通过前不消项。</li>
+</ul>
+<h2 id="L179">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L181">V05 与 F05 按尾号一一对应。以下均为建议命令，<strong>本轮未运行</strong>。在另获授权、工具链和离线输入齐备的环境从源码根执行。先补各单所列场景；设备仅用可恢复测试数据，进程消失由测试替身、受控设备生命周期或自然回收观察，不对用户进程执行强杀。记录设备 API、变体、Git SHA、两端代际与失败分布。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L183">
+<th>验证单元</th>
+<th>状态</th>
+<th>建议命令与场景</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L185">
+<td>V05-01</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:connectedDebugAndroidTest</code>，补主进程、修复、阅读、工坊并发恢复及 Provider 冷启动测试。</td>
+<td>竞争者只有一方准入，未静默零替换。中断重启保留原日志并可恢复，校验数据库、WAL 与偏好同代，无旧写回。</td>
+</tr>
+<tr id="L186">
+<td>V05-02</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:connectedDebugAndroidTest</code>，扩展 PlayerRuntimeServiceAndroidTest，配合 <code>adb shell dumpsys activity services com.kiyori</code>，覆盖全屏和小窗、两种死亡通知先后顺序、迟到销毁。</td>
+<td>至少 20 轮显式重开后旧注册净增 0，DEAD 仅一次，Surface 无双持，旧死信不影响新代，无自动重载。</td>
+</tr>
+<tr id="L187">
+<td>V05-03</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:connectedDebugAndroidTest</code>，扩展 FFmpegRuntimeServiceAndroidTest，取消分别早于创建和原生停止延后超过 2.5 秒。</td>
+<td>终态前无删目录或发布，终态后只清本任务一次，迟到回调能结算。</td>
+</tr>
+<tr id="L188">
+<td>V05-04</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*SandboxFilesystemEngineTest&quot;</code>，再用 <code>./gradlew.bat :app:connectedDebugAndroidTest</code> 对两个配套 APK 的长短目录测 Parcel。</td>
+<td>两端同一大小策略，边界内无缺项，越界明确失败，无超大事务、误报空目录或旧 epoch 通过。</td>
+</tr>
+<tr id="L189">
+<td>V05-05</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*MusicSourceProtocolTest&quot; --tests &quot;*MusicSourceIpcTest&quot;</code>，模拟网络完成后 reply 丢失、分片缺失和取消。</td>
+<td>外部写调用计数为 1，失联结果可见，旧连接释放，显式新调用可重新绑定。</td>
+</tr>
+<tr id="L190">
+<td>V05-06</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:connectedDebugAndroidTest :reader:connectedDebugAndroidTest</code>，补全文追加、长选段、emoji 和嵌套 chooser。</td>
+<td>短内容兼容，预算外无超大事务，全文仍可导出，选段提示与既有消费语义一致。</td>
+</tr>
+<tr id="L191">
+<td>V05-07</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*FFmpegRuntimeProtocolTest&quot; --tests &quot;*FFmpegRuntimeMediaInformationParserTest&quot;</code>，另用 <code>./gradlew.bat :app:connectedDebugAndroidTest</code> 注入活连接回调失败、真死亡与并发请求。</td>
+<td>传输错误不清无关请求，真实死亡按代收口，丢回执不无限等待、不再提交，无残留 pending。</td>
+</tr>
+<tr id="L192">
+<td>V05-08</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:connectedDebugAndroidTest</code>，补镜像缺失、切换语言、四种普通子进程交替冷启动。</td>
+<td>主 owner 为唯一镜像写者，子进程不打开宿主单进程 DataStore，最终投影与主值一致，无启动环等。</td>
+</tr>
+<tr id="L193">
+<td>V05-09</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:assembleDebug</code> 后用 <code>adb shell dumpsys activity services com.kiyori</code> 观察受控工坊 Node 重建，覆盖断开延迟、空绑定与并发状态查询。</td>
+<td>仅新 Binder 可满足重启等待，超时不继续启动，旧回复不完成新查询，独立 shell 未改。</td>
+</tr>
+<tr id="L194">
+<td>V05-10</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*PerformanceMonitorLifecycleTest&quot; --tests &quot;*PerformanceRecordsTest&quot;</code>，再用 <code>./gradlew.bat :app:connectedDebugAndroidTest</code> 检查撤权、慢建档与主进程重建。</td>
+<td>旧 stop 不撤新服务，预览不断、停录后无多余采样，.pending 如实显示中断，正常记录只封口一次。</td>
+</tr>
+<tr id="L195">
+<td>V05-11</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:connectedDebugAndroidTest</code>，拟新增 PlayerTrackPayloadAndroidTest，测大章节列表与缩略图并发。</td>
+<td>正常媒体完整回包，超预算只返回有界可见错误，加载状态可退出，Surface 交接仍按原序。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L197">可核验源码摘录</h3>
+<h4 id="L199">F05-01 · DataMaintenanceCoordinator.rwLock</h4>
+<p id="L201"><code>apps/android/src/main/java/com/kiyori/data/backup/DataMaintenanceCoordinator.kt:113-115</code></p>
+<pre><code id="L203" class="language-kotlin">    private val rwLock = ReentrantReadWriteLock(true)
+    private val maintenanceAdmissionLock = Any()
+    private val activeSuspendWriteLeases = AtomicInteger(0)
+</code></pre>
+<p id="L209">读写锁与租约计数均在当前虚拟机。恢复前须另有其他进程已静默的证据，本段不能推断旧快照已损坏。</p>
+<h4 id="L211">F05-02 · PlayerRuntimeConnection.deathRecipient</h4>
+<p id="L213"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt:109-112</code></p>
+<pre><code id="L215" class="language-kotlin">    private val deathRecipient =
+        IBinder.DeathRecipient {
+            mainHandler.post { handleDisconnected() }
+        }
+</code></pre>
+<p id="L222">死亡通知只把无参处理器投到主线程，排队时未捕获死亡连接的身份。旧回调晚到时应只释放原注册。</p>
+<h4 id="L224">F05-02 · PlayerRuntimeConnection.handleDisconnected</h4>
+<p id="L226"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeConnection.kt:650-654</code></p>
+<pre><code id="L228" class="language-kotlin">    private fun handleDisconnected() {
+        val generation = runtimeGeneration
+        val expected = disconnectExpected
+        serviceBinder?.let { binder -&gt;
+            runCatching { binder.unlinkToDeath(deathRecipient, 0) }
+</code></pre>
+<p id="L236">处理时才取当前代和 Binder。解绑须与绑定成功逐代配对，解除死亡监听不能替代解除服务绑定。</p>
+<h4 id="L238">F05-03 · FFmpegRuntimeClient · pending.terminal</h4>
+<p id="L240"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:224-227</code></p>
+<pre><code id="L242" class="language-kotlin">                        cancel(runtime, request.requestId)
+                        withContext(NonCancellable) {
+                            val settled = withTimeoutOrNull(2_500L) { pending.terminal.await() }
+                            when (settled) {
+</code></pre>
+<p id="L249">取消后另等 2.5 秒，超时可得到空值。验收时应区分已停止与仍待确认。</p>
+<h4 id="L251">F05-03 · MediaExportEngine · sessionDir</h4>
+<p id="L253"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/MediaExportEngine.kt:265-268</code></p>
+<pre><code id="L255" class="language-kotlin">        } finally {
+            withContext(NonCancellable) {
+                runCatching { sessionDir.deleteRecursively() }
+            }
+</code></pre>
+<p id="L262">调用退出后在不可取消的清理段删除目录。仅当对应原生请求已停止使用该目录时才应释放。</p>
+<h4 id="L264">F05-04 · SandboxFilesystemContract.encodeDirListing · entries</h4>
+<p id="L266"><code>libraries/agent-runtime-contract/src/main/java/com/kiyori/engine/ipc/SandboxFilesystemContract.kt:44-48</code></p>
+<pre><code id="L268" class="language-kotlin">        val arr = JSONArray()
+        listing.entries.forEach { e -&gt;
+            arr.put(
+                JSONObject()
+                    .put(&quot;name&quot;, e.name)
+</code></pre>
+<p id="L276">第 25 行限制目录项数，循环仍将各项名称写入同一数组。需要核算转义后完整回复的字节数，文件打开的限制不适用于此处。</p>
+<h4 id="L278">F05-04 · SandboxFilesystemContract.encodeDirListing · root</h4>
+<p id="L280"><code>libraries/agent-runtime-contract/src/main/java/com/kiyori/engine/ipc/SandboxFilesystemContract.kt:56-57</code></p>
+<pre><code id="L282" class="language-kotlin">        root.put(&quot;entries&quot;, arr)
+        return root.toString()
+</code></pre>
+<p id="L287">数组随根对象一次编码成字符串。以两个服务均可接收的完整封装为界，超预算须返回明确错误。</p>
+<h4 id="L289">F05-05 · MusicSourceClient · MusicSourceFailure.RESPONSE</h4>
+<p id="L291"><code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceClient.kt:283-287</code></p>
+<pre><code id="L293" class="language-kotlin">                    if (failure is MusicSourceException &amp;&amp; failure.reason in setOf(MusicSourceFailure.CONNECTION, MusicSourceFailure.RESPONSE)) {
+                        invalidate()
+                    } else {
+                        if (!active.alive) invalidate()
+                        throw failure
+</code></pre>
+<p id="L301">热会话的连接和响应异常使旧会话失效，其他错误仍向上抛。前两种异常本身不能证明操作尚未派发。</p>
+<h4 id="L303">F05-05 · MusicSourceClient · driveMusicSource</h4>
+<p id="L305"><code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSourceClient.kt:297-300</code></p>
+<pre><code id="L307" class="language-kotlin">                    val result = driveMusicSource(
+                        initial = sendInit(fresh, script),
+                        action = action,
+                        invoke = { sendAction(fresh, it) },
+</code></pre>
+<p id="L314">新会话继续接收原 action。验证要在旧请求已生效但回复缺失时计数，首次初始化不算重发。</p>
+<h4 id="L316">F05-06 · SpeechToTextScreen · Intent.EXTRA_TEXT</h4>
+<p id="L318"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/speechtotext/SpeechToTextScreen.kt:674-678</code></p>
+<pre><code id="L320" class="language-kotlin">                            enabled = state.text.isNotBlank() &amp;&amp; !state.busy,
+                            onClick = {
+                                context.startActivity(
+                                    Intent.createChooser(
+                                        Intent(Intent.ACTION_SEND).setType(&quot;text/plain&quot;).putExtra(Intent.EXTRA_TEXT, state.text),
+</code></pre>
+<p id="L328">非空且空闲即可把转写全文放入分享操作。须在发端连同 chooser 测量，并在超限时保留原文。</p>
+<h4 id="L330">F05-06 · ReaderHost · selected_text</h4>
+<p id="L332"><code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderHost.kt:34-36</code></p>
+<pre><code id="L334" class="language-kotlin">        chapterTitle?.takeIf { it.isNotBlank() }?.let { putExtra(&quot;chapter_title&quot;, it) }
+        chapterIndex?.let { putExtra(&quot;chapter_index&quot;, it) }
+        selectedText?.takeIf { it.isNotBlank() }?.let { putExtra(&quot;selected_text&quot;, it) }
+</code></pre>
+<p id="L340">阅读侧同样在发端放入选段，接收侧截断发生得更晚。该伴随项的实际规模仍受可选择页面约束。</p>
+<h4 id="L342">F05-07 · FFmpegRuntimeService.emit</h4>
+<p id="L344"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeService.kt:785-788</code></p>
+<pre><code id="L346" class="language-kotlin">            }
+                .onFailure { error -&gt;
+                    Log.e(TAG, &quot;Unable to dispatch FFmpeg runtime callback&quot;, error)
+                }
+</code></pre>
+<p id="L353">完成分支在第 631–636 行先摘除活动请求，发送异常在此只记日志。需独立核对未收到终态的请求，不能依据 Binder 仍存活判完成。</p>
+<h4 id="L355">F05-07 · FFmpegRuntimeClient · RemoteException</h4>
+<p id="L357"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/ffmpeg/runtime/FFmpegRuntimeClient.kt:213-216</code></p>
+<pre><code id="L359" class="language-kotlin">                } catch (error: RemoteException) {
+                    pending.terminal.complete(FFmpegRuntimeTerminal.ProcessDied)
+                    handleRuntimeDisconnected(runtime.runtimeGeneration)
+                }
+</code></pre>
+<p id="L366">普通远端异常也进入进程死亡处理。验收须保留同代其他请求，除非已有整代死亡的独立证据。</p>
+<h4 id="L368">F05-08 · UserPreferencesManager.getCurrentLanguage</h4>
+<p id="L370"><code>apps/android/src/main/java/com/kiyori/data/preferences/UserPreferencesManager.kt:371-375</code></p>
+<pre><code id="L372" class="language-kotlin">        val resolved = runBlocking {
+            appLanguage.first()
+        }
+        cachedLanguageCode = resolved
+        runCatching { languageMirrorPrefs.edit().putString(&quot;app_language&quot;, resolved).apply() }
+</code></pre>
+<p id="L380">进程内缓存和镜像都未命中时，读取路径会把结果再写回镜像。应验证普通子进程冷启不会覆盖主进程已确认的新值，阅读等早退分支另计。</p>
+<h4 id="L382">F05-09 · NodeServiceClient.restartEngine</h4>
+<p id="L384"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeServiceClient.kt:203-207</code></p>
+<pre><code id="L386" class="language-kotlin">        val reconnected = withTimeoutOrNull(8_000L) { connectDeferred.await() }
+        if (reconnected == null) {
+            AppLogger.w(TAG, &quot;restartEngine：等 :nodejs 重新 connect 超时&quot;)
+        } else {
+            AppLogger.i(TAG, &quot;restartEngine：:nodejs 子进程已重建&quot;)
+</code></pre>
+<p id="L394">这里等待当前 deferred，没有在该判断中要求返回新连接。只读上游，适配层须核对重连代次后才能继续。</p>
+<h4 id="L396">F05-09 · NodeRuntime · restartEngine</h4>
+<p id="L398"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/nodejs/NodeRuntime.kt:100-103</code></p>
+<pre><code id="L400" class="language-kotlin">                NodeServiceClient.restartEngine(context)
+                NodeServiceClient.startServer(
+                    context = context,
+                    projectDir = projectDir,
+</code></pre>
+<p id="L407">首次启动返回 V8 耗尽时，重启调用结束就接续启动。此处不能把超时日志当成重连成功。</p>
+<h4 id="L409">F05-10 · PerformanceMonitorService · ACTION_HIDE_OVERLAY</h4>
+<p id="L411"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/performance/PerformanceMonitorService.kt:170-172</code></p>
+<pre><code id="L413" class="language-kotlin">                ACTION_HIDE_OVERLAY -&gt; {
+                    monitor.setOverlay(false)
+                    if (!monitor.state.value.recording) stopSelf()
+</code></pre>
+<p id="L419">隐藏后读取 recording 决定停服。若开始录制的命令仍在排队或创建记录，读取时可能尚未发布新状态。</p>
+<h4 id="L421">F05-10 · PerformanceMonitor.beginRecording</h4>
+<p id="L423"><code>apps/android/src/main/java/com/kiyori/runtime/performance/monitor/PerformanceMonitor.kt:206-209</code></p>
+<pre><code id="L425" class="language-kotlin">        stopSampler()
+        val deviceModel = &quot;${initialProfile.brand} ${initialProfile.model}&quot;.trim()
+        writer = withContext(Dispatchers.IO) { records.create(state.value.config, deviceModel = deviceModel) }
+        mutableState.value = state.value.copy(
+</code></pre>
+<p id="L432">创建记录的 IO 位于状态发布之前。应在命令提交后结合最新 startId 判断能否停服，保留已有 token 检查。</p>
+<h4 id="L434">F05-11 · PlayerRuntimeService · PlayerRuntimeTrackSnapshot</h4>
+<p id="L436"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:100-105</code></p>
+<pre><code id="L438" class="language-kotlin">                                    audioTracks =
+                                        tracks.audioTracks.map { track -&gt; track.toRuntimeTrack() },
+                                    subtitleTracks =
+                                        tracks.subtitleTracks.map { track -&gt; track.toRuntimeTrack() },
+                                    chapters =
+                                        tracks.chapters.map { chapter -&gt;
+</code></pre>
+<p id="L447">音轨、字幕、章节逐项映射进同一快照，按单条标题限制无法推导完整帧上限。</p>
+<h4 id="L449">F05-11 · PlayerRuntimeService · onFileLoaded</h4>
+<p id="L451"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:133-138</code></p>
+<pre><code id="L453" class="language-kotlin">                                currentCallback.onFileLoaded(
+                                    generation,
+                                    sequence,
+                                    currentLoadCommandId,
+                                    snapshot,
+                                )
+</code></pre>
+<p id="L462">加载回调一次携带整个快照。应在发送前验证总负载，不能把过大快照替换成空轨道成功态。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

@@ -44,6 +44,9 @@ python -B -X utf8 tools/review.py read 20261218-full --document 01-APK.md --star
 <pre><code class="language-powershell">python -B -X utf8 tools/library.py import --source &quot;_templates&quot; --spec &quot;_templates/intake.json&quot; --dry-run
 </code></pre>
 <p>正式入库时使用真实来源及填写好的登记文件，将 <code>--dry-run</code> 去掉。完成后执行 <code>python -B -X utf8 tools/library.py check</code>。已收录的批次不会被同名导入覆盖。</p>
+<h3>百篇静态审计归档</h3>
+<p>批次 <code>20261226-full-audit</code> 按首日归档，保留 12 月 26 至 27 日的 100 份原文、总索引和审校台账。打开<a href="../read/20261226-full-audit-01.html">百篇总索引</a>查看全部验证项和工单。交接包原有的施工图链接在阅读版按原工作目录解析。下载原文后如需沿用这些相对路径，应保持原交接目录位于同级资料库的 <code>work/full-audit-2026-12-26/</code>。</p>
+<p>专用历史提取器 <code>full-audit-20261226</code> 仅将各篇第 4 章的 F 表行登记为待复核记录。第 96 篇的 G 表保留 739 条领域发现到 735 个主组的归属，另有 40 条治理发现。第 100 篇明确给出的高优先级工单 W 和验证编号 V 可从清单详情跳至对应行。主组、工单和验证项不重复计入发现。原始位置沿用观察基线，入库不刷新源码快照，也不改变历史处理决定。</p>
 <h2 id="section-3">兼容查询与跟踪</h2>
 <p>以下旧命令继续可用。多位维护者协作时请优先使用带 <code>revision</code> 的 <code>review.py status</code>，同时拦截内容版本变化。</p>
 <pre><code class="language-powershell">python -B -X utf8 tools/library.py search &quot;FILE-01&quot;

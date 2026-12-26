@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/13_audio_focus_mediasession_haptics_and_motion.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L31">2. 现状量化画像与热点分布</a><a href="#L95">3. 制度性与根因诊断</a><a href="#L101">4. 发现清单（Findings）</a><a href="#L126">5. 分阶段打磨与重构方案</a><a href="#L141">6. 兼容性、风险与红线核对表</a><a href="#L151">7. 防退化制度与自动化守卫设计</a><a href="#L165">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L105">F13-01</a><a href="#L106">F13-02</a><a href="#L107">F13-03</a><a href="#L108">F13-04</a><a href="#L109">F13-05</a><a href="#L110">F13-06</a><a href="#L111">F13-07</a><a href="#L112">F13-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html" aria-current="page">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　14 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L31">2. 现状量化画像与热点分布</a><a href="#L95">3. 制度性与根因诊断</a><a href="#L101">4. 发现清单（Findings）</a><a href="#L126">5. 分阶段打磨与重构方案</a><a href="#L141">6. 兼容性、风险与红线核对表</a><a href="#L151">7. 防退化制度与自动化守卫设计</a><a href="#L165">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L105">F13-01</a><a href="#L106">F13-02</a><a href="#L107">F13-03</a><a href="#L108">F13-04</a><a href="#L109">F13-05</a><a href="#L110">F13-06</a><a href="#L111">F13-07</a><a href="#L112">F13-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html" aria-current="page">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">13 音频焦点、MediaSession、触感反馈与减弱动效体系审计</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25"><strong>先修三个时序。</strong> 视频要在获准后才能发出第一条解除暂停的命令，阅读有声书应在用户暂停时取消临时恢复资格，语音队列应在系统终止播放时让当前句得到明确结局。三条链分别由原播放会话、有声书服务与语音队列持有。没有设备证据表明一定发生外放、并播或卡死。</p>
+<p id="L27">按双方 <code>AGENTS.md</code>、产品 <code>CONTEXT.md</code> 的唯一所有者、异步代际和失败可见约束，只用 PowerShell 与 rg 静态读取。音乐以 <code>docs/doc-src/architecture/music_player.md:242–245</code> 现行暂停规则为准，390 行早期设计提到的临时恢复不覆盖当前规则。小窗按 <code>docs/doc-src/dev-core/PLAYER_ARCHITECTURE.md:110–112</code>，试听按 <code>docs/doc-src/contracts/speech_synthesis.md:50–52</code>，录音按 <code>docs/doc-src/contracts/speech_transcription.md:13–19</code>，动效按 <code>docs/doc-src/architecture/kiyori_motion_system.md:14–15</code>、37–39 行。没有构建、测试、Lint、联网、脚本执行或设备操作。</p>
+<p id="L29"><strong>增量界线。</strong> 对照报告库 <code>work/20261226-wave0-ui-audit/plan.md:74</code>、293–297 行，<code>work/20261226-blueprint-a-subprocesses/blueprint.md:489</code>、639 行及 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md</code>，沿用共用交互组件、工坊桥与接收端分工。已核对本轮 <code>work/full-audit-2026-12-26/reports/04_cross_process_fusion_and_chrome_sync.md:102</code>、<code>work/full-audit-2026-12-26/reports/06_dsh_go_ui_coverage_gaps.md:89</code> 和 <code>work/full-audit-2026-12-26/reports/07_design_tokens_liquidglass_and_contrast.md:80</code>。播放器窗口主题注入归 F04-04，阅读骨架与音乐加载说明归 F06-06，材质与颜色令牌归 07。这里追踪焦点回调、桥收到字段之后的实际消费、View 越过 Compose 以及子组件独立时钟，不重报以上项目。</p>
+<h2 id="L31">2. 现状量化画像与热点分布</h2>
+<h3 id="L33">2.1 按物理源码目录统计</h3>
+<p id="L35"><code>rg --files apps libraries -g '*.kt' -g '*.java'</code> 保留路径段 <code>src/main/</code> 或 <code>src/compatibility/</code>，共 5,958 文件。按文件用 <code>rg -c</code> 计命中行，一行多次只记一次。上游目录按原件盘点，生成时替换、过滤与实际 APK 可达性未计。<code>settings.gradle.kts:43–60</code> 用于核对模块名，终端仅有 gitlink，壳复用上游输入，不重复虚算文件。另检 Android 两目录外的同类非测试 Kotlin/Java 焦点、动效与反馈模式，未取到新增候选。</p>
+<p id="L37">A 为下列动效候选。K 为 <code>KiyoriMotion.</code>，R 为下列减弱相关词，I 为循环或帧时钟。H 为 <code>.performHapticFeedback(</code>，L 为 <code>LocalHapticFeedback.current</code>。每格为文件数/行数，末两列均按文件差集。K、R 可以命中注释、声明或参数，L 不能证明最外层有总控，I 含等待首帧。零值记 0。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L39">
+<th>物理范围</th>
+<th class="align-right">分母</th>
+<th class="align-right">A</th>
+<th class="align-right">K</th>
+<th class="align-right">R</th>
+<th class="align-right">I</th>
+<th class="align-right">H</th>
+<th class="align-right">L</th>
+<th class="align-right">A 同文件无 K 和 R</th>
+<th class="align-right">I 同文件无 R</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L41">
+<td>apps/android 主</td>
+<td class="align-right">2458</td>
+<td class="align-right">251/793</td>
+<td class="align-right">144/517</td>
+<td class="align-right">172/1011</td>
+<td class="align-right">39/101</td>
+<td class="align-right">36/101</td>
+<td class="align-right">38/52</td>
+<td class="align-right">89</td>
+<td class="align-right">13</td>
+</tr>
+<tr id="L42">
+<td>apps/android 兼容</td>
+<td class="align-right">217</td>
+<td class="align-right">4/7</td>
+<td class="align-right">1/3</td>
+<td class="align-right">1/5</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">3</td>
+<td class="align-right">0</td>
+</tr>
+<tr id="L43">
+<td>reader/app</td>
+<td class="align-right">1974</td>
+<td class="align-right">149/663</td>
+<td class="align-right">2/3</td>
+<td class="align-right">1/2</td>
+<td class="align-right">14/32</td>
+<td class="align-right">20/34</td>
+<td class="align-right">19/20</td>
+<td class="align-right">147</td>
+<td class="align-right">14</td>
+</tr>
+<tr id="L44">
+<td>nightmare/src</td>
+<td class="align-right">16</td>
+<td class="align-right">1/2</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">1/2</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">1</td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L45">
+<td>nightmare/upstream</td>
+<td class="align-right">216</td>
+<td class="align-right">13/23</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">5/8</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">13</td>
+<td class="align-right">5</td>
+</tr>
+<tr id="L46">
+<td>webtoapp/src</td>
+<td class="align-right">32</td>
+<td class="align-right">3/15</td>
+<td class="align-right">1/2</td>
+<td class="align-right">2/8</td>
+<td class="align-right">0</td>
+<td class="align-right">1/1</td>
+<td class="align-right">1/1</td>
+<td class="align-right">1</td>
+<td class="align-right">0</td>
+</tr>
+<tr id="L47">
+<td>webtoapp/upstream</td>
+<td class="align-right">848</td>
+<td class="align-right">98/406</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">15/30</td>
+<td class="align-right">6/11</td>
+<td class="align-right">3/3</td>
+<td class="align-right">98</td>
+<td class="align-right">15</td>
+</tr>
+<tr id="L48">
+<td>其余含 reader/modules 113、nightmare/foxlet 19、运行时及其他库 65</td>
+<td class="align-right">197</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr id="L49">
+<td>合计</td>
+<td class="align-right">5958</td>
+<td class="align-right">519/1909</td>
+<td class="align-right">148/525</td>
+<td class="align-right">176/1026</td>
+<td class="align-right">74/173</td>
+<td class="align-right">63/147</td>
+<td class="align-right">61/76</td>
+<td class="align-right">352</td>
+<td class="align-right">48</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L51">复核表达式顺序为 A、R、I。检索不解析 AST，无法穷尽包装器、反射、CSS、脚本、原生绘制与第三方库。补查 <code>res/anim*</code> 下 anim、animator 及其限定符 XML，阅读 7 份、工坊上游 4 份，未计入 Compose 统计。</p>
+<pre><code id="L53" class="language-text">\b(?:animate[A-Za-z]*AsState|animateContentSize|animateItem|animateTo|animateDecay|animate|AnimatedContent|AnimatedVisibility|Crossfade|rememberInfiniteTransition|infiniteRepeatable|updateTransition|Animatable|tween|spring|rememberTransition|AnimatedVectorDrawable|ValueAnimator|ObjectAnimator|AnimatorSet|withFrameNanos|withFrameMillis|animateScrollToItem|animateScrollTo|animateColor|animateFloat|animateDp)\s*(?:&lt;[^&gt;]+&gt;)?\s*(?:\(|\{)|\b(?:ValueAnimator|ObjectAnimator)\.
+\b(?:rememberKiyoriReducedMotion|LocalKiyoriReducedMotion|isSystemReducedMotion|reducedMotion|reduceMotion|ANIMATOR_DURATION_SCALE|areAnimatorsEnabled|LocalMotionDurationScale|MotionDurationScale)\b
+(?:rememberInfiniteTransition|infiniteRepeatable|withFrameNanos|withFrameMillis)\s*(?:\(|\{)
+</code></pre>
+<ul>
+<li id="L59">A 热点前三为 <code>libraries/reader/app/src/main/java/io/legado/app/ui/theme/ThemeColorSchemeOverride.kt:195</code> 的 transition.animateColor（53 行，含同一包装器被各色槽调用）、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateAppWebViewCards.kt:101</code> 的 AnimatedVisibility 等（49 行，上游）、<code>apps/android/src/main/java/com/kiyori/feature/floating/ui/ball/SiriBall.kt:120</code>（32 行）。SiriBall 在 131、172、182 行有明确分支，10 行 I 命中不能判作违规。</li>
+<li id="L60">主应用 A 中 142 文件同见 K、162 同见 R、89 两者皆无。阅读 K 三行均是注释，例如 <code>libraries/reader/app/src/main/java/io/legado/app/ui/main/MainActivity.kt:901</code> 后实为 slideIntoContainer + tween，<code>libraries/reader/app/src/main/java/io/legado/app/ui/main/ModalOverlaySceneStrategy.kt:38</code> 也只是对齐说明。工坊 K 两行是 <code>libraries/webtoapp/src/main/java/com/webtoapp/ui/design/WtaMotion.kt:41</code>、48 行注释，其本地规格通过 <code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppDesign.kt:256–267</code> 接收 enabled 与 hapticsEnabled，不能按宿主类名判失败。</li>
+<li id="L61">I 反例包括 <code>libraries/nightmare/src/main/java/com/abrah/nightmare/embedded/ImageGenerationStartup.kt:23–24</code> 的两次帧等待与 <code>apps/android/src/main/java/com/kiyori/feature/player/PlayerDanmakuLayer.kt:50</code> 的内容时钟。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/ui/StudioPreviewStage.kt:398</code>、495 行属于时间轴同步。减弱装饰动画不能停视频、弹幕、剪辑音轨或录音采集。</li>
+<li id="L62">主应用 H 的 36 文件中 33 同见 L。余下三份为浏览器桥接 JS 一行、浏览器宿主 View 两行、拍题浮标一行。还有一份同见 L 的设置页直接调用 View。H 热点 <code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/ffmpegtoolbox/studio/ui/StudioTimelineView.kt:308</code> 等 8 行是时间轴交互反馈。阅读 20 份中 19 份同见 L，另有 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:2010</code> 的 anchor；<code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:1295</code> 还检查局部选择偏好。</li>
+<li id="L63">三处 <code>LocalHapticFeedback provides</code> 仅见 <code>apps/android/src/main/java/com/kiyori/app/theme/KiyoriTheme.kt:291</code>、<code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:193</code>、<code>apps/android/src/main/java/com/kiyori/integration/webtoapp/KiyoriWebToAppChrome.kt:189</code>。工坊上游 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/design/WtaInternal.kt:26</code> 先检查 animSettings.hapticsEnabled，又有 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/webview/NativeBridge.kt:639</code> 等 4 个原生振动调用及 2 行示例。网页 API 与宿主触控分开，禁止把 6 行当成 6 次总控绕行。</li>
+</ul>
+<h3 id="L65">2.2 音频所有者与回调次序</h3>
+<p id="L67">同一分母内显式 <code>.requestAudioFocus(</code> 共 3 行，宿主兼容服务各 1，阅读共享帮助类 1。<code>ACTION_AUDIO_BECOMING_NOISY</code> 或 <code>setHandleAudioBecomingNoisy</code> 共 10 行，宿主兼容 4、主源码 1、阅读 5（含显式 false）。主应用 <code>ExoPlayer.Builder(</code> 共 10 文件 14 行，其中剪辑一文件 5 行，另 2 文件明确委托 Media3 管焦点。主应用 <code>.startRecording(</code> 8 行，<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SpeechAudioInput.kt:70</code> 等语音路径 7 行，性能监控的同名入口剔除。框架代管和系统 TTS 服务内部行为不在显式调用计数内。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L69">
+<th>发声或采集端</th>
+<th>准入与系统控制</th>
+<th>LOSS、TRANSIENT、DUCK 与 GAIN</th>
+<th>耳机断开和释放</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L71">
+<td>音乐及听视频，PlayerSession + MusicPlaybackService</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/MusicPlaybackService.kt:93–117</code> 先前台，再验请求并申请 MEDIA/MUSIC GAIN，成功才 ready。75–83 行平台 MediaSession 回调委托当前会话</td>
+<td>63–73 行设置 willPauseWhenDucked，三种丢失均 abandon 并暂停当前音乐，GAIN 不自动续播</td>
+<td>53、87 行 noisy 暂停。125–136 行按投影停服或释放，207–209 行注销、放焦、释放 Session</td>
+</tr>
+<tr id="L72">
+<td>全屏和浏览器内原生视频，PlayerSession</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:2564–2571</code> 音频独有许可，视频依据运行态、Surface 和租约，2589 行转发初始暂停位</td>
+<td>未找到全屏或 BROWSER_ONLY 单独的应用层抢占、降音或恢复回调。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/player/PlayerActivity.kt:145–152</code> 仅在持有全屏且非配置变化等条件下通知退后台</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerModels.kt:812–815</code> 后台策略显式排除转小窗。没有见到该路径独立 noisy 接收器</td>
+</tr>
+<tr id="L73">
+<td>视频小窗，PlayerFloatingService 复用原会话</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/PlayerFloatingService.kt:125–145</code> 前台、授权、请求与 Activity 代际通过后交接。151–181 行观察未暂停再申请 MEDIA/MOVIE GAIN，拒绝则暂停和提示。通知 120–121 行直接转发</td>
+<td>96–106 行 duck 也暂停，非 GAIN 放焦并复核 ownsFloating，不因 GAIN 续播。168–172 行锁屏保护</td>
+<td>79、115 行 noisy；183–185 行暂停放焦，345–348 行销毁清理，离开小窗 156–160 行停服</td>
+</tr>
+<tr id="L74">
+<td>队列 TTS 和本地试听</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:291–306</code> 用 SPEECH，按通话选择 MEDIA 或 VOICE_COMMUNICATION，焦点传 true。<code>apps/android/src/main/java/com/kiyori/ui/speech/TtsAudioPreview.kt:34</code> 用 MEDIA + true</td>
+<td>两条委托 Media3，不能照搬音乐的暂停与恢复语义。<code>gradle/libs.versions.toml:34</code> 锁 1.11.1，通信 usage 与自动处理组合要单独验证</td>
+<td>队列 294 行 noisy 开，279–286 行 shutdown 释放；试听未见显式开启，51–55 行后台、失选暂停，销毁释放</td>
+</tr>
+<tr id="L75">
+<td>其他播报</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/VitsVoiceProvider.kt:475</code> 构建 AudioTrack、509 行 play；<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OpenAIRealtimeVoiceProvider.kt:485–494</code> 使用 MediaPlayer + ASSISTANT。<code>apps/android/src/main/java/com/kiyori/ui/speech/TtsRelayViewModel.kt:155–168</code> 另有 MediaPlayer 试听</td>
+<td>以上没有同等显式申请或 duck 策略，音频属性不能证明焦点申请。<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/AccessibilityVoiceProvider.kt:162</code> 向系统 TTS 委派</td>
+<td>Vits 548–552 行 stop/release，Relay 162–168 行有代际和释放。未见共用 noisy 回调</td>
+</tr>
+<tr id="L76">
+<td>主动录音与唤醒</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/floating/voice/SpeechInteractionManager.kt:198</code> 通过 captureOperations 取得采集权。<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SpeechVoiceCallAudioPolicy.kt:25–42</code> 保存、切换、恢复通信模式</td>
+<td>采集权不授予播放焦点。<code>apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/viewmodel/FloatingFullscreenModeViewModel.kt:622–633</code> 根据耳机、TTS、尾音窗和回声过滤识别结果，未承诺静音其他播放器</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SpeechAudioInput.kt:70–71</code> 确认开始，101 行清理。被动唤醒 <code>apps/android/src/main/java/com/kiyori/runtime/api/speech/PersonalWakeListener.kt:91</code> 不能每次采样先抢音乐焦点</td>
+</tr>
+<tr id="L77">
+<td>内置网页和网页阅读</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserWebViewSupport.kt:266</code> 要求用户手势，3012 行切换路径可调用 onPause。<code>apps/android/src/main/java/com/kiyori/feature/browser/BrowserReaderScreen.kt:196</code> 则由系统 TTS 朗读</td>
+<td>WebView 的实际申请与降音待测，<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:2278</code> 单独的标签静音 API 不能证明全局互斥</td>
+<td>网页由 WebView 管，阅读 TTS 169–174 行退出 stop/shutdown，未见统一 noisy。按 <code>docs/doc-src/architecture/music_player.md:409</code> 不注入脚本强停页面</td>
+</tr>
+<tr id="L78">
+<td>阅读有声书与朗读</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/MediaHelp.kt:40–56</code> 使用 Compat GAIN，保留 ignoreAudioFocus。<code>libraries/reader/app/src/main/java/io/legado/app/service/AudioPlayService.kt:538–552</code> 和 <code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:227</code> 各自绑定 MediaSessionCompat，另有 <code>libraries/reader/app/src/main/java/io/legado/app/service/VideoPlayService.kt:111</code></td>
+<td>两音频服务在 603–634、1572–1603 行均为 LOSS 暂停、TRANSIENT 暂停保留恢复意图、DUCK 分支只记日志、GAIN 按标记恢复，系统自动降音待测</td>
+<td>有声书 591–597 行 noisy 暂停、752 行旧 API 释放，朗读 296 行 noisy、1298 行按请求释放。<code>libraries/reader/app/src/main/java/io/legado/app/ui/widget/components/VoiceAuditionButton.kt:138–140</code> 试听两个开关显式 false，不能推及整套朗读服务</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L80">2.3 同时请求时的互斥矩阵</h3>
+<p id="L82">行代表已在运行的一方，列代表新动作。<strong>换</strong>为同一 PlayerSession 切换，<strong>焦</strong>为原方收到系统失焦回调才暂停，<strong>外</strong>为框架、网页或独立引擎行为，<strong>采</strong>为只有采集或回声控制证据，<strong>内</strong>为本域已有操作。表格描述能证明的最强约束，不预测最终扬声器输出。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L84">
+<th>已运行 / 新动作</th>
+<th>音乐</th>
+<th>原生全屏</th>
+<th>小窗</th>
+<th>TTS</th>
+<th>录音</th>
+<th>网页音频</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L86">
+<td>音乐</td>
+<td>内</td>
+<td>换</td>
+<td>换，须视频</td>
+<td>焦或外</td>
+<td>采</td>
+<td>焦或外</td>
+</tr>
+<tr id="L87">
+<td>原生全屏</td>
+<td>换</td>
+<td>内</td>
+<td>换</td>
+<td>外</td>
+<td>采</td>
+<td>外</td>
+</tr>
+<tr id="L88">
+<td>小窗</td>
+<td>换</td>
+<td>换</td>
+<td>内</td>
+<td>焦或外</td>
+<td>采</td>
+<td>焦或外</td>
+</tr>
+<tr id="L89">
+<td>TTS</td>
+<td>外</td>
+<td>外</td>
+<td>外</td>
+<td>内限同队列</td>
+<td>采</td>
+<td>外</td>
+</tr>
+<tr id="L90">
+<td>录音</td>
+<td>采</td>
+<td>采</td>
+<td>采</td>
+<td>采</td>
+<td>内限同采集管理器</td>
+<td>采</td>
+</tr>
+<tr id="L91">
+<td>网页音频</td>
+<td>外</td>
+<td>外</td>
+<td>外</td>
+<td>外</td>
+<td>采</td>
+<td>外</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L93">音乐转视频 <code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:1067–1074</code> 暂停并保存位置，视频转听音 794–810 行改为 AUDIO_ONLY 后重新申请，返回 835–839 行撤销音乐许可。<code>apps/android/src/main/java/com/kiyori/runtime/player/MusicSystemProjection.kt:40–56</code> 用当前来源、解析态和错误收窄可执行命令，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/MusicPlaybackService.kt:147–165</code> 更新 PlaybackState、元数据和通知。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:372</code> 拒绝过期快照改写音乐许可，3090 行阻止暂停后 EOF 切歌。不要为视频小窗或网页另造锁屏会话。网页交给原生播放以后按目标列判断。</p>
+<h2 id="L95">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L97"><strong>发布状态和获得发声许可的先后关系不统一。</strong> 音乐由请求号与许可先行，小窗在消费状态时补申请，阅读又区分初播与恢复。同一个“播放中”标签可能代表已获准、仅提交命令或准备完成。控制投影和真正准入应分别验证。</li>
+<li id="L98"><strong>中断没有贯穿到任务终态。</strong> 系统令播放器暂停时，句子等待、用户暂停、暂时抑制与取消并不等价。只看 isPlaying 无法判定应恢复、结束还是保留待播。采集 owner、通信路由和网页手势也各自只覆盖一部分。</li>
+<li id="L99"><strong>输入到达与实际生效之间缺少断言。</strong> 外观桥、CompositionLocal、View 和子动画分属不同层。读取令牌的文件数无法回答长按是否触发、子循环是否退出。应对禁用后的实际调用和生存期做断言，避免按符号命中率硬改隔离模块。</li>
+</ol>
+<h2 id="L101">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L103">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L105">
+<td>F13-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:2570</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/PlayerFloatingService.kt:176</code></td>
+<td>视频加载准入未检查焦点，小窗看到播放态后才申请，全屏缺显式拔耳机保护，存在短时发声或误恢复窗口</td>
+<td>许可晚于意图</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L106">
+<td>F13-02</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/AudioPlayService.kt:252</code>、309、610、626、752 行</td>
+<td>焦点拒绝早退前已取锁，手动续播缺重新申请，临时恢复标志无清除路径</td>
+<td>焦点生命周期分裂</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L107">
+<td>F13-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:317–345</code></td>
+<td>系统暂停可能既不完成当前句也不更新手动暂停态，后续排队请求可能等候</td>
+<td>引擎与任务终态缺映射</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L108">
+<td>F13-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionBrowserHost.kt:943</code>、<code>apps/android/src/main/java/com/kiyori/feature/camera/PhotoQuestionFloatingService.kt:156</code></td>
+<td>宿主选文和两个悬浮指示器直接走 View，关闭应用触感后仍可调用</td>
+<td>总控覆盖缺口</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L109">
+<td>F13-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt:40</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/main/MainActivity.kt:902</code></td>
+<td>阅读收到偏好仍未把总控传到本地反馈与导航位移，独立选择振动偏好不能替代总控</td>
+<td>桥接只传外观对象</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L110">
+<td>F13-06</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriMotion.kt:193</code>、<code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:180</code></td>
+<td>配置不变时系统动画倍率可能沿用旧值，影响显式减弱分支</td>
+<td>缺失设置变化订阅</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L111">
+<td>F13-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/common/WaveVisualizer.kt:73</code>、<code>apps/android/src/main/java/com/kiyori/feature/floating/ui/window/components/ChatIndicators.kt:17</code></td>
+<td>波形与加载圆点启动独立循环，应用内减弱后仍可能保留装饰运动</td>
+<td>子组件遗漏减弱条件</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L112">
+<td>F13-08</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/speech/TtsAudioPreview.kt:34</code>、<code>apps/android/src/main/java/com/kiyori/ui/speech/TtsRelayViewModel.kt:155</code></td>
+<td>两种试听的焦点与拔耳机策略不同，离页释放不能覆盖在页路由突变</td>
+<td>输出适配器策略分散</td>
+<td>中</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L114"><strong>F13-01。</strong> 小窗 TOGGLE → <code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:1560</code> → 1583 行先发 setPaused，再写状态，收集器之后才读到未暂停。拒绝时 179 行的暂停有效，但无法证明先前命令未生效。相同 load 内迟到的 paused=false 快照在 373 行可覆盖视频暂停位，174 行的条件还允许重新申请。应以同一请求代际的暂停意图限制恢复。禁锁屏、撤权、退后台和原 Surface 交接保护均须保留。</p>
+<p id="L116"><strong>F13-02。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/service/AudioPlayService.kt:246–254</code> 在可选锁启用时先 acquire，拒绝分支直接 return，本次分支没有释放，销毁 216–227 行另有清理。媒体键 onPlay → resume → 321 行 play；暂停 295 行只在 isPlaying 为真时执行，缓冲期 playWhenReady 可能仍在。127 行初始化的恢复标志仅在 626 行置 true，GAIN 和人工暂停都不清除。若临时丢失→用户暂停或拔线→迟到 GAIN，服务可能恢复。是否实际收到该 GAIN 待测。对照 <code>libraries/reader/app/src/main/java/io/legado/app/service/BaseReadAloudService.kt:780</code> 显式消费恢复意图，1298 行用原 Compat 请求放焦；不能仅凭两种 API 名称断言实际泄漏。</p>
+<p id="L118"><strong>F13-03。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:185</code> 串行等 play 返回，317 行回调只更新发声状态等，327、331 行分别处理自然结束和错误，256 行 stop 可主动完成 false，267、274 行由手工 pause/resume 写 paused。若 noisy 或永久失焦只使 playWhenReady 变 false，没有结束、错误或主动停止，345 行等待不会由这次回调完成。不要将缓冲或短暂抑制误判为整句结束，更不能重发合成请求。</p>
+<p id="L120"><strong>F13-04。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserPageExecutionSupport.kt:136–140</code> 已核对 documentToken，宿主 942 行检查活动 WebView 与前台状态，945 行使用 FLAG_IGNORE_VIEW_SETTING。该标志只涉及 View 设置，不证明可以越过系统偏好。2486 行浏览器最小化浮标和拍题浮标同样直接调用。<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/appearance/KiyoriInterfaceCustomizationSection.kt:245–248</code> 只在主动开启时给一次反馈，单独列为有条件例外，关闭动作不得反馈。</p>
+<p id="L122"><strong>F13-05。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt:283–284</code> 解包两个字段，<code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:189–190</code> 映射至配置，<code>apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt:40–43</code> 只提供 LocalKiyoriResolvedAppearance。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt:758</code> 的 selectVibrator 仍需保留。先固定已到达且值为禁用的输入，再独立检查宿主提供者、阅读局部偏好与非 Compose 锚点，避免把发送延迟算入本项。</p>
+<p id="L124"><strong>F13-06 至 F13-08。</strong> 主主题 <code>apps/android/src/main/java/com/kiyori/app/theme/KiyoriTheme.kt:207</code> 以 context、configuration 记忆系统值，288 行与应用设置相或；系统倍率独变并非显式键，Compose 运行时可能自行停帧，不能推断必然可见。<code>apps/android/src/main/java/com/kiyori/feature/floating/ui/fullscreen/components/WaveVisualizerSection.kt:76</code> 消费减弱，223 行对加载覆盖层分支，120 行子 WaveVisualizer 仍自建 6 个 infiniteRepeatable。试听、附件和背景也不能混同。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/attachments/AudioAttachmentPlayer.kt:33</code> 取 autoPlay，<code>apps/android/src/main/java/com/kiyori/design/theme/AppBackgroundLayer.kt:83</code> 音量按设置可为 0 或 1。本项先处理两个明确试听入口，其他来源只做回归对照，禁止给静音画面逐个申请焦点。</p>
+<h2 id="L126">5. 分阶段打磨与重构方案</h2>
+<p id="L128">各行独占所列文件。第 7 节拟新增的测试文件沿对应工单归属，不交叉写入。跨报告共享文件须与 04 的外观变更串行合并，复用其到达的快照。预期收益均为行为约束，未估算耗时或电量。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L130">
+<th>阶段 / 工单</th>
+<th>独占文件</th>
+<th>变更与预期收益</th>
+<th>回滚单位</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L132">
+<td>Phase 1 低风险快赢 A · F13-04</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionBrowserHost.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/camera/PhotoQuestionFloatingService.kt</code></td>
+<td>在原长按、选文回调读取既有已应用配置，抽出局部 <code>canEmitHaptic(enabled, active)</code>，不再强制忽略 View 设置。禁用时只跳过反馈，保留手势结果、令牌校验与关闭操作</td>
+<td>按两宿主分别回退回调</td>
+</tr>
+<tr id="L133">
+<td>Phase 1 B · F13-07</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/common/WaveVisualizer.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/floating/ui/window/components/ChatIndicators.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardWebVisitTool.kt</code></td>
+<td>在创建 transition 前检查统一减弱值，减弱时静态圆点、波形可直接反映真实电平，保留点击与说话状态。第三处 288 行 indicator 同法。目标为装饰循环零实例</td>
+<td>逐组件回退，不动采集</td>
+</tr>
+<tr id="L134">
+<td>Phase 2 核心治本 C · F13-01</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/PlayerFloatingService.kt</code></td>
+<td>在 PlayerSession 内按 requestId、loadCommandId、递增意图号管理原生视频发声许可，<code>beforeVideoResume(requestId, revision)</code> 统一覆盖初播、续播、切集及听音返回。先保留暂停并完成前台条件，再申请，获准且仍属当前会话才解暂停。小窗只报告前台资格与展示错误，移除重复请求。LOSS、DUCK、noisy、拒绝、关闭、跨模式及运行时死亡先撤销代际再暂停放焦，迟到快照不能重新申请。与音乐准入互斥，不动 AIDL</td>
+<td>会话与小窗成对回退，保留旧服务标识</td>
+</tr>
+<tr id="L135">
+<td>Phase 2 D · F13-02</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/service/AudioPlayService.kt</code></td>
+<td>共用 <code>startOrResume(reason)</code>，显式恢复重新检查授权，临时 GAIN 仅消费一次同代资格，手动暂停、noisy、LOSS、切书、停止清零；缓冲中也清播放意图。按原请求配对 abandon，拒绝前不取锁，异步准备后再验代际，失败复用服务可见错误出口。保留 ignoreAudioFocus</td>
+<td>仅回退有声书服务，保留进度与设置</td>
+</tr>
+<tr id="L136">
+<td>Phase 2 E · F13-03</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt</code></td>
+<td>在原 listener 分辨 playWhenReady 变化原因与 suppression，永久失焦或拔线按当前代停止并取消待播，显式手动暂停保留队列。经原 stop 与 finally 只结算一次，旧监听不能终止新句。先核定锁版通信 usage 支持条件，若不支持则明确失败交给既有错误通道</td>
+<td>按队列恢复原处理，保留零重试</td>
+</tr>
+<tr id="L137">
+<td>Phase 2 F · F13-05</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/main/MainActivity.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt</code></td>
+<td>阅读桥在已解析内容树提供本地只读减弱值与受控 LocalHapticFeedback，View 选择锚点用同次已确认快照与 selectVibrator 取交集。阅读导航在减弱时去掉位移，保留目标栈和 Back。复用已传字段，不回读宿主存储</td>
+<td>桥、导航、View 一组回退，协议字段不删</td>
+</tr>
+<tr id="L138">
+<td>Phase 2 G · F13-06</td>
+<td><code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriMotion.kt</code>、<code>apps/android/src/main/java/com/kiyori/app/theme/KiyoriTheme.kt</code>、<code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt</code></td>
+<td>统一 <code>rememberSystemReducedMotion()</code>，按进程共享只读系统设置观察，首订阅注册后重读，最后离开注销，前台恢复重读。总值始终为应用值或系统零倍率。工坊走已有 rememberKiyoriReducedMotion，F 使用同一宿主解析结果</td>
+<td>三文件一起回退，检查 observer 数归零</td>
+</tr>
+<tr id="L139">
+<td>Phase 3 长尾清债 H · F13-08</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/speech/TtsAudioPreview.kt</code>、<code>apps/android/src/main/java/com/kiyori/ui/speech/TtsRelayViewModel.kt</code></td>
+<td>本地 Exo 显式处理 noisy，Relay 复用预览代际，在 Play 前申请并核验焦点，拒绝、失焦、拔线、替换、完成和销毁配对清理。禁自动重播，不另起常驻服务</td>
+<td>以每个试听入口回退，保留文件清理</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L141">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L143">
+<th>保护项</th>
+<th>保留与回滚条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L145">
+<td>状态所有权</td>
+<td>原生视频和音乐共用 PlayerSession，MusicPlaybackService 只持音乐系统集成，:player 保留运行时。语音队列、WebSession、阅读服务、MediaStudioWorkspace 各管本域。不得建立跨进程全局播放真值或替用户恢复播放。重复会话、焦点反复申请、失焦后重播均阻断相应工单</td>
+</tr>
+<tr id="L146">
+<td>进程与来源</td>
+<td>:reader 不依赖 :app，:nightmare 的 MainActivity、HarnessViewModel、执行器与命名空间保持，:webtoapp:shell 独立。<code>libraries/nightmare/build.gradle.kts:13</code> 和 <code>libraries/webtoapp/build.gradle.kts:15</code> 载入上游，保留原件与来源锁。终端仅审父仓边界</td>
+</tr>
+<tr id="L147">
+<td>兼容白名单</td>
+<td><code>apps/android/src/compatibility/</code> 中 Java、AIDL、注册类名、<code>apps/android/src/main/AndroidManifest.xml:370</code>、504、515 行服务身份、JNI、native 协议、路由、<code>.operit/config.json</code>、<code>BuildConfig.OPERIT_MARKET_COMPAT_VERSION</code> 均保留。小窗仅改内部时序。命名空间 com.ai.assistance.operit 与 com.ai.assistance.operit.terminal、应用 ID com.kiyori、版本 0.1.0 / 1 不变</td>
+</tr>
+<tr id="L148">
+<td>数据与依赖</td>
+<td>不迁移队列、播放历史、数据库、偏好、备份或 UID，不升级 ObjectBox，不改离线 Office、Ubuntu、FFmpeg、ONNX、Mihomo 等能力。保留 <code>apps/android/libs/office-runtime-arm64</code>、<code>local.properties</code>、AAR 和 <code>work/</code>，克隆缺输入不能判缺陷。沿用原生 Kotlin/Compose 和 Android Rust/JNI</td>
+</tr>
+<tr id="L149">
+<td>资料与范围</td>
+<td>不改双语根 README、<code>docs/TODO/history/</code> 或许可证原文。无新产品功能，无静默直连、降级、重试或吞错。仅交接草稿，不入库、不提交。若回退，撤回对应工单实现及未通过的验证声明，保留测试用例与原始证据</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L151">7. 防退化制度与自动化守卫设计</h2>
+<p id="L153">建议在下列测试目录新增对应纯策略夹具，再用设备补系统回调。已有 <code>apps/android/src/test/java/com/kiyori/runtime/player/MusicSystemProjectionTest.kt:72</code> 检查视频不展示音乐命令，<code>apps/android/src/test/java/com/kiyori/runtime/api/voice/QueuedTtsPlaybackTest.kt:14</code> 检查主动停止，<code>apps/android/src/test/java/com/kiyori/design/theme/KiyoriMotionTest.kt:12</code> 检查 snap。三者不能替代焦点乱序、系统停止或运行中切换倍率。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L155">
+<th>工单 / 拟新增文件</th>
+<th>失败即阻断的断言</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L157">
+<td>C · <code>apps/android/src/test/java/com/kiyori/runtime/player/VideoAudioFocusPolicyTest.kt</code></td>
+<td>假音频管理器记录 FGS 就绪、request、grant、unpause、abandon 的顺序，枚举拒绝、重复 GAIN、同 load 旧快照、Surface 交接和迟到 EOF。无授权解除暂停次数为零，同一许可只释放一次</td>
+</tr>
+<tr id="L158">
+<td>D · <code>libraries/reader/app/src/test/java/io/legado/app/service/AudioPlayFocusPolicyTest.kt</code></td>
+<td>TRANSIENT → noisy 或手动暂停 → GAIN 不恢复；重复 GAIN 最多一次，拒绝不取锁，旧准备完成不得改新书；ignore 分支不抢焦点</td>
+</tr>
+<tr id="L159">
+<td>E、H · <code>apps/android/src/test/java/com/kiyori/runtime/api/voice/TtsInterruptionPolicyTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/ui/speech/TtsPreviewRouteTest.kt</code></td>
+<td>分别测试停句与试听，拔线、永久失焦与用户暂停有不同结果；不会将缓冲误判为成功，不留下等待中的旧请求，不重复合成，不跨代释放</td>
+</tr>
+<tr id="L160">
+<td>A、F · <code>apps/android/src/test/java/com/kiyori/runtime/browser/browser/BrowserHapticPolicyTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/integration/reading/ReaderFeedbackPolicyTest.kt</code></td>
+<td>假反馈计数器分别覆盖令牌失效、前后台、应用关闭、选择关闭和重新启用。关闭时零调用，开启后一次有效长按只反馈一次，事件仍到原 owner</td>
+</tr>
+<tr id="L161">
+<td>B、G · <code>apps/android/src/test/java/com/kiyori/ui/common/WaveMotionPolicyTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/design/theme/SystemMotionPolicyTest.kt</code></td>
+<td>四组系统与应用开关真值表，运行中换值无需重建 Activity；禁用后循环数为零，最后一个订阅离开观察器归零，语音电平仍可更新</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L163">增量 CI 可用 Kotlin PSI 区分调用、声明、注释与嵌入 JS。对新增直接 View 触感、未标注播放策略的可听引擎、缺约束的装饰循环要求所在函数或传入参数有可测试门控。例外表按文件、符号、原因和负责人记录设置主动开启、网页能力、真实媒体时钟、一次性帧等待。上游仅检查本地适配结果。新增命中不能用全目录豁免或纯词频直接定罪。</p>
+<h2 id="L165">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L167">以下均未执行，测试类包含第 7 节拟新增项，须先落地再按项目现行过滤配置跑。设备检查限开发环境已授权样机，用无个人信息的本地音源和测试页面，只记录代际、事件类型、计数与顺序。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L169">
+<th>ID</th>
+<th>状态</th>
+<th>建议命令与场景</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L171">
+<td>V13-01</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*VideoAudioFocusPolicyTest&quot; --tests &quot;*MusicSystemProjectionTest&quot; --tests &quot;*MusicPlaybackPolicyTest&quot; --no-daemon</code></td>
+<td>初播、切歌、返回视频均先获准后解除暂停；旧请求、撤销后的 EOF 和快照不重启播放</td>
+</tr>
+<tr id="L172">
+<td>V13-02</td>
+<td>verification_pending</td>
+<td><code>adb shell dumpsys audio</code>、<code>adb shell dumpsys media_session</code>、<code>adb shell dumpsys activity services com.kiyori</code>，在 Android 15+ 和较低支持版本测音乐→全屏→小窗→听视频→返回，含锁屏、系统媒体键、来电、短提示、有线和蓝牙断开</td>
+<td>同一原生会话无重叠发声，音乐 Session 仅在对应模式活动，位置、动作与实际暂停一致。拒焦、LOSS、TRANSIENT、DUCK、noisy 后无越权续播，结束无残留焦点</td>
+</tr>
+<tr id="L173">
+<td>V13-03</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :reader:testDebugUnitTest --tests &quot;*AudioPlayFocusPolicyTest&quot; --no-daemon</code>，配合 <code>adb shell dumpsys power</code> 与 <code>adb shell dumpsys audio</code> 检查有声书拒焦、临时失焦后手停或拔线、缓冲中暂停</td>
+<td>锁和焦点回到操作前基线，人工中断后 GAIN 不恢复，临时恢复仅一次，保留忽略设置</td>
+</tr>
+<tr id="L174">
+<td>V13-04</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*QueuedTtsPlaybackTest&quot; --tests &quot;*TtsInterruptionPolicyTest&quot; --tests &quot;*TtsPreviewRouteTest&quot; --no-daemon</code>，再用 <code>adb shell dumpsys audio</code> 测两种 usage、两种试听、插拔与通话切换</td>
+<td>通信配置可用或明确报错；被系统终止的请求结算一次，后续显式播放可用，无断线外放、重复合成或跨代误停</td>
+</tr>
+<tr id="L175">
+<td>V13-05</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*SpeechInteractionManagerTest&quot; --no-daemon</code>，配合 <code>adb shell dumpsys audio</code> 交叉跑网页手势播放、网页阅读、主动录音、半双工播报、被动唤醒、附件与静音背景</td>
+<td>分别记录 WebView 和系统语音服务是否申请焦点，采集退出恢复原路由，失效识别帧不提交，静音背景不抢占，未将网页自动暂停当作通过前提</td>
+</tr>
+<tr id="L176">
+<td>V13-06</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*BrowserHapticPolicyTest&quot; --tests &quot;*ReaderFeedbackPolicyTest&quot; --tests &quot;*KiyoriReaderChromeTest&quot; --no-daemon</code>，在已同步配置下选文、长按两浮标、切书与返回</td>
+<td>主应用和阅读禁用均零调用，局部关闭优先，主动开启仅一次，操作和选择语义保持</td>
+</tr>
+<tr id="L177">
+<td>V13-07</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*KiyoriMotionTest&quot; --tests &quot;*WaveMotionPolicyTest&quot; --tests &quot;*SystemMotionPolicyTest&quot; --no-daemon</code></td>
+<td>四组配置满足逻辑或，重订阅不累积，不能把真实音量或播放时钟当成装饰循环关闭</td>
+</tr>
+<tr id="L178">
+<td>V13-08</td>
+<td>verification_pending</td>
+<td><code>adb shell settings get global animator_duration_scale</code>，经设置界面在当前窗口切换并恢复原值，配合 <code>adb shell dumpsys gfxinfo com.kiyori framestats</code> 在 60/120 Hz 观察主应用、阅读、生成和工坊</td>
+<td>无需重建即切换；禁用时波形装饰、导航位移与加载点循环消失，恢复无双重循环。按进程分取跟踪，帧统计单独不能证明偏好生效</td>
+</tr>
+<tr id="L179">
+<td>V13-09</td>
+<td>verification_pending</td>
+<td>输入齐备后 <code>./gradlew.bat :app:assembleDebug --no-daemon --console=plain</code>，配合 <code>adb shell dumpsys package com.kiyori</code> 对照现有验证设备、生成适配来源与组件</td>
+<td>构建与实包组件、版本、进程和非导出边界独立核对，阅读无反向依赖，独立壳无宿主混入。不能代替 V13-02 至 V13-08 的现场证据</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L181">可核验源码摘录</h3>
+<h4 id="L183">F13-01 · PlayerSession.startPendingMediaLoad 的 ready</h4>
+<p id="L185"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:2566-2571</code></p>
+<pre><code id="L187" class="language-kotlin">            snapshot.runtimeState.acceptsCommands() &amp;&amp;
+                snapshot.surfaceLease.nativeState == PlayerNativeSurfaceState.DETACHED &amp;&amp;
+                musicPlaybackGate.allowed
+        } else {
+            snapshot.runtimeState == PlayerRuntimeState.ACTIVE &amp;&amp;
+                snapshot.surfaceLease.nativeState == PlayerNativeSurfaceState.ATTACHED &amp;&amp; activeSurfaceLease != null
+</code></pre>
+<p id="L196">纯音频条件含播放门，视频分支核验运行态和表面租约。这里只能证明两条准入路径不同，首帧是否已经发声须同步焦点与原生输出观测。</p>
+<h4 id="L198">F13-01 · PlayerSession.setPaused</h4>
+<p id="L200"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:1582-1585</code></p>
+<pre><code id="L202" class="language-kotlin">        if (!_state.value.hasMedia || !_state.value.runtimeState.acceptsCommands()) return
+        if (runtimeConnection.setPaused(paused) != null) {
+            _state.value = _state.value.copy(paused = paused)
+            if(!applyingRemoteControl) localControls.tryEmit(false)
+</code></pre>
+<p id="L209">先投递运行时命令，再修改暂停状态。检验时以命令先后为准，单看小窗最终暂停会漏掉中间窗口。</p>
+<h4 id="L211">F13-01 · PlayerFloatingService 的 hasAudioFocus</h4>
+<p id="L213"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/PlayerFloatingService.kt:174-179</code></p>
+<pre><code id="L215" class="language-kotlin">                                if (lastPaused != state.paused || !state.paused &amp;&amp; !hasAudioFocus) {
+                                    if (!state.paused &amp;&amp; !hasAudioFocus) {
+                                        hasAudioFocus = audio.requestAudioFocus(audioFocus) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+                                        if (!hasAudioFocus) {
+                                            lastPaused = null
+                                            player.setPaused(true)
+</code></pre>
+<p id="L224">小窗观察到未暂停才申请，拒绝后已有暂停动作。迟到的状态快照不可再次恢复已被用户取消的播放。</p>
+<h4 id="L226">F13-02 · AudioPlayService.play</h4>
+<p id="L228"><code>libraries/reader/app/src/main/java/io/legado/app/service/AudioPlayService.kt:247-254</code></p>
+<pre><code id="L230" class="language-kotlin">        if (useWakeLock) {
+            wakeLock.acquire()
+            wifiLock?.acquire()
+        }
+        upAudioPlayNotification()
+        if (!requestFocus()) {
+            return
+        }
+</code></pre>
+<p id="L241">开启锁时申请早于焦点检查。拒绝后应核对当次取得的锁是否已配对释放，销毁时的统一释放另验。</p>
+<h4 id="L243">F13-02 · AudioPlayService.onAudioFocusChange 的临时丢失</h4>
+<p id="L245"><code>libraries/reader/app/src/main/java/io/legado/app/service/AudioPlayService.kt:623-628</code></p>
+<pre><code id="L247" class="language-kotlin">            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -&gt; {
+                AppLog.put(&quot;音频焦点暂时丢失并会很快再次获得,暂停播放&quot;)
+                if (!pause) {
+                    needResumeOnAudioFocusGain = true
+                    pause(false)
+                }
+</code></pre>
+<p id="L256">临时丢失时仅在原本未暂停的分支设置恢复意图。主动暂停、拔线和停止应撤销这次意图。</p>
+<h4 id="L258">F13-02 · AudioPlayService 的 AUDIOFOCUS_GAIN</h4>
+<p id="L260"><code>libraries/reader/app/src/main/java/io/legado/app/service/AudioPlayService.kt:609-612</code></p>
+<pre><code id="L262" class="language-kotlin">            AudioManager.AUDIOFOCUS_GAIN -&gt; {
+                if (needResumeOnAudioFocusGain) {
+                    AppLog.put(&quot;音频焦点获得,继续播放&quot;)
+                    resume()
+</code></pre>
+<p id="L269">获得焦点直接按标志调用续播。验收需要在暂失、手动暂停和迟到获得焦点之间核对实际播放命令。</p>
+<h4 id="L271">F13-03 · QueuedTtsPlayback.onIsPlayingChanged</h4>
+<p id="L273"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:317-320</code></p>
+<pre><code id="L275" class="language-kotlin">            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                speaking.value = isPlaying
+                refreshPendingState()
+                if (isPlaying &amp;&amp; !started &amp;&amp; isCurrent(request)) {
+</code></pre>
+<p id="L282">回调先更新发声投影，只有开始播放条件命中才进入启动分支。失去发声状态还可能源于缓冲，不能一律结算。</p>
+<h4 id="L284">F13-03 · QueuedTtsPlayback.play 等待 done</h4>
+<p id="L286"><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/QueuedTtsPlayback.kt:342-345</code></p>
+<pre><code id="L288" class="language-kotlin">            engine.setMediaSource(source)
+            engine.playWhenReady = !paused
+            engine.prepare()
+            return done.await() &amp;&amp; isCurrent(request)
+</code></pre>
+<p id="L295">引擎准备后等待该句完成。系统暂停若只有播放状态改变，须逐项核对结束、错误、主动停止三条完成路径与后续队列。</p>
+<h4 id="L297">F13-04 · WebSessionBrowserHost.performTextSelectionHaptic</h4>
+<p id="L299"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionBrowserHost.kt:941-946</code></p>
+<pre><code id="L301" class="language-kotlin">    fun performTextSelectionHaptic(webView: WebView) {
+        if (activeWebView !== webView || !appPresentationActive) return
+        activeWebView?.performHapticFeedback(
+            HapticFeedbackConstants.LONG_PRESS,
+            HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING
+        )
+</code></pre>
+<p id="L310">活动页面和前台条件已经存在。View 标志不能说明系统会振动，应用总控关闭时应在调用前截断。</p>
+<h4 id="L312">F13-04 · WebSessionBrowserHost.showIndicatorCloseAction</h4>
+<p id="L314"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionBrowserHost.kt:2484-2486</code></p>
+<pre><code id="L316" class="language-kotlin">    private fun showIndicatorCloseAction() {
+        applyIndicatorCloseEvent(BrowserMinimizedIndicatorCloseEvent.LONG_PRESS_RECOGNIZED)
+        indicatorView?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+</code></pre>
+<p id="L322">长按先改变关闭交互状态，然后直接请求反馈。关闭触感时仍应保留前一个动作。</p>
+<h4 id="L324">F13-04 · PhotoQuestionFloatingService 的 onLongPress</h4>
+<p id="L326"><code>apps/android/src/main/java/com/kiyori/feature/camera/PhotoQuestionFloatingService.kt:154-157</code></p>
+<pre><code id="L328" class="language-kotlin">                        onLongPress = {
+                            applyCloseEvent(BrowserMinimizedIndicatorCloseEvent.LONG_PRESS_RECOGNIZED)
+                            indicator?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        },
+</code></pre>
+<p id="L335">拍题浮标的长按也单独调用 View。与浏览器浮标各自验证，不能用一处通过代表另一处。</p>
+<h4 id="L337">F13-05 · ReaderDesign 中的 reduceMotion 与 hapticsEnabled</h4>
+<p id="L339"><code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderDesign.kt:283-284</code></p>
+<pre><code id="L341" class="language-kotlin">            reduceMotion = intent.getBooleanExtra(&quot;kiyori.appearance.reduceMotion&quot;, false),
+            hapticsEnabled = intent.getBooleanExtra(&quot;kiyori.appearance.hapticsEnabled&quot;, true),
+</code></pre>
+<p id="L346">阅读侧已有两个字段，验证应先确认传入明确的禁用值，以免与缺少参数时的默认值混淆。</p>
+<h4 id="L348">F13-05 · KiyoriReaderChrome.ProvideHostAppearance</h4>
+<p id="L350"><code>apps/android/src/main/java/com/kiyori/integration/reading/KiyoriReaderChrome.kt:39-43</code></p>
+<pre><code id="L352" class="language-kotlin">        if (resolved != null) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.kiyori.design.theme.LocalKiyoriResolvedAppearance provides resolved,
+                content = content,
+            )
+</code></pre>
+<p id="L360">解析成功后此处向内容树提供外观对象。检查消费端是否另行接收减弱动效和触感条件，保持阅读库独立。</p>
+<h4 id="L362">F13-05 · MainActivity 的 slideIntoContainer</h4>
+<p id="L364"><code>libraries/reader/app/src/main/java/io/legado/app/ui/main/MainActivity.kt:902-906</code></p>
+<pre><code id="L366" class="language-kotlin">                                    (slideIntoContainer(
+                                        towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                                        animationSpec = tween(
+                                            durationMillis = NAV_SLIDE_DURATION_MILLIS,
+                                            easing = KIYORI_EMPHASIZED_DECELERATE_EASING
+</code></pre>
+<p id="L374">这是实际执行位移的导航分支。前面的无过渡分支需分别覆盖，不能据此认定每次导航均会移动。</p>
+<h4 id="L376">F13-06 · rememberKiyoriReducedMotion</h4>
+<p id="L378"><code>apps/android/src/main/java/com/kiyori/design/theme/KiyoriMotion.kt:190-193</code></p>
+<pre><code id="L380" class="language-kotlin">    val override = LocalKiyoriReducedMotion.current
+    if (override) return true
+    val context = LocalContext.current
+    return remember(context) { KiyoriMotion.isSystemReducedMotion(context) }
+</code></pre>
+<p id="L387">局部强制减弱会立即生效。其余情况记忆键只有上下文，需在同一页面仅改变系统倍率后核对。</p>
+<h4 id="L389">F13-06 · KiyoriTheme 的 systemReducedMotion</h4>
+<p id="L391"><code>apps/android/src/main/java/com/kiyori/app/theme/KiyoriTheme.kt:205-207</code></p>
+<pre><code id="L393" class="language-kotlin">    val configuration = LocalConfiguration.current
+    val languageCode = remember(context, configuration) { LocaleUtils.getPreferredLanguageCode(context) }
+    val systemReducedMotion = remember(context, configuration) { KiyoriMotion.isSystemReducedMotion(context) }
+</code></pre>
+<p id="L399">主主题还依赖 Configuration。测试时固定配置，区分系统倍率独变与配置刷新带来的重新计算。</p>
+<h4 id="L401">F13-06 · KiyoriImageGenerationChrome 的 ProvideKiyoriReducedMotion</h4>
+<p id="L403"><code>apps/android/src/main/java/com/kiyori/integration/imagegeneration/KiyoriImageGenerationChrome.kt:180-183</code></p>
+<pre><code id="L405" class="language-kotlin">        val systemReducedMotion = remember(context) { com.kiyori.design.theme.KiyoriMotion.isSystemReducedMotion(context) }
+        val defaultHapticFeedback = androidx.compose.ui.platform.LocalHapticFeedback.current
+        val effectiveHapticFeedback = if (config.hapticsEnabled) defaultHapticFeedback else NightmareNoOpHapticFeedback
+        com.kiyori.design.theme.ProvideKiyoriReducedMotion(config.reduceMotion || systemReducedMotion) {
+</code></pre>
+<p id="L412">宿主适配处合并应用值与记忆的系统值。应分别检查两个来源，保留原执行器边界。</p>
+<h4 id="L414">F13-07 · WaveVisualizer 的 pulseAnimation</h4>
+<p id="L416"><code>apps/android/src/main/java/com/kiyori/ui/common/WaveVisualizer.kt:73-78</code></p>
+<pre><code id="L418" class="language-kotlin">    val infiniteTransition = rememberInfiniteTransition(label = &quot;wave_animation&quot;)
+    val pulseAnimation by infiniteTransition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1800, easing = FastOutSlowInEasing),
+</code></pre>
+<p id="L427">组件创建无限循环。减弱时检验装饰循环是否停止，同时保留真实音量变化。</p>
+<h4 id="L429">F13-07 · LoadingDotsIndicator</h4>
+<p id="L431"><code>apps/android/src/main/java/com/kiyori/feature/floating/ui/window/components/ChatIndicators.kt:15-17</code></p>
+<pre><code id="L433" class="language-kotlin">@Composable
+fun LoadingDotsIndicator(textColor: Color) {
+        val infiniteTransition = rememberInfiniteTransition(label = &quot;dots&quot;)
+</code></pre>
+<p id="L439">加载点在组件入口创建过渡。需直接覆盖该组件的显示分支，检查减弱后仍有加载提示。</p>
+<h4 id="L441">F13-08 · TtsAudioPreview 的 setAudioAttributes</h4>
+<p id="L443"><code>apps/android/src/main/java/com/kiyori/ui/speech/TtsAudioPreview.kt:32-35</code></p>
+<pre><code id="L445" class="language-kotlin">    val player = remember(artifact.file, lifecycle) {
+        ExoPlayer.Builder(context).build().apply {
+            setAudioAttributes(AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).setUsage(C.USAGE_MEDIA).build(), true)
+            setMediaItem(MediaItem.fromUri(android.net.Uri.fromFile(artifact.file))); prepare()
+</code></pre>
+<p id="L452">本地试听使用语音内容和媒体用途，将自动焦点处理交给 Media3。拔线行为需另测。</p>
+<h4 id="L454">F13-08 · TtsRelayViewModel 的 MediaPlayer</h4>
+<p id="L456"><code>apps/android/src/main/java/com/kiyori/ui/speech/TtsRelayViewModel.kt:154-158</code></p>
+<pre><code id="L458" class="language-kotlin">                val prepared = withContext(Dispatchers.IO) {
+                    val mp = MediaPlayer()
+                    localPlayer = mp
+                    mp.setDataSource(result.file.absolutePath)
+                    mp.prepare()
+</code></pre>
+<p id="L466">转发试听在 IO 上绑定数据并准备播放器。此段只说明准备过程，不能用它证明已取得焦点。</p>
+<h4 id="L468">F13-08 · TtsRelayViewModel 的 prepared.start</h4>
+<p id="L470"><code>apps/android/src/main/java/com/kiyori/ui/speech/TtsRelayViewModel.kt:184-188</code></p>
+<pre><code id="L472" class="language-kotlin">                    mediaPlayer = prepared
+                    activePreviewFile = outFile
+                    handedOffToPlayer = true
+                    localPlayer = null
+                    prepared.start()
+</code></pre>
+<p id="L480">交接成功后调用播放。代际检查与销毁释放各有作用，仍需测留在页面时焦点被拒或耳机断开的分支。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

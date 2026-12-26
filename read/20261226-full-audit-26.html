@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/25_okhttp_pooling_and_proxy_consistency.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L29">2. 现状量化画像与热点分布</a><a href="#L165">3. 制度性与根因诊断</a><a href="#L185">4. 发现清单（Findings）</a><a href="#L205">5. 分阶段打磨与重构方案</a><a href="#L233">6. 兼容性、风险与红线核对表</a><a href="#L243">7. 防退化制度与自动化守卫设计</a><a href="#L250">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L189">F25-01</a><a href="#L190">F25-02</a><a href="#L191">F25-03</a><a href="#L192">F25-04</a><a href="#L193">F25-05</a><a href="#L194">F25-06</a><a href="#L195">F25-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html" aria-current="page">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　26 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L29">2. 现状量化画像与热点分布</a><a href="#L165">3. 制度性与根因诊断</a><a href="#L185">4. 发现清单（Findings）</a><a href="#L205">5. 分阶段打磨与重构方案</a><a href="#L233">6. 兼容性、风险与红线核对表</a><a href="#L243">7. 防退化制度与自动化守卫设计</a><a href="#L250">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L189">F25-01</a><a href="#L190">F25-02</a><a href="#L191">F25-03</a><a href="#L192">F25-04</a><a href="#L193">F25-05</a><a href="#L194">F25-06</a><a href="#L195">F25-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html" aria-current="page">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">25 OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">优先修正生产链上的路由选择、响应所有权和取消传播，再考虑减少短命池。未新增能力，未读取私有配置或运行任何项目代码。completed 仅表示完成静态审查。第 25 项未指定前置批次，核对报告库 <code>INDEX.md:28–64</code> 后，未将包体、UI 和架构历史抽样视作本题分母。依据 <code>CONTEXT.md:53,144</code> 的网络、下载、账号唯一所有权及 <code>docs/doc-src/contracts/network_proxy.md:7–16,45–66</code>、<code>docs/doc-src/contracts/media_downloads.md:35</code>、<code>docs/doc-src/contracts/unified_accounts_and_engines.md:60</code>、<code>docs/doc-src/contracts/webtoapp_packaging.md:7–9,43–44</code>。</p>
+<p id="L27">在上述基线的 F 盘源码树用 <code>rg --files -g '**/src/main/**/*.{kt,java}'</code> 确定分母，再以 <code>rg -n -U</code> 全文查找词边界 OkHttpClient 后接可选 .Builder 与左括号，含空白换行。另查别名、嵌套类导入、构造引用和非 JVM 文本，人工复核声明、工厂、调用方与交接代码。排除 <code>libraries/reader/app/src/main/java/io/legado/app/help/http/ObsoleteUrlFactory.kt:109</code> 文档示例及 <code>apps/android/src/main/assets/js/OkHttp3.js:68</code> 同名 JS 配置包装。保留可编译 main 示例。派生调用按接收者核实，排除 Request、Response、URL 和 protobuf。未扫描外部库内部建池、动态反射、生成输出、未展开的终端 gitlink 或真实网络。全文标为“未见”的判断限所列路径。</p>
+<h2 id="L29">2. 现状量化画像与热点分布</h2>
+<p id="L31">下表前两个数字组分别为文件数/词面命中数、文件数/已核实构造数。后两组为文件数/点调用词面次数，包含包装方法调用等候选，不能推算请求量。呼叫出口按风险复核，未宣称全部路径已做控制流证明。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L33">
+<th>目录</th>
+<th class="align-right">JVM 文件</th>
+<th class="align-right">OkHttpClient</th>
+<th class="align-right">独立构造</th>
+<th class="align-right">.newCall(</th>
+<th class="align-right">.newWebSocket(</th>
+<th>共/域/短/例</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L35">
+<td>apps/android</td>
+<td class="align-right">2457</td>
+<td class="align-right">76/215</td>
+<td class="align-right">47/53</td>
+<td class="align-right">42/62</td>
+<td class="align-right">5/5</td>
+<td>15/30/8/0</td>
+</tr>
+<tr id="L36">
+<td>libraries/reader/app</td>
+<td class="align-right">1971</td>
+<td class="align-right">10/40</td>
+<td class="align-right">4/4</td>
+<td class="align-right">12/17</td>
+<td class="align-right">0/0</td>
+<td>1/2/0/1</td>
+</tr>
+<tr id="L37">
+<td>libraries/webtoapp/upstream/app</td>
+<td class="align-right">843</td>
+<td class="align-right">18/58</td>
+<td class="align-right">16/20</td>
+<td class="align-right">38/63</td>
+<td class="align-right">1/1</td>
+<td>7/9/4/0</td>
+</tr>
+<tr id="L38">
+<td>其余 22 个目录，含宿主桥、独立壳、nightmare 与 buildSrc</td>
+<td class="align-right">531</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td class="align-right">0/0</td>
+<td>0/0/0/0</td>
+</tr>
+<tr id="L39">
+<td>合计</td>
+<td class="align-right">5802</td>
+<td class="align-right">104/313</td>
+<td class="align-right">67/77</td>
+<td class="align-right">92/142</td>
+<td class="align-right">6/6</td>
+<td>23/41/12/1</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L41"><code>ResponseBody</code> 显式词面为宿主 4 文件 7 处、阅读 7 文件 22 处、WebToApp 上游 2 文件 3 处，类型推断使只搜这个词会漏掉提前返回。77 处中 75 个 Builder、2 个无参构造。Top 为 DnsManager 的 5 个点（4 个互斥分支），其次为 AnimeNetwork、ChatGptCatalogClient、ChatGptLoginTransport、OidcSignatures、KiyoriMihomoRuntime、KiyoriNetworkProxyManager 各 2 处。单点 SharedHttpClient.build 反而有四个 lazy 使用方。</p>
+<h3 id="L43">独立构造全表</h3>
+<p id="L45">共表示共享字段、单例工厂或有明确缓存；域表示随仓库、服务、传输或提供方实例持有，外层可能另有复用；短表示按任务、操作、会话或工厂调用创建的候选，包含未证实热度的互斥路径；例表示示例。分类按直接持有关系，不能把 77 当作同时存在的连接池或线程数。WebToApp 行统一结合后文宿主适配与壳边界阅读。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L47">
+<th>序</th>
+<th>构造位置</th>
+<th>类</th>
+<th>所有者与路由证据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L49">
+<td>1</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:618</code></td>
+<td>共</td>
+<td>createImageLoader / APP_SERVICES，进程 Coil</td>
+</tr>
+<tr id="L50">
+<td>2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeCasting.kt:65</code></td>
+<td>域</td>
+<td>AnimeCast.client / 局域网 SOAP，NO_PROXY</td>
+</tr>
+<tr id="L51">
+<td>3</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:349</code></td>
+<td>共</td>
+<td>defaultServiceClient / APP_SERVICES</td>
+</tr>
+<tr id="L52">
+<td>4</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:356</code></td>
+<td>共</td>
+<td>defaultSourceClient / BROWSER</td>
+</tr>
+<tr id="L53">
+<td>5</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt:90</code></td>
+<td>域</td>
+<td>AnimeWebDav.client / APP_SERVICES，禁跳</td>
+</tr>
+<tr id="L54">
+<td>6</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:79</code></td>
+<td>域</td>
+<td>httpClient / 自有 Dispatcher 与池，未装模块路由</td>
+</tr>
+<tr id="L55">
+<td>7</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/toolbox/weather/data/WeatherHttpClient.kt:44</code></td>
+<td>共</td>
+<td>WeatherHttpClient.client / APP_SERVICES，零空闲</td>
+</tr>
+<tr id="L56">
+<td>8</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/accounts/DeepSeekApiProjection.kt:24</code></td>
+<td>域</td>
+<td>DeepSeekApiProjection.httpClient / 默认构造禁跳，无模块接线，调用待核</td>
+</tr>
+<tr id="L57">
+<td>9</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/http/ExternalChatHttpServer.kt:59</code></td>
+<td>域</td>
+<td>callbackClient / AI_SERVICES，禁跳</td>
+</tr>
+<tr id="L58">
+<td>10</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/bilibili/BilibiliAccountApi.kt:29</code></td>
+<td>域</td>
+<td>BilibiliAccountApi.client / APP_SERVICES，禁跳</td>
+</tr>
+<tr id="L59">
+<td>11</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/chatgpt/ChatGptCatalogClient.kt:74</code></td>
+<td>域</td>
+<td>defaultCatalogHttpClient / 默认参数禁跳，非生产注入证据</td>
+</tr>
+<tr id="L60">
+<td>12</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/chatgpt/ChatGptCatalogClient.kt:80</code></td>
+<td>域</td>
+<td>createWithProxy / AI_SERVICES，异常退回 builder</td>
+</tr>
+<tr id="L61">
+<td>13</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/chatgpt/ChatGptLoginTransport.kt:152</code></td>
+<td>域</td>
+<td>defaultOAuthOkHttpClient / 默认参数禁跳，非生产注入证据</td>
+</tr>
+<tr id="L62">
+<td>14</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/chatgpt/ChatGptLoginTransport.kt:159</code></td>
+<td>域</td>
+<td>createWithProxy / AI_SERVICES，异常退回 builder</td>
+</tr>
+<tr id="L63">
+<td>15</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/deepseek/LocalDshClient.kt:42</code></td>
+<td>域</td>
+<td>LocalDshClient.http / 本地会话绑定 socket，NO_PROXY</td>
+</tr>
+<tr id="L64">
+<td>16</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/doubao/DoubaoAccountRepository.kt:39</code></td>
+<td>域</td>
+<td>DoubaoAccountRepository.client / AI_SERVICES</td>
+</tr>
+<tr id="L65">
+<td>17</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/kiyori/KiyoriAccountRepository.kt:191</code></td>
+<td>域</td>
+<td>transport / APP_SERVICES，直接 applyDynamicRoute</td>
+</tr>
+<tr id="L66">
+<td>18</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/secure/OidcSignatures.kt:18</code></td>
+<td>共</td>
+<td>directClient / 默认选择器，禁跳</td>
+</tr>
+<tr id="L67">
+<td>19</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/secure/OidcSignatures.kt:41</code></td>
+<td>共</td>
+<td>httpClient / APP_SERVICES，异常缓存默认客户端</td>
+</tr>
+<tr id="L68">
+<td>20</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/bilibili/BangumiApi.kt:25</code></td>
+<td>域</td>
+<td>BangumiApi.client / APP_SERVICES，禁跳</td>
+</tr>
+<tr id="L69">
+<td>21</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/engines/CodexImageGeneration.kt:28</code></td>
+<td>域</td>
+<td>client / AI_SERVICES，异常退回 builder</td>
+</tr>
+<tr id="L70">
+<td>22</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/engines/market/ExternalEcosystemMarkets.kt:343</code></td>
+<td>短</td>
+<td>defaultPublicHttpClient / fetchPublicCatalog 默认参数，禁跳，调用待核</td>
+</tr>
+<tr id="L71">
+<td>23</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:342</code></td>
+<td>域</td>
+<td>controllerClient / 控制面 NO_PROXY</td>
+</tr>
+<tr id="L72">
+<td>24</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:352</code></td>
+<td>域</td>
+<td>controllerHealthClient / 短超时健康检查 NO_PROXY</td>
+</tr>
+<tr id="L73">
+<td>25</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:1193</code></td>
+<td>短</td>
+<td>testActiveProxyConnection / 系统选择器分支</td>
+</tr>
+<tr id="L74">
+<td>26</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:1221</code></td>
+<td>短</td>
+<td>testActiveProxyConnection / 指定端点分支</td>
+</tr>
+<tr id="L75">
+<td>27</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/MihomoSubscriptionClient.kt:143</code></td>
+<td>短</td>
+<td>createClient / 订阅专用，端点或系统等分支</td>
+</tr>
+<tr id="L76">
+<td>28</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/CloudEmbeddingService.kt:32</code></td>
+<td>域</td>
+<td>httpClient / AI_SERVICES，禁跳</td>
+</tr>
+<tr id="L77">
+<td>29</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/AIServiceFactory.kt:303</code></td>
+<td>共</td>
+<td>SharedHttpClient.build / AI_SERVICES，四份 lazy 策略</td>
+</tr>
+<tr id="L78">
+<td>30</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ChatGptPlanTransport.kt:54</code></td>
+<td>短</td>
+<td>buildRestrictedClient / 计划会话，白名单禁跳，缺模块路由</td>
+</tr>
+<tr id="L79">
+<td>31</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelListFetcher.kt:109</code></td>
+<td>共</td>
+<td>ModelListFetcher.client / AI_SERVICES</td>
+</tr>
+<tr id="L80">
+<td>32</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/speech/DeepgramSttProvider.kt:51</code></td>
+<td>域</td>
+<td>httpClient / AI_SERVICES，禁跳</td>
+</tr>
+<tr id="L81">
+<td>33</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/speech/DoubaoSpeechProvider.kt:17</code></td>
+<td>域</td>
+<td>DoubaoAsrClient 输入 / AI_SERVICES，禁跳</td>
+</tr>
+<tr id="L82">
+<td>34</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/speech/OfficialSpeechProvider.kt:17</code></td>
+<td>域</td>
+<td>client / AI_SERVICES，禁跳</td>
+</tr>
+<tr id="L83">
+<td>35</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/speech/OpenAISttProvider.kt:52</code></td>
+<td>域</td>
+<td>httpClient / AI_SERVICES，禁跳</td>
+</tr>
+<tr id="L84">
+<td>36</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/DoubaoWebVoiceProvider.kt:29</code></td>
+<td>域</td>
+<td>client / AI_SERVICES，禁跳</td>
+</tr>
+<tr id="L85">
+<td>37</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/HttpVoiceProvider.kt:89</code></td>
+<td>域</td>
+<td>httpClient / AI_SERVICES</td>
+</tr>
+<tr id="L86">
+<td>38</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OfficialVoiceProvider.kt:47</code></td>
+<td>域</td>
+<td>client / AI_SERVICES，禁跳</td>
+</tr>
+<tr id="L87">
+<td>39</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OpenAIRealtimeVoiceProvider.kt:65</code></td>
+<td>域</td>
+<td>webSocketClient / AI_SERVICES，握手单验</td>
+</tr>
+<tr id="L88">
+<td>40</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/voice/VoiceListFetcher.kt:19</code></td>
+<td>共</td>
+<td>VoiceListFetcher.client / AI_SERVICES</td>
+</tr>
+<tr id="L89">
+<td>41</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserAdBlockStore.kt:2325</code></td>
+<td>共</td>
+<td>httpClient / BROWSER，单例 store</td>
+</tr>
+<tr id="L90">
+<td>42</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserDownloadTransport.kt:150</code></td>
+<td>域</td>
+<td>clientBuilder / DOWNLOADS，任务快照与独占池</td>
+</tr>
+<tr id="L91">
+<td>43</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserTranslationClient.kt:188</code></td>
+<td>共</td>
+<td>defaultClient / BROWSER，禁跳</td>
+</tr>
+<tr id="L92">
+<td>44</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:153</code></td>
+<td>域</td>
+<td>requestClient / BROWSER，逐跳脚本权限检查</td>
+</tr>
+<tr id="L93">
+<td>45</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:89</code></td>
+<td>共</td>
+<td>httpClient / BROWSER</td>
+</tr>
+<tr id="L94">
+<td>46</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/MusicHttp.kt:14</code></td>
+<td>共</td>
+<td>MusicHttp.client / PLAYER，禁自动跳转</td>
+</tr>
+<tr id="L95">
+<td>47</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerCompanions.kt:36</code></td>
+<td>域</td>
+<td>client / APP_SERVICES，禁跳</td>
+</tr>
+<tr id="L96">
+<td>48</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/NetworkDirectoryClient.kt:35</code></td>
+<td>共</td>
+<td>http / AI_TOOLS，禁跳</td>
+</tr>
+<tr id="L97">
+<td>49</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:3903</code></td>
+<td>短</td>
+<td>downloadScriptNetworkFile / SCRIPTS</td>
+</tr>
+<tr id="L98">
+<td>50</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardHttpTools.kt:91</code></td>
+<td>短</td>
+<td>buildConfigurableClient / SCRIPTS、显式代理或 AI_TOOLS</td>
+</tr>
+<tr id="L99">
+<td>51</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardWebVisitTool.kt:516</code></td>
+<td>短</td>
+<td>visitScriptWebPage / SCRIPTS</td>
+</tr>
+<tr id="L100">
+<td>52</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/javascript/ToolPkgBilibiliBridge.kt:358</code></td>
+<td>域</td>
+<td>BilibiliToolPkgGateway.httpClient / AI_TOOLS，禁跳</td>
+</tr>
+<tr id="L101">
+<td>53</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/common/icons/LogoLoader.kt:144</code></td>
+<td>共</td>
+<td>RemoteLogoLoader.client / APP_SERVICES</td>
+</tr>
+<tr id="L102">
+<td>54</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/ai/AiImageRepository.kt:25</code></td>
+<td>域</td>
+<td>AiImageRepository.client / AI_SERVICES 桥，注入优先</td>
+</tr>
+<tr id="L103">
+<td>55</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/translation/MangaCloudOcr.kt:39</code></td>
+<td>域</td>
+<td>suppliedClient / AI_SERVICES 桥，派生区分公开流量</td>
+</tr>
+<tr id="L104">
+<td>56</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/http/HttpHelper.kt:83</code></td>
+<td>共</td>
+<td>okHttpClient / APP_SERVICES 桥，书源基础</td>
+</tr>
+<tr id="L105">
+<td>57</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/http/ObsoleteUrlFactory.kt:1186</code></td>
+<td>例</td>
+<td>main / 独立示例，不计作已执行 Android 流量</td>
+</tr>
+<tr id="L106">
+<td>58</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/agent/imagery/GeminiImageGenerator.kt:24</code></td>
+<td>域</td>
+<td>GeminiImageGenerator.client / 宿主默认选择器</td>
+</tr>
+<tr id="L107">
+<td>59</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/agent/imagery/OpenAiImageGenerator.kt:22</code></td>
+<td>域</td>
+<td>OpenAiImageGenerator.client / 宿主默认选择器</td>
+</tr>
+<tr id="L108">
+<td>60</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/dns/DnsManager.kt:33</code></td>
+<td>域</td>
+<td>DnsManager.client / DoH 引导</td>
+</tr>
+<tr id="L109">
+<td>61</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/dns/DnsManager.kt:136</code></td>
+<td>短</td>
+<td>createDohOkHttpClient / 配置空分支</td>
+</tr>
+<tr id="L110">
+<td>62</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/dns/DnsManager.kt:140</code></td>
+<td>短</td>
+<td>createDohOkHttpClient / 系统或空地址分支</td>
+</tr>
+<tr id="L111">
+<td>63</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/dns/DnsManager.kt:145</code></td>
+<td>短</td>
+<td>createDohOkHttpClient / 地址无效分支</td>
+</tr>
+<tr id="L112">
+<td>64</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/dns/DnsManager.kt:149</code></td>
+<td>短</td>
+<td>createDohOkHttpClient / 自定义 DNS 分支</td>
+</tr>
+<tr id="L113">
+<td>65</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/image/OptimizedImageLoader.kt:31</code></td>
+<td>共</td>
+<td>OptimizedImageLoader / Coil 工厂</td>
+</tr>
+<tr id="L114">
+<td>66</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/market/ChromeWebStoreSearch.kt:60</code></td>
+<td>共</td>
+<td>ChromeWebStoreSearch.client / 商店</td>
+</tr>
+<tr id="L115">
+<td>67</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/market/GreasyForkSearch.kt:80</code></td>
+<td>共</td>
+<td>GreasyForkSearch.client / 脚本检索</td>
+</tr>
+<tr id="L116">
+<td>68</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/network/NetworkModule.kt:23</code></td>
+<td>共</td>
+<td>NetworkModule.defaultClient / 显式共享池</td>
+</tr>
+<tr id="L117">
+<td>69</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/notification/NotificationFcmManager.kt:29</code></td>
+<td>共</td>
+<td>NotificationFcmManager.httpClient / 通知</td>
+</tr>
+<tr id="L118">
+<td>70</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/notification/NotificationWebSocketService.kt:313</code></td>
+<td>域</td>
+<td>onCreate / WebSocket 服务</td>
+</tr>
+<tr id="L119">
+<td>71</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/scraper/StaticAssetScraper.kt:118</code></td>
+<td>域</td>
+<td>StaticAssetScraper.httpClient / 独立并发限额</td>
+</tr>
+<tr id="L120">
+<td>72</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/scraper/WebsiteScraper.kt:119</code></td>
+<td>域</td>
+<td>WebsiteScraper.httpClient / 独立并发限额</td>
+</tr>
+<tr id="L121">
+<td>73</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/stats/AppHealthMonitor.kt:37</code></td>
+<td>域</td>
+<td>AppHealthMonitor.httpClient / HEAD 检查</td>
+</tr>
+<tr id="L122">
+<td>74</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/webview/LegacyProxyFetchBridge.kt:265</code></td>
+<td>共</td>
+<td>clientFor / 独立显式代理缓存</td>
+</tr>
+<tr id="L123">
+<td>75</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/webview/NativeBridge.kt:578</code></td>
+<td>域</td>
+<td>privateNetworkHttpClient / 专用 TLS 配置</td>
+</tr>
+<tr id="L124">
+<td>76</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/webview/PacProxyManager.kt:30</code></td>
+<td>域</td>
+<td>PacProxyManager.httpClient / PAC</td>
+</tr>
+<tr id="L125">
+<td>77</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/WebDownloadTransfer.kt:417</code></td>
+<td>共</td>
+<td>defaultClient / 下载传输，禁跳</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L127">派生与隔离反证</h3>
+<p id="L129">已识别 40 个客户端派生表达式，宿主 8、阅读 18、WebToApp 上游 14。下表与独立构造分计。同一方法可以先建根客户端再派生；派生不保证池或认证上下文相同。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L131">
+<th>客户端 newBuilder 所在文件及行</th>
+<th class="align-right">派生数</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L133">
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:60,63</code></td>
+<td class="align-right">2</td>
+</tr>
+<tr id="L134">
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceServerSecurity.kt:237</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L135">
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/github/GitHubAuthenticationApi.kt:28</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L136">
+<td><code>apps/android/src/main/java/com/kiyori/platform/engines/CodexImageGeneration.kt:157</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L137">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/DeepSeekWebSearchGateway.kt:72</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L138">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchGateway.kt:103</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L139">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/MusicHttp.kt:16</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L140">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/ai/AiHttpClient.kt:15,23</code></td>
+<td class="align-right">2</td>
+</tr>
+<tr id="L141">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/ai/AiImageRepository.kt:27</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L142">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/translation/MangaCloudOcr.kt:47,50</code></td>
+<td class="align-right">2</td>
+</tr>
+<tr id="L143">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/exoplayer/ExoPlayerHelper.kt:110</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L144">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/http/HttpHelper.kt:151,220</code></td>
+<td class="align-right">2</td>
+</tr>
+<tr id="L145">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/http/ObsoleteUrlFactory.kt:96,293,299,313,375,975,989</code></td>
+<td class="align-right">7</td>
+</tr>
+<tr id="L146">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/readaloud/playback/CloudTtsProvider.kt:39</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L147">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/lib/webdav/WebDav.kt:110</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L148">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeUrl.kt:630</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L149">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/activation/RemoteActivationVerifier.kt:245</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L150">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/ai/AiApiClient.kt:919</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L151">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/ai/OpenCodeGo.kt:24</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L152">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/download/DependencyDownloadEngine.kt:119</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L153">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/extension/GreasemonkeyBridge.kt:341</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L154">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/network/NetworkModule.kt:38,47,55</code></td>
+<td class="align-right">3</td>
+</tr>
+<tr id="L155">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/pwa/PwaAnalyzer.kt:50</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L156">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/update/ApkUpdateInstaller.kt:178</code></td>
+<td class="align-right">1</td>
+</tr>
+<tr id="L157">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/webview/NativeBridge.kt:595,1486</code></td>
+<td class="align-right">2</td>
+</tr>
+<tr id="L158">
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/WebDownloadTransfer.kt:125,273</code></td>
+<td class="align-right">2</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li id="L160"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/AIServiceFactory.kt:303</code> 的 <code>SharedHttpClient.build</code> 用 <code>LlmHttpClientTransportPolicy.applyTo</code>（同文件 287–297）显式选池，314–342 的四份 lazy 区分普通、隔离 Responses、DeepSeek Chat 和普通 OpenAI Responses。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/weather/data/WeatherHttpClient.kt:44</code> 选择零空闲及 HTTP/1.1。保留不同协议、超时与禁重发语义。</li>
+<li id="L161"><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:60</code> 的服务派生与同文件 63 的来源派生禁跳。<code>apps/android/src/main/java/com/kiyori/platform/engines/CodexImageGeneration.kt:157</code> 仅给本次请求加网络拦截器。<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceServerSecurity.kt:211–241</code> 的 buildPinnedHopClient 另做逐跳 DNS 绑定。<code>apps/android/src/main/java/com/kiyori/runtime/player/MusicHttp.kt:16</code> 的 sourceClient 保留直连地址检查。不能用全仓 257 次 <code>.newBuilder(</code> 词面作为独立客户端数。</li>
+<li id="L162"><code>libraries/reader/app/src/main/java/io/legado/app/help/http/HttpHelper.kt:150–151</code> 漫画派生，<code>libraries/reader/app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeUrl.kt:622–640</code> 的 getClient 从 getProxyClient 派生书源选项。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/ai/AiHttpClient.kt:14–25</code> 的 aiOkHttpClient 继承阅读基础 APP_SERVICES，再派生请求超时；图片和 OCR 则显式选 AI_SERVICES。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/translation/MangaCloudOcr.kt:47–50</code> 区分禁跳与公开请求。模块差异需以业务归属核实，不按“AI”字样一律改写。</li>
+<li id="L163"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/network/NetworkModule.kt:23–55</code> 的 defaultClient 和派生链共享显式池。<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/WebDownloadTransfer.kt:125–126</code> 的 freshClient 及同文件 273–276 的分段 transport 明确覆写池，不能仅凭派生断言复用。<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserDownloadTransport.kt:121–185</code> 的 BrowserDownloadTransport 独占 Dispatcher、连接池、取消监视器和 DOWNLOADS 快照，541–546 关闭本任务资源。合并此池将扩大 cancelAll 的影响范围。</li>
+</ul>
+<h2 id="L165">3. 制度性与根因诊断</h2>
+<h3 id="L167">代理配置由 manager 统一，创建和交接仍分散</h3>
+<p id="L169"><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:313</code> 安装进程上下文，<code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:2623–2633</code> 的 applyKiyoriNetworkProxy 在已安装时委托 applyDynamicRoute。JVM 或无 Android 生命周期的宿主可能保留原 builder，不把测试默认值算作生产漏接。<code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyManager.kt:1460–1489</code> 的 applyRoute 固化一次路由，1491–1505 的动态入口另装选择器、网络拦截器和诊断。<code>apps/android/src/main/java/com/kiyori/platform/network/NetworkRouteGuard.kt:9–15</code> 核对当前候选及实际连接并退役过期连接。未装该守卫、显式固定选择器、动态选择器三者的复用语义不同。客户端装配时若只判断“有没有 proxySelector”，很难发现调用链默认参数、异常分支、旧池复用的差别。</p>
+<p id="L171"><code>apps/android/src/main/java/com/kiyori/platform/network/OutboundCredentialPolicy.kt:44–115</code> 的 parseOrigin、isSensitiveCredentialHeader 和 filterHeadersForTarget 将协议、主机及有效端口纳入判断。全树 src/main JVM 对该符号的直接引用只有声明文件和 BrowserDownloadTransport 两个文件。另有业务自行禁跳、逐跳重建、仅做目标许可或由库跟随的情况，不能以直接引用数推导缺陷率。分离“谁有权访问目标”和“哪些原站字段能随行”，才能同时覆盖脚本与账号场景。</p>
+<h3 id="L173">模块与六处 WebSocket 的交叉核验</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L175">
+<th>调用类别</th>
+<th>路由、关闭、取消及凭据核对</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L177">
+<td>常规 HTTP 与 AI 工具</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardHttpTools.kt:104–125</code> 按传统脚本包、显式代理和 AI_TOOLS 分支，脚本拒绝自定义代理。<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardHttpTools.kt:317</code>、350、784 走 useCancellableResponse。<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/OkHttpCancellableCall.kt:18–56</code> 已处理取消、未接收响应与正文 use。<code>apps/android/src/main/java/com/kiyori/runtime/tools/javascript/ToolPkgBilibiliBridge.kt:430</code>、476 接管 executeCall 的返回并 use，不能把 548 的裸返回单列泄漏。工作区 <code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceServerSecurity.kt:224–240</code> 有前置选择及绑定 DNS 的专用 NO_PROXY，保留独立目标校验。</td>
+</tr>
+<tr id="L178">
+<td>浏览器与下载</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserTranslationClient.kt:155–162</code> 翻译请求有 cancel 和 use。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/runtime/WebSessionUserscriptManager.kt:160–175</code> 的 @connect 核对每跳访问权限，2482 取消、2612 关闭。<code>apps/android/src/main/java/com/kiyori/runtime/browser/userscript/storage/UserscriptRepository.kt:168–189</code> 预览在若干分支关闭响应。<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserDownloadTransport.kt:194–209</code>、264、285、299–315 维护活动 Call、先关重定向响应再按当前 origin 过滤、最终 use，并独立处理子资源。系统下载仍归 Android。</td>
+</tr>
+<tr id="L179">
+<td>番剧与播放</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:67–77</code>、110–127 在来源、元数据和带凭据禁跳客户端间选择，取消传给 Call，回调用 use。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt:93–97</code> WebDAV 同样处理。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeCasting.kt:65</code> 的局域网投屏不继承互联网凭据。<code>apps/android/src/main/java/com/kiyori/runtime/player/MusicHttp.kt:34–46</code> 对音源跳转另做 HTTPS 及移除头检查，90–96 取消和未交付关闭。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerMediaTransportResolver.kt:40–58</code> 主进程解析 PLAYER，无需在 :player 建第二个 manager。</td>
+</tr>
+<tr id="L180">
+<td>账号与模型</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/accounts/DefaultConnectionDirectory.kt:73–85</code> 配置 OIDC 并注入两个 createWithProxy。<code>apps/android/src/main/java/com/kiyori/platform/accounts/chatgpt/ChatGptLoginTransport.kt:111–122</code>、<code>apps/android/src/main/java/com/kiyori/platform/accounts/chatgpt/ChatGptCatalogClient.kt:53</code> 有同步 use。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIHostedWebSearchGateway.kt:101–103</code> 从 baseHttpClient 派生，186、205 有取消与关闭。<code>apps/android/src/main/java/com/kiyori/integration/ai/accounts/DeepSeekApiProjection.kt:67</code>、95 与 <code>apps/android/src/main/java/com/kiyori/platform/engines/market/ExternalEcosystemMarkets.kt:335</code> 有 execute().use，检索只见 queryOfficialBalance、verifyOfficialModels、fetchPublicCatalog 声明，未证明有生产调用，不据默认参数给它们定级。</td>
+</tr>
+<tr id="L181">
+<td>语音 WebSocket 5 处</td>
+<td>上表 33、34、36、38、39 为 AI_SERVICES。<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/DoubaoAsrClient.kt:135</code>、259–260 完成后 close，未完成 cancel；<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/OfficialStreamingSttClient.kt:47</code>、150–151 取消 socket 及通道。<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/DoubaoWebVoiceProvider.kt:106</code>、140 和 <code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OfficialVoiceProvider.kt:224</code>、255 在 finally 取消。<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/OpenAIRealtimeVoiceProvider.kt:319–332</code> 超时等待结束后取消并核对当前实例。前四类客户端禁跳，Realtime 构造处未显式禁跳。仅凭 HTTP 网络拦截器注册不能证明 WebSocket 握手也会执行该守卫，握手、重连和已建立长连接分开验。</td>
+</tr>
+<tr id="L182">
+<td>阅读与书源</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/http/HttpHelper.kt:84</code> 的 ReaderProxyBridge 委托 <code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriNetworkProxyBridgeProvider.kt:41–50</code>。<code>libraries/reader/app/src/main/java/io/legado/app/lib/cronet/CronetInterceptor.kt:28</code> 和 <code>libraries/reader/app/src/main/java/io/legado/app/lib/cronet/CronetCoroutineInterceptor.kt:31</code> 在内嵌代理活跃时让路。<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/ai/AiImageRepository.kt:50–58</code>、<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/manga/translation/MangaCloudOcr.kt:163–173</code> 有取消和 use，<code>libraries/reader/app/src/main/java/io/legado/app/data/repository/ai/AiSseUtils.kt:33–56</code> 会关闭 SSE 响应。普通书源允许跟随，显式书源代理另行覆盖选择器，需保留既有配置语义。共享等待交接另见 F25-05。</td>
+</tr>
+<tr id="L183">
+<td>WebToApp 与通知 WebSocket 1 处</td>
+<td><code>tools/webtoapp/integration.py:128–137</code> 的 adapt_source 会对匹配的 Builder 注入 WebToAppProxyBridge.selector。<code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppRuntime.kt:20</code> 安装桥，<code>libraries/webtoapp/src/main/java/com/webtoapp/embedded/WebToAppProxyBridge.kt:13–16</code> 还设进程默认选择器，34–58 请求 APP_SERVICES 并区分异常。裸构造依赖安装顺序，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/webview/LegacyProxyFetchBridge.kt:265</code> 另设显式代理。<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/notification/NotificationWebSocketService.kt:474</code> 创建通知 socket，542–548 关闭或取消。<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/WebDownloadTransfer.kt:57–58</code> 取消 Call，106、311 有 attempt.use。生成独立壳不装宿主桥，真实适配结果和握手待核。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L185">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L187">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L189">
+<td><code>F25-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ChatGptPlanTransport.kt:54</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:79</code></td>
+<td>计划推理与题库向量请求在构造链上缺模块路由，内嵌规则可能未落实</td>
+<td>特化客户端未继承路由</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L190">
+<td><code>F25-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/accounts/secure/OidcSignatures.kt:45</code>、<code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderProxyBridge.kt:204–207</code></td>
+<td>初始化失败或桥查询无结果可能变为默认网络决策</td>
+<td>错误与显式策略混合</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L191">
+<td><code>F25-03</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardHttpTools.kt:95–101</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelListFetcher.kt:405</code>、<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:112</code></td>
+<td>自定义凭据与跳转策略分散，缺统一逐跳约束</td>
+<td>认证字段分类不一致</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L192">
+<td><code>F25-04</code></td>
+<td>P1</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/FaviconFetcher.kt:89–92</code></td>
+<td>上游 5 文件 7 处非成功响应未明确释放，可能占用连接</td>
+<td>成功路径才消费正文</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L193">
+<td><code>F25-05</code></td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/http/OkHttpUtils.kt:65–77</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:3922</code></td>
+<td>回调交付竞态或阻塞读缺取消衔接，可能延迟回收、继续传输</td>
+<td>缺少贯穿正文的生命周期约束</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L194">
+<td><code>F25-06</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardHttpTools.kt:91</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardWebVisitTool.kt:516</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:3903</code></td>
+<td>三个操作级 Builder 重建默认池与调度器，实际成本待测</td>
+<td>传输资源与请求配置耦合</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L195">
+<td><code>F25-07</code></td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/http/HttpHelper.kt:29</code>、<code>libraries/reader/app/src/main/java/io/legado/app/help/http/HttpHelper.kt:235</code></td>
+<td>代理派生客户端按输入驻留，无显式容量上限</td>
+<td>缓存与凭据生命周期脱节</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L197">P1 的证据、限制与判级</h3>
+<ol>
+<li id="L199"><strong>F25-01</strong>　<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/MultiServiceManager.kt:141–146</code> 的 acquireServiceForPlan 未传 client，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/AIServiceFactory.kt:434–445</code> 将默认 buildRestrictedClient 注入 OpenAIResponsesProvider。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ChatGptPlanTransport.kt:132–158</code> 有官方目标约束、头白名单、拒绝并关闭跳转，未接动态路由。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:843–869</code> 的 requestEmbeddingsCancellable 确实调用该独立字段，取消和 response.use 已落实。<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankWorkspace.kt:2309</code> 实例化向量索引，索引文件 807 调用该请求方法。src/main 中 acquireServiceForPlan 仅见声明，未证实计划工厂当前可达，P1 依据为题库调用链。两条构造链均存在模块路由空白；系统 VPN/HTTP 仍可能生效，不能声称实测直连。</li>
+<li id="L200"><strong>F25-02</strong>　<code>apps/android/src/main/java/com/kiyori/platform/accounts/chatgpt/ChatGptCatalogClient.kt:80–86</code>、<code>apps/android/src/main/java/com/kiyori/platform/accounts/chatgpt/ChatGptLoginTransport.kt:159–166</code>、<code>apps/android/src/main/java/com/kiyori/platform/engines/CodexImageGeneration.kt:28–37</code> 的装配异常回到原 builder。<code>apps/android/src/main/java/com/kiyori/platform/accounts/secure/OidcSignatures.kt:34–45</code> 的 httpClient 还会把异常分支的 directClient 缓存为 routedClient，且 getOrDefault 的参数会在调用前求值。<code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderProxyBridge.kt:83–89</code>、163、204–207 将状态错误折成 false、查询失败交系统或无效端点交 NO_PROXY。显式 SYSTEM、DIRECT 和 loopback 合法，不能与无法解析合并。发生频率及进程初始化时序待验。</li>
+<li id="L201"><strong>F25-03</strong>　<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardHttpTools.kt:57–73</code>、251–259 以 host 装载 Cookie 并接收自定义头，没有在 loadForRequest 显式筛选 Cookie.matches 和过期时间。<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:3906–3919</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardWebVisitTool.kt:516–531</code> 启用跟随并附加头。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelListFetcher.kt:109–115</code>、405–424 的模型列表允许自定义认证头；<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeNetwork.kt:70</code>、112 的两处检测只覆盖三个名称。标准库自身可能清理部分字段，来源也可能预先限头。这里确认的是规则覆盖差异，未证明实际发送了跨源凭据。反证为下载逐跳过滤、计划客户端拒跳，以及番剧对已识别认证的禁跳。</li>
+<li id="L202"><strong>F25-04</strong>　<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/FaviconFetcher.kt:89–92</code> 的 tryParseHtmlForIcons 与 138–141 的 downloadAndSaveIcon 先在失败分支返回。<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/UrlMetadataFetcher.kt:76–88</code> 的 fetch、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/bgm/OnlineMusicApi.kt:89–90</code> 的 executeRequest、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/bgm/OnlineMusicDownloader.kt:99–109</code> 的 downloadFile 类似。<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/extension/ExtensionFileManager.kt:477–488</code>、510–513 的 preloadRequires 和 preloadResources 仅成功时读完。成功时 string、bytes 或 stream.use 可结束消费，同文件 181、247 还有完整 use。七处的非成功响应如带未消费正文，缺少显式关闭；不推断每次都有正文、全部进入宿主或必然发生永久泄漏。</li>
+<li id="L203"><strong>F25-05</strong>　<code>libraries/reader/app/src/main/java/io/legado/app/help/http/OkHttpUtils.kt:36–46</code> 关闭上一次重试响应，最终返回由调用方负责。65–77 的 Call.await 已绑定 cancel，但 resume(response) 缺交付取消关闭钩子。若恢复到调度执行之间取消，调用方未必拿到对象。<code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardFileSystemTools.kt:3922–3940</code> 有嵌套 use，读阻塞期间没有本地取消 Call 的监听；<code>apps/android/src/main/java/com/kiyori/runtime/api/voice/VoiceListFetcher.kt:67–96</code> 候选循环同步 execute 且 finally 关闭，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelListFetcher.kt:424–447</code> 读 string 后关闭。后两者是取消响应性问题，不能按未关闭重复计数。</li>
+</ol>
+<h2 id="L205">5. 分阶段打磨与重构方案</h2>
+<p id="L207">文件按行独占，序号指第 2 节完整路径，同行内所有动作合成一个工单。不同阶段的后续项也由该行提交，避免多人重写同一处。带“拟建”的路径仅为建议，当前未创建。</p>
+<h3 id="L209">Phase 1（低风险快赢）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L211">
+<th>单号及发现</th>
+<th>独占文件</th>
+<th>实施与收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L213">
+<td>T25-A / F25-04</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/FaviconFetcher.kt</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/UrlMetadataFetcher.kt</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/bgm/OnlineMusicApi.kt</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/bgm/OnlineMusicDownloader.kt</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/extension/ExtensionFileManager.kt</code>、<code>libraries/webtoapp/source-patches.json</code></td>
+<td>按 <code>docs/doc-src/contracts/webtoapp_packaging.md:7–9</code> 的审阅补丁流程逐文件更新登记，禁止改上游锁来掩盖差异。七处改为 execute().use，分支返回和流读取均在块内，保留大小限制与错误语义。先核对生成清单再交付。</td>
+</tr>
+<tr id="L214">
+<td>T25-B / F25-05</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/help/http/OkHttpUtils.kt</code>，拟建 <code>libraries/reader/app/src/test/java/io/legado/app/help/http/ResponseHandoffTest.kt</code></td>
+<td>Call.await 绑定当前协程版本的 resume(value, onCancellation) 关闭未交付对象；保留 invokeOnCancellation 和最终成功对象的使用方所有权。</td>
+</tr>
+<tr id="L215">
+<td>T25-C / F25-01</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ChatGptPlanTransport.kt:54</code>、<code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:79</code>，拟建 <code>apps/android/src/test/java/com/kiyori/platform/network/ServiceRouteAssemblyTest.kt</code></td>
+<td>在两条现有 builder 上应用 AI_SERVICES，先与题库配置归属核对。保留认证白名单、禁重发、独立限流和既有构造注入。生产已安装上下文为前置条件。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L217">Phase 2（核心治本）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L219">
+<th>单号及发现</th>
+<th>独占文件</th>
+<th>实施与收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L221">
+<td>T25-D / F25-02</td>
+<td>序 12、14、19、21，拟建 <code>apps/android/src/main/java/com/kiyori/platform/network/RequiredNetworkRoute.kt</code></td>
+<td><code>requiredRoutedBuilder(context, module, builder): OkHttpClient.Builder</code> 仅委托 manager.applyDynamicRoute，初始化失败交既有错误通道，取消原样传播。仅缓存成功装配；JVM 显式注入与生产路径分开。</td>
+</tr>
+<tr id="L222">
+<td>T25-E / F25-02</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/embedded/ReaderProxyBridge.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/lib/cronet/CronetInterceptor.kt</code>、<code>libraries/reader/app/src/main/java/io/legado/app/lib/cronet/CronetCoroutineInterceptor.kt</code></td>
+<td>内部区分 Resolved、Unavailable，桥未决时不得把失败当成 SYSTEM、DIRECT 或“内嵌未启用”。将失败在发起请求前映射到现有可诊断错误，不能依赖平台对 ProxySelector 异常的处理。保留合法系统候选顺序和显式本地规则。</td>
+</tr>
+<tr id="L223">
+<td>T25-F / F25-03、05</td>
+<td>序 4、31、40、44，<code>apps/android/src/main/java/com/kiyori/platform/network/OutboundCredentialPolicy.kt</code>，拟建 <code>apps/android/src/test/java/com/kiyori/platform/network/RedirectCredentialScopeTest.kt</code></td>
+<td>复用 isSensitiveCredentialHeader 与 filterHeadersForTarget。番剧统一判断，模型与音色对敏感请求沿用目标限制并禁止不受控跳转，脚本权限和逐跳头过滤均通过后才发出。两个列表查询加取消监听、候选间检查与响应 use，先抛取消再处理业务异常。</td>
+</tr>
+<tr id="L224">
+<td>T25-G / F25-03、05、06</td>
+<td>序 49、50、51，拟建 <code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/ToolHttpTransport.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/tools/builtin/standard/ToolHttpTransportTest.kt</code></td>
+<td>依赖 F 的策略语义。先用现有 useCancellableResponse 统一脚本下载，在原有 Files.move（序 49 同文件 3965–3969）提交文件前检查取消。每跳重算头与 Cookie 的域、路径、Secure、有效期及所属会话，保留显式不跟随、请求体不可重发和脚本包约束。再测 <code>suspend fun clientFor(spec: RequestSpec): OkHttpClient</code>，仅在同策略范围复用基础资源，每次派生后应用原路由与超时；若快照身份无法安全共享，仅共享 Dispatcher。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L226">Phase 3（长尾清债）</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L228">
+<th>单号及发现</th>
+<th>独占文件</th>
+<th>实施与收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L230">
+<td>T25-H / F25-07</td>
+<td>序 56，拟建 <code>libraries/reader/app/src/test/java/io/legado/app/help/http/ProxyClientLifetimeTest.kt</code></td>
+<td>getProxyClient 在 204 读缓存，在 220–235 派生、装配代理认证并以原输入为键写回。基础池仍共享，增长对象主要是客户端、键和认证闭包。优先评估仅临时派生；若保留缓存，按配置生命周期设置容量、同步创建与失效，不复制凭据或输出键，不关闭共享池。</td>
+</tr>
+<tr id="L231">
+<td>T25-I / 全部</td>
+<td>拟建 <code>ci/script/check_okhttp_ownership.py</code>、<code>ci/tests/test_okhttp_ownership.py</code></td>
+<td>建立第 7 节差量守卫。未证实热度的 DoH 分支、调试默认客户端和隔离示例先标用途，再决定是否合并。禁止据本表批量删除。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L233">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L235">
+<th>边界</th>
+<th>保留与回滚</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L237">
+<td>状态与失败</td>
+<td>主进程 KiyoriNetworkProxyManager 独占加密配置与单 Mihomo。账号、BrowserDownloadManager、PlayerSession、脚本授权、配置修订仍各归原 owner。路由不确定、凭据判据失败或取消转成功均阻断合入，撤销对应工单，不接入静默直连、自动重发或新代理状态。</td>
+</tr>
+<tr id="L238">
+<td>连接与协议</td>
+<td>白名单为序 2、7、15、23、24、25、26、27、29、42 的专用策略及 <code>apps/android/src/main/java/com/kiyori/platform/network/OkHttpConnectionRetirement.java:9–19</code>。不得强关共享 HTTP/2 socket。发生跨任务取消、并发流中断或连接选择退化，先撤 T25-G 的池共享部分，保留凭据和关闭修复，独占传输按原方式收尾。</td>
+</tr>
+<tr id="L239">
+<td>跨进程与模板</td>
+<td>:reader 不反依赖 :app，桥只查路由；:nightmare 保留 MainActivity、HarnessViewModel、执行器及命名空间。:webtoapp:shell 独立，禁止引入宿主桥，T25-A 代码与补丁登记整组回滚。libraries/terminal 只核父仓边界，不改子模块。</td>
+</tr>
+<tr id="L240">
+<td>兼容与数据</td>
+<td>原生 Kotlin/Compose 和现有 Rust/JNI，版本 0.1.0 / 1。保留 com.kiyori、com.ai.assistance.operit、com.ai.assistance.operit.terminal、<code>apps/android/src/compatibility/</code>、AIDL/JNI、native 协议、历史路由、<code>.operit/config.json</code>、BuildConfig.OPERIT_MARKET_COMPAT_VERSION。无数据库、偏好或凭据格式迁移，不升级 ObjectBox、不删 UID 备份。T25-H 仅撤进程内缓存实现，不改用户配置。</td>
+</tr>
+<tr id="L241">
+<td>输入与资料</td>
+<td>Office、Ubuntu、FFmpeg、ONNX、Mihomo 及离线数据全保留。新克隆缺 <code>apps/android/libs/office-runtime-arm64</code>、本地 AAR、<code>local.properties</code> 等不计产品缺陷。保护 work 恢复证据、README 双语、历史 TODO 和许可证。无提交、无正式入库。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L243">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L245">T25-I 扫 Kotlin/Java 词法标记并解析别名、限定 Builder、无参构造、客户端派生后替换池和显式 proxy。按路径、外层符号、用途及策略差异核准新增点。样例、注释和 JS 包装分别设反例。宿主源码与 WebToApp 生成清单单独比较。变更若缺 owner、模块、清理责任、例外理由则阻断，计数仅作趋势。</li>
+<li id="L246">对 execute、enqueue 的 onResponse、协程 resume 建立“谁接收、谁关闭”规则。允许 use、覆盖全部退出的 finally、完整消费和明确转交 Closeable。提前 return、取消失去交接、只消费成功正文时要求新增契约用例。以可计数的假响应体核对关闭和交付，不依赖 GC 警告。</li>
+<li id="L247">在 <code>apps/android/src/test/java/com/kiyori/platform/network/NetworkRouteGuardTest.kt:21,69</code> 既有 HTTP/2 并发流和 PAC 候选用例之外，T25-C/F/G 分别覆盖装配、逐跳过滤、调用取消。仅使用虚拟 origin、合成标记和本机替身，断言允许的字段集合与调用次数；日志仅保留模块、结果、布尔值和数量。</li>
+<li id="L248">资源验收按任务统计 distinct pool、dispatcher、建立连接数、空闲数和任务结束后仍活动的调用。同步 execute 与异步 enqueue 分开看，不能从 Dispatcher.maxRequests 推算同步并发或真实线程数。对照组保持相同协议、路由和取消时序，跨身份复用或重复提交即拒收。</li>
+</ol>
+<h2 id="L250">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L252">以下均为具备构建输入且另行获准后的建议，当前未执行。拟建测试须先落地并确认实际运行数大于零，命令在源码根按行串行执行，不使用真实账户、订阅或公网服务。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L254">
+<th>编号</th>
+<th>状态</th>
+<th>建议命令与场景</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L256">
+<td>V25-01</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*ServiceRouteAssemblyTest&quot; --tests &quot;*NetworkRouteGuardTest&quot;</code>，注入路由成功、失败、切代及 PAC 候选</td>
+<td>计划与题库选择正确模块，账号装配失败无默认客户端发布；旧连接拒绝新请求且既有流不中断。</td>
+</tr>
+<tr id="L257">
+<td>V25-02</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ResponseHandoffTest&quot; --tests &quot;*ProxyClientLifetimeTest&quot;</code>，模拟桥未决、取消、配置轮换</td>
+<td>未决不发请求，已交付对象归消费者，取消丢失的对象被关闭，缓存受界且普通阅读不被取消。</td>
+</tr>
+<tr id="L258">
+<td>V25-03</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*RedirectCredentialScopeTest&quot; --tests &quot;*BrowserDownloadTransportTest&quot;</code>，同源、变端口、跨源、降级及多跳回原站</td>
+<td>非授权原站字段不继承或复活，目标 Cookie 只取获准身份，HEAD、Range、重试和分片保持任务快照。</td>
+</tr>
+<tr id="L259">
+<td>V25-04</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :webtoapp:prepareWebToApp :webtoapp:testDebugUnitTest</code>，补齐七处失败响应替身测试并核对生成源</td>
+<td>上游补丁摘要匹配，七处带正文失败、提前返回和读取异常均释放，宿主接桥，独立壳无宿主依赖。</td>
+</tr>
+<tr id="L260">
+<td>V25-05</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolHttpTransportTest&quot;</code>，分别在响应头前、阻塞读、交付及文件提交前取消</td>
+<td>活动 Call 清零，取消后不继续候选、不发布半成品；同配置重复请求减少资源创建，不串代理、Cookie 或取消。</td>
+</tr>
+<tr id="L261">
+<td>V25-06</td>
+<td>verification_pending</td>
+<td><code>.\gradlew.bat :app:assembleDebug --no-daemon --console=plain</code>，随后在授权隔离设备用本机替身核对六类 WebSocket、阅读桥和下载，<code>adb shell dumpsys meminfo com.kiyori</code> 辅助观察</td>
+<td>握手和重连使用当时预期候选，旧实例不能覆盖新实例，关闭后无残留会话；记录进程、线程及连接计数，内存快照不单独证明回收。</td>
+</tr>
+<tr id="L262">
+<td>V25-07</td>
+<td>verification_pending</td>
+<td><code>python -B -m unittest discover -s ci/tests -p test_okhttp_ownership.py</code>，对照本表与新增构造、丢失关闭的夹具</td>
+<td>同一基线还原 77 处，派生、合法例外和注释分类正确；违规差量阻断，输出不含请求内容或认证信息。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L264">可核验源码摘录</h3>
+<h4 id="L266">F25-01 · QuestionBankVectorIndex.httpClient</h4>
+<p id="L268"><code>apps/android/src/main/java/com/kiyori/feature/toolbox/screens/questionbank/QuestionBankVectorIndex.kt:79-82</code></p>
+<pre><code id="L270" class="language-kotlin">        OkHttpClient.Builder()
+            .dispatcher(dispatcher)
+            .connectionPool(ConnectionPool(8, 2, TimeUnit.MINUTES))
+            .connectTimeout(20, TimeUnit.SECONDS)
+</code></pre>
+<p id="L277">题库请求使用独立限流和连接池，同文件 83–85 行继续配置超时并 build，未装配模块动态路由。按实际服务归属验路由，保留调度与超时，不能由此断言设备流量一定直连。</p>
+<h4 id="L279">F25-02 · OidcSignatures.httpClient</h4>
+<p id="L281"><code>apps/android/src/main/java/com/kiyori/platform/accounts/secure/OidcSignatures.kt:42-45</code></p>
+<pre><code id="L283" class="language-kotlin">                        KiyoriNetworkModule.APP_SERVICES,
+                    )
+                    .build()
+            }.getOrDefault(directClient).also { routedClient = it }
+</code></pre>
+<p id="L290">装配失败也会把替代对象写进路由缓存。应只缓存成功决策，保留显式直连与系统模式，解析失败不得被当成其中之一。</p>
+<h4 id="L292">F25-03 · StandardHttpTools.cookieJar.loadForRequest</h4>
+<p id="L294"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardHttpTools.kt:71-73</code></p>
+<pre><code id="L296" class="language-kotlin">                override fun loadForRequest(url: HttpUrl): List&lt;Cookie&gt; {
+                    return cookieStore[url.host] ?: emptyList()
+                }
+</code></pre>
+<p id="L302">这里按主机取整组记录，未在此处按目标路径、有效期和安全属性逐项筛选。按每跳目标及会话验证实际出站集合，不推断已发生凭据外发。</p>
+<h4 id="L304">F25-04 · FaviconFetcher.tryParseHtmlForIcons</h4>
+<p id="L306"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/util/FaviconFetcher.kt:89-92</code></p>
+<pre><code id="L308" class="language-kotlin">            val response = client.newCall(request).execute()
+            if (!response.isSuccessful) return emptyList()
+
+            val html = response.body?.string() ?: return emptyList()
+</code></pre>
+<p id="L315">提前返回在正文消费之前，需覆盖带正文的失败响应和正常交接。<strong>T25-A 原直接写集已撤销</strong>，按 48-C、G195/W028，五个上游文件七处仅作证据，上游原件、来源锁与补丁清单保持只读；只在许可范围内由 W028 修改 <code>tools/webtoapp/integration.py</code> 并在 <code>tools/webtoapp/test_integration.py</code> 验证唯一锚点、宿主消费与独立壳，超界只交负例并暂停。</p>
+<h4 id="L317">F25-05 · Call.await 的 onResponse</h4>
+<p id="L319"><code>libraries/reader/app/src/main/java/io/legado/app/help/http/OkHttpUtils.kt:76-78</code></p>
+<pre><code id="L321" class="language-kotlin">        override fun onResponse(call: Call, response: Response) {
+            block.resume(response)
+        }
+</code></pre>
+<p id="L327">同文件 67–69 行已取消 Call，仍须覆盖恢复后、调用方接收前的取消窗口。未交接响应由恢复侧关闭，已交付对象仍归消费方。</p>
+<h4 id="L329">F25-06 · StandardHttpTools.buildConfigurableClient</h4>
+<p id="L331"><code>apps/android/src/main/java/com/kiyori/runtime/tools/builtin/standard/StandardHttpTools.kt:90-94</code></p>
+<pre><code id="L333" class="language-kotlin">        val builder =
+                OkHttpClient.Builder()
+                        .connectTimeout(connectTimeout, TimeUnit.SECONDS)
+                        .readTimeout(readTimeout, TimeUnit.SECONDS)
+                        .writeTimeout(writeTimeout, TimeUnit.SECONDS)
+</code></pre>
+<p id="L341">每次建可配置客户端从新 Builder 开始。复用范围须同时满足路由、身份与请求策略约束，单独测量连接和调度器成本。</p>
+<h4 id="L343">F25-07 · getProxyClient 的 proxyClientCache</h4>
+<p id="L345"><code>libraries/reader/app/src/main/java/io/legado/app/help/http/HttpHelper.kt:234-236</code></p>
+<pre><code id="L347" class="language-kotlin">        val proxyClient = builder.build()
+        proxyClientCache[proxy] = proxyClient
+        return proxyClient
+</code></pre>
+<p id="L353">同文件 29–31 行定义并发映射，204–206 行按原输入命中，220 行从基础客户端派生。验收关注不同输入下的驻留数量与失效，保留共享池，不输出缓存键。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

@@ -1,0 +1,3 @@
+# The frozen copy lives in 01-综合审查. Keep the local transfer and recovery files out of Git.
+/full-audit-2026-12-26/
+/intake-20261227-100/

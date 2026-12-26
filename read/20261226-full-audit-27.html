@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖） · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/26_apk_size_assets_native_and_ondemand_audit.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L32">2. 现状量化画像与热点分布</a><a href="#L90">3. 制度性与根因诊断</a><a href="#L98">4. 发现清单（Findings）</a><a href="#L130">5. 分阶段打磨与重构方案</a><a href="#L159">6. 兼容性、风险与红线核对表</a><a href="#L169">7. 防退化制度与自动化守卫设计</a><a href="#L175">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L102">F26-01</a><a href="#L103">F26-02</a><a href="#L104">F26-03</a><a href="#L105">F26-04</a><a href="#L106">F26-05</a><a href="#L107">F26-06</a><a href="#L108">F26-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html" aria-current="page">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　27 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L32">2. 现状量化画像与热点分布</a><a href="#L90">3. 制度性与根因诊断</a><a href="#L98">4. 发现清单（Findings）</a><a href="#L130">5. 分阶段打磨与重构方案</a><a href="#L159">6. 兼容性、风险与红线核对表</a><a href="#L169">7. 防退化制度与自动化守卫设计</a><a href="#L175">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L102">F26-01</a><a href="#L103">F26-02</a><a href="#L104">F26-03</a><a href="#L105">F26-04</a><a href="#L106">F26-05</a><a href="#L107">F26-06</a><a href="#L108">F26-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html" aria-current="page">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">26 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25"><strong>建议先修工坊示例的离线完整性，再做小图无损试验。</strong> 宿主静态输入中最大的同内容组是三个语言版本各自需要的 Composer 锁文件。首轮只建议把 10 张按资源 ID 读取的图片送入对照实验。没有证据支持删除离线资产、增加下载入口或承诺 APK 减少多少字节。</p>
+<ul>
+<li id="L27">前置报告库 <code>05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.md:896</code>、<code>05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.md:1805</code>、<code>05-性能与包体优化/2026-12-26_wave0-perf-startup-apk/report.md:2462</code>（C7、C05、C07）及 <code>work/20261226-wave0-perf-apk/plan.md:461</code>（3.3C）已统计旧 APK 外层 ZIP、同摘要组、图片与 POI。该样本 587,469,119 B，未索引空隙 27,500,562 B。产品 <code>docs/TODO/android_focus/index.md:13</code> 后记另一 Debug 样本 547,202,106 B、空隙 0 B。两者均为历史记录，不能把全差额归因于空隙，本篇对空隙、既有 strip 配置与已外置模型均不再计收益。</li>
+<li id="L28">报告库 <code>10-重构与演进方案/2026-12-26_blueprint-e-perf-apk-security/report.md:72</code>（E2）与 <code>work/20261226-blueprint-e-perf-apk/blueprint.md:24–34</code> 已规定 aapt2、16 KiB、R8、无损和别名边界。此处补上装配前的来源、提取后逻辑路径、类型与更新失败状态。R8 移交 27，既有二进制整改留 E2。</li>
+<li id="L29">两仓 HEAD 与索引相符，产品主分支工作区干净。以下无特别说明的路径相对 <code>F:\Project\Kiyori</code>。以 <code>git -c core.quotepath=false ls-tree -rl HEAD</code> 取常规 blob，匹配首个精确目录段 <code>assets</code>、<code>res</code> 或 <code>jniLibs</code>，模板内再次出现 res 仍计外层资产。按完整对象 ID 分组，路径数至少 2 为重复组，组内超出一份的源码字节为 <code>(路径数−1)×blob长度</code>，含同目录、空文件，未解包归档。以 PowerShell 核物理长度和图片头，用 rg 核 Gradle、生成器、消费代码、许可、契约及反例。二进制定位给全路径、大小和读取处行号，不伪造二进制行号。</li>
+<li id="L30">全部 1,513 个受控路径均可读取。Git 合计 84,460,867 B，物理合计 84,460,956 B。唯一长度差为 <code>apps/android/src/main/assets/templates/android/gradlew.bat</code> 的 2,674→2,763 B，<code>.gitattributes:12</code> 为 bat 指定 CRLF。以下统一按 Git 字节，宿主对应的工作树长度多 89 B。未运行脚本、构建、测试、转码、联网或设备操作，completed 只覆盖静态审计。</li>
+</ul>
+<h2 id="L32">2. 现状量化画像与热点分布</h2>
+<h3 id="L34">从物理目录到宿主输入</h3>
+<p id="L36"><code>settings.gradle.kts:26–60</code> 映射模块，<code>apps/android/build.gradle.kts:1487–1496</code>、<code>apps/android/build.gradle.kts:1629–1630</code> 列宿主依赖。直接源集 1,116 项、72,929,275 B，生成器选入的上游受控原件 313 项、5,836,297 B。下表“重复”仅在本行目录内分组，列为组数及参与路径数。XML 重命名或改写、点文件筛选、编译与 overlay 均在此计量之后。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L38">
+<th>模块及实际输入目录</th>
+<th>装配方式</th>
+<th class="align-right">文件数</th>
+<th class="align-right">Git B</th>
+<th class="align-right">重复组 / 路径</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L40">
+<td><code>apps/android/src/main/assets</code></td>
+<td>直接</td>
+<td class="align-right">380</td>
+<td class="align-right">46,266,700</td>
+<td class="align-right">11 / 52</td>
+</tr>
+<tr id="L41">
+<td><code>apps/android/src/main/res</code></td>
+<td>直接</td>
+<td class="align-right">208</td>
+<td class="align-right">5,534,115</td>
+<td class="align-right">2 / 4</td>
+</tr>
+<tr id="L42">
+<td><code>libraries/agent-runtime-contract/src/main/res</code></td>
+<td>直接</td>
+<td class="align-right">7</td>
+<td class="align-right">20,535</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr id="L43">
+<td><code>libraries/mmd/src/main/assets</code></td>
+<td>直接</td>
+<td class="align-right">30</td>
+<td class="align-right">68,452</td>
+<td class="align-right">8 / 22</td>
+</tr>
+<tr id="L44">
+<td><code>libraries/mnn/src/main/jniLibs</code></td>
+<td>直接</td>
+<td class="align-right">1</td>
+<td class="align-right">3,755,168</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr id="L45">
+<td><code>libraries/nightmare/src/main/res</code></td>
+<td>宿主适配</td>
+<td class="align-right">19</td>
+<td class="align-right">19,054</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr id="L46">
+<td><code>libraries/nightmare/upstream/app/src/main/assets</code></td>
+<td>生成输入</td>
+<td class="align-right">4</td>
+<td class="align-right">2,490</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr id="L47">
+<td><code>libraries/nightmare/upstream/app/src/main/res</code></td>
+<td>生成输入，已扣品牌</td>
+<td class="align-right">13</td>
+<td class="align-right">2,129,609</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr id="L48">
+<td><code>libraries/reader/app/src/comic/assets</code></td>
+<td>并入 main</td>
+<td class="align-right">5</td>
+<td class="align-right">11,461,108</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr id="L49">
+<td><code>libraries/reader/app/src/main/assets</code></td>
+<td>直接</td>
+<td class="align-right">99</td>
+<td class="align-right">2,793,084</td>
+<td class="align-right">1 / 2</td>
+</tr>
+<tr id="L50">
+<td><code>libraries/reader/app/src/main/res</code></td>
+<td>直接</td>
+<td class="align-right">365</td>
+<td class="align-right">1,698,647</td>
+<td class="align-right">6 / 12</td>
+</tr>
+<tr id="L51">
+<td><code>libraries/shower/src/main/assets</code></td>
+<td>直接</td>
+<td class="align-right">1</td>
+<td class="align-right">1,306,208</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr id="L52">
+<td><code>libraries/webtoapp/src/main/assets</code></td>
+<td>宿主适配</td>
+<td class="align-right">1</td>
+<td class="align-right">6,204</td>
+<td class="align-right">0 / 0</td>
+</tr>
+<tr id="L53">
+<td><code>libraries/webtoapp/upstream/app/src/main/assets</code></td>
+<td>生成输入</td>
+<td class="align-right">261</td>
+<td class="align-right">3,370,946</td>
+<td class="align-right">27 / 86</td>
+</tr>
+<tr id="L54">
+<td><code>libraries/webtoapp/upstream/app/src/main/res</code></td>
+<td>生成输入</td>
+<td class="align-right">35</td>
+<td class="align-right">333,252</td>
+<td class="align-right">1 / 2</td>
+</tr>
+<tr id="L55">
+<td>全部宿主候选输入</td>
+<td>跨行重新分组</td>
+<td class="align-right">1,429</td>
+<td class="align-right">78,765,572</td>
+<td class="align-right">56 / 183</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li id="L57">按第一层类型，assets 781 项 65,275,192 B，res 647 项 9,735,212 B，jniLibs 1 项 3,755,168 B。全物理范围 81 组、237 项、超出一份 1,026,041 B，宿主范围 56 组、183 项、834,803 B。其中空 blob 一组 32 项（27 PNG、3 Python、1 ICO、1 .keep），零字节收益。跨类型还有 1 组 17,121 B，故同目录小计不可直接相加。Wave 0 的 APK 组包括依赖与生成物，无法和源码组相减。</li>
+<li id="L58">其余 84 项逐桶闭合。文档与技能样例 9+2，<code>extensions/apktool/runtime_patch_src/brut/androlib/res</code> 2 个代码路径，配套 <code>apps/codex-runtime/src/main/assets</code> 3，<code>tools/shower/app/src/main/res</code> 19，阅读网页开发源 <code>libraries/reader/modules/web/src/assets</code> 29，Nightmare 指南 1、品牌 15，WebToApp 上游 debug 1、壳专用 res 3。独立运行时身份见 <code>apps/codex-runtime/build.gradle.kts:44</code>，阅读 main 额外接 comic 见 <code>libraries/reader/app/build.gradle.kts:66–71</code>。字体开发源与编译后网页同 blob 只计实际输入侧。</li>
+<li id="L59"><code>libraries/nightmare/build.gradle.kts:9–21</code>、<code>libraries/nightmare/build.gradle.kts:54–61</code> 绑定生成任务，<code>tools/nightmare_mobile/integration.py:163–169</code> 排除 mipmap 和 brand_logo.png，<code>tools/nightmare_mobile/integration.py:265–279</code> 改资源名，<code>tools/nightmare_mobile/integration.py:291–308</code> 处理原生输入与许可证。15 项共 199,109 B 不再申报裁减。工坊 <code>libraries/webtoapp/build.gradle.kts:11–18</code>、<code>libraries/webtoapp/build.gradle.kts:34–39</code> 和 <code>tools/webtoapp/integration.py:247–292</code> 处理 main，res 加 wta_。壳 <code>libraries/webtoapp/shell/build.gradle.kts:106–107</code>、<code>libraries/webtoapp/shell/build.gradle.kts:340–347</code>、<code>libraries/webtoapp/shell/build.gradle.kts:477</code> 选 35 项 app res、16 项 PHP 路由与 web_extensions、3 项壳 res，共 54 项 388,301 B，其中 51 项源路径与宿主共享。壳 APK 经 <code>libraries/webtoapp/build.gradle.kts:69–75</code> 以 webview_shell.apk 入包，不能再把 54 项加到外包。示例项目也被 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/apkbuilder/ExportArtifactFilter.kt:40</code> 排除在导出条目之外。</li>
+<li id="L60">生成与供应链另列。宿主 <code>apps/android/build.gradle.kts:1380–1409</code> 注册 4 个 assets、6 个 jniLibs 生成源，另有 <code>apps/android/build.gradle.kts:1509–1510</code> 两个 AAR，工坊 <code>libraries/webtoapp/build.gradle.kts:193–230</code> 还有 native 生成接线。当前未具备 Office 固定目录、播放器 AAR、local.properties、Debug APK，<code>.gitignore:51–58</code> 另有 models、subpack、pets、toolpkg 等；<code>libraries/terminal</code> 只有 gitlink <code>5bbe6bd5ecf55c0101cbfd595a78ae1ea6579dcb</code>。均不作缺陷或零体积处理。</li>
+</ul>
+<h3 id="L62">大文件与交付决策</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L64">
+<th>源码热点或组</th>
+<th class="align-right">文件 / Git B</th>
+<th>真实入口与交付判定</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L66">
+<td><code>apps/android/src/main/assets/network/geodata/geoip.dat</code>、<code>apps/android/src/main/assets/network/geodata/geosite.dat</code></td>
+<td class="align-right">2 / 16,583,067 + 4,290,986</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/network/KiyoriMihomoRuntime.kt:1664–1683</code> 的 prepareGeodata 固定摘要并复制。保留离线原件及 <code>apps/android/src/main/assets/network/geodata/NOTICE.txt:8–9</code> 的 GPL 和不自动更新说明。</td>
+</tr>
+<tr id="L67">
+<td><code>libraries/reader/app/src/comic/assets/manga-vision/detector-v4-s_int8.onnx</code></td>
+<td class="align-right">1 / 11,120,765</td>
+<td><code>libraries/reader/app/src/comic/java/io/legado/app/data/repository/manga/translation/MangaVisionModelRepository.kt:28–32</code>、<code>libraries/reader/app/src/comic/java/io/legado/app/data/repository/manga/translation/MangaVisionModelRepository.kt:53</code>、<code>libraries/reader/app/src/comic/java/io/legado/app/data/repository/manga/translation/MangaVisionModelRepository.kt:162</code> 在本配置有内置模型。保留首次离线复制和第三方声明，不能以存在下载分支为由移出。</td>
+</tr>
+<tr id="L68">
+<td><code>apps/android/src/main/assets/desktop.apk</code>、<code>apps/android/src/main/assets/shizuku.apk</code></td>
+<td class="align-right">2 / 6,733,062 + 2,571,773</td>
+<td><code>tools/android/export_android.py:54–64</code> 的 inspect_companions 校验 desktop 身份及版本标记，<code>tools/android/audit_android.py:506–515</code> 核对字节及签名。另见 <code>apps/android/src/main/java/com/kiyori/runtime/tools/system/ShizukuInstaller.kt:22</code>。无 Kotlin 字面引用不能证明 desktop 可删，保留两套各自协议。</td>
+</tr>
+<tr id="L69">
+<td><code>apps/android/src/main/assets/templates</code></td>
+<td class="align-right">196 / 5,117,483</td>
+<td>共享 <code>apps/android/src/main/assets/templates/shared/android-tools/aapt2-arm64-v8a</code> 单件 4,706,040 B。其余 195 项仅 411,443 B。<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/WorkspaceUtils.kt:163–171</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/WorkspaceUtils.kt:792–814</code> 已将单份资产写入两个目标。保留离线模板和既有 Flutter 工作区导出兼容，不恢复跨平台产品开发。</td>
+</tr>
+<tr id="L70">
+<td><code>libraries/mnn/src/main/jniLibs/arm64-v8a/libsherpa-mnn-jni.so</code></td>
+<td class="align-right">1 / 3,755,168</td>
+<td><code>libraries/mnn/build.gradle.kts:62</code> 接线，<code>apps/android/src/main/java/com/k2fsa/sherpa/mnn/OnlineRecognizer.kt:146</code>、<code>apps/android/src/main/java/com/k2fsa/sherpa/mnn/Vad.kt:88</code> 调用 loadLibrary。与 NCNN 数据模型分开，不移出、不改名。</td>
+</tr>
+<tr id="L71">
+<td><code>libraries/shower/src/main/assets/shower-server.jar</code></td>
+<td class="align-right">1 / 1,306,208</td>
+<td><code>libraries/shower/src/main/java/com/ai/assistance/showerclient/ShowerServerManager.kt:25–26</code>、<code>libraries/shower/src/main/java/com/ai/assistance/showerclient/ShowerServerManager.kt:162</code> 管装载复制。工具工程的图标与宿主模板同源不构成同包双份。</td>
+</tr>
+<tr id="L72">
+<td><code>apps/android/src/main/assets/packages</code></td>
+<td class="align-right">40 / 1,307,468</td>
+<td>最大 code_runner.js 186,727 B、kiyori_editor.js 144,659 B。白名单 <code>tools/example_packages/packages_whitelist.txt:1–54</code> 的 40 个 JS 文件名与此目录一致，余 14 个目录均见 manifest 和 dist/main.js。<code>apps/android/build.gradle.kts:424–429</code>、<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateBundledToolPkgAssetsTask.kt:119–137</code>、<code>buildSrc/src/main/kotlin/com/kiyori/buildlogic/tasks/GenerateBundledToolPkgAssetsTask.kt:190</code> 生成容器。不得把 54 项再加在 40 上，不推算容器压缩量。</td>
+</tr>
+<tr id="L73">
+<td><code>apps/android/src/main/assets/test</code></td>
+<td class="align-right">3 / 64,717</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/MediaCapabilityProbe.kt:12–14</code> 的 1.jpg、1.mp3、1.mp4 被 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelConfigConnectionTester.kt:156</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelConfigConnectionTester.kt:188</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelConfigConnectionTester.kt:220</code> 用于能力探测。保留媒体格式及内容。</td>
+</tr>
+<tr id="L74">
+<td><code>libraries/webtoapp/upstream/app/src/main/assets/sample_projects</code></td>
+<td class="align-right">206 / 1,777,610</td>
+<td>65 个一级目录，27 组 86 项，重复部分 654,118 B。先研究本地按需展开，保留所有项目与语言。现有外部依赖包另管，不将样例本体改为强联网。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L76">图片候选与例外全表</h3>
+<p id="L78">按后缀交叉切片。PNG 81 项 1,013,285 B，排除 Flutter 模板 27 个零长占位后，非空 assets 24 项 511,941 B、res 30 项 501,344 B。54 项均有 PNG 签名，逐块读取 IHDR 和块类型，未见 acTL、npTc 或 .9.png，9 项含调色板 tRNS，5 项含 eXIf。该检查不验证 CRC、解码或权利。49 个 JPG 共 1,732,462 B 均有 JPEG 文件头。7 个 GIF89a 共 2,300,546 B，保留动画能力。34 个 WebP 共 426,544 B，11 个 VP8L、23 个 VP8X，后者动画位均未置位。另有 BMP 20 项 62,536 B、ICO 3 项 8,572 B、SVG 1 项 2,403 B，均不进通用转换。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L80">
+<th>非空 PNG 分组</th>
+<th class="align-right">数量 / Git B</th>
+<th>尺寸、调用和结论</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L82">
+<td>浏览器搜索标识</td>
+<td class="align-right">9 / 54,159</td>
+<td><code>apps/android/src/main/res/drawable-nodpi/ic_kiyori_search_engine_{baidu,sogou,bing,so360,quark,google,brave,yandex,duckduckgo}.png</code> 为穷举展开式，均 64×64、RGBA。<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionSearchEngine.kt:11–65</code> 是 iconResId 枚举，<code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBrowserTopBar.kt:561</code>、<code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBrowserTopBar.kt:841</code>、<code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBrowserTopBar.kt:1142</code> 用 painterResource。只试同 stem、同 nodpi 无损 WebP，先核品牌许可。</td>
+</tr>
+<tr id="L83">
+<td>设置扫码</td>
+<td class="align-right">1 / 2,047</td>
+<td><code>apps/android/src/main/res/drawable-nodpi/ic_kiyori_settings_header_scan.png</code>，128×128 RGBA，<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:558</code>、<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:932</code> 以资源 ID 加载。与上组逐图独立判断。</td>
+</tr>
+<tr id="L84">
+<td>宿主其他资源</td>
+<td class="align-right">4 / 116,518</td>
+<td>应用图标 81,688 B、启动前景 21,901 B 涉及 <code>apps/android/src/main/res/xml/voice_assistant_widget_info.xml:13</code>、<code>apps/android/src/main/res/mipmap-anydpi-v26/ic_kiyori_launcher.xml:4</code> 和 <code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:491</code> 资源 URI。两个 <code>ic_kiyori_settings_header_top_{refresh,search}.png</code> 共 12,929 B，未定位明确消费者，不删除、不优先转。</td>
+</tr>
+<tr id="L85">
+<td>宿主表情</td>
+<td class="align-right">2 / 366,441</td>
+<td><code>apps/android/src/main/assets/emoji/crying/crying_6.png</code> 512×503、199,965 B 及 <code>apps/android/src/main/assets/emoji/confused/confused_5.png</code> 512×494、166,476 B 均 RGBA 且 sRGB。仅在旧文件、备份、分类和 MIME 回归过关后做第二组对照。</td>
+</tr>
+<tr id="L86">
+<td>宿主模板</td>
+<td class="align-right">8 / 18,642</td>
+<td>Flutter 的 web 与 Android 预置名称是导出项目路径。保留原格式，见 <code>apps/android/src/main/java/com/kiyori/feature/chat/webview/WorkspaceUtils.kt:761–784</code> 的递归枚举。</td>
+</tr>
+<tr id="L87">
+<td>阅读</td>
+<td class="align-right">11 / 83,013</td>
+<td>EPUB 和网页 8 项按路径保留。res 的 image_cover_default.png 600×900、14,151 B 含 gAMA、sRGB、pHYs，<code>libraries/reader/app/src/main/java/io/legado/app/model/BookCover.kt:98</code>、<code>libraries/reader/app/src/main/java/io/legado/app/model/BookCover.kt:107</code> 作为缺省封面，暂缓。image_legado.png 和 image_loading_error.png 均 tRNS。另有 14 项 bg 共 1,028,505 B，<code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/platform/ReaderTextBackgroundLoader.kt:109–110</code> 按 bg/ 相对路径解析，保留羊皮纸2.jpg 等旧名，不二次有损。</td>
+</tr>
+<tr id="L88">
+<td>工坊</td>
+<td class="align-right">19 / 372,465</td>
+<td>6 个 contact_icons 和 13 个 res。最大 <code>libraries/webtoapp/upstream/app/src/main/res/drawable-nodpi/about_avatar.png</code> 432×432 RGB、150,448 B，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/AboutScreen.kt:604</code> 有引用，入口可达性未证。涉及上游锁、生成前缀和壳复用，暂缓全部转换。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L90">3. 制度性与根因诊断</h2>
+<p id="L92"><strong>文件相同和读取契约相同是两个条件。</strong> 现有打包检查擅长校验独立 APK、来源摘要和原生协议。消费端还依赖目录枚举、分类、语言、drawable 与 mipmap 的区别、运行期可写副本以及压缩方法。比如 <code>libraries/webtoapp/upstream/app/src/main/assets/contact_icons/docs.png</code> 和 <code>libraries/webtoapp/upstream/app/src/main/res/mipmap-xxhdpi/ic_launcher.png</code> 共用 blob <code>fa2e3c69a5480437962996c5e91b6cb58d01dd09</code>，但前者是资产路径，后者经资源编译且进入壳。两个阅读 favicon.ico 分处 web 与 web/vue，同内容的 drawable 和 mipmap 启动图也有独立资源类型。只按哈希删文件会跨越这些边界。</p>
+<p id="L94"><strong>生成前的来源校验与提取后的完整性检查各管一段。</strong> <code>docs/doc-src/contracts/webtoapp_packaging.md:6–9</code>、<code>docs/doc-src/contracts/webtoapp_packaging.md:68–73</code> 规定来源锁与真实依赖，<code>tools/webtoapp/test_integration.py:88–107</code> 检查语言锁和退役共享包。生成器完成后，前端与其他示例的提取有不同缓存条件，缺少逐项目、逐路径清单来判定安装完成。既有 <code>CONTEXT.md:59</code> 确认工坊拥有项目与打包，修正应落在工坊内，不让主进程或 UI 额外记录“已安装”。</p>
+<p id="L96"><strong>按需交付要拆分为按需复制、可选依赖更新、首次获取。</strong> 模板与阅读模型已有本地按需复制。只有工坊现存的可选依赖缓存适合先加强更新流程。工具脚本有执行和注册语义，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1304–1318</code> 的 scanAssetPackages 分流 JS 和容器；<code>ci/test/test_toolpkg_sync.py:86–99</code> 已校验源副本。不得用模型下载机制替换可执行内容的分发。Sherpa 只提供验证顺序和租约参考，不能成为第三方包的另一个所有者。</p>
+<h2 id="L98">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L100">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L102">
+<td><code>F26-01</code></td>
+<td>P1</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleSharedPackManager.kt:50–104</code>，ensurePack</td>
+<td>新摘要触发先删旧再下载，断网可能失去原有可用包。无清单时任一文件即可被当作缓存。</td>
+<td>下载、校验、发布共用正式目录</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L103">
+<td><code>F26-02</code></td>
+<td>P1</td>
+<td><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleProjectExtractor.kt:53–76</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/frontend/SampleProjectManager.kt:65–89</code>，extractSampleProject</td>
+<td>子文件复制失败可能仍写版本并返回成功，冻结版本下前端旧缓存还可能掩盖资源更新。</td>
+<td>成功条件未绑定内容完整性</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L104">
+<td><code>F26-03</code></td>
+<td>P2</td>
+<td><code>libraries/webtoapp/source-patches.json:85</code>、<code>libraries/webtoapp/source-patches.json:95</code>、<code>libraries/webtoapp/source-patches.json:105</code>，composer.lock；<code>tools/webtoapp/integration.py:247–292</code>，prepare</td>
+<td>三语言完全相同的锁文件逐路径装配，存在单份存储、本地恢复三路径的候选。直接少发路径会丢失依赖锁。</td>
+<td>生成端沿用全树，缺少显式映射</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L105">
+<td><code>F26-04</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionSearchEngine.kt:11</code>，iconResId；<code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:558</code>，KiyoriSettingsHeaderAction</td>
+<td>找到 10 张通过资源 ID 读取的优先试验图，合计 56,206 B。格式或包内净差未经验证。</td>
+<td>缺少逐图、逐变体准入证据</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L106">
+<td><code>F26-05</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/repository/CustomEmojiRepository.kt:309–335</code>；<code>libraries/mmd/src/main/cpp/android/AndroidAssetSupport.cpp:115–130</code>，ResolveBuiltinAssetPath</td>
+<td>同表情双分类、双目录 toon 纹理不能按摘要直接消除。表情转码还影响新副本后缀。</td>
+<td>名称、分类和内容混合计量</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L107">
+<td><code>F26-06</code></td>
+<td>P2</td>
+<td><code>apps/android/build.gradle.kts:1380–1409</code>，addGeneratedSourceDirectory；<code>libraries/webtoapp/shell/build.gradle.kts:340–347</code>，syncShellRuntimeAssets</td>
+<td>源码、生成物、壳、传递依赖和配套包分属不同装配面，目录榜会漏算 native 或重复记账。</td>
+<td>缺少跨阶段路径与消费者对账</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L108">
+<td><code>F26-07</code></td>
+<td>P2</td>
+<td><code>apps/android/build.gradle.kts:1211–1222</code>，bundleSherpaSttModel；<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SherpaSttModels.kt:110–149</code>，FILES、TOTAL_BYTES</td>
+<td>构建注释约 125.6 MiB，七项合计 141,346,210 B，约 134.8 MiB。引用注释可能错误估算可外置容量。</td>
+<td>重复维护静态容量数字</td>
+<td>低</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L110">F26-01 共享包更新窗口</h3>
+<p id="L112"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleProjectExtractor.kt:188–213</code> 只为 python-fastapi 的 .pypackages 和 go-gin 的 vendor 接入共享包。目标存在内置包时优先复制，其他情况才调 ensurePack。上表 65 个目录中未见两个 shared 目录，父仓也未跟踪 sample-bundles 归档，故不以类注释中的历史大小计算收益。外部准备和 APK 实际内容待核。Django、Flask、Echo、Fiber 的旧归档已停用，不可重新接入。</p>
+<p id="L114"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleSharedPackManager.kt:55–71</code> 先查目录含任一文件，清单不可得或缺对应条目时同走 info 为空分支，未核对完成标记。在线有记录时会比对缓存 SHA，新下载也传入期望 SHA 并用 SafeZip 解压（74–101 行），已有保护应保留。问题出在下载前删除目录、解压后才写 marker。刷新失败可能丢旧版，进程中断后未完成目录可能在无清单时被复用。是否经过缓存命中、是否影响实际用户取决于现场。不得把正式撤回、无网络与损坏混为“继续使用”，也不扩展既有在线安装路径。</p>
+<h3 id="L116">F26-02 示范项目复制不完整仍可报告成功</h3>
+<p id="L118"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/frontend/SampleProjectManager.kt:101–109</code> 取安装版本码，<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/frontend/SampleProjectManager.kt:124–146</code> 在递归函数中记录异常后返回。外层可继续写 .version，读取只核入口非空和版本相等。实际调用在 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/ui/screens/CreateFrontendAppScreen.kt:267</code>。因此入口成功而 CSS 或锁缺失时，有持续命中条件。应用冻结为 1，不能靠提高版本码刷新。</p>
+<p id="L120">另一分支 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleProjectExtractor.kt:87–99</code> 已混入 SAMPLE_CONTENT_VERSION 和安装更新时间，并在 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleProjectExtractor.kt:122–178</code> 尝试补足隐藏资产，但 <code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleProjectExtractor.kt:104–127</code> 的递归复制也只记异常，外层缓存仅需存在非 .version 项。三处 .vitepress/config.json 要在成包后复核，不能假定隐藏路径一定可列举。两支均先删输出再写，若该目录被编辑，直接强刷还可能覆盖用户更改。只对确认归属的可再生副本执行更新，保持原有已编辑工作区不变。</p>
+<h3 id="L122">F26-03 至 F26-07 的反证与决策条件</h3>
+<ul>
+<li id="L124">F26-03 的 <code>libraries/webtoapp/upstream/app/src/main/assets/sample_projects/php-laravel/composer.lock</code> 与相邻 php-laravel-en、php-laravel-ar 的同名文件均为 blob <code>e39c11a69d036592772ac7abfd5bc85be045942a</code>，每项 292,121 B，超出一份 584,242 B。三个 composer.json 长度 298、295、303 B，不能合并。<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/php/PhpSampleManager.kt:14</code>、<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/php/PhpSampleManager.kt:46</code> 依语言拼项目 ID 后委托提取。只在生成副本中试验，锁定上游绝不删。前端三个默认项目根与 dist 的 index.html 分别成对相同，但编辑和预览依赖不同路径，均保留。</li>
+<li id="L125">F26-04 优先清单的直接引用已证，品牌再编码和再分发权未逐件确认，未获证明的图片仅离线评估，保留原件和来源。应用图标、入口预览、NinePatch、色彩元数据、动画、WebView 路径与空文件均不套用批量规则。</li>
+<li id="L126">F26-05 的 53 个表情中含 31 JPG、7 GIF、13 WebP、2 PNG。<code>apps/android/src/main/assets/emoji/happy/happy_4.webp</code> 和 <code>apps/android/src/main/assets/emoji/miss_you/miss_you_1.webp</code> 同为 17,438 B。仓库 <code>apps/android/src/main/java/com/kiyori/data/repository/CustomEmojiRepository.kt:44</code> 支持 WebP，<code>apps/android/src/main/java/com/kiyori/data/repository/CustomEmojiRepository.kt:321–335</code> 以 UUID 加扩展名复制并登记分类。丢一条路径会丢一条默认项，同时保留两种格式又会增加默认项。MMD 的 20 个 BMP 共 7 组，超出一份 40,646 B，toon07–10 跨两目录 8 项同内容。<code>libraries/mmd/src/main/cpp/Saba/GL/GLTextureUtil.cpp:441–442</code> 经解析器读取，显式 @mmd_builtin/ 与普通 toonNN.bmp 分支不同，<code>libraries/mmd/UPSTREAM_SABA_VIEWER_MAPPING.md:66</code> 保留原目录。收益有限，保留全部物理路径。</li>
+<li id="L127">F26-06 的两组三份相同许可文本分别为 35,149 B 的 GPL 和 11,357 B 的 Apache。不同组件随附义务分开，全部保留。如 <code>apps/android/src/main/assets/local_image/licenses/NOTICE.txt:6–14</code> 同时指向非商业授权和 GPL，<code>libraries/nightmare/upstream/LICENSE:1</code> 有非商业限制，<code>tools/webtoapp/integration.py:331</code> 另写入工坊许可。不得因文本相同合并路径或将上游代码许可直接扩展到第三方标识。</li>
+<li id="L128">F26-07 以 <code>docs/doc-src/contracts/speech_transcription.md:24–29</code> 为边界。<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SherpaSpeechProvider.kt:146–161</code> 先租约、再已安装、再定制内嵌，否则明确缺模型。模型 owner <code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SherpaSttModels.kt:167–186</code> 快查长度和内置名称，<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SherpaSttModels.kt:374–377</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SherpaSttModels.kt:626–674</code> 在下载和导入核 SHA，<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SherpaSttModels.kt:677–684</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SherpaSttModels.kt:717–733</code> 为逐文件移动并处理不支持原子移动的情形。不能将其描述成整目录事务，也不能把清单字节换算为压缩包节省。</li>
+</ul>
+<h2 id="L130">5. 分阶段打磨与重构方案</h2>
+<p id="L132">以下工单仅建议后续实施，不新增功能。各单写集互斥，引用其他文件均只读，工坊涉及同一补丁清单的内容归一张单。新文件均为提案。</p>
+<h3 id="L134">Phase 1 低风险快赢</h3>
+<ul>
+<li id="L136"><strong>26-A · F26-06，构建维护者。</strong> 仅新增 <code>tools/android/check_asset_inventory.py</code>、<code>ci/test/test_asset_inventory.py</code>。设计 <code>compare_inputs(source, merged, apk, nested) -&gt; InventoryDiff</code>，分阶段列 sourceSet、逻辑路径、内容摘要、容器、压缩方法、所有者和保护理由。并入既有实包审计流程前先只报差异，缺输入明确标未知。收益是分离重复、遗漏与独立包。回滚只撤检查器和夹具。</li>
+<li id="L137"><strong>26-B · F26-07，构建配置维护者。</strong> 唯一写集 <code>apps/android/build.gradle.kts</code> 的模型容量注释，去掉手写容量，指向 FILES 与 TOTAL_BYTES。保持 bundleSherpaSttModel、ignoreAssetsPattern、noCompress、ABI 和签名配置原样。与 27 及 E2 对该文件串行合入。不改变默认包。回滚仅还原注释。</li>
+<li id="L138"><strong>26-C · F26-04，浏览器与设置资源维护者。</strong> 独占第 2 节穷举的 9 张搜索图和 1 张扫码图，及同目录同 stem 的 .webp 目标。授权、无损像素、密度、渲染和实际压缩载荷全部通过才按单图替换。不可并存同名资源或手改 R 常量。不改 Manifest。回滚逐图恢复原 PNG 并撤对应 WebP。</li>
+</ul>
+<h3 id="L140">Phase 2 核心治本</h3>
+<p id="L142"><strong>26-D · F26-01、02、03，WebToApp 维护者。</strong> 唯一写集如下，保留原始快照清单、许可证、上游原始哈希和三份原始锁。</p>
+<ul>
+<li id="L144"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleSharedPackManager.kt</code></li>
+<li id="L145"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleProjectExtractor.kt</code></li>
+<li id="L146"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/frontend/SampleProjectManager.kt</code></li>
+<li id="L147"><code>libraries/webtoapp/source-patches.json</code>、<code>tools/webtoapp/integration.py</code>、<code>tools/webtoapp/test_integration.py</code></li>
+<li id="L148">拟增 <code>libraries/webtoapp/src/test/java/com/webtoapp/core/sample/SampleDeliveryContractTest.kt</code> 和 <code>libraries/webtoapp/src/main/java/com/webtoapp/core/sample/SampleContentVerifier.kt</code>。</li>
+</ul>
+<ol>
+<li id="L150">先修共享包。将清单结果区分有效、明确缺项、不可达、解析失败。按 packName 串行协调刷新、读者与 clearPacks，下载至同文件系统临时目录，保留 SafeZip 和既有下载校验，复核有效长度、摘要及必需子树。无有效来源记录不发布。先写完整标记再切换当前代，读者释放后才清理旧代。清单不可达时仅依原有离线规则重用已验证且匹配的代，明确缺项或损坏不报已就绪。不自动换源或用旧内容冒充更新成功。旧安装缺可信标记先保留，不能核实则通过现有错误链说明不可用。</li>
+<li id="L151">再统一完整性判据。拟设无状态 <code>verifySample(root: File, entries: List&lt;SampleEntry&gt;): Result&lt;Unit&gt;</code>，由生成器按已有项目 ID 列必需路径、长度、SHA-256 和内容修订摘要，区分可选依赖和必需样例。两个既有提取入口仍负责各自业务，递归失败传出，取消继续抛出，先在临时目录核验，成功后再发布 .version 与内容摘要。缓存命中也要核必需项，不依赖产品版本号刷新。用户改过的目录不得当缓存强删。保持旧路径可读，旧目录无法确认可再生性时停更并明确报告。</li>
+<li id="L152">最后才试锁文件本地去重。在 <code>tools/webtoapp/integration.py:248</code> 的 audit 成功后，验证三条受控路径完全同摘要，生成副本仅存默认语言那一份及显式映射；按项目提取时必须恢复该语言目录的 composer.lock。若发现原始路径直读、内容分叉、旧生成目录留下同名文件、锁依赖不匹配或整体成包无净收益，取消本实验，保留三份。不得从其他语言猜测丢失文件。现有三份源文件和三语独立 composer.json 永不改写。</li>
+<li id="L153">所有上游实现差异按 <code>tools/webtoapp/integration.py:76–95</code> 登记受审来源、原哈希、补丁摘要和理由。分步骤验收，优先回退第 3 步，重新生成全量目录和同版提取代码，再分别回退 2、1 步。回退前核对旧版可读路径和最后完整副本，保留用户目录，不用删除全部缓存解决兼容。</li>
+</ol>
+<h3 id="L155">Phase 3 长尾清债</h3>
+<p id="L157"><strong>26-E · F26-05，表情及 MMD 维护者。</strong> 独占第 2 节两张表情 PNG 和同目录同 stem 的 WebP 实验件，拟增 <code>apps/android/src/test/java/com/kiyori/data/repository/BundledEmojiAssetContractTest.kt</code>、<code>ci/test/test_mmd_asset_paths.py</code>。先固定分类、文件数、UUID 副本、MIME、重置与旧备份恢复，再逐图做无损对照。不迁移用户副本。重复 WebP、MMD、着色器只加路径夹具，不动资产和 C++。失败恢复 PNG，已有用户文件仍由 CustomEmojiRepository 读取。此阶段不扩展到下载示例本体、可执行工具、模型或模板。</p>
+<h2 id="L159">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L161">
+<th>边界</th>
+<th>不可变项与准入条件</th>
+<th>拒绝或回滚条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L163">
+<td>产品与平台</td>
+<td>自有 APK 及辅助 APK 固定 0.1.0 / 1，保留 com.kiyori、com.ai.assistance.operit、com.ai.assistance.operit.terminal。原生 Kotlin、Compose、现有 Rust/JNI，<code>apps/android/build.gradle.kts:459</code>、<code>apps/android/build.gradle.kts:498–500</code>、<code>apps/android/build.gradle.kts:518</code>。</td>
+<td>身份、签名、ABI、最低 API 或安装覆盖变化即停。</td>
+</tr>
+<tr id="L164">
+<td>唯一状态所有者</td>
+<td>WebToApp 持有项目与依赖，SherpaSttModels 持有模型，PackageManager 持有扫描注册，CustomEmojiRepository 管理默认副本。UI 和 AI 工具只消费。</td>
+<td>第二份已安装状态、隐式联网、掩盖失败或误覆盖用户编辑均拒绝。</td>
+</tr>
+<tr id="L165">
+<td>模块与进程</td>
+<td>:reader 不依赖 :app，:nightmare 原版 MainActivity、HarnessViewModel、执行器和命名空间不动。:webtoapp:shell 独立，模板缺失明确失败，绝不用宿主替代。libraries/terminal 只核父仓引用。</td>
+<td>导出物出现宿主组件或跨进程私有状态被共享即退回原生成链。</td>
+</tr>
+<tr id="L166">
+<td>离线与 native</td>
+<td>Office、Ubuntu、FFmpeg、ONNX、Mihomo、MNN、aapt2、Shower、桌面及 Shizuku、全语言资源和许可证随原渠道保留。<code>apps/android/build.gradle.kts:625–629</code> 禁语言拆分，<code>apps/android/build.gradle.kts:639–653</code> 保护原生字节，<code>apps/android/build.gradle.kts:1206–1209</code> 保护 Office mmap 的 STORE。</td>
+<td>不批量 strip、压缩、改后缀、替换原始工具或修改签后包。漏文件、变 method、校验失败或隐式依赖网络则恢复原输入。</td>
+</tr>
+<tr id="L167">
+<td>兼容、持久化与文档</td>
+<td>不动 <code>apps/android/src/compatibility/</code>、AIDL、JNI、native 协议、历史路由、<code>.operit/config.json</code>、BuildConfig.OPERIT_MARKET_COMPAT_VERSION、数据库、ObjectBox 版本和 UID 备份。保留 <code>apps/android/libs/office-runtime-arm64</code>、<code>local.properties</code>、<code>work/</code>、<code>docs/TODO/history/</code>、根双语 README 和许可原文。</td>
+<td>暂存协议不可要求数据库迁移、丢旧资源 URI 或清除现场。缺授权、输入或回退证据时维持原交付。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L169">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L171"><strong>26-A/B</strong> 对应 F26-06、07。将 Git 同内容、生成输出、资源表、APK 项和嵌套容器分栏，跨容器只看来源关系；最终按外层 ZIP 每条 compress_size 计一次，单列头、签名、对齐和空隙。允许有理由的同摘要异路径，拒绝未登记的关键条目缺失、同逻辑路径多来源冲突、压缩方式或 ABI 漂移。空占位、隐藏文件、CRLF、资源别名、同名异内容、不同 ZIP method 和壳嵌套各建夹具。保留 <code>apps/android/src/test/java/com/kiyori/runtime/api/speech/SherpaSttModelsTest.kt:16–23</code> 已有 7 项、精确容量和摘要断言。</li>
+<li id="L172"><strong>26-C/E</strong> 对应 F26-04、05。白名单键为模块、资源类型、限定目录、stem 与来源授权记录。检查真实头、尺寸、色彩、动画、NinePatch 和 MIME。每张解码到同一色彩空间，对照非预乘 RGBA 和透明边界，拒绝颜色漂移、额外默认项或旧路径不可读。保存资源名到解析值的对应关系，不能依赖跨构建数字 ID 恒定。MMD 两目录每个逻辑名都要能独立打开。</li>
+<li id="L173"><strong>26-D</strong> 对应 F26-01–03。以本地清单和临时目录模拟无网、撤回、半包、同长度错误内容、磁盘满、取消、两读一写以及清理竞争。读者只能见完整代。三语言示例的输出集合与原路径、摘要逐个比较，含空文件和隐藏目录。把复制异常、同版覆盖、入口仍在但 CSS 缺失、语言锁分叉设为反例。沿用 <code>tools/webtoapp/test_integration.py:56–107</code> 的来源和锁检查，不以修改基线绕过。任何实包收益都要扣除映射、清单、代码及壳变化成本。</li>
+</ul>
+<h2 id="L175">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L177">以下命令仅供后续具备完整固定输入的开发环境串行执行。以产品根目录为工作目录，标准 Debug 与每个单变量候选使用独立干净输出，记录提交、输入摘要、变体、ABI、工具链和签名身份。拟增测试需先随工单落地。本轮均未执行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L179">
+<th>验证单元</th>
+<th>状态</th>
+<th>建议命令与场景</th>
+<th>通过判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L181">
+<td>V26-01</td>
+<td>verification_pending</td>
+<td>F26-01，<code>./gradlew.bat :webtoapp:testDebugUnitTest --tests &quot;*SampleDeliveryContractTest*&quot; --no-daemon</code>，以本地夹具注入清单故障、校验失败、中断和并发清理。</td>
+<td>旧完整代不提前消失，未完成目录不可读，撤回与断网有区别，失败可见，清理不伤在用读者。</td>
+</tr>
+<tr id="L182">
+<td>V26-02</td>
+<td>verification_pending</td>
+<td>F26-02，<code>./gradlew.bat :app:assembleDebug --no-daemon --console=plain</code> 后在隔离测试机以 <code>adb install -r build/android/app/outputs/apk/debug/app-debug.apk</code> 做同版本覆盖，预置前端与其他示例完整、局部缺失及编辑过的目录。</td>
+<td>内容修订能被识别，失败不写完成状态，旧编辑不被删除，离线打开原可用样例，隐藏资产路径完整。</td>
+</tr>
+<tr id="L183">
+<td>V26-03</td>
+<td>verification_pending</td>
+<td>F26-03，<code>./.venv/Scripts/python.exe -B tools/webtoapp/test_integration.py</code>，再串行 <code>./gradlew.bat :webtoapp:shell:assembleRelease :app:assembleDebug --no-daemon</code>，逐一提取三语 Laravel 并核导出模板。</td>
+<td>源锁仍有三份，展开字节、清单和语言说明与对照一致，壳无宿主及样例目录。计入映射和代码后同口径实包无净收益即撤实验。</td>
+</tr>
+<tr id="L184">
+<td>V26-04</td>
+<td>verification_pending</td>
+<td>F26-04，分别执行 <code>./gradlew.bat :app:assembleDebug --no-daemon</code> 和 <code>aapt2 dump resources build/android/app/outputs/apk/debug/app-debug.apk</code>，核对 10 个资源及 API 26 与较新设备的深浅色、缩放和低内存渲染。</td>
+<td>逐图授权明确，类型、名称、密度、像素、透明边缘与交互一致，记录解码耗时、峰值和 ZIP 实差。无稳定净改善保留 PNG。</td>
+</tr>
+<tr id="L185">
+<td>V26-05</td>
+<td>verification_pending</td>
+<td>F26-05，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*BundledEmojiAssetContractTest*&quot; --no-daemon</code>、<code>./.venv/Scripts/python.exe -B -m unittest ci.test.test_mmd_asset_paths</code>，再离线恢复旧备份、重置分类、真机装载两类纹理引用。</td>
+<td>默认项共 53 条且分类不变，旧副本、透明和动画正确，20 个纹理路径及渲染均有效。</td>
+</tr>
+<tr id="L186">
+<td>V26-06</td>
+<td>verification_pending</td>
+<td>F26-06，<code>./.venv/Scripts/python.exe -B tools/android/check_android_mode.py build/android/app/outputs/apk/debug/app-debug.apk --show-gaps</code>，再用 <code>./.venv/Scripts/python.exe -B tools/android/audit_android.py build/android/app/outputs/apk/debug/app-debug.apk --expected-certificate-sha256 &lt;受控证书摘要&gt;</code>，另跑拟增 <code>./.venv/Scripts/python.exe -B -m unittest ci.test.test_asset_inventory</code>。</td>
+<td>分别交付源码、合并、依赖、内外包和安装副本账目。签名、16 KiB、原生依赖、桌面校验、Office STORE、工具发现及断网首次打开逐项通过。历史空隙不计入新收益。</td>
+</tr>
+<tr id="L187">
+<td>V26-07</td>
+<td>verification_pending</td>
+<td>F26-07，<code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*SherpaSttModelsTest*&quot; --no-daemon</code>，另在已备齐合法权重的隔离目录分别构建默认及 <code>./gradlew.bat :app:assembleDebug -Pkiyori.bundleSherpaSttModel=true --no-daemon</code>。</td>
+<td>七项 141,346,210 B 和校验值一致。默认包不含权重且缺模型提示明确，定制包可离线，导入、恢复、取消和租约不回退，MNN JNI 均在。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L189">可核验源码摘录</h3>
+<h4 id="L191">F26-01 · ensurePack 的缓存门槛</h4>
+<p id="L193"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleSharedPackManager.kt:55-56</code></p>
+<pre><code id="L195" class="language-kotlin">            val cacheUsable = payloadDir.isDirectory &amp;&amp;
+                payloadDir.walkTopDown().any { it.isFile }
+</code></pre>
+<p id="L200">无清单分支在 58–63 行复用这一条件。目录里有文件无法证明离线包完整，验收要覆盖残留单文件。</p>
+<h4 id="L202">F26-01 · ensurePack 的更新顺序</h4>
+<p id="L204"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleSharedPackManager.kt:71-74</code></p>
+<pre><code id="L206" class="language-kotlin">            packDir.deleteRecursively()
+            packDir.mkdirs()
+            val zipFile = File(packDir, &quot;$packName.zip&quot;)
+            val downloaded = DependencyDownloadEngine.downloadFileWithFallback(
+</code></pre>
+<p id="L213">79–81 行有新包摘要校验，下载失败时旧目录已被清理。26-D 的上游直接写集由 48-C/W028 撤销，仅在许可的嵌入适配层检验保留已核旧代，不改上游或来源锁，超界仅交负例。</p>
+<h4 id="L215">F26-02 · copyAssetFolder 的子项异常</h4>
+<p id="L217"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/sample/SampleProjectExtractor.kt:124-126</code></p>
+<pre><code id="L219" class="language-kotlin">        } catch (e: Exception) {
+            AppLogger.w(TAG, &quot;复制文件失败: $assetPath&quot;, e)
+        }
+</code></pre>
+<p id="L225">递归复制分支记录异常后可正常返回。73–79 行随后仍可能写版本并返回成功，须以缺失必需项时不得发布为判据。</p>
+<h4 id="L227">F26-02 · extractSampleProject 的前端缓存命中</h4>
+<p id="L229"><code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/core/frontend/SampleProjectManager.kt:72-76</code></p>
+<pre><code id="L231" class="language-kotlin">            if (!forceRefresh &amp;&amp;
+                outputDir.exists() &amp;&amp;
+                cachedEntry.exists() &amp;&amp;
+                cachedEntry.length() &gt; 0L &amp;&amp;
+                cachedVersion == currentVersion) {
+</code></pre>
+<p id="L239">非空入口和应用版本相同不能排除资源修订变化。26-D 按 48-C/W028 仅评审许可适配，保留 0.1.0/1，不更改上游、来源锁或既有补丁清单，超界停在负例。</p>
+<h4 id="L241">F26-03 · prepare 的路径枚举</h4>
+<p id="L243"><code>tools/webtoapp/integration.py:258-263</code></p>
+<pre><code id="L245" class="language-python">    for p in sorted(src.rglob(&quot;*&quot;)):
+        if not p.is_file() or p.name == &quot;AndroidManifest.xml&quot;:
+            continue
+        relative = p.relative_to(src)
+        if relative.parts[0] not in {&quot;java&quot;, &quot;res&quot;, &quot;assets&quot;, &quot;proto&quot;}:
+            continue
+</code></pre>
+<p id="L254">资产逐路径纳入，292 行按相对路径写出。三份 composer.lock 的内容相同只支持估算重复量，任何许可范围内的生成侧试验仍须离线按三条路径逐字取回，不改来源锁。</p>
+<h4 id="L256">F26-04 · WebSessionSearchEngine.iconResId</h4>
+<p id="L258"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionSearchEngine.kt:9-12</code></p>
+<pre><code id="L260" class="language-kotlin">    val displayName: String,
+    private val searchUrlPrefix: String,
+    @DrawableRes val iconResId: Int,
+) {
+</code></pre>
+<p id="L267">该字段绑定 drawable 身份，17 行实例传入资源 ID。仅在许可核清后按实际密度与主题复验显示和包内净差。</p>
+<h4 id="L269">F26-04 · KiyoriSettingsHeaderAction 的扫描入口</h4>
+<p id="L271"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriSettingsHomePage.kt:558-558</code></p>
+<pre><code id="L273" class="language-kotlin">                    KiyoriSettingsHeaderAction(R.drawable.ic_kiyori_settings_header_scan, &quot;扫一扫&quot;, KiyoriIconRole.SCANNER, onOpenScanner)
+</code></pre>
+<p id="L277">设置入口也直接传入 drawable。源图大小只用于筛选，不承诺包体收益。</p>
+<h4 id="L279">F26-05 · CustomEmojiRepository 的文件名和来源</h4>
+<p id="L281"><code>apps/android/src/main/java/com/kiyori/data/repository/CustomEmojiRepository.kt:321-324</code></p>
+<pre><code id="L283" class="language-kotlin">                    val targetFileName = &quot;${UUID.randomUUID()}.$extension&quot;
+                    val targetFile = File(targetDir, targetFileName)
+
+                    context.assets.open(&quot;$emojiAssetsDir/$category/$fileName&quot;).use { input -&gt;
+</code></pre>
+<p id="L290">分类参与资产定位，扩展名进入新副本名，330–335 行逐项登记。验收应核两个分类的独立项及已有记录。</p>
+<h4 id="L292">F26-05 · ResolveBuiltinAssetPath 的 toon 映射</h4>
+<p id="L294"><code>libraries/mmd/src/main/cpp/android/AndroidAssetSupport.cpp:122-127</code></p>
+<pre><code id="L296" class="language-cpp">    if (basenameLower.size() == 10 &amp;&amp;
+        basenameLower.rfind(&quot;toon&quot;, 0) == 0 &amp;&amp;
+        basenameLower.substr(6) == &quot;.bmp&quot; &amp;&amp;
+        std::isdigit(static_cast&lt;unsigned char&gt;(basenameLower[4])) &amp;&amp;
+        std::isdigit(static_cast&lt;unsigned char&gt;(basenameLower[5]))) {
+        return &quot;mmd_common_toon/&quot; + basenameLower;
+</code></pre>
+<p id="L305">普通名称会重定向，117–119 行另有显式路径。两条加载路径均需保留，不能凭相同摘要删文件。</p>
+<h4 id="L307">F26-06 · variant 的 assets 与 jniLibs</h4>
+<p id="L309"><code>apps/android/build.gradle.kts:1390-1395</code></p>
+<pre><code id="L311" class="language-kotlin">        assets.addGeneratedSourceDirectory(prepareOfficeRuntime) { it.assetsDirectory }
+        assets.addGeneratedSourceDirectory(prepareRealSrRuntime) { it.assetsDirectory }
+        val jniLibs =
+            requireNotNull(variant.sources.jniLibs) {
+                &quot;Android variant ${variant.name} does not expose a JNI libs source directory.&quot;
+            }
+</code></pre>
+<p id="L320">办公与超分的资产另行生成，1408–1409 行再挂接原生库。分变体按最终路径核对两面，缺少本机输入不判缺陷。</p>
+<h4 id="L322">F26-06 · syncShellRuntimeAssets 的独立输入</h4>
+<p id="L324"><code>libraries/webtoapp/shell/build.gradle.kts:340-345</code></p>
+<pre><code id="L326" class="language-kotlin">    from(&quot;../upstream/app/src/main/assets&quot;) {
+
+        include(&quot;php_router_server.php&quot;)
+
+        include(&quot;web_extensions/**&quot;)
+    }
+</code></pre>
+<p id="L335">独立壳筛选特定资产，和宿主分别对账。保持壳独立和各自许可路径。</p>
+<h4 id="L337">F26-07 · kiyori.bundleSherpaSttModel 的默认值</h4>
+<p id="L339"><code>apps/android/build.gradle.kts:1211-1213</code></p>
+<pre><code id="L341" class="language-kotlin">    // Sherpa NCNN 语音模型（~125.6 MiB）已改为按需下载/离线导入，默认不打入首包 APK（可经 -Pkiyori.bundleSherpaSttModel=true 显式内嵌）。
+    val bundleSherpaSttModel =
+        providers.gradleProperty(&quot;kiyori.bundleSherpaSttModel&quot;).map { it.equals(&quot;true&quot;, ignoreCase = true) }.getOrElse(false)
+</code></pre>
+<p id="L347">容量注释和打包开关应分开读。默认关闭，仍需保留显式内嵌与离线导入。</p>
+<h4 id="L349">F26-07 · SherpaSttModels.TOTAL_BYTES</h4>
+<p id="L351"><code>apps/android/src/main/java/com/kiyori/runtime/api/speech/SherpaSttModels.kt:148-149</code></p>
+<pre><code id="L353" class="language-kotlin">    val FILES_BY_NAME: Map&lt;String, SherpaSttModelFileSpec&gt; = FILES.associateBy { it.name }
+    val TOTAL_BYTES: Long = FILES.sumOf { it.bytes }
+</code></pre>
+<p id="L358">按 110–146 行七项求和为 141,346,210 B，约 134.8 MiB。该数衡量清单原始字节，不能替代 APK 压缩后净差。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

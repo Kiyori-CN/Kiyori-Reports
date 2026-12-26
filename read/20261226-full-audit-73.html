@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>72 · 工具包发现、注册与热重载 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/72_toolpkg_registry_reload.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L46">3. 制度性与根因诊断</a><a href="#L66">4. 发现清单（Findings）</a><a href="#L97">5. 分阶段打磨与重构方案</a><a href="#L121">6. 兼容性、风险与红线核对表</a><a href="#L130">7. 防退化制度与自动化守卫设计</a><a href="#L136">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L72">F72-01</a><a href="#L73">F72-02</a><a href="#L74">F72-03</a><a href="#L75">F72-04</a><a href="#L76">F72-05</a><a href="#L77">F72-06</a><a href="#L78">F72-07</a><a href="#L79">F72-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html" aria-current="page">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　73 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L46">3. 制度性与根因诊断</a><a href="#L66">4. 发现清单（Findings）</a><a href="#L97">5. 分阶段打磨与重构方案</a><a href="#L121">6. 兼容性、风险与红线核对表</a><a href="#L130">7. 防退化制度与自动化守卫设计</a><a href="#L136">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L72">F72-01</a><a href="#L73">F72-02</a><a href="#L74">F72-03</a><a href="#L75">F72-04</a><a href="#L76">F72-05</a><a href="#L77">F72-06</a><a href="#L78">F72-07</a><a href="#L79">F72-08</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html" aria-current="page">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">72 工具包发现、注册与热重载</h1>
+<p id="L23"><a href="#L27">扫描范围</a> · <a href="#L36">热点</a> · <a href="#L66">发现</a> · <a href="#L97">施工</a> · <a href="#L152">原码</a></p>
+<p id="L25">最先要补的是卸载前的依赖检查和扫描发布后的执行器失效。现在禁用会拒绝正在被依赖的包，删除却可能先改文件再调用禁用。另一个可直接对照的分支是同一扩展能通过依赖排序，却因启用端找不到宿主虚拟提供方而无法启用。</p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">静态核对同一份制品从发现、注册脚本、子包、依赖、启用到读者和注销的身份。以两库 main 上述 HEAD 为准，产品状态干净，报告库交接目录未跟踪。只读 Git、rg、PowerShell 文本与清单解析，未执行仓库代码。依据 <code>CONTEXT.md:136-146</code>、<code>docs/doc-src/contracts/extensions_workspace.md:7-9,26-31,128-149,184-187</code>、<code>docs/TOOLPKG_FORMAT_GUIDE.md:228,328,617-620,1412-1415</code>。只计注册事实，权限、真实用户安装情况、市场下载和 Hook 执行预算不在统计内。</p>
+<ul>
+<li id="L31"><a href="../read/20261226-full-audit-13.html">12</a> F12-01/G089 与 F12-05/G093 分别处理导入后刷新反馈和首读失败，见<a href="../read/20261226-full-audit-47.html">46</a>及<a href="../read/20261226-full-audit-51.html">50</a> W039。本文不重复判定弹窗、首屏或导入成功。即使全程无 UI，以下扫描、启用、卸载和读者交错仍可单独构造。</li>
+<li id="L32"><a href="../read/20261226-full-audit-43.html">42</a> F42-01/G327/W005、F42-05/G331 处理生成目录和产物缓存。本文从宿主已看到的文件起算。第 73 篇接消费端 Hook 排队、预算和回执，第 75 篇接市场身份、下载及安装状态。第 24 篇的目录盘点、第 26 篇的离线资产边界及第 27 篇的序列化兼容沿用。没有借重扫改分发或清库。</li>
+<li id="L33">报告库 <code>work/20261226-wave0-arch-deadcode-docs/plan.md:1823-1824</code> 的 4311 行热点与本次相符。<code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:337</code> 记录页面旧导入，不授予删除权。沿用<a href="../read/20261226-full-audit-40.html">39</a> M23 的单例和缓存边界、F39-08/G309 的来源分类，候选判定按第 5 章合并到一处。遵守<a href="../read/20261226-full-audit-49.html">48</a> R48-01 至 R48-10。</li>
+<li id="L34">使用 <code>git ls-files</code> 分别限定 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/*.kt</code> 和 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/*.kt</code>，含后代目录。用 <code>rg -n</code> 追踪 <code>loadAvailablePackages</code>、<code>registerToolPkgInto</code>、<code>enablePackage</code>、<code>deletePackage</code>、<code>addToolPkgRuntimeChangeListener</code>、<code>registerPackageTools</code> 的声明及调用。按包名与导入核实目标，排除 Android 系统 PackageManager、<code>apps/android/src/main/assets/js/AndroidUtils.js:391</code> 的同名类、阅读器主题包管理器以及各专用 Hook registry。没有把同名方法算成同一调用链。</li>
+</ul>
+<h2 id="L36">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L38">
+<th>范围</th>
+<th>分母与命中</th>
+<th>核实结果与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L40">
+<td>宿主实现</td>
+<td>toolpkg 树 18 个 Kotlin 文件，重点追踪其中 6 个及树外通用 PluginRegistry，7 个目标共 5836 行</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:80-146</code> 为 4311 行，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageScanPublicationGate.kt:6-23</code> 所在文件 23 行。两者持请求代与发布入口。其余 12 个按符号追踪，不宣称逐行复核</td>
+</tr>
+<tr id="L41">
+<td>装载和注册</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoader.kt:18-69,141-171</code> 172 行，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgMainRegistrationScriptParser.kt:26-184</code> 709 行</td>
+<td>外部、资产两个入口。独立注册引擎采集 registerToolPkg，主脚本失败整包拒绝，子脚本失败可保留有效兄弟</td>
+</tr>
+<tr id="L42">
+<td>依赖与消费</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrder.kt:41-119,220-268</code> 270 行，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgManager.kt:14-44,87-123</code> 255 行，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/PluginRegistry.kt:41-83</code> 96 行</td>
+<td>3 个虚拟提供方。通用目录显式加入 8 个插件及 3 个原生能力。对 <code>apps/android/src/main/java</code> 统计带点号的监听注册，排除 PackageManager 自身转发后 12 文件，逐查提供方与总桥两个实例，其余只确认订阅位置</td>
+</tr>
+<tr id="L43">
+<td>清单</td>
+<td><code>git ls-files 'extensions/*/manifest.json' 'extensions/*/manifest.hjson'</code> 共 26 份，均为 JSON</td>
+<td>用 ConvertFrom-Json 展开 toolpkg_id 26 个和 subpackages.id 18 个，合计 44 个键按忽略大小写分组，重复组 0。例 <code>extensions/office_suite/manifest.json:3,27,39,51,63,75</code>。不含独立脚本、外部文件和设备活动记录，不能据此断言已安装包冲突</td>
+</tr>
+<tr id="L44">
+<td>覆盖面</td>
+<td>同路径测试树 22 个 Kotlin 文件，重点核 5 个，再查树外 V2 合同</td>
+<td><code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/PackageManagerHardeningTest.kt:18-57</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/PackageManagerRefreshLifecycleContractTest.kt:10-29</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/PackageScanPublicationGateTest.kt:12-76</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrderTest.kt:26-55</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgManagerTest.kt:18-115</code>。覆盖初始化、发布顺序、依赖、引擎身份，未据这些方法推断端到端通过</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L46">3. 制度性与根因诊断</h2>
+<h3 id="L48">发现顺序和名称的三种用途</h3>
+<p id="L50"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:664-678,708-744</code> 让主线程发起初始化即返回，后台等待同一个 future。初始先取偏好顺序，再扫描、处理内置默认启用、整理资源、发布运行态。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1820-1846</code> 排除带环境变量、子包及显式禁用项。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1293-1339,1861-1875</code> 全扫按 assets.list 顺序取资产，外部刷新可复用资产快照，先接托管 active 文件，后接收件目录，按规范路径去重。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/StandalonePackageFiles.kt:14-15</code> 的外部独立后缀有 js、ts、hjson，另收 toolpkg。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/packTool/ToolPkgArtifactStore.kt:139-165</code> 拒绝重复活动 ID 和缺失制品，未对目录枚举排序。该处的文件次序与压缩包内 manifest 选择优先级、启用后插件排序是三个问题。</p>
+<p id="L52"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1030-1125,1185-1252</code> 在临时表合并。外部候选可覆盖资产，撞到资产子包会移除其所属容器和兄弟。相同精确键的后到外部项通常被拒绝，先到者留下。ToolPkg 分支没有消费 prepare 的布尔值，但 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1953-1977</code> 再查已有键，不能由此推出任意覆盖。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:2638,4240-4252</code> 另对独立安装跨类型替换及多来源删除作限制，不能把主动安装规则直接套到原始目录扫描。依赖图只接收合并后的候选，排序不能恢复先前丢掉的身份。</p>
+<p id="L54"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:2077-2115</code> 每包独立创建并 finally 销毁注册引擎。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoader.kt:24-65,117-131,157-170</code> 将归档交给兼容解析器，主脚本进入 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgMainRegistrationScriptParser.kt:33-52,171-184</code>。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/packTool/ToolPkgParser.kt:510-535,573-598,771-785</code> 表明有声明但全坏的子包和主注册失败都会阻止装载，部分有效子包则可随错误并存。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1148-1159</code> 同时携带结果和错误。应保留这项差异，避免把一次候选错误升级为全目录清空。</p>
+<h3 id="L56">发布锁的覆盖范围</h3>
+<p id="L58"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3775-3799</code> 强刷在入队前 begin，非主线程同步刷新，初次调用还有避免重复扫描的分支。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageScanPublicationGate.kt:9-22</code> 在 initLock 下比较代际，失效请求不会走发布回调。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1873-1888</code> 回调写两份扫描缓存、四张索引，再整理解包缓存和运行态。锁约束经过同一门的写者。未登记的删除、没有取锁的旧 Map 读者，以及已经注册进工具处理器的闭包各有单独的生命周期。</p>
+<p id="L60"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:459-489</code> 的 notify 在内层 synchronized 块后；从 publish 调入时外层仍持同一个可重入锁。直接启停、改顺序的通知又可以在发布锁外发起。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:437-457,3373-3375,3913-3922</code> 显示顺序也会触发通知，启用名和子包状态还可分两轮保存。仅按扫描 generation 去重会误丢同一扫描内的合法启停。</p>
+<h3 id="L62">固定宿主与动态读者</h3>
+<p id="L64"><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:446-446</code> 调用 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/PluginRegistry.kt:54-83</code>。同 ID 的 register 会更换列表项，installAll 按 installedPluginIds 只安装一次，标记先于 register 回调。没有证据说明动态重扫会靠重装内置插件修复旧状态，也未观察到内置插件安装抛错，不另列事故。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/toolpkg/ToolPkgCommonBridgePlugin.kt:897-915</code> 负责订阅。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/plugins/toolpkg/ToolPkgAiProviderRegistry.kt:13-33,36-65</code> 按排序结果和小写 provider ID 生成整张映射，后写同键会覆盖先写项，没有快照代参数。此处只用它验证消费者可观察到的结果，不改 Hook 语义。</p>
+<h2 id="L66">4. 发现清单（Findings）</h2>
+<p id="L68">本篇 P0 0、P1 6、P2 2。以下为可核对的分支与条件推演，未测现场概率。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L70">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L72">
+<td>F72-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1189-1239,1953-1988</code>、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrder.kt:56-82</code></td>
+<td>同批重复子包静默覆盖，大小写变体可共用启用匹配，多个外部同名来源先到者随枚举变化</td>
+<td>候选内、跨候选和依赖键的等价规则分离</td>
+<td>高</td>
+<td>R48-05，保留原键及来源层级</td>
+</tr>
+<tr id="L73">
+<td>F72-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrder.kt:41-48,107-116,194-195</code>、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3188-3199,3236-3252,3334-3339</code></td>
+<td>满足版本要求的虚拟依赖可过扫描，手动启用仍报缺失</td>
+<td>启用另写实体查找逻辑</td>
+<td>中</td>
+<td>R48-02、05，保护历史提供方</td>
+</tr>
+<tr id="L74">
+<td>F72-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1326-1339,1873-1883,465-471</code></td>
+<td>收件目录枚举失败或已启用候选解析暂时失败时，可从偏好中移除启用名</td>
+<td>当前可运行集合被当作用户意愿</td>
+<td>高</td>
+<td>R48-03、06，不能借扫描清历史选择</td>
+</tr>
+<tr id="L75">
+<td>F72-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3993-3996,4150-4224</code></td>
+<td>有依赖时删除可先改文件或活动记录再忽略禁用拒绝。普通文件删除后旧扫描仍可能写回元数据</td>
+<td>删除未共用依赖准入和代际失效</td>
+<td>高</td>
+<td>R48-02、03、07，保留实物归属</td>
+</tr>
+<tr id="L76">
+<td>F72-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:989-1006,1413-1421,3775-3799</code></td>
+<td>旧读者保留活表，重扫中可能看到空表或把容器当可执行包</td>
+<td>写锁内逐表替换，读端无统一视图</td>
+<td>高</td>
+<td>R48-02，原签名与线程约定不变</td>
+</tr>
+<tr id="L77">
+<td>F72-06</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1875-1884,3642-3658,3944-3950</code>、<code>apps/android/src/main/java/com/kiyori/runtime/tools/AIToolHandler.kt:319-341,349-374</code></td>
+<td>重扫替换或移除已激活脚本后，旧工具名仍可能命中捕获旧包的执行器</td>
+<td>扫描未按来源变更撤销投影</td>
+<td>高</td>
+<td>R48-02、05，不能误撤其他注册或重复执行</td>
+</tr>
+<tr id="L78">
+<td>F72-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:537-549</code>、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgManager.kt:105-123</code></td>
+<td>首次订阅可能丢变更，任一通知抛错可能中断后续读者</td>
+<td>快照与登记分离，广播缺少提交后错误边界</td>
+<td>中</td>
+<td>R48-02、03，不可吞取消</td>
+</tr>
+<tr id="L79">
+<td>F72-08</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1262-1269,1365-1382,2115-2129</code></td>
+<td>同一内容一次瞬时装载失败后普通强刷可能一直复用失败</td>
+<td>成功和失败共用内容缓存</td>
+<td>中</td>
+<td>R48-03、07，不自动重试或绕过拒绝</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L81"><strong>F72-01</strong>　<code>docs/TOOLPKG_FORMAT_GUIDE.md:328-328</code> 要求子包 ID 在容器内唯一。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/packTool/ToolPkgParser.kt:530-531,562-578,1525-1525</code> 把裁剪后 ID 直接作包名，累加两个列表。若两个有效子脚本共用 ID，注册预检只查既有映射，最终容器列表可有两项而索引只剩后一项。若与自身容器同名，子包还会覆盖可用包表中的容器值。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/packTool/ToolPkgArtifactScanner.kt:175-175,334-334</code> 的路径防重与入口收集不能代替包键防重。<code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrderTest.kt:54-55</code> 构造的是带父前缀的名字与共享短别名，生产解析中二者可相同，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrder.kt:144-151</code> 的歧义保护对已命中完整键者不触发。相同来源层必须先辨明冲突再合并，不用排序替代冲突处理。</p>
+<p id="L83"><strong>F72-02</strong>　<code>apps/android/src/test/java/com/kiyori/runtime/tools/javascript/ToolPkgApiV2RuntimeContractTest.kt:69-82,116-124</code> 用空实体表验证两个宿主依赖可排序。第三个为记忆。<code>apps/android/src/main/java/com/kiyori/runtime/tools/javascript/JsToolPkgRegistration.kt:1304-1306,1320-1322,1335-1337</code> 也有对应宿主分支。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1904-1916</code> 校验时走排序器，<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/PackageManagerScreen.kt:1043-1056</code> 的启用却调用 collectRequiredToolPkgPackages 所在路径。无同名实体时，查子包再查可用名都为空，进入异常转字符串分支，未到保存。若同名实体存在，仍按实体版本裁决，不允许因版本不足转用虚拟项。</p>
+<p id="L85"><strong>F72-03</strong>　以无资产同名项的已启用外部脚本为例。目录存在但 listFiles 返回 null 时得到空候选，或仅一个脚本读取出错时留下错误，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1128-1182</code> 允许其他项继续。关系校验还会反复移除依赖失败的消费者，见 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1918-1943</code>。接着 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:388-392,459-471,742-742</code> 把缩减列表写到原偏好，冷启动也可发生。用户未执行禁用，后续恢复文件不能从该列表推回原选择。抛异常而未到 publish 的整扫不属此例。子包状态在 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:799-813</code> 已提前过滤，不能断言本次也必持久清掉所有子包开关。</p>
+<p id="L87"><strong>F72-04</strong>　<code>apps/android/src/main/java/com/kiyori/feature/extensions/dialogs/PackageDetailsDialog.kt:215-225,763-769</code> 为外部包提供删除并按布尔值通知成功。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3292-3316</code> 能找到已启用依赖者，但子包删除分支忽略禁用结果直接 true，托管路径先 deactivate，普通文件路径先 delete。后两者即使禁用被拒也可能继续。另设 A 在解析普通文件后暂停，B 在无依赖下删文件并 removeFromCachesAfterDelete，A 再 publish。若没有其他刷新先登记，代号仍可相等，索引复现而文件未复原。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:2512-2525,4167-4172</code> 按错误来源删除和托管卸载均有失效与重扫，不能把这个窗口扩展到所有删除路径。</p>
+<p id="L89"><strong>F72-05</strong>　<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:129-146</code> 各映射分别线程安全，getAvailablePackages 两处直接交回同一个对象。读者 A 保存引用，B 完成下一轮后 A 也会看到新内容；B 刚清掉容器索引时 A 若做 filterKeys，容器可混入可执行列表。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/PackageManagerScreen.kt:126-126</code> 用该列表，<code>apps/android/src/main/java/com/kiyori/integration/ai/engines/ConversationTools.kt:2032-2035,2046-2049</code> 先遍历再按现态询问类型。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManagerToolPkgFacade.kt:262-279</code> 也读当前映射。对照 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3825-3833</code> 清理路径已取锁。主线程首次异步返回的旧结果是有意行为，不能以阻塞等待修复。</p>
+<p id="L91"><strong>F72-06</strong>　<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3424-3452</code> 正常激活才注册执行器。<code>apps/android/src/main/java/com/kiyori/runtime/tools/AIToolHandler.kt:64-66,184-212</code> 按名称存取，命中时额外活动性分支针对 MCP。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/ToolPackage.kt:601-607,634-646</code> 从构造时的包选脚本，<code>apps/android/src/main/java/com/kiyori/runtime/tools/javascript/JsToolManager.kt:381-396,423-429</code> 仍传入该脚本。普通刷新走 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:929-972</code> 的目录整理，不会因此注销旧工具。故考察同名纯脚本内容变化、工具删名和包撤出后的下一次解析。未证明每个上层调用都跳过其他检查或旧脚本必然执行。反例为 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3118-3149,4002-4017</code> 的调试刷新和显式禁用，另有 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgManager.kt:229-241</code> 的 clear 可销毁引擎。普通重扫不等同于这些路径，不能全清后批量重放。</p>
+<p id="L93"><strong>F72-07</strong>　初次订阅计算 A 后、插入列表前发布 B，B 的遍历没有新订阅者，随后它只收到 A。另一种次序是已入表先收到 B、再被 A 覆写。CopyOnWriteArrayList 能安全遍历，不能串行两次回调。若首个正常通知同步抛错，<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:447-456</code> 的小组件保护尚未进入，后续监听也未执行。初次注册外层已有错误记录，不覆盖普通广播。风险以交错或抛错为条件，未实测某一桥必然抛错。</p>
+<p id="L95"><strong>F72-08</strong>　扫描签名含内容摘要、拒绝清单签名和受支持 API 文本。命中前仍先查拒绝清单，命中结果移除了注册耗时观测。若摘要已算完而后续临时读取失败，候选可只有错误，nextCache 仍存入。相同路径内容与策略下再次手动强刷不会重进解析。显式失效、签名变化和进程重建可解除。应区分可缓存的成功与未完成解析，维持一轮至多一次，不对未知副作用主动重放。</p>
+<h2 id="L97">5. 分阶段打磨与重构方案</h2>
+<p id="L99">按第 50 篇逐路径查 W，再以本节拟改文件名查已归档 51–71 的第 5 章，未发现后者另占本篇拟改文件。以下为拟实施清单。W039 和 W088 各只交一次差量与断言，新增单不写其文件。其余源码、旧图、兼容层与合同均作只读证据。</p>
+<h3 id="L101">第一阶段　先固定输入身份和依赖判据</h3>
+<ul>
+<li id="L103"><strong>72-A，候选合并维护者，F72-01、08 → V72-01、08。</strong> 仅拟建 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgCandidateIdentity.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgCandidateIdentityTest.kt</code>。承接 M23 的候选判定职责，不并列创建另一份排序器。纯函数 <code>classify(candidates, sourceTier) → accepted, conflicts, reusable</code>，先核对同一候选的容器与全部有效子包，再核对同层的完整冲突组。比较用裁剪后的小写键，持久键和展示保留原值。对确定的托管、收件、内置层级及合法覆盖维持现行优先级；同层多来源没有唯一依据时整组明确报冲突，不按文件名猜赢家，也不把失败替换静默转为执行旧包。上线前先对历史目录做只读差分，出现此前能用的歧义包则停止该组切换，先评审兼容处置。仅无错误且完成解析的结果允许复用，保留拒绝检查。回退先撤 W039 调用点，再撤纯函数，保留冲突样本。</li>
+<li id="L104"><strong>72-B，依赖解析维护者，F72-02、04 → V72-02、04。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrder.kt</code> 与 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrderTest.kt</code>。从 resolve 抽出同一快照的 <code>resolveReference(requirement)</code>，返回容器、子包或独立包、虚拟提供方、缺失或歧义。先作原版本范围检查，虚拟项只满足边，不加入偏好、不创建包。用同一图生成启用闭包和反向依赖，保留环、传递失败、独立项用户次序和稳定同分次序。回退同时撤启用接线和新图接口，不保留两份虚拟表。</li>
+</ul>
+<h3 id="L106">第二阶段　将删除、刷新与工具失效交给原持有人</h3>
+<ul>
+<li id="L108"><strong>72-C，注册视图维护者，F72-03、05、06 → V72-03、05、06。</strong> 仅拟建 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgRegistrySnapshot.kt</code>，独占现有 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManagerToolPkgFacade.kt</code>。不可变值只携带已冻结的包、容器、子包、错误、启用投影、来源摘要及修订，不自持全局引用。<code>read(view)</code> 完成一次查询的过滤和分类，<code>diff(old, next)</code> 输出撤出、脚本或制品变更及失去可运行资格的键。来源不明显式标未完成，禁止猜成删除。先以相同旧样本对照视图，回退先退 facade 读端再退值类型。</li>
+<li id="L109"><strong>W039，原包管理持有人，F72-01 至 08 → V72-01 至 09。</strong> <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt</code> 只由该单修改。以下是交给原单的增量，启用与删除决策都消费 72-B；不重写导入弹窗或安装事务。
+<ol>
+<li id="L110">扫描输入保留来源和枚举完成状态。收件目录存在而枚举失败时报告本轮无法完成，禁止以空集合发布或据此删缓存。单候选失败仅隔离失败项与依赖闭包，错误同代可见，正常项保留。启用偏好只随明确启停和确认移除更新，临时不可用不取得执行资格，也不擦掉用户意愿。复查冷启默认项和随后保存时同样不得丢未决键。</li>
+<li id="L111"><code>prepareDelete(view, id) → blocked 或 target</code>。在任何删除、停用记录及注销之前检查启用依赖者，受阻沿原布尔接口返回 false。复核来源身份与代次，由同一写者串行提交删除与启停。沿用原门在变更准入和完成时使交错扫描失效，进行中登记的扫描也不可穿透。文件操作在锁外，成功后从同代视图撤出并重扫，子包只处理启用态。区分实物已删后重扫失败和删除本身失败，不重删。若实物身份或提交状态不明，保留历史记录并停止后续清理。</li>
+<li id="L112"><code>publish(request)</code> 内复核当前请求，以旧视图与候选生成差量。登记激活时给闭包绑定所属包身份和修订，更新时先封住旧调用准入，再注销该包仍拥有的工具和状态，按原容器身份摘除旧引擎。不同代同名的新绑定不得被迟到清理撤掉。仅对受影响键失效，未变项继续用原引擎，后续由既有 usePackage 正常激活。不重放已开始的任务。同时提交新的只读视图和通知批次，禁止维护一份可独立改写的镜像。原独立安装、调试、删除写点一并走此出口，保留主线程异步返回和后台同步路径。</li>
+<li id="L113">同锁登记监听并取得当前修订，扫描、启停及顺序变更各生成有序提交号，锁外投递给 72-D。聚合提交后通知异常，不能误报为未写入；保留已提交的事实，单独标明同步未完成。接线随 A/B/C/D 逐步落入原单。回滚按通知、读者、写者、判定函数逆序，先停新发布并等旧任务排空，删除或安装已提交时重新核实实物，不能靠恢复旧内存映射假装回滚。</li>
+</ol>
+</li>
+<li id="L114"><strong>W088，原能力接口持有人，仅 F72-05 → V72-05。</strong> <code>apps/android/src/main/java/com/kiyori/integration/ai/engines/ConversationTools.kt</code> 的诊断枚举交同一视图的包与类型读取断言；如需要接线只由原单替换这对读取，不改结算。回退只撤该读取适配。</li>
+</ul>
+<h3 id="L116">第三阶段　按修订投递并补齐验证</h3>
+<ul>
+<li id="L118"><strong>72-D，运行态订阅维护者，F72-06、07 → V72-06、07、09。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgManager.kt</code> 与 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgManagerTest.kt</code>。监听按身份原子去重，同一监听串行消费首值与后续提交，登记、注销带订阅代，过期批次不得覆盖新值。逐监听隔离普通异常并汇总失败，取消清理后传播，剩余未投递显式标记。锁内只摘除匹配旧身份的上下文，锁外销毁，保持 clear 后可重新获取、destroy 后禁止获取。回退先排空队列、撤 W039 的批次接线，再撤分发变化，保留旧身份释放保护。</li>
+<li id="L119"><strong>72-E，回归验证维护者，F72-01 至 08 → V72-01 至 09。</strong> 仅拟建 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgRegistryLifecycleTest.kt</code>，独占 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/PackageManagerRefreshLifecycleContractTest.kt</code>。以现有 Robolectric 环境、假文件目录与假执行器核对真实管理器入口。若发布方法重命名，原源码结构断言同步指向新出口并保留入队前登记和缓存同锁约束。回退时恢复对应版本的定位，保留行为反例，不能删断言换绿。</li>
+</ul>
+<h2 id="L121">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L123">
+<th>约束</th>
+<th>必须保留</th>
+<th>停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L125">
+<td>R48-01、04、05</td>
+<td>自有 APK 0.1.0/1、自有库 0.1.0、com.kiyori、com.ai.assistance.operit、历史路由与稳定 ID、ToolPkg 和 MCP 协议、Java 桥、JNI/AIDL、市场兼容值</td>
+<td>不改 compatibility、生成资产和来源锁。reader 不反依赖 app，Nightmare 原命名空间和执行器、独立 webtoapp:shell 与只读上游、terminal 父仓引用均冻结</td>
+</tr>
+<tr id="L126">
+<td>R48-02、03</td>
+<td>唯一 PackageManager 和现有插件、工具、权限所有者。FORBID/ASK/ALLOW 不变，不重新执行旧调用，不静默换源</td>
+<td>未决状态不得伪作成功，取消不转业务失败，异常只保留阶段、计数和脱敏类别</td>
+</tr>
+<tr id="L127">
+<td>R48-06、07</td>
+<td>历史偏好、原制品和活动记录、备份、恢复日记、ObjectBox 版本及模型 UID 备份，办公和其他离线输入及许可</td>
+<td>不改存储格式或批量改名。忽略的本机输入缺失不列缺陷，未证实可再生及无租约不删</td>
+</tr>
+<tr id="L128">
+<td>R48-08 至 10</td>
+<td>双语 README、署名、历史证据、可信 CI 与单文件写锁</td>
+<td>不改旧图、报告或验证基线，不以构建代替现场，冲突先交回原工单</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L130">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L132">72-A/B 的纯测试枚举同一候选集正序、逆序和每个位置的失败。比较来源层、成功键、冲突组、失败闭包、启用名与加载次序。正例为独立包顺序可调、依赖优先，反例为用大小写变体越过重复检查或把虚拟提供方写入偏好。</li>
+<li id="L133">72-E 用屏障暂停在解析完成、进入发布、旧绑定摘除、监听首值登记四点。每轮记录修订、模拟来源编号、读者看到的键集合、注销和销毁次数，禁止 sleep 猜时序。先固定旧读者 A，再发布 B，验证 A 不变、B 无悬空子包、失败可追踪且旧调用不能新获准。把拒绝删除、目录不可枚举与真空目录分别计数。</li>
+<li id="L134">保留 <code>apps/android/src/test/java/com/kiyori/runtime/extensions/toolpkg/PackageScanPublicationGateTest.kt:60-76</code> 的失效和异常传播合同。源码检查只验证进入发布门及请求登记顺序，不能用字符串存在代替消费者测试。新夹具不依赖网络、真插件账号、真实偏好和用户文件。任一行为反例未运行、缺样本或无法判定，仍记待验。</li>
+</ol>
+<h2 id="L136">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L138">全部未执行。共同前提为另行获准验证、产品仓根目录、既有 Android SDK/JDK 和 Gradle 依赖齐备。A、E 新测试类尚不存在，B、D 扩展场景尚未编写。每条命令均须实际选中对应场景，零用例或环境缺失不能通过。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L140">
+<th>编号</th>
+<th>状态</th>
+<th>对应与前提</th>
+<th>建议命令</th>
+<th>样本及通过、失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L142">
+<td>V72-01</td>
+<td>verification_pending</td>
+<td>F72-01，72-A/E 与 W039 接线后</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolPkgCandidateIdentityTest&quot; --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>44 个清单键、同批重复子包、容器同名、大小写变体、同层双来源换序、合法资产覆盖。正常层级不变、冲突无半写才通过；依枚举换赢家即失败</td>
+</tr>
+<tr id="L143">
+<td>V72-02</td>
+<td>verification_pending</td>
+<td>F72-02，72-B/E 与 W039 接通真实启用</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolPkgApiV2RuntimeContractTest&quot; --tests &quot;*ToolPkgLoadOrderTest&quot; --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>三种虚拟依赖单独及传递组合、同名实体、版本过高、环。排序与启用一致且不写虚构偏好才通过；版本不符借虚拟项放行或扫描过而启用缺失即失败</td>
+</tr>
+<tr id="L144">
+<td>V72-03</td>
+<td>verification_pending</td>
+<td>F72-03，72-C/E 与 W039，隔离偏好</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>收件目录返回 null、真实空目录、单子包失败及全坏、主注册失败、依赖移除后冷启。错误分明、坏项不可运行、有效兄弟保留、未决偏好不丢才通过；失败写成禁用或空成功即失败</td>
+</tr>
+<tr id="L145">
+<td>V72-04</td>
+<td>verification_pending</td>
+<td>F72-04，72-B/E 与 W039，临时制品</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*PackageScanPublicationGateTest&quot; --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>托管、普通文件、子包分别有无消费者。暂停扫描后删除再放行。受阻零改动且 false，无依赖删除后旧代不可复现才通过；先删后拒、假成功或复现即失败</td>
+</tr>
+<tr id="L146">
+<td>V72-05</td>
+<td>verification_pending</td>
+<td>F72-05，72-C/E、W039、W088，双读者屏障</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*PackageManagerRefreshLifecycleContractTest&quot; --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>首读、后台重扫、主线程强刷、旧引用跨两轮。旧视图稳定且本轮包、类型和错误同代才通过；中间空态、容器混入或主线程阻塞即失败</td>
+</tr>
+<tr id="L147">
+<td>V72-06</td>
+<td>verification_pending</td>
+<td>F72-06，72-C/D/E 与 W039，假执行器</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolPkgManagerTest&quot; --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>激活后同名换内容、删工具、撤包及等内容对照。旧解析不得新执行，新版仅按原激活条件执行，未变引擎不受影响才通过；误撤新版、旧脚本再入或重放即失败</td>
+</tr>
+<tr id="L148">
+<td>V72-07</td>
+<td>verification_pending</td>
+<td>F72-07，72-D/E 与 W039，受控回调</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolPkgManagerTest&quot; --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>注册间隙发新版、同扫描代改顺序、首监听抛错、取消、注销再订阅。修订号单调递增、普通失败可见且其余可达、取消传播才通过；旧值盖新、漏报或重复登记即失败</td>
+</tr>
+<tr id="L149">
+<td>V72-08</td>
+<td>verification_pending</td>
+<td>F72-08，72-A/E 与 W039，模拟读取计数</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ToolPkgCandidateIdentityTest&quot; --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>摘要后一次读取失败，内容不变再明确强刷，另测拒绝清单变化和连续成功命中。无后台重放、手动重扫可恢复、有效命中不重复注册才通过；永久失败命中或绕过拒绝即失败</td>
+</tr>
+<tr id="L150">
+<td>V72-09</td>
+<td>verification_pending</td>
+<td>F72-04、06、07，72-D/E 与 W039，既有与拟增测试齐备</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*PackageManagerHardeningTest&quot; --tests &quot;*ToolPkgManagerTest&quot; --tests &quot;*ToolPkgRegistryLifecycleTest&quot;</code></td>
+<td>有活动上下文时连续刷新、禁用、清理、再获取、旧释放晚到。旧引擎仅销毁一次，clear 后可新取，destroy 后拒绝，正常与取消终态可分才通过；泄漏、误销毁或吞取消即失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L152">可核验源码摘录</h3>
+<h4 id="L154">F72-01 · ToolPkgArchiveParser.parseToolPkgFromIndexedEntries</h4>
+<p id="L156"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/packTool/ToolPkgParser.kt:530-531</code></p>
+<pre><code id="L158" class="language-kotlin">            val normalizedSubpackageId = rawSubpackageId
+            val packageName = normalizedSubpackageId
+</code></pre>
+<p id="L163">解析器直接使用子包 ID，不能假设生产名字总带容器前缀。兼容入口只作证据，判定放在宿主候选合并前。</p>
+<h4 id="L165">F72-01 · registerToolPkgInto</h4>
+<p id="L167"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1964-1967</code></p>
+<pre><code id="L169" class="language-kotlin">        val duplicateSubpackages =
+            loadResult.subpackagePackages
+                .map { it.name }
+                .filter { availablePackagesTarget.containsKey(it) }
+</code></pre>
+<p id="L176">过滤条件仅查询此前已写入的目标表。同一候选内两个全新的相同名字均可通过这一步。</p>
+<h4 id="L178">F72-01 · ToolPkgLoadOrderResolver.resolve</h4>
+<p id="L180"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrder.kt:74-78</code></p>
+<pre><code id="L182" class="language-kotlin">            .map(String::lowercase)
+            .toSet()
+        val selectedContainers = containers.filter { container -&gt;
+            enabledKeys.contains(container.packageName.lowercase()) ||
+                container.subpackages.any { subpackage -&gt;
+</code></pre>
+<p id="L190">启用集合和容器名都按小写匹配。若合并层允许两个仅大小写不同的容器，单个启用名可能同时选中它们。</p>
+<h4 id="L192">F72-02 · resolveReference</h4>
+<p id="L194"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgLoadOrder.kt:113-116</code></p>
+<pre><code id="L196" class="language-kotlin">            virtualHostProviders[normalized.lowercase()]?.let { provider -&gt;
+                return provider
+            }
+            return null
+</code></pre>
+<p id="L203">实体查找结束后，排序器仍能识别宿主提供方。虚拟项也须满足现行版本范围。</p>
+<h4 id="L205">F72-02 · collectRequiredToolPkgPackages</h4>
+<p id="L207"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3237-3242</code></p>
+<pre><code id="L209" class="language-kotlin">            container.requires.forEach { requirement -&gt;
+                val resolvedName =
+                    resolveToolPkgDependencyPackageName(requirement.id)
+                        ?: throw IllegalArgumentException(
+                            &quot;ToolPkg '${container.packageName}' requires ${formatToolPkgRequirement(requirement)}, but that package is not available.&quot;
+                        )
+</code></pre>
+<p id="L218">启用阶段查不到实体便报缺失。以无同名实体的既有虚拟依赖对照扫描结果。</p>
+<h4 id="L220">F72-03 · scanExternalPackages</h4>
+<p id="L222"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1326-1330</code></p>
+<pre><code id="L224" class="language-kotlin">        val inboxFiles =
+            if (externalPackagesDir.exists()) {
+                (externalPackagesDir.listFiles() ?: emptyArray()).filter { file -&gt;
+                    file.isFile &amp;&amp; (isStandalonePackageFileName(file.name) || file.name.endsWith(TOOLPKG_EXTENSION, ignoreCase = true))
+                }
+</code></pre>
+<p id="L232">这里将目录枚举失败的 null 当空数组。目录确实没有文件和无法列目录需要分开验证。</p>
+<h4 id="L234">F72-03 · refreshToolPkgRuntimeState</h4>
+<p id="L236"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:467-471</code></p>
+<pre><code id="L238" class="language-kotlin">            val cleanedEnabledPackageNames =
+                normalizedEnabledPackageNames.filter { packageName -&gt; availablePackages.containsKey(packageName) }
+            if (persistIfChanged &amp;&amp; cleanedEnabledPackageNames != normalizedEnabledPackageNames) {
+                persistEnabledPackageNamesToPrefs(cleanedEnabledPackageNames)
+            }
+</code></pre>
+<p id="L246">启用名按可用表删减并可写回。扫描暂不可用时，执行资格与原选择应分开判断。</p>
+<h4 id="L248">F72-04 · deletePackage 托管分支</h4>
+<p id="L250"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:4167-4171</code></p>
+<pre><code id="L252" class="language-kotlin">            toolPkgArtifactStore.deactivate(normalizedPackageName)
+            disablePackage(normalizedPackageName)
+            destroyToolPkgExecutionEngines(normalizedPackageName)
+            invalidateExternalPackageScanCache()
+            loadAvailablePackages(refreshExternalOnly = true)
+</code></pre>
+<p id="L260">托管分支先撤活动记录才调用禁用。失效和重扫已存在，仍要把依赖准入放在撤记录之前。</p>
+<h4 id="L262">F72-04 · deletePackage</h4>
+<p id="L264"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:4190-4195</code></p>
+<pre><code id="L266" class="language-kotlin">        val fileDeleted = packageFile.delete()
+
+        if (fileDeleted) {
+            AppLogger.d(TAG, &quot;Successfully deleted package file: ${packageFile.absolutePath}&quot;)
+            disablePackage(normalizedPackageName)
+            removeFromCachesAfterDelete(normalizedPackageName)
+</code></pre>
+<p id="L275">普通路径先删文件再处理禁用与缓存。结合第 4204–4224 行检查旧扫描是否被撤销。</p>
+<h4 id="L277">F72-05 · applyPackageScanSnapshot</h4>
+<p id="L279"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:994-998</code></p>
+<pre><code id="L281" class="language-kotlin">            availablePackages.clear()
+            availablePackages.putAll(snapshot.availablePackages.filterKeys { !isRetiredPackageName(it) })
+
+            toolPkgContainers.clear()
+            toolPkgContainers.putAll(snapshot.toolPkgContainers.filterKeys { !isRetiredPackageName(it) })
+</code></pre>
+<p id="L289">这两张表在写锁内各自清空再填入。未取同一视图的读者仍有机会读到跨代类型。</p>
+<h4 id="L291">F72-05 · getAvailablePackages</h4>
+<p id="L293"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3797-3799</code></p>
+<pre><code id="L295" class="language-kotlin">        }
+        return availablePackages
+    }
+</code></pre>
+<p id="L301">这里返回管理器直接持有的映射。验收应跨重扫保留旧引用并比较其键和值。</p>
+<h4 id="L303">F72-06 · registerPackageTools</h4>
+<p id="L305"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:3653-3657</code></p>
+<pre><code id="L307" class="language-kotlin">        executableTools.forEach { packageTool -&gt;
+            val toolName = &quot;${toolPackage.name}:${packageTool.name}&quot;
+            aiToolHandler.registerTool(toolName) { tool -&gt;
+                packageToolExecutor.invoke(tool)
+            }
+</code></pre>
+<p id="L315">执行器闭包保留注册时的包对象。工具名相同而内容改变时，必须核对新调用实际拿到哪一代。</p>
+<h4 id="L317">F72-06 · PackageToolExecutor.invoke</h4>
+<p id="L319"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/ToolPackage.kt:634-636</code></p>
+<pre><code id="L321" class="language-kotlin">         // Find the tool in the package
+         val packageTool = toolPackage.tools.find { it.name == toolName }
+             ?: return ToolResult(
+</code></pre>
+<p id="L327">此处在构造时持有的工具包内选择工具。兼容代码不改，由注册所有者使旧绑定失效。</p>
+<h4 id="L329">F72-07 · addToolPkgRuntimeChangeListener</h4>
+<p id="L331"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgManager.kt:109-112</code></p>
+<pre><code id="L333" class="language-kotlin">        if (!runtimeChangeListeners.contains(listener)) {
+            runtimeChangeListeners.add(listener)
+        }
+        listener.onToolPkgRuntimeChanged(activeContainers)
+</code></pre>
+<p id="L340">首值已由调用者算好。登记前后若有新提交，首次回调不能用旧值覆盖新状态。</p>
+<h4 id="L342">F72-07 · notifyToolPkgRuntimeChangeListeners</h4>
+<p id="L344"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/ToolPkgManager.kt:119-122</code></p>
+<pre><code id="L346" class="language-kotlin">    fun notifyToolPkgRuntimeChangeListeners(activeContainers: List&lt;ToolPkgContainerRuntime&gt;) {
+        runtimeChangeListeners.forEach { listener -&gt;
+            listener.onToolPkgRuntimeChanged(activeContainers)
+        }
+</code></pre>
+<p id="L353">本层逐个直接调用监听。应检查一个普通异常是否阻断下一位，并单独处理取消。</p>
+<h4 id="L355">F72-08 · scanExternalPackages</h4>
+<p id="L357"><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1366-1371</code></p>
+<pre><code id="L359" class="language-kotlin">                val cachedResult =
+                    previousCache[file.absolutePath]
+                        ?.takeIf { entry -&gt; entry.signature == signature }
+                        ?.result
+                val result = cachedResult ?: parsePackageCandidate(&quot;external&quot;, candidate)
+                nextCache[file.absolutePath] =
+</code></pre>
+<p id="L368">命中只看路径与签名，解析返回后即进入下轮缓存写入。验证先失败后同内容手动刷新能否重新解析。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

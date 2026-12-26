@@ -199,6 +199,16 @@ async function landed(page,line){
   await fits(p,"open-batch-320");
   await p.locator("#category").selectOption("08");
   assert.equal(await p.locator(".batch").count(),catalog.batches.filter(i=>i.category==="08").length);
+  const audit=issueById("20261226-full-audit/F44-01");
+  for(const [id,href] of Object.entries(audit.auditLinks)){
+    await p.goto(home+"#issues?batch="+audit.batch+"&q=G345%20W001&open="+encodeURIComponent(audit.uid));
+    const open=p.locator('.issue[open][data-key="'+audit.uid+'"]');
+    await open.waitFor();
+    await fits(p,"audit-"+id);
+    await open.locator('a[href="'+href+'"]').click();
+    await landed(p,Number(href.split("#L")[1]));
+    assert((await p.locator("tr:target").textContent()).includes(id));
+  }
   await p.goto(home+"#issues");
   await p.waitForSelector(".issue");
   await fits(p,"all-issues-320");

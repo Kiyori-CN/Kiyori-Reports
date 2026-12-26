@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>63 · 人设、群聊与提示词激活 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/63_persona_prompt_activation.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L42">2. 现状量化画像与热点分布</a><a href="#L71">3. 制度性与根因诊断</a><a href="#L81">4. 发现清单（Findings）</a><a href="#L118">5. 分阶段打磨与重构方案</a><a href="#L160">6. 兼容性、风险与红线核对表</a><a href="#L170">7. 防退化制度与自动化守卫设计</a><a href="#L177">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L85">F63-01</a><a href="#L86">F63-02</a><a href="#L87">F63-03</a><a href="#L88">F63-04</a><a href="#L89">F63-05</a><a href="#L90">F63-06</a><a href="#L91">F63-07</a><a href="#L92">F63-08</a><a href="#L93">F63-09</a><a href="#L94">F63-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html" aria-current="page">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　64 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L42">2. 现状量化画像与热点分布</a><a href="#L71">3. 制度性与根因诊断</a><a href="#L81">4. 发现清单（Findings）</a><a href="#L118">5. 分阶段打磨与重构方案</a><a href="#L160">6. 兼容性、风险与红线核对表</a><a href="#L170">7. 防退化制度与自动化守卫设计</a><a href="#L177">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L85">F63-01</a><a href="#L86">F63-02</a><a href="#L87">F63-03</a><a href="#L88">F63-04</a><a href="#L89">F63-05</a><a href="#L90">F63-06</a><a href="#L91">F63-07</a><a href="#L92">F63-08</a><a href="#L93">F63-09</a><a href="#L94">F63-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html" aria-current="page">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">63 人设、群聊与提示词激活</h1>
+<p id="L23"><a href="#L81">发现清单</a> · <a href="#L118">实施顺序</a> · <a href="#L177">验证</a> · <a href="#L196">源码</a></p>
+<p id="L25">最值得先核的是<strong>在原对话里切到另一个群后的第一次发送</strong>。群组编排已占用该对话的任务槽，却让历史层异步修改绑定。如果历史层的变更前回调赶在任务释放前执行，就会取消发起改绑的任务。如果改绑提交成功，第二次发送便能绕过这条路径，所以只测连续群聊会漏掉问题。另一个独立分支是空群，设置页允许保存，发送端可能直接按默认单卡提交。</p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">两库 main 与头部 SHA 一致，产品工作树无本轮修改。只静态检查，未构建、运行测试、启动服务、读取个人数据或调用模型。结论覆盖 Android 内置聊天的角色选择、群编排和提示词构造，到模型服务的调用参数为止。所有设备时序、实际请求和升级效果待验。</p>
+<p id="L31">契约采用 <code>docs/doc-src/contracts/ai_interaction.md:12</code> 的群组优先、默认卡可包含未绑定对话及分组操作范围，<code>docs/doc-src/contracts/ai_execution.md:616,623,626</code> 的回执、轻量成员和历史删除约束，<code>docs/doc-src/contracts/product_shell.md:132</code> 的分区操作，<code>docs/doc-src/contracts/unified_accounts_and_engines.md:49</code> 的角色绑定和外部引擎边界。群聊成员、历史文件夹和子智能体是三类对象，不能共用删除或调度规则。</p>
+<p id="L33">扫描按 <code>git ls-files -- 'apps/android/src/*.kt'</code> 建分母，以 <code>git grep -l -e CharacterGroupCardManager -e CharacterCardManager -e PromptActivationCoordinator -e PromptVersionManager -e ActivePromptManager -e PromptTagManager -e GroupTurnInput HEAD -- 'apps/android/src/*.kt'</code> 查候选，按文件去重。再以 <code>historyWithoutCurrentGroupInput</code>、<code>prepareConversationHistory</code>、<code>switchActiveCharacterTarget</code>、<code>runCommittedDestructiveHistoryMutation</code> 和 <code>cancelAndWait</code> 双向追调用。行号从 1 起，主路径以工作树 UTF-8 行对照 HEAD。检索不覆盖动态反射、导入文件历史分布、真实模型内部行为。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L35">
+<th>前置材料</th>
+<th>已有保护与本次增量</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L37">
+<td><code>20261218-full</code> 的 04 群聊、07 WebBridge 和追踪表</td>
+<td>GROUP-01、03、04、05、06、07 和 BRIDGE-01 登记为已修复待验证。保留冻结输入、受理回执、停止、旧格式和同步开关。活动群的二次读取补给 GROUP-01，不另计 F。考察任务登记后反向取消、接管前空群、删除后仍构造对象及 false 的下游动作。</td>
+</tr>
+<tr id="L38">
+<td>报告库 <code>work/20261226-wave0-arch-deadcode-docs/plan.md:2049</code>、<code>work/20261226-blueprint-e-perf-apk/blueprint.md:13</code></td>
+<td>前者是大文件清单，后者沿用性能批 B03 的文件选择与解析调度。A–E 检索未发现相同激活链工单。此篇不重做体积清理、导入耗时或市场来源审核。</td>
+</tr>
+<tr id="L39">
+<td><a href="../read/20261226-full-audit-47.html">46 的归并</a>、<a href="../read/20261226-full-audit-49.html">48 的限制</a>、<a href="../read/20261226-full-audit-51.html">50 的写集</a></td>
+<td>F18-01/G135/W057 管头像像素，F15-02/G114/W052 管可见期，F19-04/G146、F28-01/G213、F28-03/G215 归 W020，F24-02/G186/W031 管上传。只交接相同文件的差异和断言。24 的文件清单及 34 的异常清单不证明角色绑定有效。</td>
+</tr>
+<tr id="L40">
+<td>本批分界</td>
+<td>61 负责历史归档与还原，62 负责附件和引用，64 负责请求并发和配置，69 负责工具审批。73 插件仅核已有元数据边界，75 市场仅核导入后引用。这里单列角色对象和标签在请求中的一致性，保护原媒体、队列和模型所有者。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L42">2. 现状量化画像与热点分布</h2>
+<p id="L44">3,891 份 Kotlin 文件全部做上述字面检索。main 2,433 中命中 50，compatibility 215 中命中 2，test 1,183 中命中 3，androidTest 60 中命中 0，共 55。其余 3,836 份没有这七个字串，包含仅使用函数名的调用点和测试。55 份按路径筛选，七个指定文件全部核到相关函数，其他文件按链路阅读，未逐行审完 55 份。main 命中分布为 app 1、data 11、feature 25、integration 3、platform 4、runtime 6。命中数不能替代执行覆盖率。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L46">
+<th>关键文件</th>
+<th class="align-right">行数</th>
+<th>状态与热点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L48">
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt</code></td>
+<td class="align-right">1,352</td>
+<td>84–108 目录与单卡投影，231–412 创建、更新、删除与激活，415–503 拼接和初始化，632–740、1064–1143 导入导出，1300–1333 清理与迁移</td>
+</tr>
+<tr id="L49">
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterGroupCardManager.kt</code></td>
+<td class="align-right">437</td>
+<td>64–175 群列表、单群、活动 ID，205–244 复制和归一化，313 行后头像仅交叉核对</td>
+</tr>
+<tr id="L50">
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/PromptTagManager.kt</code></td>
+<td class="align-right">237</td>
+<td>43–80 全量和按 ID 读取，118–158 修改、删除和逐项查询，188–216 旧内置清理</td>
+</tr>
+<tr id="L51">
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/PromptVersionManager.kt</code></td>
+<td class="align-right">93</td>
+<td>25–54 注册与回调，58–84 默认匹配与版本写入。全仓 <code>git grep -n PromptVersionManager HEAD -- '*.kt'</code> 仅第 9 行声明</td>
+</tr>
+<tr id="L52">
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/ActivePromptManager.kt</code></td>
+<td class="align-right">87</td>
+<td>15–27 群优先投影，31–67 串行激活和名称解析，70–74 单卡消费者所需的默认 ID</td>
+</tr>
+<tr id="L53">
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/PromptActivationCoordinator.kt</code></td>
+<td class="align-right">38</td>
+<td>15–33 递增请求序号、互斥、取消及部分写入语义</td>
+</tr>
+<tr id="L54">
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/GroupTurnInput.kt</code></td>
+<td class="align-right">15</td>
+<td>6–15 按发送者、时间戳、正文剔除本次已持久化输入</td>
+</tr>
+<tr id="L55">
+<td>合计</td>
+<td class="align-right">2,259</td>
+<td>六个偏好管理文件和一个群输入函数，含注释与空行。未把调用方计入行数。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L57">2.1 从开关追到模型调用</h3>
+<ol>
+<li id="L59"><code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:605-632,662-690,940-943,1532-1535</code> 默认两项自动切换关闭，历史默认按文件夹。<code>apps/android/src/main/java/com/kiyori/feature/chat/components/CharacterSelectorPanel.kt:289-294,314</code> 上报群或卡的 ID。<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:1045-1069,1077-1128</code> 按开关决定是否同步选聊天，反向同步带当前会话检查。群查 ID，卡查名称，默认卡还能匹配无绑定记录。</li>
+<li id="L60"><code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:2601-2624</code> 冻结正文、附件、回复与引擎选择，<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:1886-1897</code> 手动提交明确优先活动卡。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:110-122,638-651,1282-1306,1637-1655,2079-2099</code> 未把活动人设纳入同一份输入。仅持久化、启用编排的普通 CHAT 且无续聊、跳摘要、显式人物、代理等排除条件才进入群判断，冻结提交特判覆盖参数。非手动定向请求优先显式 ID，再按聊天绑定或既有活动规则解析。</li>
+<li id="L61"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1390-1458,1479-1506,2290-2318</code> 读角色模型和记忆覆盖，<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:2015-2017,2225-2250</code> 取角色资料并调用 <code>AIMessageManager</code>。<code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:524-555</code> 把角色 ID、群提示、模型和记忆参数交给兼容入口。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:1485-1517,3489-3515</code> 普通路径选模型快照后准备历史，独立 reviewGate 分支另走固定输入。</li>
+<li id="L62"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:628-665,669-691,718-752,791-795,827-832</code> 在有效历史没有 SYSTEM 时按传入 ID 重建人设。代理名称另解，用户资料仍来自单独文档。<code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:415-461</code> 顺次拼设定、VOICE 或 CHAT 补充、去重标签、非空高级文本。标签持久化为集合，不能把导入顺序当作稳定排序契约。历史已有 SYSTEM 时跳过这段追加。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:1589-1628,1660-1669</code> 在钩子和最终处理之后把 <code>requestHistory</code> 交给服务，验收以此处实参为准，不用预览、统计估算或选择器截图代替。</li>
+<li id="L63"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:2207-2225</code> 旧自动续聊先核待续身份，携原角色及覆盖参数再入，不会因选择器切卡就无条件改用新 ID。<code>apps/android/src/main/java/com/kiyori/runtime/chat/hooks/ActivePromptHookMetadata.kt:29-53,60-65</code> 元数据优先持久群，再看显式卡、绑定名、活动态。群身份与本次说话者 ID 可以不同。沿用这一边界，不以插件展示名判定模型收到的卡。</li>
+</ol>
+<h3 id="L65">2.2 群聊顺序与首条输入的反证</h3>
+<p id="L67">设置页 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt:2689-2699,2835-2838,2894-2895,2934-2944</code> 排除已选卡，添加或移除后重编号。群管理器 227–244 行滤空、稳定按 <code>orderIndex</code> 排序并压成连续下标。旧数据中的重复 ID 未在这一层去重。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:251-270,317-348,1770-1801,1849-1894,2006-2041</code> 用顺序生成候选，解析优先 ID，名字必须唯一。每轮以计划顺序保留同 ID 首项，再筛 <code>speak</code>，跨轮可复用。空轮、全静默、超限和全部非法有独立分支，混合有效与非法时可保留有效项。不能把名册下标当成强制发言次序。</p>
+<p id="L69"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1736-1759,1870-1894,1914-1959</code> 先记录用户消息，首个实际提交成员带 <code>persistedGroupInput</code>，受理后才清待首发标志；后继成员续聊并保留原输入。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1863-1866,2056-2062</code> 在组装时剔除当前输入，<code>apps/android/src/main/java/com/kiyori/platform/services/core/GroupTurnInput.kt:10-14</code> 用三字段匹配，空输入直接返回，完全相同的多条会一并过滤。默认消息时间戳由 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/model/ChatMessage.kt:10-13</code> 分配，未证实正常写入会产生重复三元组，故只列验证。每名成员等待自己的终态，超时、失败、取消均有中止保护。</p>
+<h2 id="L71">3. 制度性与根因诊断</h2>
+<p id="L73"><strong>同一 chatId 下面有不同发起者。</strong> 用户改绑应停止旧执行，已取得编排资格的任务为本轮落绑定却复用了相同入口。外层只看 chatId，无法区分这两个意图。修复需要精确到任务所有者及提交时点，不放宽外部删除的约束。</p>
+<p id="L75"><strong>一个对象有目录、单项键和历史名称三种证据。</strong> 群和标签引用 ID，旧聊天和旧消息可能只有显示名。字段缺失时构造的展示对象、首个同名匹配与空集合均不足以证明可执行身份。读失败和已删除尤其不能用于同一种永久清理。</p>
+<p id="L77"><strong>版本含义要分开。</strong> <code>apps/android/src/main/java/com/kiyori/data/preferences/PromptVersionManager.kt:58-84</code> 将空白或已知默认视作可更新，以最大版本和内容决定写入，甚至使用版本不等判断。当前没有找到 Kotlin 生产调用，不据此认定用户文本已被覆盖。真实启动为 <code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:523-527</code> 异步初始化，设置页 <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt:646-647</code> 亦会进入。<code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:465-503,537-554</code> 仅空目录安装默认卡，清历史内置标签、过滤引用、迁旧字段，再调用 <code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardDefaultsMigration.kt:14-24</code> 对默认卡语音做换行归一及首尾去空白后核两种旧文本摘要。显式空语音保留。卡备份的 schema/version、酒馆元数据和运行时请求修订彼此独立，不能把任一数字充作激活代际。<code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:700-737,1119-1143</code> 按内容复用标签、按映射换 ID，未映射保留原 ID。<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsTagComponents.kt:394-426</code> 独立标签导入按小写名称更新，命中既有 ID 后，所有绑定卡的后续新请求都会看到新内容。</p>
+<p id="L79"><strong>旧请求持有 ID，正文存在更晚的读取点。</strong> 切换到另一张卡与改写同一张卡是两条路径。前者已有显式 ID 保护，后者需贯穿模型覆盖、名称、标签正文与最终历史。模型快照、角色更新时间、激活序号都不能单独说明标签集合处于同一版本。权限仍由实时授权方决定，冻结人设不冻结已经撤销的权限。</p>
+<h2 id="L81">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L83">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L85">
+<td>F63-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:176-198,497,1314-1342,1690-1695</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt:122-138,1709-1731</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/ChatServiceCore.kt:303-320</code></td>
+<td>当前聊天未绑定或绑定另一群，首发时改绑回调可能取消发起编排，绑定仍可能落库</td>
+<td>内部提交复用外部破坏性变更</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L86">
+<td>F63-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt:2928-2945</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1297-1307,1364-1373,1390-1397</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/ActivePromptManager.kt:70-74</code></td>
+<td>选中空群或群数据缺失，手动普通 CHAT 可能走默认单卡请求，用户看到的目标与实际不同</td>
+<td>群不可用和未选择群共用落点</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L87">
+<td>F63-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:162-188,327-382</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1770-1776,1858-1882,2036-2041</code></td>
+<td>群引用已删 ID 时仍能构造空设定卡；计划点到它可能以原 ID 和缺省字段发言</td>
+<td>单项投影未验证目录成员</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L88">
+<td>F63-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/PromptActivationCoordinator.kt:15-33</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:1045-1059,1077-1103</code>、<code>apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt:2756-2765</code></td>
+<td>旧激活被取代后仍可切聊天或创建聊天，Web 也可能在同步未完成时报告切换成功</td>
+<td>未消费激活结果，后续动作缺资格校验</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L89">
+<td>F63-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:806-809</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:662-675,960-998</code>、<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt:680-706,781-793</code></td>
+<td>同名、改名或删除后重生成旧回复，可能用另一张卡的设定、模型和记忆绑定</td>
+<td>历史显示名被当作唯一身份</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L90">
+<td>F63-06</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1398-1434,1490-1505,2290-2293</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:682-691,725-734</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:420-429</code></td>
+<td>同卡编辑跨过准入，旧模型与记忆覆盖可能搭配新设定；多标签还可跨次读取</td>
+<td>持有角色 ID，未持有同版请求输入</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L91">
+<td>F63-07</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:495-501,1300-1313</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/PromptTagManager.kt:149-158</code></td>
+<td>初始化以过期或不完整的标签清单过滤较新的卡，可能永久删去仍有效的引用</td>
+<td>跨存储清理缺少一致读取和写前确认</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L92">
+<td>F63-08</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterGroupCardManager.kt:105-117,205-218</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:276-285</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/ActivePromptManager.kt:15-25,34-45</code></td>
+<td>新建或复制写入活动键时可让两键并存，群投影优先，隐藏卡仍供单卡消费者读取</td>
+<td>创建附带激活绕过统一协调器</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L93">
+<td>F63-09</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsTagComponents.kt:376-381,405-416</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/PromptTagManager.kt:55-73,118-146</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:420-429,448-452</code></td>
+<td>删除后迟到的更新可重新写出无目录标签，旧卡仍可能拼入其正文</td>
+<td>更新与按 ID 读取均缺存在性约束</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L94">
+<td>F63-10</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:1315-1331</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardDefaultsMigration.kt:14-24</code></td>
+<td>旧补充字段和显式空 CHAT 共存时，迁移会恢复旧内容并删除旧键</td>
+<td>CHAT 把空值与缺键合并，VOICE 已区分</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L96">4.1 触发条件、反证与处置边界</h3>
+<p id="L98"><strong>F63-01。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:625-632,677-690</code> 与 <code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:1051-1058</code> 允许保留当前非空 chatId。取 A 原绑定 G1，选 G2，保持自动切聊天关闭，等待激活成功再手动发普通文本。此处无须快速连点。编排把自身 Job 登在 A 上，发现 G1 与 G2 不同，调用 <code>updateChatCharacterBinding</code>。该函数在服务作用域另起协程，先走 <code>prepareChatForDestructiveMutation</code>，同一服务已把它接回 <code>groupJobs.cancelAndWait(A)</code>。若此时编排仍占槽，取消命中本轮。独立协程可以等清理后继续写绑定，不能将其描述为同一协程等待自身的必然死锁。回调在 1736 行资格检查前或 1740 行用户消息写入后运行，分别核未记录和已记录分支。若原绑定同群则不调用，调度晚于释放也未必取消本轮。<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:4591-4604</code> 已有单聊天写锁，但在回调之后才使用。63-C 处理发起者识别，不能通过关掉外部取消来解决。</p>
+<p id="L100"><strong>F63-02。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/components/CharacterSelectorPanel.kt:289-294</code> 可选列表群，保存仅限名称非空、非忙，成员可空。让当前聊天已绑定同一个空群，排除 F63-01。<code>shouldRunGroupOrchestration</code> 可为真，只有群对象存在且有非空 ID 时才走接管和 return。否则继续普通发送，手动优先活动，群被 <code>resolveActiveCardIdForSend</code> 映为 <code>default_character</code>。其余引擎、输入、受理条件仍可能阻止请求。旧 GROUP-03 已保护接管后的异常，本项只改接管之前。群选中后第一次判断和 <code>resolveTargetGroupForChat</code> 再次读取之间切到另一群也可换目标，属 GROUP-01 补证。63-C 仅在已经识别为群意图时明确拒绝无效目标，保留语音及显式单卡路径。</p>
+<p id="L102"><strong>F63-03。</strong> 在 G 的有序名册 [A,B] 中删除 B，群本身仍在。<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt:759-767,2870-2873</code> 仅引导历史管理，名册无法解名时显示 ID。规划前 <code>getCharacterCard</code> 缺项仍返回 id=B、展示名默认、设定空的对象，<code>getOrNull()</code> 只能识别异常。规划器候选和可接受 ID 仍含 B，成员提交前再次查同一函数也可能成功。这不同于真正的默认卡，后者有自己的 ID 与已保存正文。规划后删除亦需验证。63-A 提供基于同份目录的强类型读取，63-C 在首次写入前和每名提交前校验；失效后只终止剩余工作，不能重放已记录输入。</p>
+<p id="L104"><strong>F63-04。</strong> 激活修订在获得锁前递增，前一写者可能只写完一个存储便返回 false。开启自动切聊天，快速选 A、B；若 A 正在等主题切换，A 的 false 仍接 <code>autoSwitchChatForCharacterTarget(A)</code>，可切至 A 最近聊天或新建。即便返回 true，查最近聊天时也可能被 B 取代。逆向 <code>stillValid</code> 只保护聊天触发角色同步。<code>apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt:807,2741-2765</code> 现已读同步开关，但入口序号检查在激活之前。<code>apps/android/src/main/java/com/kiyori/integration/http/bridge/WebChatManagementBridge.kt:45-58</code> 更新绑定后也仅先看一次当前聊天。保留已提交的绑定与开关关闭语义。63-B 分别处理绑定结果、激活结果及后续导航资格。</p>
+<p id="L106"><strong>F63-05。</strong> 两次复制同一张卡可能产生相同后缀名称；历史按名称保存的记录无法指出究竟是哪张。不同群同名也会触及全局首项查找。对旧 AI 消息重生成时优先用消息的角色名查全卡，未把候选限于群成员，查不到时再回落到会话或活动目标。卡改名仅触发管理提示，<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ChatHistoryGovernance.kt:54-65</code> 按群 ID 优先检查缺失，并不能消除同名歧义。<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:4791-4794</code> 有独立名称迁移能力，不表示保存卡便自动迁移所有记录。63-A/C 对有明确历史名但无法唯一定位的调用返回冲突。完全没有历史绑定时仍沿用原默认规则，不批量重命名、删聊天或猜测旧名字。</p>
+<p id="L108"><strong>F63-06。</strong> 单卡 A 在 t0 绑定模型 M1、记忆 P1、正文 C1、标签 T1。固定覆盖解析后、<code>ConversationService</code> 构造新 SYSTEM 之前保存同 ID 的 M2/P2/C2/T2。旧轮可能携 M1/P1 和 C2/T2；仅将选择器改成 B 且 A 未编辑，显式 A ID 的正常路径仍读 A。标签编辑本身不更新卡时间。群计划阶段第 1770 行取一次成员卡，第 1859 行再取，可能使旧名册与更新后的说话者不一致。63-C/D 需以本轮快照决定名称和正文。新一轮从当前状态重新取样。已含 SYSTEM 的历史按原规则保留；未核准的身份变更或删除应在下一次尚未发送的提交前停止。</p>
+<p id="L110"><strong>F63-07。</strong> 初始化取标签目录 T0。在另一入口创建 T 并把 T 附到卡后，再让清理进入卡的 <code>dataStore.edit</code>，新引用不属于 T0，差集直接写回。即使没有并发，逐项读取在只有某一项抛普通异常时也会把该项略过。<code>apps/android/src/main/java/com/kiyori/data/preferences/PromptTagManager.kt:47-52</code> 已提供一次读取的全量流，但当前清理走另一条路径。取消可阻止后续挂起操作，不能断言每次取消都会误删。63-A 应使清理只处理可证明删除的对象，禁止把读取失败当删除确认。</p>
+<p id="L112"><strong>F63-08。</strong> 激活卡 A 后群活动键为空，创建 G 或复制已有群会先写群键，A 未清。反向在群下创建卡也可能补卡键，群仍优先。<code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:99-105,1264-1269,1341-1346</code> 有直接读卡活动流的保存入口，是否在冲突窗口实际写入另验。正常显式切换会清相反键，创建时缺少这一步。63-A/B 保留既有首次创建时可见目标和群优先次序，统一决定目标，不擅改产品的自动激活策略。</p>
+<p id="L114"><strong>F63-09。</strong> <code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt:554-561,726-735,871-877</code> 有导入、编辑、删除路径。以导入建立名称映射后另一操作先删 T 为条件，旧映射更新只重写键，不恢复目录。列表流不显示 T，但旧卡引用在下次清理前仍按 ID 查正文。没有迟到更新时删除会清字段，缺值为空，不会凭空出现旧正文。63-A 在同一 edit 内拒绝已删 ID 更新，并让请求只能读取有效目录。</p>
+<p id="L116"><strong>F63-10。</strong> 升级或恢复副本同时有旧 <code>other_content</code> 与空 <code>other_content_chat</code> 时才触发，只有新键或非空新值不会覆盖。空语音、旧中英文默认语音和自定义卡另有保护。没有历史样本证明混合键的实际数量。63-A 应先保护显式空和原副本，不能运行通用版本更新器去推断旧卡是否由用户编辑。</p>
+<h2 id="L118">5. 分阶段打磨与重构方案</h2>
+<p id="L120">工单按物理文件互斥。表中列有既有 W 的文件，提交与回滚全部由该 W 原负责人合并，63 只提供列出的差异和断言。未标 W 的文件由本单唯一负责人持有。每一阶段先交测试和反例，再替换调用，最后清除该路径过时的内部写法。后继阶段若要求改动上一阶段文件，由原负责人追加同一工单，不另开写者。</p>
+<h3 id="L122">5.1 第一阶段，先核身份和历史数据</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L124">
+<th>工单与唯一负责人</th>
+<th>互斥写集</th>
+<th>交付、回滚与验证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L126">
+<td>63-A 角色卡与标签维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/PromptTagManager.kt</code>、拟新增 <code>apps/android/src/test/java/com/kiyori/data/preferences/PersonaCatalogConsistencyTest.kt</code></td>
+<td>F63-03、05、06、07、08、09、10。补目录强校验、单次标签读取、精确缺键迁移和创建后协调调用。V63-03、05–10。若引用差异不符，停清理、保留原偏好副本，撤新读端后再撤内部接口。</td>
+</tr>
+<tr id="L127">
+<td>63-B 激活协调维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/ActivePromptManager.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/preferences/PromptActivationCoordinator.kt</code>、拟新增 <code>apps/android/src/test/java/com/kiyori/data/preferences/PromptActivationOutcomeTest.kt</code></td>
+<td>F63-04、08。激活完成后提供仍可检查的内部修订，兼容原 Boolean 入口。V63-04、08。先回退消费端，再撤修订检查，保留原序列化和取消传播。</td>
+</tr>
+<tr id="L128">
+<td>63-B 的 W057 接线，原图像单负责人</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterGroupCardManager.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt</code></td>
+<td>F63-02、03、08。仅接创建与激活结果、无效引用的既有错误通道。V63-02、03、08。头像、导入 IO 同文件串行重定位，只撤本次业务差异。</td>
+</tr>
+<tr id="L129">
+<td>63-B 的 W031 接线，原 Web 桥负责人</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt</code></td>
+<td>F63-04，V63-04。将切换序号和当前聊天条件带入激活并消费结果，保留协议和独立上传租约。回退该调用端。</td>
+</tr>
+<tr id="L130">
+<td>63-B 的绑定适配，Web 聊天管理维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/integration/http/bridge/WebChatManagementBridge.kt</code></td>
+<td>F63-04，V63-04。绑定提交和当前提示词同步分别确认，失效时不重复改绑。回退同步判断，不删除已提交绑定。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L132">63-A 在一次卡偏好读取内先查目录再解字段，按 ID 返回 <code>Present / Missing / ReadFailed</code>，按名称另有 <code>Ambiguous</code>。默认卡必须完成真实初始化；不靠构造同名空对象代替。群先限定候选 ID，唯一名称方可自动解析。旧只有显示名且改名后又被另一卡占用的输入无法仅凭现有数据证明原身份，测试应标明这一兼容上限，禁止猜测迁移。保留原显示读取接口，执行读取显式失败。</p>
+<p id="L134">标签清理优先改为先在一次卡读取固定候选附着集，再一次读取标签目录，只有确认目录快照完整且写回时该卡的原附着集仍相等才可剔除已确认失效的 ID。并发创建、导入和清理共用现有管理器内的短临界区，统一加锁次序，禁止跨网络、主题、回调持锁；失败则不写。更新标签在原 edit 检查目录，读标签以单次目录投影按原卡记录的 ID 顺序映射，不能改按标签更新时间排序。旧 CHAT 仅在 <code>!contains(chatKey)</code> 时迁入；混合键有冲突留原副本，迁移不冒充用户编辑。VOICE 继续走现有摘要白名单。</p>
+<p id="L136">63-B 在原互斥区内验目录及请求资格。新建对象先完成原数据与绑定写入，再按原可见优先级决定是否需激活；新显式选择已发生则旧创建不再改目标。群在前、卡在后、两者皆空时默认卡的历史读法不变。若写到一半失败，向调用方返回未完成并重新读取两键，不伪造跨库原子性，不覆盖更晚选择。观察者读取和后续点击需区分“查到当前值”和“本次选择仍获准执行后续动作”。</p>
+<h3 id="L138">5.2 第二阶段，统一群意图和会话提交</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L140">
+<th>工单与唯一负责人</th>
+<th>互斥写集</th>
+<th>交付、回滚与验证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L142">
+<td>63-C 消息协调维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt</code>、拟新增 <code>apps/android/src/test/java/com/kiyori/platform/services/core/GroupPersonaAdmissionTest.kt</code></td>
+<td>F63-01、02、03、05、06，V63-01、02、03、05、06、11。明确分流、先核名册、等待绑定、拒绝失效身份。回退时排空本轮、成对撤协调与绑定接线，保留用户输入和原外部取消。</td>
+</tr>
+<tr id="L143">
+<td>63-C 的 W052 接线，原聊天界面负责人</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt</code></td>
+<td>F63-04、06 与 GROUP-01 补证，V63-04、06、11。传本次选择标识并验证后续导航，保留可见期约束。只撤角色接线，不能回退其他草稿改动。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L145">将手动输入选择冻结为 <code>Single(id) / Group(id)</code> 和原协调器修订，在原 <code>FrozenComposerSubmission</code> 增加内部参数。队列按既有执行时点捕获，未定义的旧入口仍依原规则取样一次。<code>resolveSendTarget</code> 仅返回 <code>Single / ReadyGroup / Rejected</code>，不再以 null 表示已选群不可用。群成员按有序名单核目录和唯一性，显式拒绝空群、无效成员或存储读失败。名单内容与参与者名称发给规划器前取自同一快照，计划后及轮间只复核身份有效性，不能把换名后的另一个人插入旧计划。</p>
+<p id="L147">63-C 在原 <code>GroupOrchestrationJobs</code> 占槽后调用可等待的内部 <code>bindForGroupTurn(chatId, expectedBinding, target, stillOwner)</code>。由 <code>ChatHistoryDelegate</code> 在原聊天互斥边界核持久绑定、任务资格及老值，委托原 <code>ChatHistoryManager</code> 写一次，回读确认后更新已有投影，再准许记录消息。内部提交限定为已经占槽且无冲突执行的该任务，仅排除该任务自身的取消。其他编辑、清空、外部改绑仍经原破坏性钩子，冲突先终止本轮。不能拿着历史锁等待被取消任务结束。若现有锁无法排除其他入口在比较与写入之间修改，交 W030 为 <code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt</code> 在原 <code>chatMutex</code> 内合并预期值比较，63 不写该文件。未确认时不得继续规划或重试。已落消息保留，禁止自动重发。W052 在 false 立即退出，获取最近聊天后以及创建或切换前复核同一选择修订，已过期导航不执行。</p>
+<h3 id="L149">5.3 第三阶段，核到最终请求与旧回合</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L151">
+<th>工单与唯一负责人</th>
+<th>互斥写集</th>
+<th>交付、回滚与验证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L153">
+<td>63-D 的 W020 接线，原回合提交负责人</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt</code></td>
+<td>F63-06，V63-06、11、12。回合状态携带 63-C 交付的只读角色输入，首条群输入与成员回执不变。撤单次传递，保留终态提交保护。</td>
+</tr>
+<tr id="L154">
+<td>63-D 请求组装维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt</code>、拟新增 <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/enhance/PersonaRequestProjectionTest.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/platform/services/core/PersonaSwitchRequestTest.kt</code></td>
+<td>F63-06 及全链回归，V63-06、11、12。组装器从请求取值，最终服务边界核合成标志。若透传失败，停止推广并按请求组装、传递、取样的反序撤销，不回退已提交的聊天。</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L156">63-A 取一次角色对象与一次完整标签投影，验证读取前后同一角色字段未变化，63-C 用它同时生成模型覆盖、记忆绑定、姓名和对应功能的合成文本。可用内部不可变值 <code>PersonaInput(chatId, turnId, cardId, roleName, function, intro, bindings)</code>，只存本次内存。对同一群编排保留已核的成员资料并给每次发言独立回执。旧轮继续使用旧资料，删除、权限收紧和任务失效仍需拦截新提交。</p>
+<p id="L158">兼容 <code>EnhancedAIService</code> 只读。候选实现为在 <code>apps/android/src/main/java/com/kiyori/runtime/chat/AIMessageManager.kt:125,524-555</code> 给本次 <code>shareRevisable</code> 的收集作用域附加只读协程上下文元素，沿原 Job 和调度器传给 <code>ConversationService</code>，按聊天、回合来源、角色、功能核实。只在调用处使用 <code>withContext</code> 不足以覆盖另一个作用域的延迟收集。先以 V63-12 验证上下文跨收集、调度和并行回合的可用性与隔离，再允许接线。若无法可靠透传则阻断该方案，不借助全局当前卡、可变静态表或改兼容类补洞。已有 SYSTEM、估算、独立评审与轻量成员路径分别保留原语义。身份有效性和工具授权由原调用方实时校验，不把快照当授权凭据。</p>
+<h2 id="L160">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L162">
+<th>对照</th>
+<th>必须保持</th>
+<th>停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L164">
+<td>R48-01、05</td>
+<td>自有 APK 0.1.0/1、库 0.1.0，com.kiyori 与 com.ai.assistance.operit 命名空间、兼容类、历史路由、Web 请求默认、AIDL/JNI、ToolPkg/MCP、市场兼容值不变</td>
+<td>需修改兼容文件、协议或外部引擎可见角色字段时停止</td>
+</tr>
+<tr id="L165">
+<td>R48-02、03</td>
+<td>活动目标由既有 ActivePromptManager 协调，目录归原偏好管理器，聊天持久化归原仓库，回执归原提交方。单聊未绑定沿用默认，群成员不是子智能体</td>
+<td>旧代能导航、旧请求改新状态、失败换卡继续、未知结果重发、权限被快照放宽时停止</td>
+</tr>
+<tr id="L166">
+<td>R48-04、07</td>
+<td>reader 不反依赖 app，Nightmare 原执行器与命名空间、webtoapp:shell 独立和上游来源锁、terminal 父仓引用、离线能力及许可保留</td>
+<td>触及受保护来源、以本机忽略输入缺失作缺陷或要求运行时联网时停止</td>
+</tr>
+<tr id="L167">
+<td>R48-06</td>
+<td>角色、群、标签原键及格式，历史名称和群 ID、Room、ObjectBox 版本和 UID 备份、旧卡数组与封装、原数据副本和恢复记录均保留</td>
+<td>需要清库、把空值当未配置、把暂时缺失当永久删除或未验重开时拒绝放行</td>
+</tr>
+<tr id="L168">
+<td>R48-08–10</td>
+<td>双语 README、历史证据与来源说明冻结。只保留合成断言计数，按既有写锁重定位。本次无权限扩大、无代码交付</td>
+<td>记录角色原文、私有记忆、凭据或真实会话，改旧证据或出现并行写者时停止</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L170">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L172">在原 app 测试源集按管理器、协调器、组装器分层。内存夹具记录 <code>selected → admitted → bound → planned → submitted → settled</code> 阶段及匿名序号。用门闩切换提交次序，不依赖休眠。外部删除应取消当前群，内部合法改绑不应取消发起者，同一 chat 结束前不得释放给下一轮，另一 chat 不受影响。</li>
+<li id="L173">迁移前后对合成偏好比较键集合、非目标字段、引用和重开结果。缺键、空串、纯空白、旧中英文、仅换行变化、自定义、重复运行分格。让读异常和新增绑定落在清理窗口，断言未经确认的删除数为零。卡表更新时间不充作标签版本。</li>
+<li id="L174">同一输入分别观察选择器、实际成员列表、请求模型和最终 <code>requestHistory</code> 的合成标记。测试替身在服务调用入口截获后内存断言，不输出正文。旧轮与下一轮各一次，拒绝为零次，群规划独立计数。保留已有 SYSTEM 和人设缺省正例。将默认角色与错误 ID 拼出的空对象分开断言。</li>
+<li id="L175">合入时按 50 的规范路径唯一写者检查，保护树零差异。先跑相关已有测试及新增反例，旧实现应在对应断言失败，再验修改。本次审计未运行项目脚本、构建或设备用例。JVM 通过只表示合成逻辑通过，设备与恢复副本须另证。</li>
+</ol>
+<h2 id="L177">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L179">下列命令均为未来建议，前提是另行获准在产品根、完整 Android 工具链和本机依赖下执行。63-A/B/C/D 所列五个新增 Test 文件当前均不存在，含这些类的命令须先完成对应工单及夹具。设备测试另需隔离的 Debug 设备、受控本地服务替身、合成资料与可回滚的升级副本。<code>apps/android/build.gradle.kts:509,1721-1723,1764-1770</code> 已配置 AndroidJUnitRunner 与测试依赖。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L181">
+<th>单元</th>
+<th>状态</th>
+<th>前提、工单与建议命令</th>
+<th>样本、通过和失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L183">
+<td>V63-01</td>
+<td>verification_pending</td>
+<td>F63-01，63-C 接齐服务前置钩子后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*GroupPersonaAdmissionTest&quot; --tests &quot;*MessageCoordinationDelegatePureLogicTest&quot;</code></td>
+<td>A 无绑定、G1→G2、G2→G2；改绑前后各暂停一次。首发绑定确认一次、用户输入一条且本轮不自取消。外部清空反而必须取消。未确认便规划或清空后再投递即失败。</td>
+</tr>
+<tr id="L184">
+<td>V63-02</td>
+<td>verification_pending</td>
+<td>F63-02，63-C/W057 接好选择器后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*GroupPersonaAdmissionTest&quot;</code></td>
+<td>已绑定空群、缺群、有效群、未绑定默认卡。前两项拒绝且保留输入，模型和规划调用均为零。有效群按计划，单卡照发。出现默认替发即失败。</td>
+</tr>
+<tr id="L185">
+<td>V63-03</td>
+<td>verification_pending</td>
+<td>F63-03，63-A/C 完成目录夹具后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*PersonaCatalogConsistencyTest&quot; --tests &quot;*GroupPersonaAdmissionTest&quot;</code></td>
+<td>A、B 名册，发送前删 B 或 A 完成后删 B。前者无写入，后者保留已完成部分，均无 B 请求。真实默认卡正常。出现已删 ID 的缺省角色即失败。</td>
+</tr>
+<tr id="L186">
+<td>V63-04</td>
+<td>verification_pending</td>
+<td>F63-04，63-B、W052、W031 接入两端后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*PromptActivationOutcomeTest&quot;</code></td>
+<td>在主题写后和查最近聊天时挂起 A，再选 B；另测 Web 同步开启与关闭各一次。旧代无新建或导航，false 不宣称同步成功，关闭时无激活。迟到切回 A 即失败。</td>
+</tr>
+<tr id="L187">
+<td>V63-05</td>
+<td>verification_pending</td>
+<td>F63-05，63-A/C 具备旧消息夹具后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*GroupPersonaAdmissionTest&quot;</code></td>
+<td>复制同名卡、群内唯一群外同名、改名后旧名缺失、无绑定历史。唯一匹配用指定卡，歧义和明确缺失拒绝，无绑定按原默认。首项误选或改历史即失败。</td>
+</tr>
+<tr id="L188">
+<td>V63-06</td>
+<td>verification_pending</td>
+<td>F63-06，63-A/C/D、W020 接齐后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*PersonaRequestProjectionTest&quot;</code></td>
+<td>A 的 M1/P1/C1/T1 受理后同 ID 换为第二版，再切 B。旧轮仅见第一版，新发 A 仅见第二版，新发 B 仅见 B。混版、重复 SYSTEM 或把 VOICE 补充送到 CHAT 即失败。</td>
+</tr>
+<tr id="L189">
+<td>V63-07</td>
+<td>verification_pending</td>
+<td>F63-07，63-A 提供可挂起清理后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*PersonaCatalogConsistencyTest&quot;</code></td>
+<td>取目录后新建并绑定 T，另注入单项读错及真正旧系统标签。新 T 与无法核实的引用保持，确认删除项按原规则清理，重开一致。部分读取触发永久差集即失败。</td>
+</tr>
+<tr id="L190">
+<td>V63-08</td>
+<td>verification_pending</td>
+<td>F63-08，63-A/B、W057 完成创建接线后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*PromptActivationOutcomeTest&quot;</code></td>
+<td>卡下建群、群下建卡、复制群及创建中显式换卡。保留原可见优先级，新显式意图胜出。成功后相反键残留、旧创建抢占或失败虚报完成即失败。</td>
+</tr>
+<tr id="L191">
+<td>V63-09</td>
+<td>verification_pending</td>
+<td>F63-09，63-A 提供目录快照后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*PersonaCatalogConsistencyTest&quot;</code></td>
+<td>读同名导入映射后删 T，再提交更新。过时更新失败、目录和请求均无 T，正常标签改名仍通过 ID 相连。目录无 T 而请求出现 T 即失败。</td>
+</tr>
+<tr id="L192">
+<td>V63-10</td>
+<td>verification_pending</td>
+<td>F63-10，63-A 新例和已有语音夹具就绪后 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*CharacterCardDefaultsMigrationTest&quot; --tests &quot;*PersonaCatalogConsistencyTest&quot;</code></td>
+<td>缺 CHAT、显式空、非空、混合旧键及双语旧语音。只有应迁入的字段改变，第二次运行无差异。恢复空值、覆盖自定义或改模型即失败。</td>
+</tr>
+<tr id="L193">
+<td>V63-11</td>
+<td>verification_pending</td>
+<td>F63-01、02、03、06 与 GROUP-01 补证，63-C 以现有用例作对照 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*GroupTurnInputTest&quot; --tests &quot;*Wave5GroupAndExternalHardeningTest&quot; --tests &quot;*GroupPersonaAdmissionTest&quot;</code></td>
+<td>候选 A、B，计划 B、A、下一轮 B，另测中间停止、空轮、同文异时及超限。首名只收一份当前输入，后继历史保留，停止后零新增。按名册强排、错删异时消息或重复提交即失败。</td>
+</tr>
+<tr id="L194">
+<td>V63-12</td>
+<td>verification_pending</td>
+<td>F63-01 至 10 联验，63-D 和各原 W 落地后 <code>.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.platform.services.core.PersonaSwitchRequestTest</code></td>
+<td>冷启动旧副本、两聊天交错、单卡换群、同卡编辑、跨作用域后再开新轮。驱动真实发送链至本地替身，分别核绑定、正文标记、模型覆盖和回执。每轮独立、无旧代回写、重开不丢有效引用才通过。上下文丢失、身份错投或未覆盖实际调用均不得放行。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L196">可核验源码摘录</h3>
+<h4 id="L198">F63-01 · AIChatScreen 的 autoSwitchChatOnCharacterSelect</h4>
+<p id="L200"><code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:629-632</code></p>
+<pre><code id="L202" class="language-kotlin">    var autoSwitchChatOnCharacterSelect by rememberLocal(
+        &quot;chat_history_auto_switch_chat_on_character_select&quot;,
+        false
+    )
+</code></pre>
+<p id="L209">默认关闭。当前聊天有 ID 时，在选择器切群不要求同时切到已绑定该群的另一聊天。</p>
+<h4 id="L211">F63-01 · orchestrateGroupConversation 的 existingBinding</h4>
+<p id="L213"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1690-1695</code></p>
+<pre><code id="L215" class="language-kotlin">        val existingBinding = chatHistoryDelegate.chatHistories.value
+            .firstOrNull { it.id == chatId }
+            ?.characterGroupId
+        if (existingBinding != group.id) {
+            chatHistoryDelegate.updateChatCharacterBinding(chatId, null, group.id)
+        }
+</code></pre>
+<p id="L224">编排已经登记。已有绑定不同或未查到时才发起改绑，同群是必要对照。</p>
+<h4 id="L226">F63-01 · ChatHistoryDelegate.updateChatCharacterBinding</h4>
+<p id="L228"><code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt:1714-1716</code></p>
+<pre><code id="L230" class="language-kotlin">        coroutineScope.launch {
+            runCommittedDestructiveHistoryMutation(chatId) {
+                chatHistoryManager.updateChatCharacterBinding(chatId, characterCardName, characterGroupId)
+</code></pre>
+<p id="L236">改绑另起协程，经破坏性历史变更分支后才进入仓库。调用返回不足以证明数据库已确认。</p>
+<h4 id="L238">F63-01 · ChatServiceCore 的 setBeforeDestructiveHistoryMutation</h4>
+<p id="L240"><code>apps/android/src/main/java/com/kiyori/platform/services/ChatServiceCore.kt:316-320</code></p>
+<pre><code id="L242" class="language-kotlin">        chatHistoryDelegate.setBeforeDestructiveHistoryMutation { chatId -&gt;
+            messageCoordinationDelegate.cancelGroupOrchestrationForDestructiveMutation(chatId)
+            messageCoordinationDelegate.cancelSummaryForDestructiveMutation(chatId)
+            messageProcessingDelegate.cancelMessageForDestructiveMutation(chatId)
+        }
+</code></pre>
+<p id="L250">历史变更前会尝试停止同一聊天的群任务。任务尚在槽内时可能命中本次改绑的发起者，外部删除仍须保留这一保护。</p>
+<h4 id="L252">F63-01 · GroupOrchestrationJobs.cancelAndWait</h4>
+<p id="L254"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:177-180</code></p>
+<pre><code id="L256" class="language-kotlin">    fun isCurrent(chatId: String, owner: Job): Boolean = owners[chatId] === owner &amp;&amp; owner.isActive
+    fun release(chatId: String, owner: Job) { owners.remove(chatId, owner) }
+    fun cancel(chatId: String) { owners[chatId]?.cancel() }
+    suspend fun cancelAndWait(chatId: String) { owners[chatId]?.cancelAndJoin() }
+</code></pre>
+<p id="L263">判断当前性和释放可指定 owner，取消则只按 chatId 取槽。复核时要控制回调与任务释放的先后。</p>
+<h4 id="L265">F63-02 · 群编辑按钮的 enabled</h4>
+<p id="L267"><code>apps/android/src/main/java/com/kiyori/feature/settings/screens/ModelPromptsSettingsScreen.kt:2928-2932</code></p>
+<pre><code id="L269" class="language-kotlin">                    Button(
+                        enabled = !busy &amp;&amp; nameEditor.text.isNotBlank(),
+                        onClick = {
+                            val normalizedName = nameEditor.text.trim()
+                            if (normalizedName.isBlank()) return@Button
+</code></pre>
+<p id="L277">保存先检查忙状态与名称。空名单也能走后面的列表映射与保存，故需直接构造已保存的空群。</p>
+<h4 id="L279">F63-02 · sendMessageInternal 的 orderedMembers</h4>
+<p id="L281"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1306-1310</code></p>
+<pre><code id="L283" class="language-kotlin">            if (targetGroup != null &amp;&amp; orderedMembers.isNotEmpty()) {
+                if (frozenGroupText.isBlank() &amp;&amp; frozenGroupAttachments.isEmpty()) {
+                    AppLogger.d(TAG, &quot;群组编排拒绝：输入为空且无附件, chatId=$chatId&quot;)
+                    submissionDeferred?.complete(
+                        ChatTurnSubmissionResult.Rejected(chatId, &quot;Message and attachments are both empty&quot;)
+</code></pre>
+<p id="L291">空输入拒绝在群非空分支里面，空群本身不会进入这个拒绝出口。</p>
+<h4 id="L293">F63-02 · ActivePromptManager.resolveActiveCardIdForSend</h4>
+<p id="L295"><code>apps/android/src/main/java/com/kiyori/data/preferences/ActivePromptManager.kt:70-74</code></p>
+<pre><code id="L297" class="language-kotlin">    suspend fun resolveActiveCardIdForSend(): String {
+        return when (val prompt = getActivePrompt()) {
+            is ActivePrompt.CharacterCard -&gt; prompt.id
+            is ActivePrompt.CharacterGroup -&gt; CharacterCardManager.DEFAULT_CHARACTER_CARD_ID
+        }
+</code></pre>
+<p id="L305">普通单卡消费者遇群会得到默认 ID。只应拦住已选群却无法接管的那条路径。</p>
+<h4 id="L307">F63-03 · CharacterCardManager.getCharacterCard</h4>
+<p id="L309"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:186-189</code></p>
+<pre><code id="L311" class="language-kotlin">    suspend fun getCharacterCard(id: String): CharacterCard {
+        val preferences = dataStore.data.first()
+        return getCharacterCardFromPreferences(preferences, id)
+    }
+</code></pre>
+<p id="L318">直接解字段，不检查 ID 是否仍在目录。测试应先删卡再通过保留的群引用读取。</p>
+<h4 id="L320">F63-03 · getCharacterCardFromPreferences 的缺键值</h4>
+<p id="L322"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:162-166</code></p>
+<pre><code id="L324" class="language-kotlin">        return CharacterCard(
+            id = id,
+            name = preferences[nameKey] ?: context.getString(R.string.default_character_card),
+            description = preferences[descriptionKey] ?: &quot;&quot;,
+            characterSetting = preferences[characterSettingKey] ?: &quot;&quot;,
+</code></pre>
+<p id="L332">即使名称和设定键均无值，对象也保留传入 ID。它不能证明默认卡或原成员存在。</p>
+<h4 id="L334">F63-03 · orchestrateGroupConversation 的 memberCard</h4>
+<p id="L336"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1858-1861</code></p>
+<pre><code id="L338" class="language-kotlin">                val member = orderedMembers.firstOrNull { it.characterCardId == plannedMember.id } ?: continue
+                val memberCard = runCatching { characterCardManager.getCharacterCard(member.characterCardId) }.getOrNull()
+                    ?: continue
+                val memberName = memberCard.name
+</code></pre>
+<p id="L345">计划命中旧名册且查询返回对象时，空值跳过保护不生效。成员提交前应再核目录。</p>
+<h4 id="L347">F63-04 · PromptActivationCoordinator.activate</h4>
+<p id="L349"><code>apps/android/src/main/java/com/kiyori/data/preferences/PromptActivationCoordinator.kt:25-30</code></p>
+<pre><code id="L351" class="language-kotlin">                write(checkCurrent)
+                checkCurrent()
+                true
+            } catch (superseded: SupersededActivation) {
+                // 可能已有单项写入；调用方不能把 false 当作跨存储回滚或成功。
+                false
+</code></pre>
+<p id="L360">写入后仍可能失去资格。false 已经是明确的非成功结果，不能据此推断已回滚。</p>
+<h4 id="L362">F63-04 · ChatViewModel.switchActiveCharacterTarget</h4>
+<p id="L364"><code>apps/android/src/main/java/com/kiyori/feature/chat/viewmodel/ChatViewModel.kt:1051-1058</code></p>
+<pre><code id="L366" class="language-kotlin">                is CharacterSelectorTarget.CharacterGroupTarget -&gt; {
+                    activePromptManager.setActivePrompt(ActivePrompt.CharacterGroup(target.id))
+                }
+            }
+
+            if (_autoSwitchChatOnCharacterSelect.value) {
+                autoSwitchChatForCharacterTarget(target)
+            }
+</code></pre>
+<p id="L377">群激活后按开关继续自动选聊天。过期时应中止旧目标的导航及创建。</p>
+<h4 id="L379">F63-04 · WebChatHttpBridge.switchAppChatContext</h4>
+<p id="L381"><code>apps/android/src/main/java/com/kiyori/integration/http/WebChatHttpBridge.kt:2760-2765</code></p>
+<pre><code id="L383" class="language-kotlin">            activePromptManager.activateForChatBinding(
+                characterCardName = chatMeta.characterCardName,
+                characterGroupId = chatMeta.characterGroupId
+            )
+        }
+        return true
+</code></pre>
+<p id="L392">此处是开启同步的分支。调用激活后直接返回 true，检查应区分聊天选择和提示词同步的结果。</p>
+<h4 id="L394">F63-05 · CharacterCardManager.findCharacterCardByName</h4>
+<p id="L396"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:806-809</code></p>
+<pre><code id="L398" class="language-kotlin">    suspend fun findCharacterCardByName(name: String): CharacterCard? {
+        val allCards = getAllCharacterCards()
+        return allCards.find { it.name == name }
+    }
+</code></pre>
+<p id="L405">按名称返回第一个对象，集合存在同名项时不检验唯一性。</p>
+<h4 id="L407">F63-05 · resolveRegenerationRoleCardId</h4>
+<p id="L409"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:666-671</code></p>
+<pre><code id="L411" class="language-kotlin">        val roleName = message.roleName.trim()
+        if (roleName.isNotEmpty()) {
+            val card = characterCardManager.findCharacterCardByName(roleName)
+            if (card != null) {
+                return card.id
+            }
+</code></pre>
+<p id="L420">旧消息只要名称找到卡就会返回对应 ID。重生成测试需用两张同名但绑定不同的卡。</p>
+<h4 id="L422">F63-06 · resolveRoleCardBindings</h4>
+<p id="L424"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:2290-2293</code></p>
+<pre><code id="L426" class="language-kotlin">    private suspend fun resolveRoleCardBindings(roleCardId: String): RoleCardBindings {
+        val roleCard = characterCardManager.getCharacterCardFlow(roleCardId).first()
+        return bindingsFromCard(roleCard)
+    }
+</code></pre>
+<p id="L433">模型与记忆确实取自同一对象。后续系统正文是否也用此对象，需要沿请求继续核。</p>
+<h4 id="L435">F63-06 · ConversationService.prepareConversationHistory 的 introPrompt</h4>
+<p id="L437"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationService.kt:686-691</code></p>
+<pre><code id="L439" class="language-kotlin">                val introPrompt = activeCard?.let {
+                    characterCardManager.combinePrompts(
+                        it.id,
+                        promptFunctionType = promptFunctionType
+                    )
+                }.orEmpty()
+</code></pre>
+<p id="L448">没有既存 SYSTEM 时只向组合函数传角色 ID 和功能，未传先前取得的角色对象。</p>
+<h4 id="L450">F63-06 · CharacterCardManager.combinePrompts</h4>
+<p id="L452"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:420-424</code></p>
+<pre><code id="L454" class="language-kotlin">        val characterCard = getCharacterCardFlow(characterCardId).first()
+        val allTagIds = (characterCard.attachedTagIds + additionalTagIds).distinct()
+        val attachedTags = allTagIds.mapNotNull { tagId -&gt;
+            try {
+                tagManager.getPromptTagFlow(tagId).first()
+</code></pre>
+<p id="L462">角色和各标签仍分别取流首值。仅换活动卡与更新同一 ID 的正文须分开判断。</p>
+<h4 id="L464">F63-06 · EnhancedAIService 的 serviceForFunction.sendMessage</h4>
+<p id="L466"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:1660-1664</code></p>
+<pre><code id="L468" class="language-kotlin">                    val responseStream =
+                            serviceForFunction.sendMessage(
+                                    context = this@EnhancedAIService.context,
+                                    chatHistory = requestHistory,
+                                    modelParameters = modelParameters,
+</code></pre>
+<p id="L476">以最终 requestHistory 作为断言位置。此处是兼容入口的只读证据，不能靠预览代替，也不分配改动权。</p>
+<h4 id="L478">F63-07 · PromptTagManager.getAllTags</h4>
+<p id="L480"><code>apps/android/src/main/java/com/kiyori/data/preferences/PromptTagManager.kt:151-156</code></p>
+<pre><code id="L482" class="language-kotlin">        return tagIds.mapNotNull { id -&gt;
+            try {
+                getPromptTagFlow(id).first()
+            } catch (e: Exception) {
+                null
+            }
+</code></pre>
+<p id="L491">单项读取异常可被略过。返回列表没有完整性标记，用于删除判断前必须先区分失败。</p>
+<h4 id="L493">F63-07 · removeDeletedTagReferencesFromCharacterCards</h4>
+<p id="L495"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:1300-1303</code></p>
+<pre><code id="L497" class="language-kotlin">    private suspend fun removeDeletedTagReferencesFromCharacterCards() {
+        val validTagIds = tagManager.getAllTags().map { it.id }.toSet()
+        dataStore.edit { preferences -&gt;
+            val cardIds = preferences[CHARACTER_CARD_LIST]?.toSet() ?: setOf(DEFAULT_CHARACTER_CARD_ID)
+</code></pre>
+<p id="L504">有效标签先读取，之后才进入卡的编辑事务。可在两步之间插入新建和绑定。</p>
+<h4 id="L506">F63-07 · removeDeletedTagReferencesFromCharacterCards 的 filtered</h4>
+<p id="L508"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:1306-1310</code></p>
+<pre><code id="L510" class="language-kotlin">                val attached = preferences[attachedKey] ?: return@forEach
+                val filtered = attached.filterTo(mutableSetOf()) { it in validTagIds }
+                if (filtered.size != attached.size) {
+                    preferences[attachedKey] = filtered
+                }
+</code></pre>
+<p id="L518">有效集合与当前卡差异会被写回存储。验证需要重开检查，单看当次界面不够。</p>
+<h4 id="L520">F63-08 · CharacterGroupCardManager.createCharacterGroupCard</h4>
+<p id="L522"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterGroupCardManager.kt:111-113</code></p>
+<pre><code id="L524" class="language-kotlin">            if (preferences[ACTIVE_CHARACTER_GROUP_ID].isNullOrBlank()) {
+                preferences[ACTIVE_CHARACTER_GROUP_ID] = id
+            }
+</code></pre>
+<p id="L530">仅判断群键就可直接设为活动。已有活动卡时应同时核对可见目标与两键状态。</p>
+<h4 id="L532">F63-08 · CharacterCardManager.createCharacterCard</h4>
+<p id="L534"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:277-279</code></p>
+<pre><code id="L536" class="language-kotlin">            if (newCard.isDefault || preferences[ACTIVE_CHARACTER_CARD_ID] == null) {
+                preferences[ACTIVE_CHARACTER_CARD_ID] = id
+            }
+</code></pre>
+<p id="L542">卡键为空也可能是当前选择了群。新建时要保留群优先规则并避免留下隐藏的活动卡。</p>
+<h4 id="L544">F63-09 · PromptTagManager.updatePromptTag</h4>
+<p id="L546"><code>apps/android/src/main/java/com/kiyori/data/preferences/PromptTagManager.kt:125-129</code></p>
+<pre><code id="L548" class="language-kotlin">        dataStore.edit { preferences -&gt;
+            name?.let { preferences[stringPreferencesKey(&quot;prompt_tag_${id}_name&quot;)] = it }
+            description?.let { preferences[stringPreferencesKey(&quot;prompt_tag_${id}_description&quot;)] = it }
+            promptContent?.let { preferences[stringPreferencesKey(&quot;prompt_tag_${id}_prompt_content&quot;)] = it }
+            tagType?.let { preferences[stringPreferencesKey(&quot;prompt_tag_${id}_tag_type&quot;)] = it.name }
+</code></pre>
+<p id="L556">进入编辑后直接写所给字段，删除发生在旧映射更新之前时可留下目录外正文。</p>
+<h4 id="L558">F63-09 · PromptTagManager.getPromptTagFlow</h4>
+<p id="L560"><code>apps/android/src/main/java/com/kiyori/data/preferences/PromptTagManager.kt:55-57</code></p>
+<pre><code id="L562" class="language-kotlin">    fun getPromptTagFlow(id: String): Flow&lt;PromptTag&gt; = dataStore.data.map { preferences -&gt;
+        getPromptTagFromPreferences(preferences, id)
+    }
+</code></pre>
+<p id="L568">按 ID 投影没有先查列表。验证要比较列表与旧卡实际拼接的内容。</p>
+<h4 id="L570">F63-10 · migrateLegacyOtherContentToChat 的 chatKey</h4>
+<p id="L572"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:1322-1325</code></p>
+<pre><code id="L574" class="language-kotlin">                val legacyValue = preferences[legacyKey]
+                if (!legacyValue.isNullOrBlank() &amp;&amp; preferences[chatKey].isNullOrBlank()) {
+                    preferences[chatKey] = legacyValue
+                }
+</code></pre>
+<p id="L581">新字段显式为空且旧字段非空时仍会复制。要把混合键副本作为独立升级样本。</p>
+<h4 id="L583">F63-10 · migrateLegacyOtherContentToChat 的 voiceKey</h4>
+<p id="L585"><code>apps/android/src/main/java/com/kiyori/data/preferences/CharacterCardManager.kt:1327-1330</code></p>
+<pre><code id="L587" class="language-kotlin">                if (!preferences.contains(voiceKey) &amp;&amp; cardId == DEFAULT_CHARACTER_CARD_ID) {
+                    preferences[voiceKey] = CharacterCardBilingualData.getDefaultOtherContentVoice(context)
+                }
+                preferences.remove(legacyKey)
+</code></pre>
+<p id="L594">语音只在默认卡缺键时补齐，末尾移除历史键。该条件可作为保护主动清空意图的对照。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

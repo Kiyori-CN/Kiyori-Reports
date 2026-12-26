@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>79 · 办公扩展工具协议与文件往返 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/79_office_extension_contract.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L32">2. 现状量化画像与热点分布</a><a href="#L54">3. 制度性与根因诊断</a><a href="#L69">4. 发现清单（Findings）</a><a href="#L92">5. 分阶段打磨与重构方案</a><a href="#L116">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L132">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L73">F79-01</a><a href="#L74">F79-02</a><a href="#L75">F79-03</a><a href="#L76">F79-04</a><a href="#L77">F79-05</a><a href="#L78">F79-06</a><a href="#L79">F79-07</a><a href="#L80">F79-08</a><a href="#L81">F79-09</a><a href="#L82">F79-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html" aria-current="page">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　80 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L32">2. 现状量化画像与热点分布</a><a href="#L54">3. 制度性与根因诊断</a><a href="#L69">4. 发现清单（Findings）</a><a href="#L92">5. 分阶段打磨与重构方案</a><a href="#L116">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L132">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L73">F79-01</a><a href="#L74">F79-02</a><a href="#L75">F79-03</a><a href="#L76">F79-04</a><a href="#L77">F79-05</a><a href="#L78">F79-06</a><a href="#L79">F79-07</a><a href="#L80">F79-08</a><a href="#L81">F79-09</a><a href="#L82">F79-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html" aria-current="page">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">79 办公扩展工具协议与文件往返</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">首要问题是如何确认写入对象、已交付集合和可恢复全文。调用成功后，读回还要能区分被截掉的行、组合中的文字及用户请求的页。以下十项仅记录可从双 HEAD 静态推出的分支。未打开用户文档，未执行脚本、构建、测试、安装、网络或设备操作。</p>
+<ul>
+<li id="L27">已读两库 <code>AGENTS.md</code>、产品 <code>CONTEXT.md</code> 和 <code>docs/doc-src/contracts/extensions_workspace.md:62-100</code>。ToolPkg 负责编排、搬运和回执，格式由 Python 持有。<code>docs/doc-src/contracts/toolbox_workbench.md:26</code> 保留文档内部入口。原生文档引擎、批注、窗口租约交 32、90，F32-03/G244/W053 处理切换，F10-03/G073、F11-04/G084 归 W081。工作图 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md:89,102</code> 只涉及原生控件。<code>work/20261226-blueprint-e-perf-apk/blueprint.md:5</code> 保护离线输入。</li>
+<li id="L28">报告库 <code>08-测试与验收/2026-09-11_办公套件测评与回归/02-整体验证/pasted-text.txt</code> 与同批 <code>03-复测/pasted-text.txt:17-27,312-324</code> 分开读，服从 <code>_catalog/20260911-office.json</code> 对首轮身份的保留说明。D1–D10 的复测、D11 的建议不复计。N1 文本框边界已有 <code>extensions/office_suite/resources/runtime/kiyori_office/readers/docx_reader.py:69-87,232-240</code> 和 <code>extensions/office_suite/resources/runtime/kiyori_office/office.py:96-99</code> 的收集与告警反证，不能推导所有转换布局已保真。D2 表格回退仍限定在全空策略，见 <code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:112-186</code>。N2 不据此要求公开底层输出。历史 <code>docs/TODO/office_document_suite/index.md:160-165</code> 不能替本 HEAD 验收。</li>
+<li id="L29"><code>work/20261226-wave0-arch-deadcode-docs/plan.md:796</code> 已列 Node 测试入口。24 第 579–608 行登记文件操作，42 第 112 行核对分发，F42-01/G327/W005、F42-05/G331 管同步和缓存，72 第 43 行核清单。本文不再给同步、安装、缓存、市场或运行代际定级。<a href="../read/20261226-full-audit-47.html">46</a> 的 G 表、<a href="../read/20261226-full-audit-49.html">48</a> 的 R48-01 至 10 及 <a href="../read/20261226-full-audit-51.html">50</a> 的唯一写权表为施工前提。</li>
+<li id="L30">产品根用 <code>git ls-files extensions/office_suite</code> 取分母。PowerShell 只读解析工具、参数及 schema 的 JSON，逐项比较非空 command、TS/JS 的 command 常量与 Python 的 schema 字面量。用 <code>rg</code> 定位 register、inputPaths、resolve_output_path、atomic_output、artifact、truncated、in_place、navigation、cached_value 及相邻调用、测试和旧报告。命令全集核名称，业务语义抽取下述真实路径。未证明动态注册结果、每个嵌套参数、第三方引擎输出及宿主文件后端行为。</li>
+</ul>
+<h2 id="L32">2. 现状量化画像与热点分布</h2>
+<p id="L34">跟踪文件共 93 件。<code>src</code> 和 <code>dist</code> 各 10，<code>resources</code> 64，随包指引 5，另有 manifest、tsconfig、生成器、工具规范各 1。运行时 64 件含 43 个非测试 Python 文件、1 份 schema 和 20 个测试目录文件，其中 19 个文件命中 203 条 <code>def test_</code> 声明。目录外 <code>ci/test/test_office_suite_contract.py</code> 有 13 条同类声明，<code>tools/example_packages/office_suite.test.mjs</code> 有 44 条行首 <code>test(</code>。参数化展开、通过率和设备覆盖均未知。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L36">
+<th>包</th>
+<th class="align-right">工具条目</th>
+<th class="align-right">参数声明次数</th>
+<th class="align-right">声明 in_place</th>
+<th>热点及抽查</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L38">
+<td>office</td>
+<td class="align-right">12</td>
+<td class="align-right">60</td>
+<td class="align-right">1</td>
+<td>两个空命令为流程建议和随包指引。read、diff、convert、validate、render 共用结果链</td>
+</tr>
+<tr id="L39">
+<td>docx</td>
+<td class="align-right">10</td>
+<td class="align-right">96</td>
+<td class="align-right">5</td>
+<td>8 个 ops 文件。段落与对象索引、布局、合并后关系和书签</td>
+</tr>
+<tr id="L40">
+<td>xlsx</td>
+<td class="align-right">8</td>
+<td class="align-right">82</td>
+<td class="align-right">6</td>
+<td>5 个 ops 文件。A1 范围、公式与缓存、打印区、重算和严格校验</td>
+</tr>
+<tr id="L41">
+<td>pptx</td>
+<td class="align-right">9</td>
+<td class="align-right">106</td>
+<td class="align-right">5</td>
+<td>8 个 ops 文件。稳定 ID、图层、组内文本和尺寸</td>
+</tr>
+<tr id="L42">
+<td>pdf</td>
+<td class="align-right">14</td>
+<td class="align-right">108</td>
+<td class="align-right">7</td>
+<td>2 个 ops 文件。提取、页范围、旋转、拆分和转图</td>
+</tr>
+<tr id="L43">
+<td>合计</td>
+<td class="align-right">53</td>
+<td class="align-right">452</td>
+<td class="align-right">24</td>
+<td>44 项有非空 inputPaths，35 项声明 output_path，4 项标记 multi，3 项声明 max_chars，各列可交叉</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L45">读取层 6 个文件含初始化、四格式与表格文本。51 个非空 command 与 <code>extensions/office_suite/resources/runtime/kiyori_office/schemas/commands.json</code> 的 51 个顶层键、<code>extensions/office_suite/src/shared/specs.ts</code> 和 <code>extensions/office_suite/dist/shared/specs.js</code> 各 51 个非空 command、运行时 51 个 schema 字面量按名称比较均无差集。<code>@register(</code> 行首仅 50 处，另一项见 <code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/__init__.py:18-22</code>。这项静态比对不能替代 <code>ci/test/test_office_suite_contract.py:38-64,130-182</code> 对真实注册、参数名和必选性的检查。</p>
+<h3 id="L47">从声明到文件</h3>
+<ol>
+<li id="L49"><code>extensions/office_suite/spec/tools.json:6-28,3940-3980</code> 和 <code>extensions/office_suite/scripts/generate_tool_sources.py:55-67,143-175,194-212</code> 生成共享表与五个子包 TS。<code>extensions/office_suite/tsconfig.json:5-6,32-35</code> 定向编译至 dist。例 <code>extensions/office_suite/src/packages/pdf.ts:1125-1139,1147</code> 从 OFFICE_TOOLS 取 spec 调 safeRunOfficeTool，<code>extensions/office_suite/src/shared/specs.ts:1006-1009,1077-1081,1272</code> 列出参数和路径。打包镜像中 <code>extensions/office_suite/dist/packages/pdf.js:1134-1137,1145</code>、<code>extensions/office_suite/dist/shared/specs.js:988,1059</code> 与 <code>extensions/office_suite/dist/shared/runtime.js:389,757-765</code> 有对应导出、命令和发布逻辑。只核对应片段，未执行生成或宣称字节相等。</li>
+<li id="L50"><code>extensions/office_suite/manifest.json:3-7,16-23,28-90</code> 默认未启用，入口为 dist，分发声明含 resources 和 skills。<code>tools/example_packages/packages_whitelist.txt:51</code>、<code>tools/example_packages/sync_example_packages.py:474,543-548,1032</code> 负责打成 ToolPkg。<code>apps/android/src/main/assets/packages/office_suite.toolpkg</code> 本机未见，不是另一份手改源。<code>apps/android/build.gradle.kts:453,1234,1408</code> 与 <code>.gitignore:66</code> 指向独立原生输入 <code>apps/android/libs/office-runtime-arm64</code>，本机默认位置缺失不列缺陷，不推定其他覆盖配置、已装插件或 APK 内容。</li>
+<li id="L51"><code>extensions/office_suite/src/shared/runtime.ts:58-81,300-345,613-688,743-807</code> 过滤宿主注入字段，解析受管发行目录和目录资源，持任务租约，按槽暂存数组、同名输入及 blocks/elements 图片。环境确认只打开审核页并回 executed=false、completed=false，超时保留占用。<code>extensions/office_suite/src/shared/runtime.ts:820-900</code> 把参数写入任务文件，通过本地 hiddenExec 调用固定解释器的 <code>-m kiyori_office pdf_extract --args-file</code>，接本次 argsPath。路径值由运行时引用，本文未执行。</li>
+<li id="L52"><code>extensions/office_suite/resources/runtime/kiyori_office/__main__.py:3-5</code> → <code>extensions/office_suite/resources/runtime/kiyori_office/protocol.py:126-144,202-227,279-329,336-340,364-375</code> → <code>extensions/office_suite/resources/runtime/kiyori_office/argspec.py:88-108,148-206</code>。普通命令在租约内校验后分派，成功结果再封装并限额。控制类和直接返回完整信封的分支另计。<code>extensions/office_suite/src/shared/protocol.ts:71-96,115-124</code> 解析首尾标记、根类型与固定错误，<code>extensions/office_suite/src/shared/runtime.ts:895-950</code> 检查退出码、交付文件和图片链接。格式处理、文件发布、图像注册、人工检视是四个可分离状态。</li>
+</ol>
+<h2 id="L54">3. 制度性与根因诊断</h2>
+<p id="L56"><strong>原件保护需要同时识别输入和输出。</strong> <code>extensions/office_suite/src/shared/runtime.ts:190-227,378-408,631-638</code> 拒绝 Android 原地请求、处理别名并用独立槽搬运，Linux 已有文件直接交给 Python。<code>extensions/office_suite/resources/runtime/kiyori_office/paths.py:86-128,213-231,246-253</code> 检查根目录、临时保存、同步再替换，记录字节数和摘要。这些保护解决越界和单件未写完，仍须独立回答最终目标是否就是输入。<code>extensions/office_suite/resources/runtime/kiyori_office/convert.py:76-104</code> 另有明确引擎和后缀检查，跨格式转换不能借原地标志绕开它。显式 Linux 目标由 Python 直接落盘，TS 失败回执不能证明磁盘未变化。</p>
+<p id="L58"><strong>文件集合缺少共同的提交边界。</strong> <code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:235-269</code> 每页独立写入后才汇总。<code>extensions/office_suite/src/shared/runtime.ts:457-484,500-521,534-556</code> 对默认交付或 Android 回搬逐件复制、核大小再移动。已交付列表只在循环正常结束时返回。即使源清单完整，单件大小一致也不能证明整批交付或等长字节一致。<code>extensions/office_suite/src/shared/runtime.ts:915-936</code> 的图像注册失败反而保留真实交付列表和已注册页，适合作为局部结果处理的对照。</p>
+<p id="L60"><strong>各格式的读写单位和范围必须分别核对。</strong></p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L62">
+<th>格式</th>
+<th>真实调用和已有保护</th>
+<th>往返判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L64">
+<td>DOCX</td>
+<td><code>extensions/office_suite/spec/tools.json:1035-1078,1160-1178,1702-1781</code> → <code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/edit.py:44-75,100-132,190-218,341-392</code>。段落索引及段内同类对象从 0 起，重复文本默认拒绝，整段保护域和对象。合并重建图片和图表关系，拒绝未知嵌入</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/layout.py:45,74-80,113-116</code> 用 pt 和 cm，<code>extensions/office_suite/resources/runtime/kiyori_office/readers/docx_reader.py:136-172,174-184</code> 段落和表格独立编号，节宽高以 twips 读回。1 pt 为 20 twips，表格 preview 仅前五行。关系成功不说明书签唯一</td>
+</tr>
+<tr id="L65">
+<td>XLSX</td>
+<td><code>extensions/office_suite/spec/tools.json:1931-1982</code> → <code>extensions/office_suite/resources/runtime/kiyori_office/ops_xlsx/__init__.py:34-44</code> → <code>extensions/office_suite/resources/runtime/kiyori_office/readers/xlsx_reader.py:110-151</code>。公式与 data_only 双读。<code>extensions/office_suite/resources/runtime/kiyori_office/ops_xlsx/write.py:158-205,314-344</code> 校验写入、设置打印区和适配页，保存不计算</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/ops_xlsx/recalc.py:130-152,170-198</code> 只接受 xlsx，独立目录，先审计再发布。缺缓存保留 null，0 和 false 有效。A1 范围与通用 <code>extensions/office_suite/spec/tools.json:182-184</code> 的页码示例不可通用，通用读取对 XLSX 实际转交单元格范围</td>
+</tr>
+<tr id="L66">
+<td>PPTX</td>
+<td><code>extensions/office_suite/spec/tools.json:3243-3273,3315-3346</code> → <code>extensions/office_suite/resources/runtime/kiyori_office/ops_pptx/edit.py:33-83,92-108,150-178,202-232,293-307</code>。页和形状索引从 0 起，shape_id 可入组，名称只搜顶层，删除检查动画和连接</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/ops_pptx/layout.py:38,145-150,179</code> 创建用 cm、字号 pt，位置编辑用 EMU。<code>extensions/office_suite/resources/runtime/kiyori_office/readers/pptx_reader.py:48-65</code> 按 360000 EMU/cm 换算。<code>extensions/office_suite/resources/runtime/kiyori_office/ops_pptx/quality.py:37-57</code> 可递归估算组内边界，旋转仍需看图。导航页 1 对应 slide_index 0</td>
+</tr>
+<tr id="L67">
+<td>PDF</td>
+<td><code>extensions/office_suite/spec/tools.json:3970-3979,4207-4222,4977-5002</code> → <code>extensions/office_suite/resources/runtime/kiyori_office/schemas/commands.json:1618-1627,1725-1730,2031-2042</code>。angle 用整数度且须是 90 的倍数，dpi 为 60–400，转图默认 150。输入页码从 1 起</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/readers/pdf_reader.py:152-211</code> 负责范围，<code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:236-241,307-318,333-354</code> 拆分和删除会拒绝空集，旋转却归入全页。<code>extensions/office_suite/resources/runtime/kiyori_office/render.py:58-63,110-128</code> 预览有页号和剩余页，对照普通转图检查</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L69">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L71">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L73">
+<td>F79-01</td>
+<td>P1</td>
+<td><code>extensions/office_suite/spec/tools.json:1111-1126</code>、<code>extensions/office_suite/src/shared/runtime.ts:829-846</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/edit.py:27-41,179-185</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/paths.py:141-154,220-226</code></td>
+<td>Linux docx_edit 指定与输入相同的 output_path 和 overwrite=true，即使 in_place=false 也能走替换分支，角色仍报 output。若上游允许该组合，原件会被新内容替换</td>
+<td>目标冲突许可与源身份校验分离，原子替换无法纠正目标选错</td>
+<td>高</td>
+<td>R48-02/03/06，原件和显式授权</td>
+</tr>
+<tr id="L74">
+<td>F79-02</td>
+<td>P1</td>
+<td><code>extensions/office_suite/src/shared/runtime.ts:483-521,903-911</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:251-268</code></td>
+<td>多件回搬第 2 件失败，首件已发布，返回只见 Linux 清单。显式 Linux 拆分中途失败也可能留下前几页而无完整清单。整批重做会碰撞已有输出</td>
+<td>逐件提交，正常返回才汇总，异常没有带回进度</td>
+<td>高</td>
+<td>R48-03/07，不补发或删已发布件</td>
+</tr>
+<tr id="L75">
+<td>F79-03</td>
+<td>P1</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/budget.py:33-45</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/office.py:166-185,277-292</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/protocol.py:230-249,317-329</code></td>
+<td>长正文先保存全文文本、返回前缀，再因同一限额加元数据超限，顶层路径被换成只含前缀的 JSON。沿唯一显式路径无法取回后缀</td>
+<td>先截内容再截结构，第二层只序列化 data，丢了第一层指针</td>
+<td>中</td>
+<td>R48-03/07，不清理旧全文</td>
+</tr>
+<tr id="L76">
+<td>F79-04</td>
+<td>P1</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/edit.py:349-373,388-401</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/validate.py:292-310</code></td>
+<td>两份各自合法的 DOCX 正文使用相同书签 ID 或名称，合并可以成功写出，随后严格检查却报重复，内部跳转可能歧义</td>
+<td>只重编绘图 ID 和关系，正文书签随深复制进入同一命名空间</td>
+<td>中</td>
+<td>R48-05/06，保留引用语义</td>
+</tr>
+<tr id="L77">
+<td>F79-05</td>
+<td>P1</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/readers/xlsx_reader.py:93-105,136-161</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/office.py:115-121,179-185,201-223,260-288,295-306</code></td>
+<td>两表同尺寸且仅第 501 行内容不同，默认比较可报 identical=true。短文本读取也可报未截断。CSV 同类入口会丢截行标记</td>
+<td>reader 已限行，转文本未携带覆盖范围，统一差异计算只比较前缀</td>
+<td>中</td>
+<td>R48-03，禁止假相同</td>
+</tr>
+<tr id="L78">
+<td>F79-06</td>
+<td>P2</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/validate.py:49-76,343-364</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/ops_xlsx/recalc.py:83-101</code></td>
+<td>已计算的字符串缓存如 <code>#项目</code> 被严格校验当作公式错误，可能提示重复重算，重算审计却依据错误类型放行</td>
+<td>XML 校验按值前缀判断，未区分 t=str 与 t=e</td>
+<td>低</td>
+<td>R48-03，不放松真实公式错误</td>
+</tr>
+<tr id="L79">
+<td>F79-07</td>
+<td>P2</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/ops_pptx/edit.py:35-44,108-123,202-222</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/readers/pptx_reader.py:113-125</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/office.py:122-137,295-304</code></td>
+<td>两个可编辑文字框成组后，按子 shape_id 改正文，通用读回和文本比较仍可能只看到页标题，错过修改</td>
+<td>写端可递归定位，普通读取只遍历顶层</td>
+<td>中</td>
+<td>R48-02/05，不改层级和 ID</td>
+</tr>
+<tr id="L80">
+<td>F79-08</td>
+<td>P2</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/readers/pdf_reader.py:128-148,152-167</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:90-108,681-709</code>、<code>extensions/office_suite/src/shared/runtime.ts:915-935</code></td>
+<td>第 2–3 页文字块为 2、3，导航却为 1、2。转图产物没带 page，JS 注册图像时该字段可为空</td>
+<td>读库下标被直接投影，图像缺原页关联</td>
+<td>中</td>
+<td>R48-05，保护历史 pages</td>
+</tr>
+<tr id="L81">
+<td>F79-09</td>
+<td>P1</td>
+<td><code>extensions/office_suite/resources/runtime/kiyori_office/schemas/commands.json:1714-1730</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/readers/pdf_reader.py:170-179,198-211</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:333-354</code></td>
+<td>明传全空白或仅分隔符的范围，旋转请求会扩为全页。明确原地写时可改动所有页面</td>
+<td>空选择与未提供参数按相同真值处理</td>
+<td>中</td>
+<td>R48-03/06，不扩写范围</td>
+</tr>
+<tr id="L82">
+<td>F79-10</td>
+<td>P1</td>
+<td><code>extensions/office_suite/spec/tools.json:4995-5002</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:678-690,706-718</code>、<code>extensions/office_suite/src/shared/runtime.ts:917-936</code></td>
+<td>指定第 2–4 页且 max_pages=1，仍会尝试渲染三页。后续限附八图无法限制先前写入与回搬量</td>
+<td>页数上限仅在未指定范围时参与选择</td>
+<td>低</td>
+<td>R48-03/07，不靠事后丢图实现限额</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L84">可反驳的条件与范围</h3>
+<ul>
+<li id="L86">F79-01 的实证链限定在 Linux 同路径，<code>extensions/office_suite/resources/runtime/kiyori_office/ops_xlsx/write.py:45-69</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/ops_pptx/slides.py:43-54</code>、<code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:190-202</code> 共享目标判定，应同测。正常另存冲突已有 E_PATH_EXISTS。Android 的别名和最终 move 能否替换仍取决于宿主，不宣称已覆盖。F79-02 的正常单件回搬已有临时副本核验，<code>tools/example_packages/office_suite.test.mjs:214-226,422-435</code> 覆盖失败和清理。这里关注第二件以后及提交未知。若 move 返回前失联，只有前一件可确认为已发布。</li>
+<li id="L87">F79-03 可取 1,200 个普通汉字和 max_chars=1000。第一层写全 1,200 字，data.text 已占 1,000 字，再加键名必越限，外层以 500 字的序列化前缀及 JSON 路径代替。磁盘原 txt 可能仍在。<code>extensions/office_suite/resources/runtime/kiyori_office/tests/test_daily_office_workflow.py:115-126</code> 仅验证 JSON 非空和摘要大小，<code>extensions/office_suite/resources/runtime/kiyori_office/tests/test_paths_and_budget.py:74-82</code> 验证单层文本，二者均未验证第二层后仍能找到最后一字。这里的度量是 Python 字符与 data 序列化长度，阈值夹在 1,000 与 200,000，不能当作完整信封字节数、模型 token 或 66 的搜索裁剪。</li>
+<li id="L88">F79-04 可取无编号、无自定义样式的两段，书签各自成对、ID 同为 1。<code>extensions/office_suite/resources/runtime/kiyori_office/tests/test_docx.py:155-164</code> 验正文顺序，<code>extensions/office_suite/resources/runtime/kiyori_office/tests/test_structured_editing.py:92-105,233-245</code> 核单文档书签。<code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/edit.py:392-394</code> 在写出后调用 outline，不会自动执行 strict。拒绝冲突比猜测重命名及改域引用更符合现有格式边界。</li>
+<li id="L89">F79-05 要求相同工作表名和 A1:A501 范围，否则表头本身就会出现差异。<code>extensions/office_suite/resources/runtime/kiyori_office/readers/tabular.py:22-51</code> 的行数与截断也在文本化时丢失。<code>extensions/office_suite/resources/runtime/kiyori_office/readers/xlsx_reader.py:136-139</code> 已有单次 100,000 格护栏，不应取消。F79-06 限定无同项基线抵消的严格校验，<code>extensions/office_suite/resources/runtime/kiyori_office/tests/test_review_regressions.py:58-83</code> 的缺缓存提示和打印区断言要保留。</li>
+<li id="L90">F79-07 对照 <code>extensions/office_suite/resources/runtime/kiyori_office/ops_pptx/slides.py:450-465</code> 的模板递归和 <code>extensions/office_suite/resources/runtime/kiyori_office/ops_pptx/edit.py:13-29</code> 的显式版面报告，不能外推到所有读端，也不要求文本比较覆盖动画。F79-08 受 <code>extensions/office_suite/resources/runtime/kiyori_office/tests/test_pdf.py:125-135</code> 的旧 pages=[1,2] 约束，须保留 text/layout 的历史下标和 tables 的 1 基结果。F79-09 不涉及省略范围的合法全页行为。F79-10 不将独立 JPEG 导出与每次最多附八图混同，显式限额是独立判据。</li>
+</ul>
+<h2 id="L92">5. 分阶段打磨与重构方案</h2>
+<p id="L94">按完整路径先查 50 第 5、6 章，再检索已归档 51–78 第 5 章，以下源、镜像和拟增测试未命中既有写权。施工前在新 HEAD 复查。W005 只接收打包断言并持有同步器。<a href="../read/20261226-full-audit-67.html">66</a> 的 66-C 独占 <code>apps/android/src/main/java/com/kiyori/runtime/tools/ToolResponseBudget.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationMarkupManager.kt</code>，<a href="../read/20261226-full-audit-71.html">70</a> 的 70-D 独占 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ConversationInputProjection.kt</code>，本篇只在 TS 出口留回执断言。每单只有下列文件可写，后文对别单的调用均按接口交接。</p>
+<h3 id="L96">Phase 1　先锁定可判定的结果</h3>
+<ul>
+<li id="L98"><strong>79-A，办公契约测试维护者，F79-01 至 10 → V79-01 至 11。</strong> 独占拟增 <code>extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py</code>、<code>tools/example_packages/office_roundtrip.test.mjs</code>。先在临时工作根和内存文件替身记录输入摘要、逐件调用顺序、返回及回读结果。用例匹配第 8 章选择器。旧测试和历史夹具只读。先取得反例，再要求正例同时通过。回滚只撤本单新增用例，缺失对照时停交付。</li>
+<li id="L99"><strong>79-B，运行时结果协议维护者，F79-03 → V79-03、11。</strong> 独占 <code>extensions/office_suite/resources/runtime/kiyori_office/protocol.py</code>。在 _bound_result 先保留已有 full_output_path。若外层确需完整结构，仍按原格式输出 JSON，在副本中纳入首层原始文本路径和原始总长，必要时由已知字段 text 或 diff 对应的受控暂存全文流式构成完整 JSON。不得将前缀标作全文，不按调用者任意路径回读。无首层全文的纯结构结果沿用现有规则。保存失败要返回已登记错误并保留先前文件。回滚撤该封装，旧文件仍可读。</li>
+</ul>
+<h3 id="L101">Phase 2　控制发布对象和批次</h3>
+<ul>
+<li id="L103"><strong>79-C，Linux 输出路径维护者，F79-01 → V79-01、11。</strong> 独占 <code>extensions/office_suite/resources/runtime/kiyori_office/paths.py</code>。resolve_output_path 在显式与默认分支合流处，比较已解析目标与本次 path、paths、from_path、template_path、image_path、source_path 等实际文件输入。已有文件复核同文件身份，比较失败停止。只有支持原地的单主文档、in_place=true 且目标就是主件才允许替换源，冲突参数拒绝，其他源不得成为目标。overwrite 只放行另存目标。对多件目标在首件落盘前把相同判据交 79-E。回滚撤判据，期间冻结源目标重合的批次，不自动逆写。</li>
+<li id="L104"><strong>79-D，ToolPkg 搬运维护者，F79-01/02/08 → V79-01、02、08、11。</strong> 独占 <code>extensions/office_suite/src/shared/runtime.ts</code>，唯一配套生成物 <code>extensions/office_suite/dist/shared/runtime.js</code> 只按既有 tsc 链同步。stageInput 的 source、aliases 及输入环境保留到交付，目标预检逐件比对，原地与另列目标矛盾须在启动前拒绝。deliverArtifacts 用调用内的进度对象收集 confirmed、当前待确认项和未开始项，move 成功才记 confirmed。失败仍交原 Linux artifacts，在既有 data 内附确认集合、失败阶段与未知项，保持 success=false。不得在消歧时再 move。图像只取产物声明的原页。回滚同步撤源和镜像，保留交付记录。</li>
+<li id="L105"><strong>79-E，PDF 操作维护者，F79-02/08/09/10 → V79-02、08、09、10、11。</strong> 独占 <code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py</code> 和 <code>extensions/office_suite/resources/runtime/kiyori_office/readers/pdf_reader.py</code>。先区分省略与显式空集，明传空片段、越界、逆序报 E_INPUT_SCHEMA。按 1 基去重保序再比 max_pages，显式范围超出适用限额先报 E_BUDGET_EXCEEDED，不截为成功。转图逐件附 page，导航页由内部下标加一，历史 pages 不改。拆分和转图先验证目标集合，再逐件记录完成事实，中途失败经 OfficeError.data 保留已确认项及未确认项，不改变原错误码。回滚撤两个文件的联合改动，保留已出文件及工作目录。</li>
+<li id="L106"><strong>79-F，DOCX 合并维护者，F79-04 → V79-04、11。</strong> 独占 <code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/edit.py</code>。合并前按正文书签 ID、名称和端点核各输入，合并过程中累积已占集合，跨输入冲突或无法配对时在 atomic_save 之前拒绝，复用现有 E_FORMAT_UNSUPPORTED。沿用原样式和关系策略，端点允许跨段落，不能以简单栈排除交错合法区间。回滚撤合并前置校验，保留输入和既有输出。</li>
+</ul>
+<h3 id="L108">Phase 3　让读回结果可复核</h3>
+<ul>
+<li id="L110"><strong>79-G，通用读取维护者，F79-05 → V79-05、11。</strong> 独占 <code>extensions/office_suite/resources/runtime/kiyori_office/office.py</code>。在文本化前取得各工作表或 CSV 的行覆盖标记，返回时 <code>truncated = row_cut or text_cut</code>，告警标清已读范围。行截断不得声称全文已保存。_read_any_text 给 diff 交文本与完整性，任一侧未读全时使用 E_BUDGET_EXCEEDED 并标示范围，保留短文档原有结果。回滚撤联动，禁止依赖部分比较作发布依据。</li>
+<li id="L111"><strong>79-H，OOXML 校验维护者，F79-06 → V79-06、11。</strong> 独占 <code>extensions/office_suite/resources/runtime/kiyori_office/validate.py</code>。_check_xlsx 先判已有 f 的 v 是否缺失，再按单元格类型识别错误。合法 t=str 的井号文本不计错误，损坏或无法解释的类型保留诊断。原 issue code、严格开关、基线扣除和空缓存策略不变。回滚只撤类型判定。</li>
+<li id="L112"><strong>79-I，幻灯片读取维护者，F79-07 → V79-07、11。</strong> 独占 <code>extensions/office_suite/resources/runtime/kiyori_office/readers/pptx_reader.py</code>。pptx_read_text 按图层顺序遍历容器，组只递归一次，叶节点沿用文本框、表格规则，保留顶层索引和页面分隔。与原有名称查找、shape_id、组坐标、动效完全分离。回滚撤叶节点遍历，不改任何演示文件。</li>
+</ul>
+<p id="L114">依赖顺序为 A 先行，B 与 C 后由 E 接收，D 用 E 回执完成集成，F 只消费 C，G/H/I 复核 B 的输出。V79-11 联合通过前不发布。失败按相反依赖顺序撤候选代码及本次配套生成物，已提交文件先核身份和历史，禁止以批量删除或重跑恢复现场。</p>
+<h2 id="L116">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L118">
+<th>条款</th>
+<th>必保事实</th>
+<th>停止与回滚条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L120">
+<td>R48-01/05</td>
+<td>自有版本 0.1.0/1，com.kiyori 与 com.ai.assistance.operit 命名空间、历史路由、AIDL/JNI、ToolPkg/MCP、office_console、工具名、错误码及现有信封兼容。包清单和 API 版本独立</td>
+<td>不改宿主、兼容源码、类型声明或历史注册。新增内部状态限于既有 data 容器，旧读端无法消费即撤联动</td>
+</tr>
+<tr id="L121">
+<td>R48-02/03</td>
+<td>Python 唯一解释格式，宿主文件所有者决定最终 move，TS 只记录所得回执。保留隐式任务 ID、同任务复用、租约、超时和人工安装确认</td>
+<td>不重复执行、不静默换引擎、改模型、转 OCR、强制覆盖或推断安装成功。未确认只核对，日志不带原文、参数文件或敏感数据</td>
+</tr>
+<tr id="L122">
+<td>R48-04/06</td>
+<td>reader 不反依赖 app，Nightmare 原执行器与命名空间不变，webtoapp:shell 独立，WebToApp 上游及来源锁只读，terminal 仅父仓引用</td>
+<td>不碰数据库、ObjectBox 版本与 UID 备份、旧目录、个人工作区和恢复日记。无迁移，旧件不明就停写，不用清库恢复</td>
+</tr>
+<tr id="L123">
+<td>R48-07/08</td>
+<td>Office、Ubuntu、FFmpeg、ONNX、Mihomo、字体与许可离线保留。冻结本地依赖、双语 README、历史验收和法律材料</td>
+<td>不删不移动本机输入，不自动联网安装。旧资料数字不刷新，失配仅撤本次候选</td>
+</tr>
+<tr id="L124">
+<td>R48-09/10</td>
+<td>脚本、缓存、构建、设备和真实渲染独立授权。唯一生成链同批核源与对应 dist</td>
+<td>不手编生成物，不更改 CI 信任范围，未验收则停发布。跨单撤回由原写者完成</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L126">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L128">79-A 的 JS 替身固定任务 ID、输入环境和目的根，以路径和摘要建立只读初态，逐件记 copy、info、move 顺序。注入复制失败、大小不符、第二次移动返回失败及回执丢失。每项最多提交一次，任何失败均不得显示整批成功。遇未知状态严禁清理已发布文件，核对源、已确认结果和未知集合。静态比稿不证明真实 Android move 原子性。</li>
+<li id="L129">Python 合成夹具从 protocol.run 进，先保存源、旧目标摘要，校验返回后重新打开 ZIP/XML、工作簿或 PDF。摘出页号、书签对、内部链接、公式类型、行边界、形状文字顺序。严格检查和业务语义各作一次断言，禁止只断言 ok、文件存在或包可解压。对长文逐字符比较头尾和总长，对部分行只核已读集合和明确提示。</li>
+<li id="L130">既有 <code>ci/test/test_office_suite_contract.py:119-196</code> 和 <code>tools/example_packages/office_suite.test.mjs:238-278,286-311,571-616,709-715</code> 保留原断言。修复前要能以新用例区分异常与正常路径，修复后重跑原入口与新用例。新用例不引用用户路径，不进入正式包写目录。任何历史字段改义、反例未触发或生成镜像不一致都不放行。</li>
+</ol>
+<h2 id="L132">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L134">以下均未运行。共同前提为另获执行许可，在隔离产品副本根已有仓库虚拟环境、pytest、相应离线库，按 <code>docs/TODO/office_document_suite/index.md:252</code> 令 PYTHONPATH 指向 <code>extensions/office_suite/resources/runtime</code>。Node 使用本地既有依赖与同源候选 dist，在文件和终端替身内运行。79-A 两个文件及全部选择器均为拟建，尚不存在。V79-11 使用既有入口。缺前提保持待验，不能按跳过计通过。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L136">
+<th>编号</th>
+<th>状态</th>
+<th>对应工单、前提与建议命令</th>
+<th>样本与通过、失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L138">
+<td>V79-01</td>
+<td>verification_pending</td>
+<td>F79-01，79-A/C/D，文件替身及临时工作根。<code>node --test --test-name-pattern=source_identity tools/example_packages/office_roundtrip.test.mjs</code>、<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k source_identity</code></td>
+<td>Linux 同路径、Android 别名、两输入与独立旧目标。无原地声明拒绝改源，明确合法 Linux 原地一次，独立目标按 overwrite。任一误改或未授权 move 失败</td>
+</tr>
+<tr id="L139">
+<td>V79-02</td>
+<td>verification_pending</td>
+<td>F79-02，79-A/D/E，三页合成 PDF。<code>node --test --test-name-pattern=partial_delivery tools/example_packages/office_roundtrip.test.mjs</code>、<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k partial_delivery</code></td>
+<td>正常三页一一对应。第二页复制失败、移动未知和 Python 写入失败分开注入，保留第一页、明确第二页状态、第三页未发。漏报、重跑或丢源失败</td>
+</tr>
+<tr id="L140">
+<td>V79-03</td>
+<td>verification_pending</td>
+<td>F79-03，79-A/B，临时文本。<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k double_budget</code></td>
+<td>1000 限额，短文本、1200 字末尾标记、长 diff 与结构结果。短文原样，超限从最终回执可恢复完整对应内容。路径只到前缀、缺末字、保存失败仍称成功均失败</td>
+</tr>
+<tr id="L141">
+<td>V79-04</td>
+<td>verification_pending</td>
+<td>F79-04，79-A/F，python-docx。<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k merge_bookmark</code></td>
+<td>ID 同名异、名同 ID 异、全唯一和交错合法端点。冲突时拒绝且旧目标不变，合法合并可重开、锚点唯一、严格检查通过。错跳或误拒失败</td>
+</tr>
+<tr id="L142">
+<td>V79-05</td>
+<td>verification_pending</td>
+<td>F79-05，79-A/G，openpyxl 与 CSV。<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k row_coverage</code></td>
+<td>同名表 499、500、501 行，差异只在最后一行。完整范围给正确比较，部分范围明确截行且不得判相同。漏行未标或取消格数护栏失败</td>
+</tr>
+<tr id="L143">
+<td>V79-06</td>
+<td>verification_pending</td>
+<td>F79-06，79-A/H，受控 XML 工作簿。<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k formula_result_type</code></td>
+<td>公式返回井号字符串、数值 0、错误型缓存和缺失缓存。前二者通过，后二者 strict 拒绝，缺值读回 null。任一误判或擅自重算失败</td>
+</tr>
+<tr id="L144">
+<td>V79-07</td>
+<td>verification_pending</td>
+<td>F79-07，79-A/I，python-pptx。<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k grouped_text</code></td>
+<td>两层组内文字框和表格，组外同文。按子 ID 改字再读，图层顺序匹配、比较命中、原组和 EMU 保持。缺字、多次计入或改动动效失败</td>
+</tr>
+<tr id="L145">
+<td>V79-08</td>
+<td>verification_pending</td>
+<td>F79-08，79-A/D/E，三页标号 PDF 和图片池替身。<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k page_identity</code>、<code>node --test --test-name-pattern=page_identity tools/example_packages/office_roundtrip.test.mjs</code></td>
+<td>text/layout 选 2–3 保留 pages=[1,2]，导航及对应图片标 2、3，tables 保留 1 基。注册失败仍交文件并报未完成审阅。错页、缺页号或伪成功失败</td>
+</tr>
+<tr id="L146">
+<td>V79-09</td>
+<td>verification_pending</td>
+<td>F79-09，79-A/E，pypdf。<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k empty_selection</code></td>
+<td>省略范围按原规则，选第 2 页仅旋转该页 90 度。空白、分隔符、逆序、越界须在写前失败。意外扩大、误改输入或旧目标失败</td>
+</tr>
+<tr id="L147">
+<td>V79-10</td>
+<td>verification_pending</td>
+<td>F79-10，79-A/E，渲染器计数替身。<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests/test_office_roundtrip.py -k image_limit</code></td>
+<td>第 2–4 页上限 1 应拒绝且零次渲染。上限 3 应按序三次。省略范围按原默认规则，已导出图与最多八张附图独立统计。多写或静默少写失败</td>
+</tr>
+<tr id="L148">
+<td>V79-11</td>
+<td>verification_pending</td>
+<td>全部工单联合，原有依赖及可用的合成文件设备环境。<code>.\.venv\Scripts\python.exe -B -m unittest discover -s ci\test -p test_office_suite_contract.py</code>、<code>node --test tools/example_packages/office_suite.test.mjs</code>、<code>.\.venv\Scripts\python.exe -B -m pytest -q extensions/office_suite/resources/runtime/kiyori_office/tests</code></td>
+<td>既有断言全保留后，另在授权离线设备从文档内部打开已装同源包，四格式各做另存、读回、校验、预览。核源摘要、打印区、图表、页序与字体。设备未验保留待验，任一误覆盖、失真未报或结构与图像不符即失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L150">可核验源码摘录</h3>
+<h4 id="L152">F79-01 · _prepare 收取两个独立开关</h4>
+<p id="L154"><code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/edit.py:30-33</code></p>
+<pre><code id="L156" class="language-python">    source = resolve_path(args.get(&quot;path&quot;), args=args, field=&quot;path&quot;, must_exist=True)
+    in_place = bool(args.get(&quot;in_place&quot;))
+    output = resolve_output_path(
+        args.get(&quot;output_path&quot;) or (str(source) if in_place else None),
+</code></pre>
+<p id="L163">明确给出的目标优先。调用端即便没有声明原地写，也必须在已解析输入与目标的交点检查身份。</p>
+<h4 id="L165">F79-01 · resolve_output_path 的冲突条件</h4>
+<p id="L167"><code>extensions/office_suite/resources/runtime/kiyori_office/paths.py:145-148</code></p>
+<pre><code id="L169" class="language-python">    if in_place:
+        return target
+    if target.exists() and not overwrite:
+        raise OfficeError(
+</code></pre>
+<p id="L176">非原地只在未授权覆盖时进入冲突分支。另存覆盖许可须与主件原地许可分开核对。</p>
+<h4 id="L178">F79-02 · deliverArtifacts 的返回时点</h4>
+<p id="L180"><code>extensions/office_suite/src/shared/runtime.ts:517-521</code></p>
+<pre><code id="L182" class="language-typescript">      throw error;
+    }
+    delivered.push({ ...item, path: destination, env: outputEnv });
+  }
+  return delivered;
+</code></pre>
+<p id="L190">异常重新抛出，已移动项只在局部列表中。第二件失败时要保留第一件的交付事实。</p>
+<h4 id="L192">F79-02 · runPreparedOfficeTool 的失败回执</h4>
+<p id="L194"><code>extensions/office_suite/src/shared/runtime.ts:907-910</code></p>
+<pre><code id="L196" class="language-typescript">    } catch (error) {
+      // 交付失败时仍保留真实 Linux 产物及任务目录，便于修复权限后搬运，避免重新生成。
+      return { ...toFailure(command, error), artifacts,
+        data: { ...data, work_dir: taskDir, task_id: taskId, delivery_status: &quot;failed&quot; } };
+</code></pre>
+<p id="L203">被调用方抛错时赋值未完成，此处仍有原始 Linux 清单。保留该清单并补充可核对的目标状态。</p>
+<h4 id="L205">F79-03 · office_read 的首层全文路径</h4>
+<p id="L207"><code>extensions/office_suite/resources/runtime/kiyori_office/office.py:181-185</code></p>
+<pre><code id="L209" class="language-python">    return {
+        &quot;data&quot;: data,
+        &quot;truncated&quot;: budget[&quot;truncated&quot;],
+        &quot;full_output_path&quot;: budget[&quot;full_output_path&quot;],
+        &quot;warnings&quot;: warnings,
+</code></pre>
+<p id="L217">首层全文指针在 data 外面。再次限额时须核对该地址仍可从最终信封找到。</p>
+<h4 id="L219">F79-03 · _bound_result 重新保存结构</h4>
+<p id="L221"><code>extensions/office_suite/resources/runtime/kiyori_office/protocol.py:239-244</code></p>
+<pre><code id="L223" class="language-python">    target = task_dir(resolve_task_id(args)) / &quot;out&quot; / (result[&quot;command&quot;] + &quot;-full.json&quot;)
+    atomic_write_text(target, serialized)
+    result[&quot;data&quot;] = {
+        &quot;text&quot;: serialized[:max(0, limit - 500)],
+        &quot;navigation&quot;: {&quot;full_output_path&quot;: str(target), &quot;env&quot;: &quot;linux&quot;, &quot;format&quot;: &quot;json&quot;},
+        &quot;total_chars&quot;: len(serialized),
+</code></pre>
+<p id="L232">serialized 在第 234 行仅由 data 编码，可能已经只含正文前缀。第 248 行顶层改指 JSON，核验须读回文本末尾。</p>
+<h4 id="L234">F79-04 · docx_merge 深复制后的 ID 处理</h4>
+<p id="L236"><code>extensions/office_suite/resources/runtime/kiyori_office/ops_docx/edit.py:357-361</code></p>
+<pre><code id="L238" class="language-python">            cloned = copy_module.deepcopy(element)
+            for node in cloned.iter():
+                if node.tag == qn('wp:docPr'):
+                    node.set('id', str(drawing_id))
+                    drawing_id += 1
+</code></pre>
+<p id="L246">绘图节点重编 ID。相邻分支仅处理受限结构、样式和来源关系，书签 ID 和名称会随原节点复制。</p>
+<h4 id="L248">F79-04 · _check_docx_bookmarks 重复判定</h4>
+<p id="L250"><code>extensions/office_suite/resources/runtime/kiyori_office/validate.py:297-300</code></p>
+<pre><code id="L252" class="language-python">            if node.tag == namespace + 'bookmarkStart':
+                identity, name = node.get(namespace + 'id'), node.get(namespace + 'name')
+                if identity in ids or name in names:
+                    issues.append(_issue('BOOKMARK_DUPLICATE', '重复书签 id 或名称：%s / %s' % (identity, name), location))
+</code></pre>
+<p id="L259">ID 或名称任一重复即有问题。应在合并发布前核对两份合法文档的联合集合。</p>
+<h4 id="L261">F79-05 · xlsx_read 返回行覆盖标记</h4>
+<p id="L263"><code>extensions/office_suite/resources/runtime/kiyori_office/readers/xlsx_reader.py:157-160</code></p>
+<pre><code id="L265" class="language-python">                &quot;range&quot;: resolved_range,
+                &quot;rows&quot;: rows,
+                &quot;row_count&quot;: len(rows),
+                &quot;truncated&quot;: max_row &gt; last_row,
+</code></pre>
+<p id="L272">范围字符串可覆盖全部 501 行，rows 只含前 500 行。读取或比较都需要携带这项事实。</p>
+<h4 id="L274">F79-05 · _read_any_text 的工作簿分支</h4>
+<p id="L276"><code>extensions/office_suite/resources/runtime/kiyori_office/office.py:299-302</code></p>
+<pre><code id="L278" class="language-python">    if file_format == &quot;xlsx&quot;:
+        return _xlsx_to_text(xlsx_read(path))
+    if file_format == &quot;pptx&quot;:
+        return pptx_read_text(path)
+</code></pre>
+<p id="L285">调用使用默认 max_rows，文本化后未返回覆盖信息。两份前缀一致时不可据此发布完整相同结论。</p>
+<h4 id="L287">F79-06 · _check_xlsx 的错误判定</h4>
+<p id="L289"><code>extensions/office_suite/resources/runtime/kiyori_office/validate.py:348-353</code></p>
+<pre><code id="L291" class="language-python">            value = cell.find(&quot;{http://schemas.openxmlformats.org/spreadsheetml/2006/main}v&quot;)
+            text = value.text if value is not None else None
+            if text is None:
+                error_cells.append(&quot;%s!%s&quot; % (entry, cell.get(&quot;r&quot;)))
+            elif str(text).startswith(&quot;#&quot;):
+                error_cells.append(&quot;%s!%s=%s&quot; % (entry, cell.get(&quot;r&quot;), text))
+</code></pre>
+<p id="L300">井号开头的字符串缓存也进入错误集合。应核对 XML 的错误类型并保持缺失缓存告警。</p>
+<h4 id="L302">F79-07 · pptx_read_text 的遍历范围</h4>
+<p id="L304"><code>extensions/office_suite/resources/runtime/kiyori_office/readers/pptx_reader.py:117-122</code></p>
+<pre><code id="L306" class="language-python">    for slide_index, slide in enumerate(presentation.slides):
+        blocks.append(&quot;## Slide %d&quot; % (slide_index + 1))
+        for shape in slide.shapes:
+            if shape.has_text_frame and shape.text_frame.text.strip():
+                blocks.append(shape.text_frame.text)
+            if shape.has_table:
+</code></pre>
+<p id="L315">仅访问顶层，组自身没有文字框时会漏掉子框。成组、改字、读回与解组四个阶段都要检查。</p>
+<h4 id="L317">F79-08 · _normalize_pages 转为内部下标</h4>
+<p id="L319"><code>extensions/office_suite/resources/runtime/kiyori_office/readers/pdf_reader.py:165-167</code></p>
+<pre><code id="L321" class="language-python">        if value - 1 not in normalized:
+            normalized.append(value - 1)
+    return normalized
+</code></pre>
+<p id="L327">列表以零为起点供底层索引。文本模式的 pages 有历史测试，用户导航应单独换算。</p>
+<h4 id="L329">F79-08 · pdf_extract_command 直接转为导航</h4>
+<p id="L331"><code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:101-105</code></p>
+<pre><code id="L333" class="language-python">        &quot;data&quot;: {
+            **result,
+            &quot;text&quot;: budget[&quot;value&quot;],
+            &quot;navigation&quot;: [{&quot;page&quot;: page} for page in result[&quot;pages&quot;]],
+            &quot;work_dir&quot;: str(directory),
+</code></pre>
+<p id="L341">此处使用内部下标，和第 1 页对应的 chunks.page=1 不同。核对导航可按显示页重新提取同页。</p>
+<h4 id="L343">F79-09 · parse_page_range 忽略空片段</h4>
+<p id="L345"><code>extensions/office_suite/resources/runtime/kiyori_office/readers/pdf_reader.py:175-179</code></p>
+<pre><code id="L347" class="language-python">    pages: List[int] = []
+    for chunk in str(text).split(&quot;,&quot;):
+        piece = chunk.strip()
+        if not piece:
+            continue
+</code></pre>
+<p id="L355">显式范围若没有有效片段会产生空表。应在进入文件操作前与省略参数区分。</p>
+<h4 id="L357">F79-09 · pdf_rotate_command 选择全页</h4>
+<p id="L359"><code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:336-340</code></p>
+<pre><code id="L361" class="language-python">    angle = int(args.get(&quot;angle&quot;) or 0)
+    if angle % 90 != 0:
+        raise OfficeError(&quot;E_INPUT_SCHEMA&quot;, &quot;angle 必须是 90 的倍数&quot;, detail=str(angle))
+    pages = parse_page_range(args.get(&quot;range&quot;), info[&quot;pages&quot;]) or list(range(1, info[&quot;pages&quot;] + 1))
+    task_id, directory, output = _prepare_output(args, source.name)
+</code></pre>
+<p id="L369">空表与省略都触发全页列表。角度满足条件也不能替代选择范围校验。</p>
+<h4 id="L371">F79-10 · pdf_to_images_command 使用 max_pages 的分支</h4>
+<p id="L373"><code>extensions/office_suite/resources/runtime/kiyori_office/ops_pdf/ops.py:678-681</code></p>
+<pre><code id="L375" class="language-python">    pages = parse_page_range(args.get(&quot;range&quot;), info[&quot;pages&quot;]) or list(
+        range(1, min(info[&quot;pages&quot;], int(args.get(&quot;max_pages&quot;) or 8)) + 1)
+    )
+    dpi = int(args.get(&quot;dpi&quot;) or 150)
+</code></pre>
+<p id="L382">指定非空页序时右侧表达式不参与求值。页限判断须在创建目标和逐页转图之前完成。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

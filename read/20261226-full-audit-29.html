@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/28_ai_chat_execution_streaming_and_engines_audit.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L31">2. 现状量化画像与热点分布</a><a href="#L81">3. 制度性与根因诊断</a><a href="#L87">4. 发现清单（Findings）</a><a href="#L123">5. 分阶段打磨与重构方案</a><a href="#L144">6. 兼容性、风险与红线核对表</a><a href="#L153">7. 防退化制度与自动化守卫设计</a><a href="#L160">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L91">F28-01</a><a href="#L92">F28-02</a><a href="#L93">F28-03</a><a href="#L94">F28-04</a><a href="#L95">F28-05</a><a href="#L96">F28-06</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html" aria-current="page">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　29 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L31">2. 现状量化画像与热点分布</a><a href="#L81">3. 制度性与根因诊断</a><a href="#L87">4. 发现清单（Findings）</a><a href="#L123">5. 分阶段打磨与重构方案</a><a href="#L144">6. 兼容性、风险与红线核对表</a><a href="#L153">7. 防退化制度与自动化守卫设计</a><a href="#L160">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L91">F28-01</a><a href="#L92">F28-02</a><a href="#L93">F28-03</a><a href="#L94">F28-04</a><a href="#L95">F28-05</a><a href="#L96">F28-06</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html" aria-current="page">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">28 AI 对话执行链路、流提交、中断恢复与多引擎融合审计</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">先解决三个问题。普通消息最终写入失败时，回执能否仍然报告完成。外部回合重启后，能否找到发送之初绑定的目标及可信正文。旧回合取消超时后，还能否改动下一轮。另核实三条路由的用量来源与引擎选择，限定为现有行为的可靠性整改。</p>
+<p id="L27">按两个 main 基线、双方 AGENTS、CONTEXT 及 <code>docs/doc-src/architecture/model_capability_and_resumable_execution.md:9–20</code>、<code>docs/doc-src/contracts/ai_execution.md:40–55、391–428、559–572</code>、<code>docs/doc-src/contracts/android_rust_runtime_boundary.md:29–78</code>、<code>docs/doc-src/contracts/unified_accounts_and_engines.md:41–53、95–112</code> 交叉核对。第 28 题无指定历史批次。相邻报告 <code>work/full-audit-2026-12-26/reports/16_structured_concurrency_and_cancellation.md:114–116</code> 已审 Antigravity 冷通道交接，<code>work/full-audit-2026-12-26/reports/23_backup_restore_recovery_and_cred_isolation.md:100</code> 已审恢复轮换失败。本篇只审接管后收尾和现有 restoreGeneration 的消费，不重计以上两项。</p>
+<p id="L29">用 rg 按目录检索 Kotlin/Rust 声明、构造、生产调用和测试，逐条反查 DAO、JNI、最终回执及 UI。兼容树也有真实执行代码。仅静态读盘，无构建、运行、联网或产品改动。下文路径默认相对源码仓。 <a href="#L87">发现</a> · <a href="#L123">工单</a> · <a href="#L160">待验</a></p>
+<h2 id="L31">2. 现状量化画像与热点分布</h2>
+<p id="L33">分母为各目录 <code>rg --files</code> 递归匹配的 .kt 或 .rs 文件。分子为下列对应表达式区分大小写匹配的文件及行，同一行只算一次，含声明、注释及 import。该表衡量显式引用，另追踪了未命中名称的调用端、DAO 与 UI。目录互斥，测试单列。</p>
+<pre><code id="L35" class="language-text">K = ModelCapabilityResolver|ModelRequestCompiler|AssistantReplayHistoryProjector|ConversationTurnBudget|ChatTurnAdmissionCoordinator|OpenAIResponsesExecutionState|ExternalEngineTurnRunner|RunDeliveryCoordinator|EngineUsageReport
+R = CommittedResponsesStream|EventCommitIdentity|background_sequence_resume|compile_model_request|resolve_model_profile
+</code></pre>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L40">
+<th>目录</th>
+<th>指标</th>
+<th class="align-right">文件分母</th>
+<th class="align-right">命中文件</th>
+<th class="align-right">命中行</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L42">
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat</code></td>
+<td>K</td>
+<td class="align-right">5</td>
+<td class="align-right">4</td>
+<td class="align-right">19</td>
+</tr>
+<tr id="L43">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/api/chat</code></td>
+<td>K</td>
+<td class="align-right">130</td>
+<td class="align-right">4</td>
+<td class="align-right">15</td>
+</tr>
+<tr id="L44">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/chat</code></td>
+<td>K</td>
+<td class="align-right">10</td>
+<td class="align-right">2</td>
+<td class="align-right">5</td>
+</tr>
+<tr id="L45">
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core</code></td>
+<td>K</td>
+<td class="align-right">17</td>
+<td class="align-right">4</td>
+<td class="align-right">28</td>
+</tr>
+<tr id="L46">
+<td><code>apps/android/src/main/java/com/kiyori/capability/engines</code></td>
+<td>K</td>
+<td class="align-right">19</td>
+<td class="align-right">2</td>
+<td class="align-right">4</td>
+</tr>
+<tr id="L47">
+<td><code>apps/android/src/main/java/com/kiyori/integration/ai/engines</code></td>
+<td>K</td>
+<td class="align-right">13</td>
+<td class="align-right">1</td>
+<td class="align-right">5</td>
+</tr>
+<tr id="L48">
+<td><code>apps/android/src/main/java/com/kiyori/data/engines</code></td>
+<td>K</td>
+<td class="align-right">19</td>
+<td class="align-right">2</td>
+<td class="align-right">2</td>
+</tr>
+<tr id="L49">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/engines/codex</code></td>
+<td>K</td>
+<td class="align-right">11</td>
+<td class="align-right">2</td>
+<td class="align-right">8</td>
+</tr>
+<tr id="L50">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/engines/acp</code></td>
+<td>K</td>
+<td class="align-right">5</td>
+<td class="align-right">1</td>
+<td class="align-right">3</td>
+</tr>
+<tr id="L51">
+<td><code>apps/android/src/main/java/com/kiyori/ui/engines</code></td>
+<td>K</td>
+<td class="align-right">11</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+</tr>
+<tr id="L52">
+<td><code>apps/android/src/test</code></td>
+<td>K</td>
+<td class="align-right">1183</td>
+<td class="align-right">34</td>
+<td class="align-right">203</td>
+</tr>
+<tr id="L53">
+<td><code>crates/kiyori_core/src/assistant</code></td>
+<td>R</td>
+<td class="align-right">19</td>
+<td class="align-right">5</td>
+<td class="align-right">53</td>
+</tr>
+<tr id="L54">
+<td><code>crates/kiyori_runtime_jni/src</code></td>
+<td>R</td>
+<td class="align-right">3</td>
+<td class="align-right">1</td>
+<td class="align-right">9</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L56">生产 K 共 240 文件，22 文件 89 行命中。前四处分别为 <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1238</code> 的 tryAdmit 所在文件 19 行，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3022</code> 的 persistResponsesEventBeforeEmission 所在文件 12 行，<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIResponsesStreamState.kt:59</code> 的 commitRawEvent 所在文件 8 行，<code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:559</code> 的 execute 所在文件 7 行。UI 通过字段间接消费，不能用零命中判定无接线。Rust 两目录合计 22 文件，6 文件 62 行命中，含同文件测试。</p>
+<h3 id="L58">2.1 从模型选择到准入</h3>
+<ul>
+<li id="L60"><code>apps/android/src/main/java/com/kiyori/ui/engines/ConversationExecution.kt:215–236、458–495</code> 的 restoreConversationChoice 比较引擎、资金与账号代际，不匹配隔离。native 和 commitModelSelection 在空会话原地改选，已有绑定或历史且跨身份时进入分支。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageCoordinationDelegate.kt:1178–1257</code> 对需解析的请求限制前台或用户确认队列、持久化、历史、绑定修订及工作区授权，路由失败返回拒绝。<code>apps/android/src/main/java/com/kiyori/integration/ai/engines/ConversationRouteResolver.kt:27–108</code> 实有四个注册项，含 DSH。本文只核其共享边界。Operit 对应 KIYORI 的 Existing 或受限 BuiltInPlan，后者仍经 EnhancedAIService。Codex 与 Antigravity 进入 Hosted。<code>apps/android/src/main/java/com/kiyori/capability/engines/ResolveTurnPlan.kt:52–82、123</code> 的 evaluate 检查已有绑定及提供的 choice 修订，拒绝生产未注册组合。</li>
+<li id="L61"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1238、1312、3066–3079</code> 三处 tryAdmit 分别绑定普通发送、外部发送、单条重生成。<code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatTurnSubmission.kt:84–113、117–168</code> 在槽锁下分配递增 turnId 和独立 submissionId，绑定失败只撤本回执。RUNNING 可发布，CANCELLING 接管，RELEASING 清理期间仍 Busy，清槽后在锁外结算 Deferred。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:2208–2224、3137–3144</code> 普通持久轮为新时间戳及变体 0 创建上下文，非持久轮可空，重生成传目标时间戳及变体。</li>
+</ul>
+<h3 id="L63">2.2 Operit 请求、提交和工具闭合</h3>
+<ol>
+<li id="L65"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/preferences/ApiPreferences.kt:230–232、600–609</code> 给出 32、64、128、256，默认 64。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:1441–1455、1637–1651、1861、2897–2900、2977–3012、3057–3070</code> 普通 CHAT 创建执行上下文时读一次，成员可取更小限额，子任务另算。首请求和后续步共用 hop 总账。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/ConversationTurnBudget.kt:14–22、35–73、80–105</code> 的 runConversationSteps 每步查活性，连续恢复限 3，真实工具进展仅清连续计数。剩 8 步提示、2 步提示最后工具机会、1 步或同批连续失败 4 次转只回答。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/EnhancedAIService.kt:2354–2369、2393、2484–2516</code> 拦空输出、末轮纯思考和新增或截断调用。语义续答另占 hop，与 HTTP attempt 分开。</li>
+<li id="L66"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ModelCapabilityProfile.kt:182–223、242–263、365–412</code> 的 ModelCapabilityResolver 将两个 Responses 和三个 Chat 类型交给 Rust 取能力，其他走声明的 baseline。ModelRequestCompiler 编译意图、思考开关及能力派生项，调用见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:834–840</code>。Responses 实际请求另由 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIResponsesProvider.kt:110–148、184–228</code> 的 createRequestJson 冻结历史并经 OpenAIResponsesModelCompiler 调 JNI。<code>crates/kiyori_runtime_jni/src/lib.rs:115、158</code> 对应 compileModelRequest 和 resolveModelProfile。<code>crates/kiyori_core/src/assistant/request_compiler.rs:122–156</code> 调模型编译，<code>crates/kiyori_core/src/assistant/model_profile.rs:154、234–240、325–331</code> 将 background 限定于官方端点且匹配目标家族，兼容端可能仍有加密推理能力。<code>crates/kiyori_core/src/assistant/chatgpt_plan.rs:75</code> 禁用套餐续接。</li>
+<li id="L67"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIResponsesProvider.kt:56–60</code> 与 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:4107–4125</code> 要求流式、Responses、支持续接且上下文非空才进 executeResumableResponsesStream。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3245–3269、3313–3345、3625</code> 实际读取由 Kotlin ServerSentEventReader 负责。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/ServerSentEventReader.kt:28–73、97–117</code> 按 data 行拼 LF，正常 EOF 可交缓冲尾行，半个 UTF-8 码点中断或损坏不能交前缀。持久路径严格解码且限每事件 4 MiB。不得用其他 Rust 分帧器的 EOF 规则推断此路由。</li>
+<li id="L68"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIResponsesStreamState.kt:59–106</code> 在 commitMutex 内 prepare 原文。<code>apps/android/src/main/java/com/kiyori/platform/ai/KiyoriCommittedResponsesStream.kt:13–37</code> 的 0/1/2 对应 prepare/confirm/finish。<code>crates/kiyori_runtime_jni/src/committed.rs:120–179</code> 与 <code>crates/kiyori_core/src/assistant/committed_responses.rs:74、226–276、308</code> 分离待写快照与已确认投影。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3022–3048</code> 将候选经 <code>apps/android/src/main/java/com/kiyori/data/repository/ProviderExecutionRepository.kt:86–147</code> 的 appendEvent 交给 <code>apps/android/src/main/java/com/kiyori/data/audit/ConversationAuditRepository.kt:239–249</code> 的 mutateAndAppendEvent。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/dao/ProviderExecutionDao.kt:182–275</code> 核对执行、远端、消息、原文、摘要、序号，旧帧返 Duplicate，新帧插入并推进快照及游标。宿主比对 writer 返回六项身份后才 confirm，异常关闭句柄。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:2626–2687</code> 仅从确认投影发布用量、文本和终态工具候选。非 background Responses 及 Chat 走各自 Kotlin 分支，不承诺逐帧 Room 确认。</li>
+<li id="L69"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3055–3072、3260–3281、3363–3391</code> 使 Chat 缺成功 finish_reason 和 [DONE] 时失败，length 等异常不能放行，尾部核对后才交工具。Responses 单有 [DONE] 或 EOF 不成功，有序失败先落账，缺 completed 走中断或未知。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3511–3539、3758–3788、3819–3872、3936–3993</code> 已知 ID 只按已认游标 startingAfter GET 同一响应，未知不重发，既有明确拒绝策略另见 <code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIResponsesHttpFailurePolicy.kt:25–34</code>。取消本地与远端回执分开，见 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3997–4047</code>。<code>apps/android/src/main/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIResponsesStreamState.kt:122–140</code> 的 restore 逐帧核对账本及最终游标。直接搜 <code>OpenAIResponsesExecutionState.restore</code> 只见测试两文件五处，不能从进程内 GET 推断冷启动自动复跑。</li>
+<li id="L70"><code>apps/android/src/main/java/com/kiyori/runtime/api/chat/enhance/ToolExecutionManager.kt:1024、1056–1059、1343–1384、1488、1597–1608</code> 分开账本注册、领取、复用、禁止执行及完成，再由 ToolResultPublication 发布。<code>apps/android/src/main/java/com/kiyori/runtime/chat/AssistantReplayHistoryProjection.kt:158–165、283–331、375–414、447–471、698–759</code> 的 AssistantReplayHistoryProjector 排除隐藏示例、校验名称及可用调用 ID、闭合后按调用顺序排结果，未闭合截安全前缀，成功边界 requireClosed 拒绝截断。历史相邻消息保留原闭合判定。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:726–735、2371–2374、2637–2648、2701–2734、3206–3252</code> 分开共享流重放与 revision、流中安全快照、普通发送成功校验及变体提交。原始审计不能由安全投影覆盖。</li>
+</ol>
+<h3 id="L72">2.3 外部会话的提交与回收</h3>
+<p id="L74"><code>apps/android/src/main/java/com/kiyori/integration/ai/engines/EngineAssembly.kt:563–625、856–953、1462–1470</code> 检查 Antigravity 注册及授权代次、Codex 分区或套餐身份，装配共享 runner。<code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:565–595、620–743、755–778、1227–1235、1296–1305</code> 以 submissionId 生成 runId，核准 bindingId 和 revision，写用户消息、分配助手对象、建 PREPARED。Codex 使用 gate，Antigravity 向 sessionArbiter 申租。open 后记录 hostEpoch、sessionInstanceId 与 policyRevision，start intent 冲突阻止派发。sinkMutex 串行处理事件与检查点。<code>apps/android/src/main/java/com/kiyori/platform/services/core/RunSettlementCoordinator.kt:49–106</code> 的 settle 通过 journal CAS 裁定终态，冲突先读持久事实。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L76">
+<th>路径</th>
+<th>提交、终态与中断</th>
+<th>统计和关闭</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L78">
+<td>Codex</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/engines/codex/CodexEngineAdapter.kt:182–209、1612–1645、1670–1680、1766–1778、1833–1850</code> 分离官方分区与套餐租约，关联 turn/start 应答和 started 通知，按原 turn 中断，reconcile 只读核对。<code>apps/android/src/main/java/com/kiyori/integration/ai/engines/EngineAssembly.kt:820–824</code> 将已核实正文交给原 deliveryCoordinator</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/engines/codex/CodexEventReducer.kt:288–317</code> 区分 total、last 和 modelContextWindow。<code>apps/android/src/main/java/com/kiyori/runtime/engines/codex/CodexEngineAdapter.kt:1866–1886</code> 关闭 peer、作用域和带 hostEpoch 的会话</td>
+</tr>
+<tr id="L79">
+<td>Antigravity</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/engines/acp/AcpEngineAdapter.kt:356–434、440–496</code> 绑定线程只 resume 或 load，LOAD_REPLAY 隔离历史，配置确认后才 prompt。已发断连为 UNCERTAIN。max_tokens 和 max_turn_requests 映射 COMPLETED 并附专码，<code>apps/android/src/main/java/com/kiyori/ui/engines/ConversationStatusProjection.kt:307–308</code> 仍提示未完成、手动继续</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/engines/acp/AcpUsage.kt:13–39</code> 合并稀疏快照，used/size 独立于本轮消耗。<code>apps/android/src/main/java/com/kiyori/runtime/engines/acp/AntigravityEngineAdapter.kt:129–178</code> 暖连接核对线程、绑定、资金、工具、权限、工作区和策略，空闲 180 秒且引用仍相同才回收。<code>apps/android/src/main/java/com/kiyori/runtime/engines/acp/AcpEngineAdapter.kt:827–856、891–904</code> 撤权、取消、核对审批身份，只有符合条件的连接归还</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L81">3. 制度性与根因诊断</h2>
+<p id="L83">Provider 语义完成、Room 事件确认、聊天消息最终写入和 UI 收到终态是四个不同事实。Rust 与 Room 对单帧有精确回执，但普通消息收尾只返回是否推迟通知，外部消息交付又预设目标已存在。将它们串接时，类型没有要求调用方出示最终写入证据。<code>CONTEXT.md:30–34、141–143</code> 要求失败可见、工具闭合、发布核代。防线应落在最后一次实际写入及观察者能读到的回执上。</p>
+<p id="L85">第二处断点是作用域。chatId 标识会话，turnId 和 runId 标识一次运行，bindingId 及授权代次决定复用范围。上下文显示可使用上轮快照，结算和审批清理需要本轮证据。现有单元测试常先创建完整归属行、直接传入最终正文或绕过实际选择入口，因此覆盖了单个组件的规则，无法证明生产连接次序。</p>
+<h2 id="L87">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L89">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L91">
+<td><code>F28-01</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:2821–2853、3365–3393</code></td>
+<td>普通最终消息写失败后仍可发完成通知且最终消息回执为空</td>
+<td>完成先于写入确认</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L92">
+<td><code>F28-02</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:639–669</code>、<code>apps/android/src/main/java/com/kiyori/data/engines/EngineEntities.kt:68–69</code></td>
+<td>外部回合的目标登记时机与终态待交付队列均未闭合，冲突保护和重启恢复受限</td>
+<td>持久状态前提缺失</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L93">
+<td><code>F28-03</code></td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:924–962、1395–1412</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:1337–1375、1470–1474</code></td>
+<td>取消超时放行后旧执行器仍可能改新轮状态、清审批，未知取消可显示空闲</td>
+<td>清理及发布未统一按代际仲裁</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L94">
+<td><code>F28-04</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:580–595、1308–1314、1397–1443</code></td>
+<td>新轮无用量事件时可将前轮计数写给新消息并刷新旧样本时间</td>
+<td>展示数据充当本轮观测</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L95">
+<td><code>F28-05</code></td>
+<td>P2</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:1742–1753、2647、3314–3322</code></td>
+<td>重复工具参数帧被投影丢弃后仍推进估算及回调</td>
+<td>重复确认仅覆盖投影内部</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L96">
+<td><code>F28-06</code></td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/ui/engines/ConversationExecution.kt:483–495、623–665</code>、<code>apps/android/src/main/java/com/kiyori/data/engines/ConversationChoiceWriter.kt:165–206</code></td>
+<td>契约中的一次性确认测试覆盖另一条写入路径，不能为实际点选和分支背书</td>
+<td>声明、测试与入口分离</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L98">F28-01 普通回合的成功信号</h3>
+<p id="L100"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1533–1540、2769–2785、2821–2853</code> 先更新用户消息统计，再记录 ASSISTANT_PROJECTION_UPDATED、seal TURN_COMPLETED 并置完成意图。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1701–1735、1756–1778、3358–3393</code> 随后才调用普通最终 addMessageToChat。若该步抛普通存储异常，catch 只记日志，返回 false 表示不延迟，外层仍使 finalized 为真。<code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:356–378</code> 可在释放成功后通知续聊，<code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatTurnSubmission.kt:38–50</code> 将未赋值最终消息补为 null。故障可出现 Completed 与空最终回执并存。</p>
+<p id="L102">反证与边界。<code>apps/android/src/main/java/com/kiyori/platform/services/ChatServiceCore.kt:229–231</code> 委托 <code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatHistoryDelegate.kt:1872–1899</code>，当前会话先更新内存再写管理器，<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:1223–1231、1784–1787</code> 传播写失败。流中可能已有安全快照，不能据此断言整个回答丢失。排除主动非持久发送和分段模式。<code>apps/android/src/test/java/com/kiyori/platform/services/core/MessageProcessingDelegateTest.kt:344–406</code> 测统计异常和释放次序，统计失败可继续的规则不可套到正文写失败上。</p>
+<h3 id="L104">F28-02 外部目标与恢复两处前提</h3>
+<ol>
+<li id="L106"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:1376–1393</code> 的 allocateAssistantMessage 只返回空对象，用当前毫秒加一，首次写入在 updateAssistantMessage。<code>apps/android/src/main/java/com/kiyori/data/engines/EngineRunRepository.kt:40–62</code> 仅插 run。<code>apps/android/src/main/java/com/kiyori/data/engines/RunDeliveryCoordinator.kt:57–72</code> 在首次检查点前按时间戳查库，正常新时间戳尚无对应行，空、歧义和异常都可返回 null。runner 未检查返回值。<code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:755–769、1445–1455</code> 随后走普通消息口，<code>apps/android/src/main/java/com/kiyori/data/repository/ChatHistoryManager.kt:1691–1699、1738–1745、1761–1769</code> 按时间戳更新或插入。没有看到随后补登当前 run 的生产调用。</li>
+<li id="L107"><code>apps/android/src/main/java/com/kiyori/data/engines/RunDeliveryCoordinator.kt:231–242、255–273、286–320、440–488</code> 有目标时可检查原消息、变体修订并 CAS。无目标时仍拒绝同时间戳多行、非助手及部分修改，但相同前缀可被接受，CAS 使用恢复时读到的修订，无法识别此前同前缀手改。是否真的覆盖取决于手改、核对及调用顺序。</li>
+<li id="L108"><code>apps/android/src/main/java/com/kiyori/data/engines/RunJournal.kt:288–317</code> 经 <code>apps/android/src/main/java/com/kiyori/data/engines/EngineRunRepository.kt:154–169</code> 到 <code>apps/android/src/main/java/com/kiyori/data/engines/EngineDao.kt:75–93</code>，更新 phase 等列而未更改默认 LEGACY_UNKNOWN。生产 main、compatibility 的 Kotlin 中未见新回合写 PENDING 的调用。<code>apps/android/src/main/java/com/kiyori/integration/ai/engines/EngineAssembly.kt:1571–1574</code> 启动调用没有传本地正文查询。<code>apps/android/src/main/java/com/kiyori/data/engines/DeliveryRecovery.kt:47–82</code> 默认扫描至多 32 条 PENDING，默认查询返回 null。即便手工构造 PENDING，也不能凭空补全正文。<code>apps/android/src/main/java/com/kiyori/data/engines/RunDeliveryCoordinator.kt:275–283、409</code> 保留部分且标未核实有其必要性。</li>
+<li id="L109"><code>apps/android/src/test/java/com/kiyori/data/engines/MessageTargetOwnershipTest.kt:198–234、241–268</code> 先插入消息与 PENDING，显式 registerTurnTarget，恢复用例另注入最终正文。它证明已有锚点可保护编辑和本地交付，不覆盖以上真实创建顺序。风险窗口在远端终态后、本地最后一笔写入前，禁止通过重开付费轮消除缺口。</li>
+</ol>
+<h3 id="L111">F28-03 有界等待与迟到清理</h3>
+<p id="L113"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:244、907–962</code> 先取得取消权，外部 interrupt 和等待共 4 秒，再取消并等待最多 5 秒。超时后仍进入释放流程。若 A 卡在 NonCancellable 收尾，B 在槽清空后获准，A 的 <code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:1340–1347、1373–1383、1457–1474</code> 虽按 runId 移除活跃实例，却按 chatId 清 pending、更新活动和输入状态。<code>apps/android/src/main/java/com/kiyori/platform/services/core/PendingInteractionStore.kt:117–132</code> 的 clearChat 删除整组，未用已有完整身份匹配。A 的 releaseIfMatches 会被拒，但不能撤销前面的写入。同引擎串行门可缩小审批重叠，释放 gate 后的收尾及 B 的排队状态仍需保护。具体交错待测。</p>
+<p id="L115"><code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:614、1317–1325、1348–1367</code> 捕获任意 CancellationException 都设 USER_STOP 并重抛，派发后无终态可结算 UNCERTAIN，输入回执却可能沿用 Idle。普通路径 <code>apps/android/src/main/java/com/kiyori/runtime/chat/AssistantTurnCancellation.kt:30–45</code> 区分明确停止与未知取消。ACP 自身有 <code>apps/android/src/main/java/com/kiyori/runtime/engines/acp/AcpEngineAdapter.kt:224、254、836</code> 的 8 秒通知宽限，外层 4 秒即取消 Job，两者不能简单相加。<code>apps/android/src/main/java/com/kiyori/ui/engines/ExecutionBranches.kt:107</code> 另有按 runId 直接 interrupt 入口，须区分验证。<code>apps/android/src/test/java/com/kiyori/runtime/engines/acp/AntigravityProtocolTest.kt:266–289</code> 注入 150 毫秒测试，<code>apps/android/src/test/java/com/kiyori/platform/services/core/ExternalEngineTurnRunnerTest.kt:197、318</code> 覆盖排队取消与尾部落地，均需补跨轮超时交错。</p>
+<h3 id="L117">F28-04 至 F28-06 的影响限定</h3>
+<ul>
+<li id="L119">F28-04。<code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:632–651、1172–1196</code> 用旧快照避免上下文环闪空，ACP 按轮前基线累计。若 B 有正文却完全没有 UsageObserved，latestUsage 仍可含 A 的 lastInputTokens 等，hasReportedUsage 因而为真。<code>apps/android/src/main/java/com/kiyori/ui/engines/ConversationStatusProjection.kt:227–228</code> 已区分两个观测标志，结算没有照用。<code>apps/android/src/main/java/com/kiyori/integration/ai/engines/EngineAssembly.kt:1479–1488</code> 调 <code>apps/android/src/main/java/com/kiyori/platform/engines/LocalEngineLinkStore.kt:226–254</code> 的 saveUsage 时虽核对 revision 与恢复代际，仍可刷新旧样本时间、清除压缩前标记。<code>apps/android/src/main/java/com/kiyori/capability/engines/EngineEvents.kt:144–164</code> 的累计与上下文分离、<code>apps/android/src/test/java/com/kiyori/runtime/engines/acp/AntigravityProtocolTest.kt:26、60</code> 的稀疏合并属已有保护。限宿主报告偏差，不能推断供应商多收费。</li>
+<li id="L120">F28-05。<code>crates/kiyori_runtime_jni/src/committed.rs:143–156</code> 对重复回执不下发 usage，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3046–3048</code> 仅返回 projection。processCommittedResponsesStreamingEvent 内部见空 update 返回，外层仍按原始 type 调 recordToolArgumentProgress。非空 delta 且未报输出时每次至少估 1，已报输出时仍回调。<code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/OpenAIResponsesCommitBoundaryTest.kt:34–51</code> 断言投影无 usage，未覆盖外层估算。无重复工具执行证据。</li>
+<li id="L121">F28-06。<code>docs/doc-src/contracts/unified_accounts_and_engines.md:45</code> 描述 ChoiceConsentToken 与 VersionStamp。生产点选见 <code>apps/android/src/main/java/com/kiyori/ui/engines/EngineModelPanel.kt:537、1051、1281</code>，commitModelSelection 将 firstChatGptPlanConfirmed 设真并决定分支或 applyChoice。实际在位写入经 <code>apps/android/src/main/java/com/kiyori/data/engines/EngineBindingRepository.kt:76–83</code> 到 <code>apps/android/src/main/java/com/kiyori/platform/engines/LocalEngineLinkStore.kt:370–377</code>，有身份检查、expectedRevision 和原子加密写。按精确类名检索 apps/android/src 的 Kotlin，ConversationChoiceWriter 仅声明、测试 import 和一次测试构造，<code>apps/android/src/test/java/com/kiyori/integration/ai/engines/ModelDirectoryIdentityTest.kt:127–183</code> 使用测试存储。不能由此宣称用户未经同意即被收费，也不能据此删除旧绑定兼容或另设选择存储。</li>
+</ul>
+<h2 id="L123">5. 分阶段打磨与重构方案</h2>
+<p id="L125">以下均为后续开发工单。按文件划分写权限，同一工单可内部分提交。B、C 先约定接口，再按依赖顺序联调。共同发布前必须通过相应验证，不能让新旧写端同时生效。</p>
+<h3 id="L127">Phase 1（低风险快赢）</h3>
+<ul>
+<li id="L129"><strong>28-A / F28-05</strong> 仅改 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt</code> 和 <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/RustResponsesRoomToolIntegrationTest.kt</code>。将参数进度放到非空 update、工具开关及类型校验后，移除持久分支外层重复入口。保留非持久路径；整体回退该局部提交即可，不改 JNI 或协议。预期每个已确认的新参数片段只估一次。</li>
+<li id="L130"><strong>28-B / F28-04、F28-03 外部执行、F28-02 调用端</strong> 独占 <code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/PendingInteractionStore.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/services/core/ExternalEngineTurnRunnerTest.kt</code>。先以本轮真实观测字段生成消息指标，显示沿用 priorUsage，零与缺失分开。保存仍按原 binding、revision、restoreGeneration 验证。无新样本不调用 saveUsage，只有实际压缩后上下文才能刷新压缩标志。先交付可独立验证的计数改动，其余按 Phase 2 接线。</li>
+</ul>
+<h3 id="L132">Phase 2（核心治本）</h3>
+<ul>
+<li id="L134"><strong>28-C / F28-02 持久端</strong> 独占 <code>apps/android/src/main/java/com/kiyori/data/engines/EngineDao.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/engines/EngineRunRepository.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/engines/RunDeliveryCoordinator.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/engines/RunJournal.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/engines/DeliveryRecovery.kt</code>、<code>apps/android/src/main/java/com/kiyori/integration/ai/engines/EngineAssembly.kt</code>、<code>apps/android/src/test/java/com/kiyori/data/engines/MessageTargetOwnershipTest.kt</code>。原 Room writer 内提供 <code>prepareHostedTarget(runId, binding, assistant): MessageTarget</code>，在同一事务创建唯一助手行、PREPARED 和原始主键目标，校验发送者、chat、变体和 revision，失败禁止派发。检查点按 generation 和 revision CAS 推进预期值。仅已登记的新 run 在终态 CAS 同时置 PENDING，最后一次交付原子标 DELIVERED。启动按原目标读取已有可信终稿，取不到则明确部分未核实，绝不把任意流中前缀提为终稿。不得批量改旧 LEGACY_UNKNOWN。保留用户手改冲突、删除及变体切换语义，避免空壳误显示。C 同时把压缩后样本的判据传给现有统计回调，不另存计数。</li>
+<li id="L135"><strong>28-D / F28-01、F28-03 准入、F28-02 发布口</strong> 独占 <code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/ChatTurnSubmission.kt</code>、<code>apps/android/src/main/java/com/kiyori/platform/services/core/TurnPublicationPort.kt</code>、<code>apps/android/src/test/java/com/kiyori/platform/services/core/MessageProcessingDelegateTest.kt</code>。普通模式分离 Provider 完成与最终正文确认，按 <code>persistFinal(...): ChatMessage</code> 返回写入快照。只有成功后才写投影完成审计、seal、绑定回执、允许完成通知。存储失败显式 Error，已有安全前缀保留，审计或朗读失败单独处理，避免再次写消息。非持久、分段、摘要与重生成保留各自语义。绑定外部发布口到原 receipt，给 B 可核对的取消来源和当前代际，禁止持槽锁做 IO。等待超时显式保留待核对状态，先隔离旧发布权再放行新轮。</li>
+<li id="L136"><strong>28-B 第二阶段</strong> 用 C 的登记结果替换时间戳猜测。sink 检查 event.runId，活动变换按 <code>updateActivity(chatId, expectedRun, transform)</code> 原子比较，按实际 session、请求身份清理审批，避免把 Codex 远端 turnId 当作本地 runId。释放资源只认原实例，异步返回再验代际。依 D 传入的取消来源区分预期停止、未知中断和终态已确定后的附属取消，协调 ACP 宽限，不把未确认结果改成已撤销。</li>
+</ul>
+<p id="L138">B 的用量提交可单独撤回。C、D 与 B 的生命周期接线合并验收，若发现重复助手行、审批被清或旧代污染，整体撤回相关接线，保留原账本与已确认状态。旧版本若不能安全识别新目标则停止回写并显式报冲突，不切回猜测写入。D 的普通收尾单独回退时保留失败阻断，统计或通知异常不触发推理。</p>
+<h3 id="L140">Phase 3（长尾清债）</h3>
+<ul>
+<li id="L142"><strong>28-E / F28-06</strong> 独占 <code>apps/android/src/main/java/com/kiyori/ui/engines/ConversationExecution.kt</code>、<code>apps/android/src/main/java/com/kiyori/ui/engines/EngineModelPanel.kt</code>、<code>apps/android/src/main/java/com/kiyori/data/engines/ConversationChoiceWriter.kt</code>、<code>apps/android/src/test/java/com/kiyori/integration/ai/engines/ModelDirectoryIdentityTest.kt</code>、<code>docs/doc-src/contracts/unified_accounts_and_engines.md</code>。用现有 bindingRepository 适配生产与测试共用的选择校验，原本需要确认的资金切换才消费匹配身份、修订和有效期的确认。分支检查同套输入。保持原点选策略、历史身份隔离及唯一加密写入端。对齐契约与真实入口，不引入第二份选择。若空会话或旧绑定行为改变，回退整组选择接线，保留现有存储与明确拒绝。</li>
+</ul>
+<h2 id="L144">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L146">
+<th>边界</th>
+<th>白名单及约束</th>
+<th>放行与回滚条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L148">
+<td>身份与进程</td>
+<td>自有 0.1.0 / 1、com.kiyori、com.ai.assistance.operit 和 com.ai.assistance.operit.terminal 固定。Kotlin/Compose 与既有 Rust/JNI。:reader 不反依赖 :app，:nightmare 原 MainActivity、HarnessViewModel、执行器和命名空间，:webtoapp:shell、libraries/terminal 隔离</td>
+<td>组件或模块差异超范围即撤回</td>
+</tr>
+<tr id="L149">
+<td>兼容与协议</td>
+<td><code>apps/android/src/compatibility/</code> Java、AIDL 与 JNI 名称、原生协议、旧路由、<code>.operit/config.json</code>、<code>BuildConfig.OPERIT_MARKET_COMPAT_VERSION</code> 受保护。A 仅调整既有 Kotlin 内部回调次序</td>
+<td>不迁移协议、不改 native operation 编号，不静默更换模型、端点或引擎</td>
+</tr>
+<tr id="L150">
+<td>数据及授权</td>
+<td>Room 执行、消息、工具账本、绑定、变体各归原 owner。保留历史 0/1 序号、旧无目标行、加密映射和 restoreGeneration。不改 schema、ObjectBox 版本及 UID 备份，配套凭据不入宿主</td>
+<td>身份有冲突立即阻止，恢复只读核对。未知请求不自动 POST，不重演副作用，不伪造结果</td>
+</tr>
+<tr id="L151">
+<td>离线和资料</td>
+<td>保留 Office、Ubuntu、FFmpeg、ONNX、Mihomo、<code>apps/android/libs/office-runtime-arm64</code>、AAR、<code>local.properties</code> 和 <code>work/</code> 证据。克隆缺输入非缺陷</td>
+<td>不强制联网，不改根 README、历史 TODO 及许可证原文，不把测试载荷和账户信息写入报告</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L153">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L155">A 以同一原文、序号及重复回执喂入生产 reader 与 writer，分别记录回调、估算、工具候选和真实领取次数。摘要冲突、写回滚、非法 UTF-8 必须在发布之前失败。已有 <code>apps/android/src/test/java/com/kiyori/runtime/api/chat/llmprovider/RustResponsesRoomToolIntegrationTest.kt:174–261、301–351、423–452</code> 覆盖真实提交、权限、拒绝重领和结果失败，扩展至外层观察者。</li>
+<li id="L156">C 从真实 allocate 开始，禁止测试预先插入目标和 PENDING。记录首次 RPC 前 Room 目标、每个检查点修订、终态事务和启动恢复后的行数。对同前缀编辑、变体切换和删除做断言。D 强制最后一次写失败但先前快照成功，断言 Error、完成通知为零、无二次提交。另测仅朗读失败不影响已确认正文。</li>
+<li id="L157">B、D 使用可控时钟和屏障暂停 A 的 close、finally、审批回包及统计，让 B 排队或已获准，再释放 A。断言旧清理只能减少旧实例资源，不改变 B 的回执、活动、输入、审批及计数。用量矩阵含上轮有值、本轮缺失、本轮明确零、仅上下文、压缩后仅账单。E 从真实点选进校验，使用过期授权、旧版本和二次确认断言无写入。</li>
+<li id="L158">将下节定向用例加入现有变更验证范围。命中执行、选择、Room 或 JNI 目录时必须有对应测试实际运行记录，过滤到零项不放行。行为断言优先于符号统计，不以生产出现某个类名代替端到端检查。</li>
+</ol>
+<h2 id="L160">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L162">均为后续在具备 Android、Rust、JNI 及测试输入的开发机串行执行的建议。现有测试须先加入所述场景，模拟协议端仅用脱敏夹具。下列结果本轮均未执行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L164">
+<th>编号</th>
+<th>状态</th>
+<th>建议命令及场景</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L166">
+<td>V28-01</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*MessageProcessingDelegateTest&quot;</code>，普通最终写失败、朗读失败和重生成争槽</td>
+<td>F28-01，失败无完成通知、无成功空回执，已确认正文不被朗读异常抹去，同 chat 只受理一轮</td>
+</tr>
+<tr id="L167">
+<td>V28-02</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*MessageTargetOwnershipTest&quot; --tests &quot;*RunJournalCrashAndMigrationTest&quot;</code>，终态后关闭重开同一测试库</td>
+<td>F28-02，首次派发前已绑定唯一主键，核对编辑冲突，PENDING 能进入扫描，可信终稿只交付一次，无证据保留部分，零新增推理</td>
+</tr>
+<tr id="L168">
+<td>V28-03</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ExternalEngineTurnRunnerTest&quot; --tests &quot;*AntigravityProtocolTest&quot; --tests &quot;*TurnStartCorrelatorAndStagedLinkTest&quot;</code>，两种停止入口，跨 4/5/8 秒边界</td>
+<td>F28-03，旧代不改新轮，未知中断显式待核对，旧 session 关闭一次，不重发 start 或 prompt</td>
+</tr>
+<tr id="L169">
+<td>V28-04</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ExternalEngineTurnRunnerTest&quot; --tests &quot;*AntigravityProtocolTest&quot;</code>，同绑定连续两轮及冷启动</td>
+<td>F28-04，旧用量可标上次，缺报不写本轮指标、不刷新旧时间，明确零有效，累计、上下文和账号额度分离</td>
+</tr>
+<tr id="L170">
+<td>V28-05</td>
+<td>verification_pending</td>
+<td><code>cargo test -p kiyori_core committed_responses</code> 后执行 <code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*OpenAIResponsesCommitBoundaryTest&quot; --tests &quot;*RustResponsesRoomToolIntegrationTest&quot; --tests &quot;*ServerSentEventReaderTest&quot;</code></td>
+<td>F28-05，重复参数估算与回调增量均为零，错误候选不可见，0/1 起点、4 MiB 边界及坏码点符合原合同</td>
+</tr>
+<tr id="L171">
+<td>V28-06</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ConversationChoiceRestoreTest&quot; --tests &quot;*ModelDirectoryIdentityTest&quot; --tests &quot;*AcpTranscriptTest&quot;</code>，再在隔离测试设备以 <code>adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.kiyori</code> 检查空白与历史会话切换</td>
+<td>F28-06，浏览零写入，旧修订和账号失效被拒，跨引擎保留原历史，套餐不走 Hosted，ACP load 不泄入旧事件</td>
+</tr>
+<tr id="L172">
+<td>V28-07</td>
+<td>verification_pending</td>
+<td><code>./gradlew.bat :app:testDebugUnitTest --tests &quot;*ModelRequestCompilerTest&quot; --tests &quot;*ResponsesRequestSharedParityTest&quot; --tests &quot;*OpenAIProviderAttemptBoundaryTest&quot; --tests &quot;*OpenAIResponsesSubmissionFaultInjectionTest&quot; --tests &quot;*OpenAIResponsesExternalCancellationTest&quot; --tests &quot;*AssistantReplayHistoryProjectionTest&quot; --tests &quot;*EnhancedAIServicePureLogicTest&quot;</code></td>
+<td>官方与兼容能力隔离，未知提交仅原 POST，已知 ID 仅同响应续接，EOF 不造成功，末轮无新工具，旧历史闭合与原始审计同时保全</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L174">可核验源码摘录</h3>
+<h4 id="L176">F28-01 · completeAssistantResponse 的完成意图</h4>
+<p id="L178"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:2852-2853</code></p>
+<pre><code id="L180" class="language-kotlin">        state.shouldNotifyTurnComplete = true
+        state.finalInputStateAfterSend = EnhancedInputProcessingState.Completed
+</code></pre>
+<p id="L185">这里已置完成和通知标志。普通持久发送还要经过下方最终写入，验收要把这两项与同一回合的最终消息回执合看。</p>
+<h4 id="L187">F28-01 · finalizeMessageAndNotify 的普通异常分支</h4>
+<p id="L189"><code>apps/android/src/main/java/com/kiyori/platform/services/core/MessageProcessingDelegate.kt:3389-3393</code></p>
+<pre><code id="L191" class="language-kotlin">        } catch (e: Exception) {
+            // 收尾失败时不能再次保存未经投影的正文，否则下一轮会重新暴露未闭合工具事务。
+            AppLogger.e(TAG, &quot;消息收尾失败，未写入不安全的部分消息&quot;, e)
+        }
+        return false
+</code></pre>
+<p id="L199">同函数 3365–3370 行先持久化再发最终消息。若写入抛一般异常，这里记日志后仍返回“不延迟”，该布尔值不能证明落库成功，也不能据此推断此前的流快照已丢失。</p>
+<h4 id="L201">F28-02 · execute 登记回合目标</h4>
+<p id="L203"><code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:664-669</code></p>
+<pre><code id="L205" class="language-kotlin">            deliveryCoordinator?.registerTurnTargetByTimestamp(
+                chatId = plan.chatId,
+                messageTimestamp = assistantMessage.timestamp,
+                variantIndexAtStart = assistantMessage.selectedVariantIndex,
+                hostedRunId = runId.value,
+            )
+</code></pre>
+<p id="L214">已分配时间戳即尝试登记，调用点没有接收登记结果。应以尚未插入助手行的真实顺序验证首次检查点。</p>
+<h4 id="L216">F28-02 · registerTurnTargetByTimestamp 的唯一行条件</h4>
+<p id="L218"><code>apps/android/src/main/java/com/kiyori/data/engines/RunDeliveryCoordinator.kt:62-65</code></p>
+<pre><code id="L220" class="language-kotlin">    ): MessageTarget? = runCatching {
+        val matches = database.messageDao().getMessagesByTimestamp(chatId, messageTimestamp)
+        val exact = matches.singleOrNull() ?: return null
+        registerTurnTarget(
+</code></pre>
+<p id="L227">零条或多条都无法在此绑定目标。已有唯一行时仍能进入正式登记，预插行的测试只能证明该分支。</p>
+<h4 id="L229">F28-02 · recoverPendingTerminalDeliveries 的投递条件</h4>
+<p id="L231"><code>apps/android/src/main/java/com/kiyori/data/engines/DeliveryRecovery.kt:68-71</code></p>
+<pre><code id="L233" class="language-kotlin">                val fresh = engineDao.getRun(run.runId) ?: return@withLock
+                if (fresh.deliveryState != RunDeliveryState.PENDING.name) return@withLock
+                val phase = runCatching { EngineRunPhase.valueOf(fresh.phase) }.getOrNull() ?: return@withLock
+                if (!phase.isTerminal || phase == EngineRunPhase.UNCERTAIN) return@withLock
+</code></pre>
+<p id="L240">恢复者复读后只接收 PENDING 且终态确定的记录。对照 EngineEntities.kt 第 68–69 行的 LEGACY_UNKNOWN 默认值，不能把缺少证据的旧记录批量转成待投递。</p>
+<h4 id="L242">F28-03 · execute 收尾中的 clearChat</h4>
+<p id="L244"><code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:1340-1344</code></p>
+<pre><code id="L246" class="language-kotlin">                    activeSessions.computeIfPresent(plan.chatId) { _, existing -&gt;
+                        if (existing.runId == runId) null else existing
+                    }
+                    pendingInteractions.clearChat(plan.chatId)
+                    waiting.remove(plan.chatId, slot)
+</code></pre>
+<p id="L254">同一清理段对活动实例核对 runId，对等待槽指定 slot，清交互只传 chatId。需让旧轮迟到并观察新轮待审批是否保留，单看活动实例无法验收。</p>
+<h4 id="L256">F28-04 · execute 读取 priorUsage</h4>
+<p id="L258"><code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:580-582</code></p>
+<pre><code id="L260" class="language-kotlin">        val priorUsage = _activityByChat.value[plan.chatId]?.takeIf {
+            it.engineId == plan.engine.value &amp;&amp; it.usageBindingId == plan.bindingId.value
+        }?.usage
+</code></pre>
+<p id="L266">这里要求引擎及绑定相同，随后第 594 行将历史用量交给新活动展示。验证样本应固定绑定，让下一轮有正文且无用量事件。</p>
+<h4 id="L268">F28-04 · execute 判定 hasReportedUsage</h4>
+<p id="L270"><code>apps/android/src/main/java/com/kiyori/platform/services/core/ExternalEngineTurnRunner.kt:1416-1419</code></p>
+<pre><code id="L272" class="language-kotlin">                                val turnCacheWrite = latestUsage?.lastCacheWriteTokens
+                                val turnReasoning = latestUsage?.lastReasoningOutputTokens
+                                val hasReportedUsage = turnIn != null || turnOut != null || latestUsage?.lastTokens != null
+                                val hasReportedCache = turnCacheRead != null || turnCacheWrite != null
+</code></pre>
+<p id="L279">第 1397 行按本轮活动取出的快照仍可带有前轮值，非空字段即可触发报告标志。应分别核对消息统计与展示上下文，不推断实际计费。</p>
+<h4 id="L281">F28-05 · processCommittedResponsesStreamingEvent 的 update 判定</h4>
+<p id="L283"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:2647-2649</code></p>
+<pre><code id="L285" class="language-kotlin">        val update = projection.optJSONObject(&quot;update&quot;) ?: return // writer 确认的重复事件不重发。
+        val eventType = event.getString(&quot;type&quot;)
+        state.lastResponsesEventType = eventType
+</code></pre>
+<p id="L291">缺少 update 时只退出当前投影处理。重复帧的用量验收还需观察外层进度回调。</p>
+<h4 id="L293">F28-05 · processStreamingResponse 的工具参数进度</h4>
+<p id="L295"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/api/chat/llmprovider/OpenAIProvider.kt:3319-3322</code></p>
+<pre><code id="L297" class="language-kotlin">                            processCommittedResponsesStreamingEvent(context, jsonResponse, projection, state, emitter, onTokensUpdated)
+                            if (jsonResponse.optString(&quot;type&quot;, &quot;&quot;) == &quot;response.function_call_arguments.delta&quot;) {
+                                emitter.recordToolArgumentProgress(jsonResponse.safeStringOrEmpty(&quot;delta&quot;))
+                            }
+</code></pre>
+<p id="L304">调用者仍按原始事件类型记进度。重放同一非空参数帧时，应同时断言估算和回调均不再增加，此处没有重复执行工具的证据。</p>
+<h4 id="L306">F28-06 · commitModelSelection 的选择分流</h4>
+<p id="L308"><code>apps/android/src/main/java/com/kiyori/ui/engines/ConversationExecution.kt:488-493</code></p>
+<pre><code id="L310" class="language-kotlin">        val normalized = candidate.copy(firstChatGptPlanConfirmed = true)
+        val requiresNewConversation = !sameRuntimeIdentity &amp;&amp; (bound || history)
+        if (requiresNewConversation &amp;&amp; branch != null) {
+            branch.invoke(normalized, &quot;&quot;)
+            close()
+        } else {
+</code></pre>
+<p id="L319">实际点选先复制确认标志，再按当前会话条件决定是否开分支。第 494 行在另一支交给 applyChoice，测试须从这两个入口验证身份和修订。</p>
+<h4 id="L321">F28-06 · ConversationChoiceWriter.commit 的一次性确认</h4>
+<p id="L323"><code>apps/android/src/main/java/com/kiyori/data/engines/ConversationChoiceWriter.kt:196-201</code></p>
+<pre><code id="L325" class="language-kotlin">                if (storedToken == null || !storedToken.isValidFor(cmd.chatId, cmd.key, live.currentRevision, now)) {
+                    ChoiceCommitResult.NeedsConsent(impact)
+                } else {
+                    // Single-use token: consume before CAS write
+                    pendingTokens.remove(storedToken.tokenId)
+                    executeCasWrite(cmd, live, row, fundingConfirmed = true)
+</code></pre>
+<p id="L334">这一分支会检查并消费确认令牌。它可独立成立，不能证明前述点选已经过该函数，也不能由路径不同推断已发生未经确认的消费。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

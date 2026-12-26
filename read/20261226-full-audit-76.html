@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>75 · 扩展市场下载、安装标识与本地状态 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/75_market_install_consistency.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L56">3. 制度性与根因诊断</a><a href="#L74">4. 发现清单（Findings）</a><a href="#L86">5. 分阶段打磨与重构方案</a><a href="#L107">6. 兼容性、风险与红线核对表</a><a href="#L117">7. 防退化制度与自动化守卫设计</a><a href="#L123">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L78">F75-01</a><a href="#L79">F75-02</a><a href="#L80">F75-03</a><a href="#L81">F75-04</a><a href="#L82">F75-05</a><a href="#L83">F75-06</a><a href="#L84">F75-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html" aria-current="page">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　76 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L56">3. 制度性与根因诊断</a><a href="#L74">4. 发现清单（Findings）</a><a href="#L86">5. 分阶段打磨与重构方案</a><a href="#L107">6. 兼容性、风险与红线核对表</a><a href="#L117">7. 防退化制度与自动化守卫设计</a><a href="#L123">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L78">F75-01</a><a href="#L79">F75-02</a><a href="#L80">F75-03</a><a href="#L81">F75-04</a><a href="#L82">F75-05</a><a href="#L83">F75-06</a><a href="#L84">F75-07</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html" aria-current="page">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">75 扩展市场下载、安装标识与本地状态</h1>
+<p id="L23"><a href="#L27">范围</a> · <a href="#L36">分品类核对</a> · <a href="#L74">发现</a> · <a href="#L86">实施</a> · <a href="#L138">源码</a></p>
+<p id="L25"><strong>优先防止用户选中的版本、实际替换的内容和市场显示的版本分离。</strong> 例如同一 Skill 在同一分支上发布了第二版，客户端可以从本地池取出第一版 ZIP，再把第二版的标记与这份旧内容一并发布。标记文件即使完整且原子替换，也证明不了目标内容已更新。</p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">两库 main 与页首 HEAD 一致，产品工作区干净，报告库本地交接目录未跟踪。只读 <code>git ls-files</code>、<code>rg -n</code>、PowerShell UTF-8 文本。核对 <code>CONTEXT.md</code> 的唯一所有权、失败可见、代际和兼容号约束，<code>docs/doc-src/contracts/extensions_workspace.md:143-144,211-212,291-303,425-427</code> 与 <code>docs/doc-src/contracts/github_account.md:3-12</code>。本篇只跟踪从条目进入安装，到本机可验证结果再到两处展示。未访问真实市场、账号、缓存或设备，未运行项目。</p>
+<ul>
+<li id="L31">以产品根 <code>git ls-files &quot;apps/android/src/main/java/com/kiyori/feature/extensions/market/*.kt&quot; &quot;apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/*.kt&quot; &quot;apps/android/src/test/java/com/kiyori/feature/extensions/market/*.kt&quot;</code> 为分母。逐个检查五个安装文件与四个 UnifiedMarket VM；对其余文件按 <code>installEntry</code>、<code>resolveMarketLocalInstallStates</code>、<code>MarketInstallStateStore</code>、<code>artifactCatalogRevision</code>、<code>withSelectedVersion</code>、<code>trackDownload</code> 追到实际调用、契约和单测。跨目录查 <code>getOrDownloadZip</code>、<code>installOrUpdate</code>、<code>mergeConfigFromJson</code>，跟至成功、拒绝、取消、已发布后失败。未逐行覆盖无关发布、评论、视觉实现。</li>
+<li id="L32">资料库 <code>03-UI与交互设计/2026-12-26_wave0-dsh-ui-gaps/report.md:3107-3117</code> 与 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md:40</code> 的 X02-01 是管理页发布按钮。<code>work/20261226-blueprint-e-perf-apk/blueprint.md:45</code> 的 6 处 getOrThrow 在 <code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketBrowseViewModel.kt:215,243,264,302,338,358</code> 可定位，已有错误处理，未据数量判缺陷。A–C 未命中核心安装文件。</li>
+<li id="L33"><a href="../read/20261226-full-audit-16.html">15</a> F15-04 / <a href="../read/20261226-full-audit-47.html">46</a> G116 管非活动页观察，本文检验前台读到的内容。<a href="../read/20261226-full-audit-25.html">24</a> 91、288–290、404 行已盘点池与落盘点，F24-03/G187/W032 管浏览器分片；<a href="../read/20261226-full-audit-26.html">25</a> F25-05/G196/W012 管网络响应交接。本文只追市场 ZIP 一致性和已校验临时文件的所有权。</li>
+<li id="L34"><a href="../read/20261226-full-audit-13.html">12</a> F12-01/G089/W039 和 F12-05/G093 管导入反馈与首读；<a href="../read/20261226-full-audit-35.html">34</a> 2426–2451 行仅提供调用分布。<a href="../read/20261226-full-audit-73.html">72</a> F72-01、04、05 管注册冲突、删除与快照。本文只给安装操作向这些边界提交的条件及回执，不重判注册或<a href="../read/20261226-full-audit-75.html">74</a> F74-01、06 的部署、运行状态与删除。写集服从 <a href="../read/20261226-full-audit-49.html">48</a> 与 <a href="../read/20261226-full-audit-51.html">50</a>。</li>
+</ul>
+<h2 id="L36">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L38">
+<th>扫描集合</th>
+<th>分母和重点</th>
+<th>观察</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L40">
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/</code></td>
+<td>16 个 Kotlin 文件，核心 5 个共 788 行</td>
+<td>Controller 245、ArtifactLocalInstallSupport 287、Marker 173、StateStore 61、DownloadFiles 22。4 个 type 值，MCP 再分配置或仓库</td>
+</tr>
+<tr id="L41">
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/</code></td>
+<td>5 个文件，4 个 UnifiedMarket VM 共 1074 行</td>
+<td>Browse 483、Detail 212、Author 104、Manage 275。前两处持有安装入口和本地 map，后两处开详情。RepoMarketPublishViewModel 排除</td>
+</tr>
+<tr id="L42">
+<td><code>apps/android/src/test/java/com/kiyori/feature/extensions/market/</code></td>
+<td>13 个文件共 39 处 @Test，重点核 5 文件的 15 处</td>
+<td><code>apps/android/src/test/java/com/kiyori/feature/extensions/market/ArtifactMarketCompatibilityTest.kt:16-94</code> 5、<code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketBrowseLoadingTest.kt:32-139</code> 4、<code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketDownloadFilesTest.kt:13-42</code> 3、<code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketInstallMarkerTest.kt:13-28</code> 2、<code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketInstallStateStoreTest.kt:7-16</code> 1。只计注解，未测覆盖率</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L44"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/api/MarketStatsApiService.kt:315-343,375-404,571-590,791-801,1223-1243</code> 将版本数组、latestVersion 和资产列表分别解码，排名页透传原条目，详情分片按 ID 读取。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketAuthorViewModel.kt:62-82</code> 与 <code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketManageViewModel.kt:140-143,172-191</code> 成功后把完整条目交给导航。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/UnifiedMarketScreen.kt:399-428,469-476</code> 及 <code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/UnifiedMarketDetailEntryScreen.kt:113-142,246-267</code> 分别绑定两个 VM。详情同一 entryId 复用 VM。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L46">
+<th>品类</th>
+<th>用户选中后实际消费</th>
+<th>本机事实和市场记录的差距</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L48">
+<td>Skill</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:55-79</code> 按 source.url 导入，按 entryId 找根，多根拒绝</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/tools/skill/SkillImportFiles.kt:42-65</code> 重验目标、在暂存目录写标记、移动失败恢复。可保证同一次移动，仍需验证 ZIP 对应本次选择</td>
+</tr>
+<tr id="L49">
+<td>MCP 配置</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:81-123,155-176,239-245</code> 从所选 installConfig 取服务器集合，合并、记资料、逐根写标、刷新</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/mcp/MCPLocalServer.kt:557-569,587-589,627-669</code> 持配置和资料。文件逐一原子替换，服务器集合可能只完成一部分</td>
+</tr>
+<tr id="L50">
+<td>MCP 仓库</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/mcp/MCPRepository.kt:311-315,344-384,410-433</code> 由仓库默认分支取 ZIP，文件锁内发布，区分已发布错误</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:125-151</code> 收到 Success 再在 pluginPath 写标记。已发布文件与标记之间有独立失败窗口</td>
+</tr>
+<tr id="L51">
+<td>script</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:181-207</code> 非 toolpkg 临时文件交普通脚本入口</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:2629-2646</code> 核旧哈希、内置和多重匹配。旧内容未变不能证明它属于本项目</td>
+</tr>
+<tr id="L52">
+<td>package</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketDownloadFiles.kt:8-21</code> 仅允许 toolpkg、js、ts、hjson；实际分流取扩展名</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:2740-2779,2828-2866</code> 校验包 ID、新散列、激活后路径与内容，异常恢复。没有与脚本对等的下载前旧值条件</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L54">账号是另一条边界。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketManageViewModel.kt:72-117,121-134,145-167</code> 监听登录与用户，切换时清理并增代，读取和撤回前后验证。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/UnifiedMarketScreen.kt:682-715</code> 通知随账号重置。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/api/MarketStatsApiService.kt:766-781,1134-1142</code> 统计 GET 不带市场会话，认证另取当前凭据。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketDetailViewModel.kt:101-115,141-166</code> 发评论要登录，安装入口未按用户分库。换账号不能消除设备已有安装，也不应把旧账号私有列表投给新用户；没有据公开安装跨账号可见新增一条缺陷。</p>
+<h2 id="L56">3. 制度性与根因诊断</h2>
+<h3 id="L58">版本选择与下载对象</h3>
+<ol>
+<li id="L60"><strong>F75-01</strong>。<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketBrowseEntryMappers.kt:42-47,66-77</code> 与详情都查宿主范围和 API。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/packages/market/ArtifactMarketModels.kt:516-555</code> 从 latestVersion 取两项。历史版本点击在 <code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/UnifiedMarketDetailEntryScreen.kt:517-524,818-823</code> 同步改变 latestVersion 与 versions 首项，故正常切换制品可对齐。但原始列表可直接安装。若 latestVersion 为 B、数组首项为 A，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/api/MarketStatsApiService.kt:713-745,759-762</code> 以 A 作为 default，按版本关联资产；A 的 API 通过但 min/max 不符时，<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:148-154</code> 只复查 API，仍可下载 A。随后用原 entry 写 B。散列只会证明文件属于 A。远端此类排序的实际频率未知。</li>
+<li id="L61"><strong>F75-02</strong>。<code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:566</code> 初始化池，<code>apps/android/src/main/java/com/kiyori/data/skill/SkillRepository.kt:106-141</code> 解析显式 ref 或默认分支，键不含市场版本。<code>apps/android/src/main/java/com/kiyori/platform/util/SkillRepoZipPoolManager.kt:55-64,77-85</code> 未淘汰的非空 ZIP 可直接返回。相同 ref 上游变化时，更新可能连下载回调都不进。另一端，MCP 仓库取默认分支，详情历史选择仅改版本字段和顺序，未改 source 或 assets。两个仓库类调用 <code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:212-221</code> 都只取第一项资产统计，切换版本可能记到另一条资产。显式固定 ref、确实未变的来源、单资产以及按历史 installConfig 导入的纯配置是反例。不能因统计成功认定获取了归档，也不能要求没有内容摘要的仓库协议提供逐字节证明。</li>
+</ol>
+<h3 id="L63">替换与来源投影</h3>
+<ol start="3">
+<li id="L65"><strong>F75-03</strong>。<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:96-139,154-203</code> 能分出同项目变体、同名冲突、内置冲突，随后把 NAME_CONFLICT 和未安装放在同一准入分支。若同名外部脚本实际来自别处，且点击至提交间未变化，旧 SHA 条件仍成立。另一交错是两个不同 entryId 指向同一 runtimePackageId，<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketInstallStateStore.kt:33-40</code> 的防重不能互斥，ToolPkg 接口只接收新 ID 和 SHA。先完成者的内容可能被后完成者替换，先完成者迟到的标记也可能覆盖后者。未证明所有同名都应禁止更新，需保留同源变体、同摘要幂等与既有明确授权路径。独立于注册候选内部的重名判定。</li>
+<li id="L66"><strong>F75-04</strong>。<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketInstallMarker.kt:61-77,121-168</code> 从仍存在的 Skill 目录、MCP 资料路径及配置键、可发布包来源读根，单个损坏记录隔离。读者再按 entryId 取最后一个，MCP 两个服务中一个丢失或两者版本混杂时，剩下的当前版即可造成“已安装”。Skill 多根的写端会拒绝，读端却可能先让按钮失效。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:1438-1456,2562-2570</code> 用包名定位独立市场资料；如果同名文件经本地替换且标记仍在，读取不比内容散列。反过来，同内容的手动安装即使没有标记也可能在执行阶段命中 EXACT_INSTALLED。不能按名字自动认领来源，更不能为矫正 UI 重写旧标记。</li>
+</ol>
+<h3 id="L68">提交以后和取消边界</h3>
+<ol start="5">
+<li id="L70"><strong>F75-05</strong>。<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:187-199</code> 对已安装但缺配置的脚本，先记来源、通知目录，再抛出已安装提示，这是已有保护。若标记失败或发布后切回协程时被取消，通知及原提示都可能丢失。MCP 配置合并成功后第 N 个标记失败也会跳过刷新。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketDetailViewModel.kt:149-166</code> 特判脚本已安装异常，但其余错误套用安装失败，finally 的重读错误还可能覆盖原错误。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/PackageManagerScreen.kt:277-280,661-666</code> 消费目录修订，不能凭 finally 中的市场重读替代通知。仅重读失败已有独立文案，沿用 <code>apps/android/src/main/res/values/strings.xml:6533,6537</code> 的分层语义。</li>
+<li id="L71"><strong>F75-06</strong>。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketBrowseViewModel.kt:113-115,128,253-288,372-396,434-438</code> 保护排序代际，但 StateFlow 等值写入可保留原对象，重新构造的等值非空列表与存储值引用不同，<code>===</code> 使局部变化不能发布。详情完成后列表仅看到进度移除，已加载的 loadEntriesIfNeeded 又直接返回。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketDetailViewModel.kt:83-95,156-178</code> 切换版本和安装结束都能启动单条重读，后完成者无条件写 map。若 A 已安装，A 的迟到结果可在选中 B 后仍表示已安装。<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketBrowseEntryMappers.kt:81-87</code> 还把尚未读到的 null 当可获取。已有 <code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketBrowseLoadingTest.kt:32-54</code> 切换排序时条目 ID 变化，不能覆盖相同内容或同 ID 换版本。</li>
+<li id="L72"><strong>F75-07</strong>。<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:215-272</code> 通过 DOWNLOADS 路由，检查 HTTP、分块取消、散列，流和连接有释放。<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketDownloadFiles.kt:13-21</code> 在回调抛异常或空文件时删除并保留原异常。若校验已完成，IO 返回到原调度器前调用方被取消，withContext 可以丢弃 File 返回值，此时内层已成功退出、外层尚未进入 try。成功交接后还有 delete 返回 false 未检查。仅据此判缓存清理风险，不推定阻塞读取必然可立即取消，不推算残留量。</li>
+</ol>
+<h2 id="L74">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L76">
+<th>编号</th>
+<th>等级</th>
+<th>证据与符号</th>
+<th>触发及影响</th>
+<th>根因</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L78">
+<td>F75-01</td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/api/MarketStatsApiService.kt:713-720,759-762</code> artifactProjectFromEntry、<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:36-46,182-197</code> installArtifactEntry</td>
+<td>元数据顺序不一致时可能验 B、装 A、记 B，A 的宿主范围漏检</td>
+<td>UI、默认版本和标记没有共用同一选择</td>
+<td>中</td>
+<td>R48-01、05，保持双代与 API</td>
+</tr>
+<tr id="L79">
+<td>F75-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/data/skill/SkillRepository.kt:112-122</code> importSkillFromGitHubRepoDetailed、<code>apps/android/src/main/java/com/kiyori/platform/util/SkillRepoZipPoolManager.kt:77-85</code> getOrDownloadZip、<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:212-221</code> trackEntryAssetDownload</td>
+<td>同 ref 更新可给旧包记新版，历史仓库切换可能错记来源或下载统计</td>
+<td>缓存键、仓库目标和统计未绑定选中版本</td>
+<td>中</td>
+<td>R48-02、07，不清旧池、不重发</td>
+</tr>
+<tr id="L80">
+<td>F75-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:172-203</code> installArtifactProjectVersion、<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt:2740-2744,2805-2816,2828-2849</code> installOrUpdateToolPkgArtifact</td>
+<td>同名异源或并发时可替换不属于本次更新的本地内容</td>
+<td>冲突分类放行，ToolPkg 缺旧内容条件</td>
+<td>高</td>
+<td>R48-02、05，保留旧声明身份</td>
+</tr>
+<tr id="L81">
+<td>F75-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketInstallMarker.kt:61-77,121-151</code> resolveMarketLocalInstallStates、<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:64-75,109-115</code></td>
+<td>多根残缺、重复或内容改变时仍能宣称已安装并关闭操作</td>
+<td>压平来源，未校对目标集合和内容</td>
+<td>中</td>
+<td>R48-03、06，旧标记只读兼容</td>
+</tr>
+<tr id="L82">
+<td>F75-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:97-121,140-150,187-199</code>、<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketDetailViewModel.kt:149-166</code> installEntry</td>
+<td>安装已落地后标记失败可阻断目录通知、触发误重装，刷新异常覆盖主因</td>
+<td>未将领域提交与收尾分开传递</td>
+<td>高</td>
+<td>R48-02、03，未知提交不重试</td>
+</tr>
+<tr id="L83">
+<td>F75-06</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketBrowseViewModel.kt:269-273,434-438</code>、<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketDetailViewModel.kt:83-95,169-178</code> refreshLocalInstallStates</td>
+<td>另一页安装、等值刷新或切版本逆序返回后按钮与实际结果相反</td>
+<td>进度共享，结果失效和读取代际不完整</td>
+<td>中</td>
+<td>R48-02，不加后台远程订阅</td>
+</tr>
+<tr id="L84">
+<td>F75-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:181-185,208-212</code>、<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketDownloadFiles.kt:12-20</code> prepareMarketDownload</td>
+<td>成功返回途中取消或删除失败时缓存文件可遗留</td>
+<td>资源交接跨越可取消边界</td>
+<td>低</td>
+<td>R48-07，只清本次文件</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L86">5. 分阶段打磨与重构方案</h2>
+<p id="L88">先按文件名及完整路径查 <a href="../read/20261226-full-audit-51.html">50</a> 的 W 清单，再查已归档 51–74 第 5 章，命中共用文件只给原单差量。以下卡号分别对应唯一执行人，所有新增文件均为拟建。阶段内跨卡由原持有人提交，依赖未齐不切生产调用。</p>
+<h3 id="L90">阶段一，先固定选择与资源生命周期</h3>
+<ul>
+<li id="L92"><strong>75-A，市场选择规则维护者，F75-01、02 → V75-01、02</strong>。拟建 <code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketSelectionRules.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketSelectionTest.kt</code>。纯函数 <code>select(entry, selectedVersionId)</code> 在一次点击冻结类型、条目、目标版本、来源及适用资产。制品要求声明版本与唯一候选同 ID 同内容，版本对应唯一可下载制品，按选中 ID 取项目节点，缺失、歧义、宿主范围或 API 不符均在下载前返回已有错误通道。复用兼容函数和 capability 的 runtime ID 匹配，无须改 API 映射。统计只给已确认匹配的资产，无对应项维持无统计，歧义显式诊断。回滚先断开消费者再撤纯函数和夹具。</li>
+<li id="L93"><strong>75-B，制品下载维护者，F75-01、03、07 → V75-01、03、07</strong>。独占 <code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketDownloadFiles.kt</code>，拟建 <code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketArtifactAttemptTest.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketDownloadHandoffTest.kt</code>。把创建文件、下载校验、调用领域安装和 finally 删除放进同一个 IO 生命周期，跨调度只交值结果。删除异常附在原失败上，提交后清理错误单独返回，不遮蔽取消。使用 75-A 校验结果，NAME_CONFLICT 停止隐式覆盖，已确认同项目更新保留旧内容条件，散列相同仍核当前来源。需与阶段二 W039 同步接线。撤回按调用点、资源封装倒序，保留失败样本，不扫整个缓存。</li>
+<li id="L94"><strong>75-C，Skill 下载维护者，F75-02 → V75-02</strong>。独占 <code>apps/android/src/main/java/com/kiyori/data/skill/SkillRepository.kt</code>，拟建 <code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketRepoSourceTest.kt</code>。利用现有内部 publication 区分市场调用，固定可验证的不可变来源才复用匹配归档；可变 ref 的市场更新一次性取本次归档，失败明确返回，禁止下载失败后取旧件或自动重发。普通手动导入和原池不变。回退只撤调用分流，不删历史 ZIP。</li>
+</ul>
+<h3 id="L96">阶段二，核对提交对象与回执</h3>
+<ul>
+<li id="L98"><strong>75-D，市场安装编排维护者，F75-01 至 05 → V75-01 至 05</strong>。独占 <code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt</code>，拟建 <code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketInstallReceiptTest.kt</code>。只接受 75-A 的同一目标。仓库默认分支不能证明历史版本时，在写入前明确拒绝无法绑定的切换，保留当前仓库导入和可独立验证的历史配置，不虚构服务端能力。冻结预期根集合并核对合并数。区分 <code>未提交 / 已提交并携带后续问题 / 待核对</code>，不解析本地化字符串。由领域提交点回传可验证事实，先记已提交，再尝试写标记、通知修订、刷新，统计单独处理。已提交后的异常和取消都触发必要的本地失效；无确定回执时仅标待核并重读，不重装。已有 NonCancellable 仅覆盖短提交或释放，下载与 UI 不延长。若 MCP 当前错误结果无法区分提交，保守报待核，向 74-B 只交“发布后失败不能重放”断言。回退保留原文件、配置与已提交内容，先退提示再退编排。</li>
+<li id="L99"><strong>75-E，来源投影维护者，F75-04、05 → V75-04、05</strong>。独占 <code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketInstallMarker.kt</code>，拟建 <code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketInstallProjectionTest.kt</code>。按类型及原始身份保留根集合，先按规范路径去重并检查不同原 ID 是否折到同一个目录。Skill 唯一有效根，MCP 仓库核实际资料路径，配置型按标记版本的服务器集合逐个对照，版本混合、映射碰撞、缺成员均待核。制品按同代来源和实际摘要核对市场版本；缺失旧版本资料、读失败、来源冲突不能据此改历史数据。缺少来源的同内容只表明内容相同。复用原子文件发布，读操作无写入。回退只撤投影，标记格式不变。</li>
+<li id="L100"><strong>仅并入 W039，F75-03、05 → V75-03、05</strong>。<code>apps/android/src/main/java/com/kiyori/runtime/extensions/toolpkg/PackageManager.kt</code> 仍由原负责人在 72、73、74 增量后合并。市场 ToolPkg 的内部调用传入明确的“预期不存在”或“先前 ID、来源、散列”与取消检查，在原发布互斥边界复核后才允许隔离旧文件、切换 active，对已提交结果向原调用方交接，再允许退出；旧入口签名不动。75-D 借 75-F 的临时占位串行同目标直至写标，写前再核当前安装，不能把占位当成领域锁。<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/PackageManagerScreen.kt</code> 只交一次目录通知和重读失败不重导的断言。72-C 仅消费已规划的注册视图，72-D 的 ToolPkgManager 及第 74 篇服务文件零写入。回退先停新调用再退 W039 内部条件，已激活文件按原事务恢复条件处理。</li>
+</ul>
+<h3 id="L102">阶段三，统一刷新和失败呈现</h3>
+<ul>
+<li id="L104"><strong>75-F，市场页面状态维护者，F75-03 至 06 → V75-03 至 06、08</strong>。独占 <code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketInstallStateStore.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketBrowseViewModel.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketDetailViewModel.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketBrowseEntryMappers.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/UnifiedMarketDetailEntryScreen.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketBrowseLoadingTest.kt</code>，拟建 <code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketCrossPageTest.kt</code>。占位同步核条目和规范目标，绑定本次操作，完成只释放本次。复用 StateStore 发送本地变更代，保留制品目录专用修订。各 VM 按当前列表代或选中版本、本地变更代和读请求序号接收结果，去掉对临时 List 引用的依赖；详情安装结束按当前选择重读。活动消费者合并失效，隐藏时只留最新代，恢复只读本地。未决时禁误点，保留已确认提交和原错误，刷新错误单独显示，不替换主因。沿 G116 的可见性边界消费，不改 UnifiedMarketScreen。回退先撤展示、再撤 VM 和占位增量，等在途操作释放。</li>
+<li id="L105"><strong>75-G，市场文案维护者，F75-04 至 06 → V75-05、08</strong>。复用已有刷新失败文案，拟建 <code>apps/android/src/main/res/values/strings_market_install_75.xml</code>、<code>apps/android/src/main/res/values-en/strings_market_install_75.xml</code>、<code>apps/android/src/main/res/values-es/strings_market_install_75.xml</code>、<code>apps/android/src/main/res/values-id/strings_market_install_75.xml</code>、<code>apps/android/src/main/res/values-ko/strings_market_install_75.xml</code>、<code>apps/android/src/main/res/values-ms/strings_market_install_75.xml</code>、<code>apps/android/src/main/res/values-pt/strings_market_install_75.xml</code>、<code>apps/android/src/main/res/values-pt-rBR/strings_market_install_75.xml</code>。只补无法确认来源、冲突、已安装但记录未完成等缺失语义，沿用原反馈位置。撤调用再撤资源。<code>docs/doc-src/contracts/extensions_workspace.md</code> 只向 W019 交各类来源证明与部分完成判据，由其同步和回退。</li>
+</ul>
+<h2 id="L107">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L109">
+<th>核对</th>
+<th>不变量与实施限制</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L111">
+<td>R48-01、05</td>
+<td>冻结自有 0.1.0/1、库 0.1.0、com.kiyori、com.ai.assistance.operit、历史路由、稳定 ID、AIDL/JNI、市场兼容值及双代和 API 支持集、ToolPkg/MCP 协议与 compatibility 入口</td>
+</tr>
+<tr id="L112">
+<td>R48-02、03</td>
+<td>文件、配置、技能与包注册各归原 owner，进度和修订只供观察。GitHubAuthPreferences 独占凭据，切账号不迁移安装，不缓存授权副本、不重放提交。日志不带正文、账号、凭据或完整路径</td>
+</tr>
+<tr id="L113">
+<td>R48-04、07</td>
+<td>reader 不反依赖 app；Nightmare 原命名空间与执行器、独立 webtoapp:shell、WebToApp 上游和来源锁不动。terminal 只核父仓。离线能力与本机忽略输入保留，禁止清池、扫旧目录或把缺失的本机输入判为缺陷</td>
+</tr>
+<tr id="L114">
+<td>R48-06、08</td>
+<td>保留 .operit/market.json 与原目录、旧数据和偏好、ObjectBox 版本及 UID 备份、恢复记录、许可证、双语 README 与历史证据。无迁移、自动修标或降级清库</td>
+</tr>
+<tr id="L115">
+<td>R48-09、10</td>
+<td>仅给可信环境后验方案。改前重定位共享文件，未验不计通过；上游、独立服务与真实账号均无写权</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L117">7. 防退化制度与自动化守卫设计</h2>
+<p id="L119">以第 5 章测试文件为守卫，挂现有 app 定向单测，不另开 CI 写集。固定测试时钟，复用 <code>apps/android/src/test/java/com/kiyori/feature/extensions/market/MarketBrowseLoadingTest.kt:32-54</code> 的受控调度和延迟完成方式。用本地假接口计数下载、内容提交、标记、目录通知、统计和重读，记录仅含合成 ID。分别在首字节前、散列后、发布前后、第二个标记、回主线程前及重读时注入失败。合法目标提交一次，拒绝目标写入零次，统计永远不能触发安装，取消后无本次占位或无主文件。对每个失败点既核返回值，也从新 VM 和磁盘夹具核实物。</p>
+<p id="L121">关键负例须能分别拦住把版本选择改回 first、把多根改回 associateBy、把内容相同的新列表改回引用比较、把清理移回可取消交接之后。对照组保留同源更新、旧标记完整读取、一个坏标记不拖累兄弟、切账号清管理列表而保留设备安装。屏幕文本与可点击状态、实际文件、进度释放分别断言，任一缺证保持待验。</p>
+<h2 id="L123">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L125">全部待验。前提为后续授权、产品根原工具链和 Android 本机输入齐备、第 5 章相应改动及拟建用例已落地。下表新测试类当前均不存在，既有测试注明需扩展。只用合成条目、隔离临时目录、假网络和受控调度，不访问真实账号。命令从产品根串行执行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L127">
+<th>编号</th>
+<th>状态</th>
+<th>对应与前提</th>
+<th>建议命令</th>
+<th>样本与通过、失败标准</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L129">
+<td>V75-01</td>
+<td>verification_pending</td>
+<td>F75-01，75-A/B/D，拟建选择夹具</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MarketSelectionTest&quot; --tests &quot;*ArtifactMarketCompatibilityTest&quot;</code></td>
+<td>顺序颠倒、同 ID 多资产、目标缺失、宿主范围不符和 API 不符均不得错下或写标；合法双代与历史选中项下载、摘要、标记同版才通过，任一错位失败</td>
+</tr>
+<tr id="L130">
+<td>V75-02</td>
+<td>verification_pending</td>
+<td>F75-02，75-A/C/D，拟建仓库夹具</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MarketRepoSourceTest&quot;</code></td>
+<td>同分支缓存旧 ZIP 后选择新版、固定来源、MCP 默认分支无历史证明、资产乱序。新内容或明确拒绝且保旧，统计至多一次命中目标才通过；旧件记新、下载失败取池或统计错项失败</td>
+</tr>
+<tr id="L131">
+<td>V75-03</td>
+<td>verification_pending</td>
+<td>F75-03，75-B/D/F、W039，拟建双请求屏障</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MarketArtifactAttemptTest&quot;</code></td>
+<td>同源脚本更新、同摘要幂等、内置、异源同名、两个条目同一 ToolPkg、下载中本地替换。只允许确认的目标提交，迟到者不改文件和标记才通过；丢失本地变更或误放行失败</td>
+</tr>
+<tr id="L132">
+<td>V75-04</td>
+<td>verification_pending</td>
+<td>F75-04，75-E/F，拟建多根夹具</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MarketInstallProjectionTest&quot; --tests &quot;*MarketInstallMarkerTest&quot;</code></td>
+<td>旧完整标记、Skill 双根、MCP 缺一项和混版、坏文件、同名不同散列。遍历顺序反转结果一致且只有完整匹配确认为已安装才通过；误认、损坏其他项或读时写盘失败</td>
+</tr>
+<tr id="L133">
+<td>V75-05</td>
+<td>verification_pending</td>
+<td>F75-05，75-D/E/F/G、W039，拟建提交与文案夹具</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MarketInstallReceiptTest&quot;</code></td>
+<td>单独注入提交前拒绝、第二根失败、脚本缺配置、通知后刷新失败、统计失败。分开核落盘真相和呈现，已提交制品产生一次目录失效，重读不重装且主因保留才通过；任一误报失败</td>
+</tr>
+<tr id="L134">
+<td>V75-06</td>
+<td>verification_pending</td>
+<td>F75-06，75-F，扩展既有排序测试，拟建跨页测试</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MarketBrowseLoadingTest&quot; --tests &quot;*MarketCrossPageTest&quot;</code></td>
+<td>两个等值不同引用的排名页中间更改本地状态，详情切 A→B 后逆序完成，再在另一页安装。两页按各自版本收敛且过期读不覆盖才通过；安装中误点或按钮回旧失败</td>
+</tr>
+<tr id="L135">
+<td>V75-07</td>
+<td>verification_pending</td>
+<td>F75-07，75-B，拟建双调度器和删除失败夹具</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MarketDownloadHandoffTest&quot; --tests &quot;*MarketDownloadFilesTest&quot;</code></td>
+<td>空文件、校验失败、下载中取消、校验完成调度返回前取消、删除拒绝及并行文件。可删时无本次遗留，拒删时可诊断且保主因，他件不变才通过；误删、吞取消或假报未提交失败</td>
+</tr>
+<tr id="L136">
+<td>V75-08</td>
+<td>verification_pending</td>
+<td>F75-05、06，75-F/G，拟建账号与资源断言，扩展跨页夹具</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*MarketCrossPageTest&quot; --tests &quot;*MarketManageOperationTest&quot; --tests &quot;*MarketInstallStateStoreTest&quot;</code></td>
+<td>假账号 A→B、退出、旧管理读取迟到、公开安装仍进行、页面重建。管理列表和通知无串号，设备安装保留，八组文案键与占位一致，进度终态释放才通过；重发、抹除本地事实、将重读失败显示成安装失败均失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L138">可核验源码摘录</h3>
+<h4 id="L140">F75-01 · MarketStatsApiService.artifactProjectFromEntry</h4>
+<p id="L142"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/api/MarketStatsApiService.kt:715-717</code></p>
+<pre><code id="L144" class="language-kotlin">        val versions = entry.versions
+        val latestVersion = versions.firstOrNull() ?: error(&quot;Entry versions is empty: ${entry.id}&quot;)
+        val assetByVersionId = entry.assets.associateBy { it.versionId }
+</code></pre>
+<p id="L150">这里的局部 latestVersion 来自首项。对照同文件 759–760 行，应用层必须在写标前保证所选节点和实际制品相同，保留兼容映射入口。</p>
+<h4 id="L152">F75-01 · MarketEntryInstallController.installArtifactEntry</h4>
+<p id="L154"><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:183-186</code></p>
+<pre><code id="L156" class="language-kotlin">        val project = marketStatsApiService.artifactProjectFromEntry(entry)
+        val defaultVersion =
+            project.versions.firstOrNull { it.versionId == project.defaultVersionId }
+                ?: throw IllegalStateException(&quot;Default artifact version not found&quot;)
+</code></pre>
+<p id="L163">安装选取项目默认节点。对照 195 行写标传入原始 entry，需以相同目标复查两项兼容条件。</p>
+<h4 id="L165">F75-02 · SkillRepository.importSkillFromGitHubRepoDetailed</h4>
+<p id="L167"><code>apps/android/src/main/java/com/kiyori/data/skill/SkillRepository.kt:119-122</code></p>
+<pre><code id="L169" class="language-kotlin">            val repoRefKey = &quot;$owner/$repoName@$ref&quot;
+            val pooledZip = SkillRepoZipPoolManager.getOrDownloadZip(repoRefKey) { outFile -&gt;
+                downloadFromUrl(zipUrl, outFile)
+            }
+</code></pre>
+<p id="L176">相同仓库和 ref 仍引用同一键。对可变来源的市场更新，旧 ZIP 不能证明已获得新版。</p>
+<h4 id="L178">F75-02 · SkillRepoZipPoolManager.getOrDownloadZip</h4>
+<p id="L180"><code>apps/android/src/main/java/com/kiyori/platform/util/SkillRepoZipPoolManager.kt:80-84</code></p>
+<pre><code id="L182" class="language-kotlin">            if (zipFile.exists() &amp;&amp; zipFile.isFile &amp;&amp; zipFile.length() &gt; 0L) {
+                AppLogger.d(TAG, &quot;ZIP 命中缓存: key=$key, file=${zipFile.name}, bytes=${zipFile.length()}&quot;)
+                touch(zipFile)
+                return@withLock zipFile
+            }
+</code></pre>
+<p id="L190">命中分支直接返回，后续下载闭包不会执行。保留原池，限制市场调用的复用条件。</p>
+<h4 id="L192">F75-02 · MarketEntryInstallController.trackEntryAssetDownload</h4>
+<p id="L194"><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:216-219</code></p>
+<pre><code id="L196" class="language-kotlin">        val assetId = entry.assets.firstOrNull()?.id.orEmpty()
+        if (assetId.isBlank()) return
+        onProgress(MarketInstallStage.RECORDING, null)
+        marketStatsApiService.trackDownload(assetId).onFailure { error -&gt;
+</code></pre>
+<p id="L203">历史选择不排序资产，首项未必属于所选版本。统计只能消费本次可确认的资产，不能反向决定安装结果。</p>
+<h4 id="L205">F75-03 · installArtifactProjectVersion 的冲突分支</h4>
+<p id="L207"><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:174-178</code></p>
+<pre><code id="L209" class="language-kotlin">        LocalArtifactInstallStateKind.BUILT_IN_CONFLICT -&gt;
+            throw IllegalStateException(&quot;本地已安装同名内置插件 `${version.runtimePackageId}`，不能直接覆盖。&quot;)
+        LocalArtifactInstallStateKind.NAME_CONFLICT,
+        LocalArtifactInstallStateKind.NOT_INSTALLED,
+        LocalArtifactInstallStateKind.SAME_PROJECT_VARIANT_INSTALLED -&gt; Unit
+</code></pre>
+<p id="L217">内置阻断与外部同名放行可以直接对照。对异源同名不得套用已确认的同源更新条件。</p>
+<h4 id="L219">F75-03 · installArtifactProjectVersion 调用 installOrUpdateToolPkgArtifact</h4>
+<p id="L221"><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:186-190</code></p>
+<pre><code id="L223" class="language-kotlin">                packageManager.installOrUpdateToolPkgArtifact(
+                    filePath = tempFile.absolutePath,
+                    expectedPackageId = version.runtimePackageId,
+                    expectedSha256 = version.sha256,
+                )
+</code></pre>
+<p id="L231">传入的是本次制品散列。对照 195–200 行脚本路径的旧内容条件，向 W039 交下载期间目标改变时拒绝提交的断言。</p>
+<h4 id="L233">F75-04 · resolveMarketLocalInstallStates</h4>
+<p id="L235"><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketInstallMarker.kt:66-69</code></p>
+<pre><code id="L237" class="language-kotlin">    val markers = readInstalledMarketMarkerRoots(context, packageManager).associateBy { markerRoot -&gt; markerRoot.marker.entryId }
+    return entries.associate { entry -&gt;
+        val marker = markers[entry.id]?.marker
+        val currentVersionId = entry.latestVersion?.id.orEmpty()
+</code></pre>
+<p id="L244">同条目的多个根只留下最后一项。验收时交换多个服务根的枚举顺序，残缺与混版都不能判完整。</p>
+<h4 id="L246">F75-04 · installMcpEntry 的逐服务器标记</h4>
+<p id="L248"><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:109-113</code></p>
+<pre><code id="L250" class="language-kotlin">            saveMcpConfigEntryMetadata(entry)
+            withContext(Dispatchers.IO) {
+                serverIds.forEach { serverId -&gt;
+                    writeMarketInstallMarker(mcpConfigMarketMarkerRoot(appContext, serverId), entry)
+                }
+</code></pre>
+<p id="L258">一次配置提交可以对应多份来源记录，单个文件的原子替换无法代表整个集合。</p>
+<h4 id="L260">F75-05 · installArtifactEntry 的目录通知</h4>
+<p id="L262"><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/MarketEntryInstallController.kt:194-198</code></p>
+<pre><code id="L264" class="language-kotlin">        withContext(Dispatchers.IO) {
+            writeMarketInstallMarker(artifactMarketMarkerRoot(packageManager, defaultVersion.runtimePackageId), entry)
+        }
+        MarketInstallStateStore.notifyArtifactCatalogChanged()
+        installedIssue?.let { throw it }
+</code></pre>
+<p id="L272">写标失败会跳过后续通知和已安装提醒。已提交时应独立失效并保留配置或清理问题。</p>
+<h4 id="L274">F75-06 · UnifiedMarketBrowseViewModel.refreshLocalInstallStates</h4>
+<p id="L276"><code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketBrowseViewModel.kt:435-438</code></p>
+<pre><code id="L278" class="language-kotlin">        val generation = ++localProjectionGeneration
+        val states = if (entries.isEmpty()) emptyMap() else localStateReader(entries)
+        currentCoroutineContext().ensureActive()
+        if (generation == localProjectionGeneration &amp;&amp; entries === _entries.value) _localInstallStates.value = states
+</code></pre>
+<p id="L285">取消与代际核验已经存在，最后还要求引用相同。以非空、等值的新列表重复加载并改变本地结果可区分两种判据。</p>
+<h4 id="L287">F75-06 · UnifiedMarketDetailViewModel.refreshLocalInstallStates</h4>
+<p id="L289"><code>apps/android/src/main/java/com/kiyori/feature/extensions/screens/market/viewmodel/UnifiedMarketDetailViewModel.kt:169-173</code></p>
+<pre><code id="L291" class="language-kotlin">    private suspend fun refreshLocalInstallStates(entry: MarketV2Entry) {
+        _localInstallStates.value =
+            withContext(Dispatchers.IO) {
+                resolveMarketLocalInstallStates(
+                    context = context.applicationContext,
+</code></pre>
+<p id="L299">IO 返回直接赋给页面 map。对同 ID 下选中版本已改变的迟到读取，需在发布前验证选择及读请求代际。</p>
+<h4 id="L301">F75-07 · installArtifactProjectVersion 的临时文件交接</h4>
+<p id="L303"><code>apps/android/src/main/java/com/kiyori/feature/extensions/market/ArtifactLocalInstallSupport.kt:181-183</code></p>
+<pre><code id="L305" class="language-kotlin">    val tempFile = withContext(Dispatchers.IO) { downloadArtifactProjectVersionToTempFile(context, version, onProgress) }
+    try {
+        onProgress(MarketInstallStage.INSTALLING, null)
+</code></pre>
+<p id="L311">外层清理保护在跨调度返回后才开始，需额外覆盖下载已经成功、调用方尚未取得文件的取消时刻。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

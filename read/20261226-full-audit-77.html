@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>76 · 工作区文本编辑、差异复核与撤销 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/76_workspace_editor_integrity.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L45">3. 制度性与根因诊断</a><a href="#L53">4. 发现清单（Findings）</a><a href="#L69">5. 分阶段打磨与重构方案</a><a href="#L88">6. 兼容性、风险与红线核对表</a><a href="#L97">7. 防退化制度与自动化守卫设计</a><a href="#L103">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L57">F76-01</a><a href="#L58">F76-02</a><a href="#L59">F76-03</a><a href="#L60">F76-04</a><a href="#L61">F76-05</a><a href="#L62">F76-06</a><a href="#L63">F76-07</a><a href="#L64">F76-08</a><a href="#L65">F76-09</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html" aria-current="page">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　77 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L33">2. 现状量化画像与热点分布</a><a href="#L45">3. 制度性与根因诊断</a><a href="#L53">4. 发现清单（Findings）</a><a href="#L69">5. 分阶段打磨与重构方案</a><a href="#L88">6. 兼容性、风险与红线核对表</a><a href="#L97">7. 防退化制度与自动化守卫设计</a><a href="#L103">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L57">F76-01</a><a href="#L58">F76-02</a><a href="#L59">F76-03</a><a href="#L60">F76-04</a><a href="#L61">F76-05</a><a href="#L62">F76-06</a><a href="#L63">F76-07</a><a href="#L64">F76-08</a><a href="#L65">F76-09</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html" aria-current="page">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">76 工作区文本编辑、差异复核与撤销</h1>
+<p id="L23"><a href="#L33">热点</a> · <a href="#L53">发现</a> · <a href="#L69">实施</a> · <a href="#L120">原码</a></p>
+<h2 id="L25">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L27">两库 main 与 YAML 一致。按两库 AGENTS、产品 <code>CONTEXT.md</code> 的唯一所有者、异步代际和失败可见约束，核对 <code>docs/doc-src/contracts/extensions_workspace.md:375-392,403-408</code>。追问三件事。按键后哪份正文会保存，保存和外部改动交叠时哪份可关闭，撤销前后看到的版本能否在磁盘和清单中复核。</p>
+<ul>
+<li id="L29">正式批次 <code>20261226-wave0-dsh-ui-gaps</code> A02-01、A03-02 原文 1857、2049 行与 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md:53,58</code> 管未绑定布局、管理弹窗和空态。<code>work/20261226-wave0-arch-deadcode-docs/plan.md:1870,1903,1942,2068,2129</code> 列长文件，仅供选取追踪点。对 A–E 以本题文件名和符号复查，D 直接命中。旧批次不作动态证据。</li>
+<li id="L30">经 <a href="../read/20261226-full-audit-47.html">46</a>、<a href="../read/20261226-full-audit-49.html">48</a>、<a href="../read/20261226-full-audit-51.html">50</a> 核对。<a href="../read/20261226-full-audit-30.html">29</a> F29-06/G224 是跨绑定确认身份，本文所有反例固定同一会话、目录、环境和文件，排除该旧项。F11-02/G082/W084 管热区语义，F30-03/G227/W060 管预览生命周期。14、24、34、36 的列表与 39 的 B611 分别登记重组、缓存、异常、文案和架构引用，不重报。91 的通用文件工具、授权和后端实现不在写集。</li>
+<li id="L31">从 <code>git ls-files apps/android/src/main/java apps/android/src/compatibility/java</code> 按下表 13 个精确 Kotlin 文件名取样，<code>Get-Content -Encoding UTF8</code> 数逻辑行，<code>rg -n</code> 追踪调用、所有返回分支、测试与反例。主样本 13/13 定点读，表外接线另列。没有运行脚本、构建、测试、联网、设备操作或 Git 写操作。completed 仅表明静态交付。</li>
+</ul>
+<h2 id="L33">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L35">
+<th>热点</th>
+<th>文件名与逻辑行</th>
+<th class="align-right">小计</th>
+<th>观察边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L37">
+<td>标签</td>
+<td>WorkspaceEditorState 81，WorkspaceManager 1908</td>
+<td class="align-right">1989</td>
+<td>保存、外部刷新、关页</td>
+</tr>
+<tr id="L38">
+<td>编辑内核</td>
+<td>EditorDocument 886，CanvasCodeEditorView 2806，CodeEditor 567，EditorDiffDecorations 412</td>
+<td class="align-right">4671</td>
+<td>输入连接、命令前后像、行操作</td>
+</tr>
+<tr id="L39">
+<td>变更页</td>
+<td>ConversationChangesTab 2297，WorkspaceTextEditor 125，WorkspaceChangesEngine 1189，EnginePatchReview 281</td>
+<td class="align-right">3892</td>
+<td>草稿、回执、行差异与预览</td>
+</tr>
+<tr id="L40">
+<td>存储与观察</td>
+<td>WorkspaceMutationCoordinator 311，WorkspaceBackupManager 1312，WorkspaceChangeTracker 275</td>
+<td class="align-right">1898</td>
+<td>本地校验、清单和通知</td>
+</tr>
+<tr id="L41">
+<td>合计</td>
+<td>13 个文件</td>
+<td class="align-right">12450</td>
+<td>不代表执行时间或逐行覆盖率</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L43"><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/</code> 下 28 个跟踪文件中 4 个计入主样本，另追 Studio 接线，其余 23 个不展开语言、补全、主题或布局算法。<code>apps/android/src/test/java/com/kiyori/feature/chat/</code> 内检索 <code>WorkspaceMutationCoordinator</code>、<code>canEditFileRead</code>、<code>WorkspaceEditorState</code>、<code>readSessionBaselineText</code>、<code>revertFileToSessionBaseline</code>、<code>buildUnifiedDiffRows</code>、独立词 <code>EditorDocument</code>、<code>buildBoundedUnifiedDiffRows</code>、<code>saveEditedFileVerified</code>，命中 4 文件。<code>apps/android/src/test/java/com/kiyori/feature/chat/webview/workspace/WorkspaceEditorStateTest.kt:17-94</code> 有 7 项，<code>apps/android/src/test/java/com/kiyori/feature/chat/details/WorkspaceChangesParserTest.kt:23-96</code> 有 4 项，后者 59 行已验收设计覆盖本地 BOM、CRLF 和过期基线。<code>apps/android/src/test/java/com/kiyori/feature/chat/details/NativePlanModeAndChangesTest.kt:363-408</code> 有普通差异，<code>apps/android/src/test/java/com/kiyori/feature/chat/webview/workspace/editor/EditorIncrementalLayoutTest.kt:39-57</code> 有随机编辑与撤销布局对照。上述命中不能证明真实 IME、交叠 IO 或远端读回通过。</p>
+<h2 id="L45">3. 制度性与根因诊断</h2>
+<p id="L47"><strong>输入与版本。</strong> <code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/FileManager.kt:101-107,449-462</code> 交付路径、正文与时间，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:587-596,1126-1144</code> 按路径选标签、回调 edit。<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/CodeEditor.kt:89-118,199-203,236-238</code> 解析差异行并桥接 Studio，<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/KiyoriCodeEditorStudio.kt:335,428-432,708-722</code> 委托原生撤销、缩进与输入。原生变化经 <code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/CanvasCodeEditorView.kt:1351-1363</code> 回调。若控件文字和外部值不同，更新可重设文字并清历史（同文件 476-479）。因此组合输入的暂态必须能收束到一次确定提交，不能靠重组修正。</p>
+<p id="L49"><strong>状态与回执。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceEditorState.kt:22-43,59-80</code> 保护回滚、在途编辑、关闭与单项刷新，编辑一律加脏，撤回到原文也不自动清脏。保守阻止关闭有保护价值，未单列缺陷。<code>apps/android/src/main/java/com/kiyori/feature/chat/screens/AIChatScreen.kt:1728-1736</code> 传入内联编辑和差异槽，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:184-220</code> 区分可写和只读。变更详情取 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:96-116</code> 的 afterRead 作为写入基线，与对比用的 beforeRead 不同。<code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceTextEditor.kt:44-82,110-123</code> 有冲突横幅与可选副本回调，实际 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1534-1558</code> 未传副本回调，不能把另存当作恢复保证，不新增入口。</p>
+<p id="L51"><strong>三种比较。</strong> <code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:156-197,308-355,499-531</code> 选择 Git 或快照。Git 对比取 HEAD，工作树恢复保留暂存态，未跟踪删除默认拒绝，不能把对比左栏当作实际恢复目标。快照取最早清单，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceBackupManager.kt:1052-1074,1210-1229</code> 的当前侧优先用状态清单，其次最近备份，详情则重读工作文件，二者并非同一时点。<code>apps/android/src/main/java/com/kiyori/runtime/workspace/WorkspaceChangeTracker.kt:87-111,115-129</code> 仅对本地队列消费并清空，有 AI 路径过滤，无法证明远端或当前字节。<code>apps/android/src/main/java/com/kiyori/feature/chat/details/EnginePatchReview.kt:154-171,261-280</code> 预览限 24 行和 4096 字符，单独标注计算截断，不能作为完整还原凭证。<code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:126-129,361-377,1075-1089</code> 有 4000 行、8192 单行门槛，名义 256 KiB 比较的是字符串长度，未实测性能。</p>
+<h2 id="L53">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L55">
+<th>编号</th>
+<th>等级</th>
+<th>位置与符号</th>
+<th>条件及影响</th>
+<th>根因与现有保护缺口</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L57">
+<td>F76-01</td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:479-497,544-562</code> saveFile，<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceEditorState.kt:60-79</code> save</td>
+<td>打开 A，改 B，外部写 C 后保存。后端若接受无条件写，可覆盖 C 并关闭</td>
+<td>刷新跳过脏标签，本地还跳过非递增时间。传给工具的只有路径、正文与环境，内存相等不能验证磁盘 A</td>
+<td>高</td>
+<td>冻结兼容入口和工具权限</td>
+</tr>
+<tr id="L58">
+<td>F76-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/EditorDocument.kt:410-439,714-755</code> setComposingText，<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/CanvasCodeEditorView.kt:2614-2644</code> commitText</td>
+<td>选中 x，预编辑 ni，再提交你。撤销可能恢复 ni 而非 x。只 finish 时控件保留新字而外部正文可能仍旧</td>
+<td>预编辑无历史，提交才从已变的 buffer 取前像。finish 只清区、通知选区与重绘，未走正文发布</td>
+<td>中</td>
+<td>保留输入法、原历史栈</td>
+</tr>
+<tr id="L59">
+<td>F76-03</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1289-1296,1427-1464,1534-1540</code> FileDiffAndEditDialog</td>
+<td>保存 B 等待中继续写 C，B 成功即清脏，若随后不再输入，返回可直接丢 C</td>
+<td>按钮防重入不冻结编辑，Applied 未比当前草稿，后续重读只替换 loaded</td>
+<td>中</td>
+<td>不改变写入授权</td>
+</tr>
+<tr id="L60">
+<td>F76-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:533-560,1289-1296,1420-1421</code> onRequestRevert</td>
+<td>同一文件未保存，点撤销再取消，磁盘未动但对话框局部草稿已随组合退出</td>
+<td>返回和切文件有保护，撤销只看 saving，先清 inspectingFile 再询问</td>
+<td>中</td>
+<td>只管草稿存续，排除 G224</td>
+</tr>
+<tr id="L61">
+<td>F76-05</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:433-456,694-707</code> saveEditedFileVerified</td>
+<td>Linux 写成功后若读到旧值或第三方版本，只要是 Text 就回 Applied，详情可清脏</td>
+<td>前置摘要有用，后置未比较目标。摘要来自返回字符串重编码，BOM 标志固定 false，不能证明原字节</td>
+<td>高</td>
+<td>不增 provider，不开放 SAF 编辑</td>
+</tr>
+<tr id="L62">
+<td>F76-06</td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceBackupManager.kt:707-715,1076-1084,1256-1259,1275-1310</code> revertFileToSessionBaseline</td>
+<td>已存在对象若内容损坏但仍可读，预览可展示替代字符，单文件还原可写入损坏内容并记录原哈希、发刷新</td>
+<td>路径检查哈希形状，写工具检查 success，未比对象及写后字节。整批 980-988 已验对象，单文件未复用</td>
+<td>高</td>
+<td>旧分片与旧平铺目录、清单只按原协议</td>
+</tr>
+<tr id="L63">
+<td>F76-07</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/EditorDiffDecorations.kt:286-314</code> adjustIndent，<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/CanvasCodeEditorView.kt:795-806,841-853</code> applyTextTransform，<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/EditorDocument.kt:342-350,788-794</code> applyCommand</td>
+<td>给首行加缩进且后面还有行，撤销再重做文字正确，选区落到文尾</td>
+<td>全量替换先记录末尾偏移，再单独应用实际选区，命令后像未同步</td>
+<td>低</td>
+<td>保留 UTF-16 偏移和方向</td>
+</tr>
+<tr id="L64">
+<td>F76-08</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:168-186</code> loadSnapshot，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceBackupManager.kt:1227-1234</code> previewSessionChanges</td>
+<td>快照清单读取抛错可呈现空工作区，单对象读错可显示增删皆零</td>
+<td>失败与合法空值合并，外层错误横幅收不到异常，日志无助于本次复核</td>
+<td>中</td>
+<td>不换引擎重试</td>
+</tr>
+<tr id="L65">
+<td>F76-09</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:323-333,1091-1099</code> buildUnifiedDiffRows，<code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1560-1587,1752-1759</code> UnifiedDiffViewer</td>
+<td>已列出的文件仅 BOM 或 CRLF/LF 不同，详情可能提示整个工作区无更改</td>
+<td>Git 及本地读端剥 BOM，比较折叠 CRLF，空行数组丢弃字节差异；末尾换行仍可能产生空尾行</td>
+<td>低</td>
+<td>不改用户字节、不扩展差异协议</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L67"><strong>判别边界。</strong> F76-05 的本地反证是 <code>apps/android/src/main/java/com/kiyori/data/engines/WorkspaceMutationCoordinator.kt:71-83,109-131,144-162</code>，严格 UTF-8、保留 BOM、按 CRLF 或 LF 写出、移动前复核及目标摘要比对均已存在。含任一 CRLF 会选择 CRLF，混合换行不能声称逐行原样。<code>apps/android/src/main/java/com/kiyori/capability/engines/WorkspaceArtifact.kt:65-66</code> 与 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:380-390</code> 阻止 SAF、删除或不完整正文进入正常可编辑判断。F76-06 仅计已存在对象，<code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceBackupManager.kt:788-812</code> 已检查工具失败，缺失对象不会沿该路径写入。F76-08/09 分别对应 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:195-211,1121-1129,1752-1759</code> 的列表和详情，实际文案见 <code>apps/android/src/main/res/values/strings_agent.xml:376</code>。以上均未认定发生真实数据损失。</p>
+<h2 id="L69">5. 分阶段打磨与重构方案</h2>
+<p id="L71">先查 50 逐路径表，再按精确文件名查 51–74 全文含第 5 章与在场 75 草稿。下列新写集未命中已认领路径，共享文件只交差量。全部为实施建议，拟增测试和内部类型目前不存在。</p>
+<h3 id="L73">第一阶段　先隔离内存编辑与底层回执</h3>
+<ul>
+<li id="L75"><strong>76-A 标签状态维护者，F76-01 → V76-01。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceEditorState.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/chat/webview/workspace/WorkspaceEditorStateTest.kt</code>。在同一状态对象按打开代次和路径保存已核正文基线，打开、接受刷新时连同正文替换，关闭或 rewind 清除。开始保存冻结原基线、待写正文和代次。由 76-C 返回结果，确认成功先推进该代基线，当前正文等于已写快照才清脏，若期间又改则保留新稿。失败或无法证明一致保持未保存，禁止自动重写。回退与 W060 调用点成对撤，不动文件。</li>
+<li id="L76"><strong>76-B 编辑内核维护者，F76-02、07 → V76-02、07。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/EditorDocument.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/CanvasCodeEditorView.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/chat/webview/workspace/editor/EditorIncrementalLayoutTest.kt</code>、拟增 <code>apps/android/src/androidTest/java/com/kiyori/feature/chat/webview/workspace/editor/WorkspaceEditorInputAndroidTest.kt</code>。首次组合保存原范围、原文和有向选区，后续预编辑只更新暂态。commit 或 finish 以原范围生成一次命令并调用一次正文通知，结束后重复 finish 无操作。无净修改不清重做，换文档丢弃旧暂态，选区移动或撤销前先终结当前组合。遵循 InputConnection 光标参数，按 UTF-16 钳制并复用 <code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/EditorDocument.kt:184-195,572-576</code> 代理对保护。全量变换把结果选区一起传给 replaceRangeInternal，普通替换仍默认文尾。回退分别撤组合和变换，保留原生历史所有权。</li>
+</ul>
+<h3 id="L78">第二阶段　统一可证明的读取与写回</h3>
+<ul>
+<li id="L80"><strong>76-C 变更引擎维护者，F76-01、05、08、09 → V76-01、05、08、09。</strong> 独占 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/chat/details/WorkspaceChangesParserTest.kt</code>、拟增 <code>apps/android/src/test/java/com/kiyori/feature/chat/details/WorkspaceTextProjectionTest.kt</code>。复用现有本地协调器，不改其公共语义。为标签提供同一内部校验入口，打开时先核同环境、同路径、同内容的完整原始读，未核不得拿临保存的当前值冒充打开基线。非本地沿既有授权 provider 的完整读取能力，冻结目标编码、行尾与 BOM，先比较基线再写，回读与目标在同一表示域逐字节比，无法证明原字节时明确未确认，不能以字符串摘要宣称字节一致。维持标签与详情原有可写环境差异，未授权不写，外部并发仍无跨进程原子保证。加载异常保持取消传播，非取消失败交既有横幅；无行差异时仅当可比的原始摘要相同才报相同，字节不同或无法比较交现有提示路径，不改 diff 行编码。回退先撤消费者再撤内部入口，禁止自动补写。</li>
+<li id="L81"><strong>76-D 备份维护者，F76-06、08 → V76-06、08。</strong> 独占 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceBackupManager.kt</code> 内部、拟增 <code>apps/android/src/test/java/com/kiyori/feature/chat/details/WorkspaceSnapshotProofTest.kt</code>。共用内部对象读取步骤 <code>resolve → decode → compare(manifestHash)</code>，文本预览再做严格 UTF-8 与二进制分类，二进制不冒充文本。单文件还原在触碰目标前复验对象，写后比对实际目标，再按顺序更新当前清单、发事件；删除分支仅在既有合法新增文件还原语义内确认实际缺失。已写但回读失败明确未确认，不发布成功、不重复写，保留原备份。区分无快照、确无变化和清单或对象不可读，失败传播至 76-C，不用 0/0 替代。回退只撤内部实现，保留两种目录和所有旧对象。</li>
+</ul>
+<h3 id="L83">第三阶段　接入界面并验证关闭边界</h3>
+<ul>
+<li id="L85"><strong>76-E 详情编辑维护者，F76-03、04 → V76-03、04、10。</strong> 仅持拟增 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceEditSession.kt</code> 与 <code>apps/android/src/androidTest/java/com/kiyori/feature/chat/details/WorkspaceEditorSessionAndroidTest.kt</code>。把详情原有 loaded、draftText、dirty 和 saving 移入同一内部会话，移除原并行字段。<code>beginSave → (revision, text, baseDigest)</code>，Applied 与刷新结果需同版本、同目标摘要，刷新后若用户已输入则保留草稿并按新基线重算脏态；刷新不符保持冲突，不能借新摘要覆盖他人正文。撤销请求保留原编辑器直到结果，取消或失败不退出；成功后重新读取，清理仅限此前获准丢弃的修订。回退与 W084 接线同撤，无持久化迁移。</li>
+<li id="L86"><strong>仅交原持有人。</strong> 50 第 1098 行 W060 独占 <code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt</code>，接 76-A/C，沿环境与原有授权执行，保留新输入、阻止冲突关闭，交 V76-01。第 1273 行 W084 独占 <code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt</code>，接 76-E，处理脏稿后才允许原撤销确认，取消返回同稿，读失败不清稿，展示 76-C 的差异判据，交 V76-03/04/08/09/10。沿用 G224 的身份检查及原热区，不另领旧测试。第 741 行 W019 独占 <code>docs/doc-src/contracts/extensions_workspace.md</code>，只收保存与还原验收差量。不改保护层签名，兼容内部变更先复核 48，回退顺序为消费者、内部实现、测试夹具。</li>
+</ul>
+<h2 id="L88">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L90">
+<th>边界</th>
+<th>允许范围与拒收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L92">
+<td>身份与数据</td>
+<td>冻结 0.1.0/1、application ID、命名空间、历史路由、配置键、存储、AIDL/JNI、ObjectBox 模型与 UID 备份。禁止新增持久草稿库、修改备份格式或用当前文件重建损坏基线</td>
+</tr>
+<tr id="L93">
+<td>路径与权限</td>
+<td>标签仍归 WorkspaceEditorState，详情只管当前局部草稿，备份管理器独占清单。Android、Linux、SAF 沿原环境和权限，禁止新建写工具、从预览触发执行、静默切换后端或绕过授权。无真实 Git 副作用</td>
+</tr>
+<tr id="L94">
+<td>隔离</td>
+<td>reader 不依赖 app，Nightmare 原入口、执行器及命名空间不动，WebToApp 上游、来源锁只读，shell 独立，terminal 仅父仓引用。保留离线能力、双语 README、许可和历史证据，不以本机忽略输入缺失判故障</td>
+</tr>
+<tr id="L95">
+<td>残余风险</td>
+<td>文件与清单无共同事务，回读后的外部再写仍可能发生。未确认时明确提示，保留既有证据，不把恢复失败解释成磁盘未动，不重跑写操作</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L97">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L99">由 76-A/E 在单元或受控界面夹具中用两个可暂停的读写回执分别卡在写入和刷新之前，比较提交文本、当前文本、关闭次数与基线版本。成功并同稿才可关；任何旧回执清新稿都失败。既有 <code>apps/android/src/test/java/com/kiyori/feature/chat/webview/workspace/WorkspaceEditorStateTest.kt:26-43</code> 是标签正反对照，不代替详情夹具。</li>
+<li id="L100">76-B 记录每步正文、选区两端、组合区、撤销与重做能力和回调次数，以编辑前与首次提交后作为双向参照。对照全量布局，断言代理对无分裂。原文相同和连续 finish 不生成额外命令。不要以文字相同代替选区相同。</li>
+<li id="L101">76-C/D 使用内存 provider、合成字节和只记录调用的撤销器；注入对象缺失、损坏、回执错误、读后异值。断言顺序为对象核验、写、回读、清单、通知。对象错误应零写，回读异常应零成功事件。区分未绑定、无快照、空差异、格式差异和读取失败，不输出真实路径或内容。沿原定向测试入口运行，无需新增 CI 文件。</li>
+</ol>
+<h2 id="L103">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L105">各项均未执行。U 需后续另获测试授权、产品根目录、既有 Gradle/JDK/Android SDK 与本机依赖齐全，补齐第 5 章拟增类或既有类中的新增用例。A 另需授权隔离 Android 设备及对应 instrumentation 夹具。只用合成数据、假 provider 和假撤销器，禁止真实 Git 写、真实用户文件和网络。未发现用例或未满足前提保持待验。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L107">
+<th>编号</th>
+<th>状态</th>
+<th>关联与建议命令</th>
+<th>样本及判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L109">
+<td>V76-01</td>
+<td>verification_pending</td>
+<td>U，F76-01，76-A/C、W060，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*WorkspaceEditorStateTest&quot;</code></td>
+<td>补同时间戳 A→外部 C、编辑 B，要求零写不关；磁盘 A 写 B 期间输入 D 则基线 B、草稿 D 未保存。清 D 或错误关闭失败</td>
+</tr>
+<tr id="L110">
+<td>V76-02</td>
+<td>verification_pending</td>
+<td>A，F76-02，76-B，<code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.feature.chat.webview.workspace.editor.WorkspaceEditorInputAndroidTest&quot;</code></td>
+<td>拟增。反向选中 x，邻接表情，组合 n、ni、提交你，以及仅 finish 两次。一次撤销得原选区与 x，重做得最终稿，重复通知、残留 ni 或控件与外部不符失败</td>
+</tr>
+<tr id="L111">
+<td>V76-03</td>
+<td>verification_pending</td>
+<td>A，F76-03，76-E、W084，<code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.feature.chat.details.WorkspaceEditorSessionAndroidTest&quot;</code></td>
+<td>拟增。提交 B 后分别在回执前和刷新中输入 C，均需保留 C 及离开保护。同稿 B 正常清脏；刷新到外部 D 后可无提示覆盖即失败</td>
+</tr>
+<tr id="L112">
+<td>V76-04</td>
+<td>verification_pending</td>
+<td>A，F76-04，76-E、W084，<code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.feature.chat.details.WorkspaceEditorSessionAndroidTest&quot;</code></td>
+<td>拟增。固定目录及文件，脏稿点撤销后取消，原稿可继续编辑、撤销器零调用。确认后假执行失败也保稿，成功仅调用一次。任一反向失败</td>
+</tr>
+<tr id="L113">
+<td>V76-05</td>
+<td>verification_pending</td>
+<td>U，F76-05，76-C，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*WorkspaceChangesParserTest&quot; --tests &quot;*WorkspaceTextProjectionTest&quot;</code></td>
+<td>后者拟增。Linux 回读旧值、异值、失败均不得 Applied，正确 UTF-8、BOM、CRLF 样本逐字节相同才成功。原本地四例保持，开通 SAF 编辑或假成功失败</td>
+</tr>
+<tr id="L114">
+<td>V76-06</td>
+<td>verification_pending</td>
+<td>U，F76-06，76-D，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*WorkspaceSnapshotProofTest&quot;</code></td>
+<td>拟增。分片和平铺对象各测正确、缺失、同长损坏、非 UTF-8。损坏零写，非文本不误显，正确回读后更新一次；写后异值仍更新清单或报成功失败</td>
+</tr>
+<tr id="L115">
+<td>V76-07</td>
+<td>verification_pending</td>
+<td>U，F76-07，76-B，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*EditorIncrementalLayoutTest&quot;</code></td>
+<td>补三行文本首行缩进及注释，含反向选区和表情。撤销等于操作前，重做等于首次操作后，比较文字、选区、行索引。光标跑到末行失败</td>
+</tr>
+<tr id="L116">
+<td>V76-08</td>
+<td>verification_pending</td>
+<td>U，F76-08，76-C/D、W084，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*WorkspaceSnapshotProofTest&quot; --tests &quot;*WorkspaceTextProjectionTest&quot;</code></td>
+<td>两类拟增。空清单、损坏清单、对象不可读、取消四路，只有合法空集可报无变化。故障得空或 0/0、转换取消均失败</td>
+</tr>
+<tr id="L117">
+<td>V76-09</td>
+<td>verification_pending</td>
+<td>U，F76-09，76-C、W084，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*WorkspaceTextProjectionTest&quot; --tests &quot;*NativePlanModeAndChangesTest.gitPorcelainNumstatWorktreesAndUnifiedDiffParsersWorkAccurately&quot;</code></td>
+<td>首类拟增。仅 BOM、仅 CRLF、混合、末尾换行、完全相同、普通增删。异字节不报无更改，保留旧行号，纯展示零写；误判或重写失败</td>
+</tr>
+<tr id="L118">
+<td>V76-10</td>
+<td>verification_pending</td>
+<td>A，F76-03/04，76-E、W084，<code>.\gradlew.bat :app:connectedDebugAndroidTest &quot;-Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.feature.chat.details.WorkspaceEditorSessionAndroidTest&quot;</code></td>
+<td>拟增。写入冲突后选择重载，注入读失败与成功，前者仍可取回原稿并可见错误，后者以新内容为准。尝试切文件、返回，失败稿无提示丢失即失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L120">可核验源码摘录</h3>
+<h4 id="L122">F76-01 · saveFile 的工具请求</h4>
+<p id="L124"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceManager.kt:548-553</code></p>
+<pre><code id="L126" class="language-kotlin">                val saved = editorState.save(fileInfo.path) { snapshot -&gt;
+                    val tool = AITool(&quot;write_file&quot;, withWorkspaceEnvParams(listOf(
+                        ToolParameter(&quot;path&quot;, snapshot.path), ToolParameter(&quot;content&quot;, snapshot.content),
+                    )))
+                    val result = withContext(Dispatchers.IO) { toolHandler.executeTool(tool) }
+                    check(result.success) { result.error ?: observableResources.getString(R.string.file_manager_operation_failed) }
+</code></pre>
+<p id="L135">正文与路径按点击时快照交付。缺少原始版本比对，工具成功只证明该调用报告成功。</p>
+<h4 id="L137">F76-01 · WorkspaceEditorState.save 的清脏判据</h4>
+<p id="L139"><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/WorkspaceEditorState.kt:65-68</code></p>
+<pre><code id="L141" class="language-kotlin">            if (!write(snapshot)) return false
+            if (openFiles.find { it.path == path }?.content != snapshot.content) return false
+            unsavedFiles = unsavedFiles - path
+            return true
+</code></pre>
+<p id="L148">保留当前正文复核，还需让写入回执证明基线与目标均匹配。</p>
+<h4 id="L150">F76-02 · setComposingText 的预编辑</h4>
+<p id="L152"><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/EditorDocument.kt:430-435</code></p>
+<pre><code id="L154" class="language-kotlin">            afterSelectionStart = end,
+            afterSelectionEnd = end,
+            recordHistory = false
+        )
+        composingStart = range.first
+        composingEnd = end
+</code></pre>
+<p id="L163">预编辑替换暂不记历史。第一次组合前的文字与选区须保留到一次性结算。</p>
+<h4 id="L165">F76-02 · InputConnection.finishComposingText</h4>
+<p id="L167"><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/CanvasCodeEditorView.kt:2639-2643</code></p>
+<pre><code id="L169" class="language-kotlin">        override fun finishComposingText(): Boolean {
+            document.finishComposingText()
+            notifySelectionChanged()
+            requestRender()
+            return true
+</code></pre>
+<p id="L177">此处未走 2621 行的 onDocumentMutated。仅结束组合时也应让外部正文与可撤销状态一致。</p>
+<h4 id="L179">F76-03 · FileDiffAndEditDialog 的 Applied</h4>
+<p id="L181"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1446-1450</code></p>
+<pre><code id="L183" class="language-kotlin">                                                    is com.kiyori.capability.engines.WorkspaceMutationOutcome.Applied -&gt; {
+                                                        dirty = false
+                                                        val refreshed = engine.loadFileDiff(mode, chatId, workspacePath, workspaceEnv, file)
+                                                        loaded = refreshed
+                                                        onSaved()
+</code></pre>
+<p id="L191">先清脏再读取，不比较仍在编辑的正文。以挂起期间输入能否保留为准。</p>
+<h4 id="L193">F76-04 · FileDiffAndEditDialog 的撤销按钮</h4>
+<p id="L195"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1420-1421</code></p>
+<pre><code id="L197" class="language-kotlin">                            IconButton(onClick = onRequestRevert, enabled = !saving, modifier = Modifier.size(36.dp)) {
+                                Icon(
+</code></pre>
+<p id="L202">按钮绕开 requestProtectedAction。测试同一绑定即可，不需要制造工作区切换。</p>
+<h4 id="L204">F76-04 · ConversationChangesTab 的 onRequestRevert</h4>
+<p id="L206"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:556-559</code></p>
+<pre><code id="L208" class="language-kotlin">                onRequestRevert = {
+                    inspectingFile = null
+                    revertTargetFile = file
+                },
+</code></pre>
+<p id="L215">先退出编辑器再设置确认目标，取消无法依赖已经移除的局部状态。</p>
+<h4 id="L217">F76-05 · saveEditedFileVerified 的回读</h4>
+<p id="L219"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:449-454</code></p>
+<pre><code id="L221" class="language-kotlin">        val verifyRead = readWorkspaceTyped(file.absolutePath, normalizedEnv, WorkspaceGrantStore.MAX_FILE_BYTES, false)
+        val verified = verifyRead as? FileRead.Text
+            ?: return@withContext WorkspaceMutationOutcome.Uncertain(&quot;POST_WRITE_READBACK_UNAVAILABLE&quot;)
+        WorkspaceMutationOutcome.Applied(
+            verifiedDigest = verified.digest,
+            sizeBytes = verified.byteLength,
+</code></pre>
+<p id="L230">返回 Text 即进入成功路径，只有拿回预期目标才可确认本次写入。</p>
+<h4 id="L232">F76-05 · writeVerifiedManualEdit 的目标比对</h4>
+<p id="L234"><code>apps/android/src/main/java/com/kiyori/data/engines/WorkspaceMutationCoordinator.kt:157-162</code></p>
+<pre><code id="L236" class="language-kotlin">            val readbackBytes = runCatching { Files.readAllBytes(targetPath) }.getOrNull()
+                ?: return@withLock WorkspaceMutationOutcome.Uncertain(&quot;POST_WRITE_READBACK_UNAVAILABLE&quot;)
+            val readbackDigest = WorkspaceGrantStore.sha256Hex(readbackBytes)
+            if (readbackDigest != targetDigest) {
+                return@withLock WorkspaceMutationOutcome.Conflict(&quot;POST_WRITE_DIGEST_MISMATCH&quot;)
+            }
+</code></pre>
+<p id="L245">本地路径已对照目标摘要。不可把非本地缺口泛化到此分支。</p>
+<h4 id="L247">F76-06 · revertFileToSessionBaseline 的对象写回</h4>
+<p id="L249"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceBackupManager.kt:1279-1283</code></p>
+<pre><code id="L251" class="language-kotlin">            val objectPath = resolveObjectPathForRead(objectsDir, hash, workspaceEnv) ?: return@withContext false
+            val base64 = readBinaryBase64(objectPath, workspaceEnv) ?: return@withContext false
+            val parent = targetPath.substringBeforeLast('/', &quot;&quot;)
+            if (parent.isNotBlank()) ensureDirectory(parent, workspaceEnv)
+            writeBinaryBase64(targetPath, base64, workspaceEnv)
+</code></pre>
+<p id="L259">能定位、能读取的对象仍须对照清单核验，写后再确认目标。</p>
+<h4 id="L261">F76-06 · restoreFromManifestsProvider 的整批反证</h4>
+<p id="L263"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/ui/features/chat/webview/workspace/WorkspaceBackupManager.kt:981-984</code></p>
+<pre><code id="L265" class="language-kotlin">                val content = checkNotNull(readBinaryBase64(objectPath, workspaceEnv)) { &quot;Workspace backup object is unreadable&quot; }
+                val bytes = Base64.decode(content, Base64.DEFAULT)
+                val actualHash = MessageDigest.getInstance(&quot;SHA-256&quot;).digest(bytes).joinToString(&quot;&quot;) { &quot;%02x&quot;.format(it) }
+                check(actualHash.equals(hash, ignoreCase = true)) { &quot;Workspace backup object checksum mismatch&quot; }
+</code></pre>
+<p id="L272">整批恢复已有字节摘要保护。单文件分支可复用此判据。</p>
+<h4 id="L274">F76-07 · applyTextTransform 的选区设置</h4>
+<p id="L276"><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/CanvasCodeEditorView.kt:848-852</code></p>
+<pre><code id="L278" class="language-kotlin">        document.replaceAllText(result.text)
+        document.setSelection(
+            result.selectionStart.coerceIn(0, document.length()),
+            result.selectionEnd.coerceIn(0, document.length()),
+        )
+</code></pre>
+<p id="L286">文本命令入栈后才设实际选区。重做必须复原首次变换后的两个偏移。</p>
+<h4 id="L288">F76-07 · replaceAllText 的命令后像</h4>
+<p id="L290"><code>apps/android/src/main/java/com/kiyori/feature/chat/webview/workspace/editor/EditorDocument.kt:346-349</code></p>
+<pre><code id="L292" class="language-kotlin">            replacement = newText,
+            afterSelectionStart = newText.length,
+            afterSelectionEnd = newText.length,
+            recordHistory = true
+</code></pre>
+<p id="L299">这里固定记录文尾，实际变换结果应在建立命令时传入。</p>
+<h4 id="L301">F76-08 · loadSnapshot 的失败投影</h4>
+<p id="L303"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:169-173</code></p>
+<pre><code id="L305" class="language-kotlin">        val sessionChanges = runCatching {
+            backupManager.previewSessionChanges(workspacePath, normalizedEnv, chatId)
+        }.onFailure { err -&gt;
+            KiyoriLogger.e(TAG, &quot;Failed to load session snapshot changes&quot;, err)
+        }.getOrDefault(emptyList())
+</code></pre>
+<p id="L313">读取失败被转换成空列表。应区分合法空结果和无法核对，取消继续传播。</p>
+<h4 id="L315">F76-09 · buildUnifiedDiffRows 的归一化</h4>
+<p id="L317"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/WorkspaceChangesEngine.kt:1096-1099</code></p>
+<pre><code id="L319" class="language-kotlin">    val oldLines = if (beforeText.isEmpty()) emptyList() else beforeText.replace(&quot;\r\n&quot;, &quot;\n&quot;).split('\n')
+    val newLines = if (afterText.isEmpty()) emptyList() else afterText.replace(&quot;\r\n&quot;, &quot;\n&quot;).split('\n')
+    val patch = DiffUtils.diff(oldLines, newLines)
+    if (patch.deltas.isEmpty()) return emptyList()
+</code></pre>
+<p id="L326">展示可以对齐换行，空行差异不能证明源字节相同。</p>
+<h4 id="L328">F76-09 · UnifiedDiffViewer 的空态</h4>
+<p id="L330"><code>apps/android/src/main/java/com/kiyori/feature/chat/details/ConversationChangesTab.kt:1752-1756</code></p>
+<pre><code id="L332" class="language-kotlin">    if (rows.isEmpty()) {
+        Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
+            KiyoriStateMessage(
+                title = stringResource(R.string.changes_empty_title),
+                icon = Icons.Outlined.History,
+</code></pre>
+<p id="L340">这里复用了工作区整体空态，须在上游按字节证据区分纯格式变化。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

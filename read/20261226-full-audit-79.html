@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>78 · 浏览器书签导入、目录合并与回读 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/78_browser_bookmarks_merge.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L39">2. 现状量化画像与热点分布</a><a href="#L77">3. 制度性与根因诊断</a><a href="#L85">4. 发现清单（Findings）</a><a href="#L101">5. 分阶段打磨与重构方案</a><a href="#L117">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L133">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L89">F78-01</a><a href="#L90">F78-02</a><a href="#L91">F78-03</a><a href="#L92">F78-04</a><a href="#L93">F78-05</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html" aria-current="page">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　79 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L25">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L39">2. 现状量化画像与热点分布</a><a href="#L77">3. 制度性与根因诊断</a><a href="#L85">4. 发现清单（Findings）</a><a href="#L101">5. 分阶段打磨与重构方案</a><a href="#L117">6. 兼容性、风险与红线核对表</a><a href="#L126">7. 防退化制度与自动化守卫设计</a><a href="#L133">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L89">F78-01</a><a href="#L90">F78-02</a><a href="#L91">F78-03</a><a href="#L92">F78-04</a><a href="#L93">F78-05</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html" aria-current="page">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">78 浏览器书签导入、目录合并与回读</h1>
+<p id="L23"><a href="#L55">树形样本</a> · <a href="#L85">发现</a> · <a href="#L101">工单</a> · <a href="#L147">源码</a></p>
+<h2 id="L25">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L27">应优先复测已有多条同址书签的库。即使连续两次导入后数量和标题集合都对，两份标题与图标仍可能换到对方 ID。条件是目标同级手动序号并列，首次导入又刷新了用于区分并列项的更新时间。空库往返会重新分配顺序，单测只跑空库会漏掉这一支。</p>
+<p id="L29">两库 main 对应页首提交。读取双方 AGENTS、CONTEXT、<code>docs/doc-src/contracts/browser.md:97-107</code>、<code>docs/TODO/kiyori_browser_bookmarks/01_data_and_runtime_contract.md:7-24</code>、<code>docs/TODO/kiyori_browser_bookmarks/02_drawer_interaction_and_validation.md:7-19</code>。只推演浏览器现有 v1 文件、文本、目录和 DataStore，排除阅读器书签、下载、WebView 内部及网络。没有读取用户资料或运行脚本、测试和构建。</p>
+<p id="L31"><code>git ls-files 'apps/android/src/*.kt' 'apps/android/src/*.java'</code> 得 3927 个跟踪文件。相同路径以 <code>git grep -l -E</code> 对 HEAD 检索以下表达式，按路径去重得 30 个文件，全部按命中点分类。另 3897 个未逐行审查，字符串反射、提供方实际行为、生命周期时序不在静态覆盖内。</p>
+<pre><code id="L33" class="language-text">BookmarkAddress|BookmarkArchiveIO|BookmarkFolderIndex|BookmarkMergePlan|WebSessionBookmark|BrowserBookmarkFiles|applyBookmarkMutation|bookmarkStateFlow|decodeBookmarkCollection|KiyoriBookmarkDrawerHost|BrowserRecordOrder
+</code></pre>
+<p id="L37">正式批次 <code>20261122-ui-plan</code> 的 <code>03-UI与交互设计/2026-11-22_全应用UI统一调研与交接/ui_unification_prompt.md:113</code> 与 <code>20261226-wave0-deadcode-arch-docs</code> 对应 <code>work/20261226-wave0-arch-deadcode-docs/plan.md:1945</code> 分别记录旧版抽屉体量，均未裁决合并。旧图 A–E 定向检索无该合并链，D:57 为文件管理器书签。第 14 篇 325、337–338 行是 Compose 清点，第 24 篇 235、432 行登记 SAF 和流操作。第 09 篇 F09-01 → <a href="../read/20261226-full-audit-47.html">46</a> G064 → <a href="../read/20261226-full-audit-51.html">50</a> W078 管返回资格，前置 W060。F30-01/03 → G225/227 → W060、F30-02 → G226 → W032 为视图和下载，F30-04 至 07 → G228–231 也未处理书签事务。此处只加书签差量，遵守 <a href="../read/20261226-full-audit-49.html">48</a> R48-01 至 10。</p>
+<h2 id="L39">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L41">
+<th>命中层</th>
+<th class="align-right">文件</th>
+<th>核对深度与热点</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L43">
+<td>main</td>
+<td class="align-right">17</td>
+<td>runtime 8、feature 5、app 4。四个 Java 核心 54、106、182、151 行，另有 BrowserRecordOrder 62 行。精读这 555 行、406 行存储中的书签分支、171 行文件入口及 1866 行抽屉相关分支，其他调用点定向核对</td>
+</tr>
+<tr id="L44">
+<td>compatibility</td>
+<td class="align-right">3</td>
+<td>542 行书签策略与序列化模型只读。历史策略命中共享工具，不展开历史操作</td>
+</tr>
+<tr id="L45">
+<td>test</td>
+<td class="align-right">9</td>
+<td>归档 IO、索引、合并计划分别 10、9、11 个 @Test，书签策略 7、文件 3、混合事务 17、顺序 9、弹窗 11、首页 10，合计 87 个注解，含非书签测试</td>
+</tr>
+<tr id="L46">
+<td>androidTest</td>
+<td class="align-right">1</td>
+<td><code>apps/android/src/androidTest/java/com/kiyori/app/ai/shell/KiyoriBrowserBackOwnershipAndroidTest.kt:48-53</code> 组合入口只作返回反证，不等于 SAF 验收</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L48">双入口如何共用一笔写入</h3>
+<ol>
+<li id="L50"><code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriMinusOnePage.kt:241,279,404</code> 计普通空间条目并打开抽屉。<code>apps/android/src/main/java/com/kiyori/app/shell/KiyoriAppShell.kt:1360-1368</code> → <code>apps/android/src/main/java/com/kiyori/app/ai/shell/KiyoriBookmarkDrawerHost.kt:34-40,54-62</code> 订阅完整状态，委托同一存储。浏览器则在 <code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionBrowserHost.kt:302,357,381</code> 读状态并接回调，<code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBrowserScreen.kt:1127-1135,1725-1728</code> 挂同一抽屉。仅核对 <code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserWebViewSupport.kt:1524-1525</code> 的转发。</li>
+<li id="L51"><code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkSheet.kt:173-217,260-264,478-502,890-903</code> 先注册选择器，不可读时无操作菜单。生产端构造 ImportArchive 仅 188、894 两处。导入只传归档与空间，无选中父目录参数。<code>apps/android/src/main/java/com/kiyori/feature/browser/BrowserBookmarkFiles.kt:35-56,114-129,147-158</code> 文件按启动时空间读取，取消返回空 URI 即止。文件和文本共用解码器，忽略未知字段，显式错误版本被拒。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/browser/WebSessionBookmarkPolicy.kt:19-24,211-217,541</code> 缺 version 用 1，文件夹及书签列表必需，混合来源不可导入。</li>
+<li id="L52"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BookmarkArchiveIO.java:12-14,37-80,84-105</code> 严格 UTF-8，最多读 16 MiB 加探测字节，零进展拒绝，剪贴板输出按 100000 个 UTF-16 单元复核。<code>apps/android/src/main/java/com/kiyori/feature/browser/BrowserBookmarkFiles.kt:76-111,134-145,159-166</code> 编码先于选文件，重建丢缓冲时要求重导，输出用 wt，关闭后才提示成功。提供方可能已建空件，写或关闭失败可能留前缀。没有远端原子替换保证，不自行删除、重试或把本地集合回滚。</li>
+<li id="L53"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionHistoryStore.kt:38-52,75-102,217-245,374-405</code> 在 NonCancellable 内一次 edit 重读两个键、应用策略、复核结构，逐个写有差异的键。同一 Preferences 提交才可见，两次赋值不构成两次发布。缺键可空，损坏、重复 ID、悬空父级中断。读取错误转 Unreadable，首页计数的空投影不得参与写入。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/browser/WebSessionBrowserHostState.kt:638-659</code> 旧扁平记录默认以 createdAt 作 ID 和序号，普通根目录，读时不迁移。</li>
+</ol>
+<h3 id="L55">合成树与两次回读</h3>
+<p id="L57">以下仅用合成数据。网址共用 <code>https://marks.test</code>，字母是本地示意标记。普通根的两个同名目录均可由旧数据或重命名产生。每类从上到下为手动顺序。目录计数只计后代书签。</p>
+<pre><code id="L59" class="language-text">普通 /                              秘密 /
+├─ A 资料 (3)                       └─ S 资料 (1)
+│  ├─ C 空盒 (0)                        └─ s 原有 /a
+│  ├─ a 说明 /a
+│  ├─ b 说明 /b
+│  └─ c 副本 /a
+├─ B 资料 (1)
+│  └─ d 说明 /a
+└─ e 顶层 /a#part
+</code></pre>
+<p id="L71"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/browser/WebSessionBookmarkPolicy.kt:183-209,456-519</code> 取普通根得 3 目录 5 书签，单取 C 得 1 目录 0 书签，C 的 parentId 置空。普通根导入空目标，A、B 都新增，C 在 A 下保留。导入图中秘密目标时，A 对 S，a 对 s 且保留 s 的 ID、创建时间与位置，b、c 追加，B 另建，d 挂其下，e 在秘密根。最终秘密 3 目录 5 书签，普通不变。正常无并列时第二次合并无新增且元数据相同不刷时间。把 B 单独导入普通原库时，它是归档内第一个同名根，会对 A 而非按源 ID 回到 B。子树备份不携带归档外兄弟序号，不能据此承诺原位覆盖。</p>
+<ul>
+<li id="L73"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BookmarkFolderIndex.java:58-112,123-154</code> 以 order、createdAt、ID 排兄弟，显式栈从 null 根前序展开，反向汇总区间与数量。重复 ID、断父、跨空间或不可达环拒绝。<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BookmarkMergePlan.java:62-110,117-149</code> 两空间两类 ID 先占位，目标父级内按去首尾空格且忽略大小写的目录名逐个出队。未配对项追加，不把新建的 A 再给 B。目录和书签各有追加计数，ID 或顺序耗尽抛错。</li>
+<li id="L74"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BookmarkAddress.java:12-48</code> 处理主机、默认端口、缺失路径，保留原路径、查询顺序。<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionHistoryStore.kt:352,369-370</code> 书签保留片段。相同域名和标题的 /a 与 /b 分开，/a 与 /a#part 分开，同目录同址按出现序号逐条配对。发送到主页的固定目标在策略 439–453、495–502 行走不同分支。</li>
+<li id="L75"><code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkSheet.kt:265-288,305-338,472-477,918-925,1725-1737</code> 先目录后书签，标题与创建时间只影响视图。拖动切手动、清搜索、仅接受同类，先显示 proposed，失败只撤当前提案。<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BrowserRecordOrder.java:14-32</code> 只接受完整同级排列，成员增删会拒绝，成员相同的另一次排列仍可提交。重排 A、B 后再次导入按新的出现次序匹配，不能沿用上次映射。新项创建时间统一为导入时刻，时间视图不承担还原旧日期的合同。</li>
+</ul>
+<h2 id="L77">3. 制度性与根因诊断</h2>
+<p id="L79"><strong>把回读后的目标再当作下一轮输入。</strong> 对固定备份 A、固定空间和无并发修改的库 S，令 M 为真实合并，R 为编码、重读和手动排序。应比较 <code>R(M(R(M(S,A)),A))</code> 与 <code>R(M(S,A))</code> 的每个 ID、父级、相对位置、URL、标题、图标及两类时间。<code>apps/android/src/test/java/com/kiyori/runtime/browser/browser/BrowserLibraryTransactionTest.kt:155-170</code> 已比较第二次结果，但首次从空集合开始，重复地址序号不同。<code>apps/android/src/test/java/com/kiyori/runtime/browser/browser/BookmarkMergePlanTest.java:117-141</code> 保护第 N 个匹配和 5000 个同名兄弟，未经过真实更新时间回读。<code>apps/android/src/test/java/com/kiyori/runtime/browser/browser/WebSessionBookmarkPolicyTest.kt:141-178</code> 覆盖子树往返，未覆盖目标中有并列位置。</p>
+<p id="L81"><strong>导入计划不会在页面预演。</strong> 生产仅在策略 477 行创建 BookmarkMergePlan。菜单与粘贴框直接委托同一策略，也没有导入前新增数或覆盖数。能比的是用户当前所见、冻结的备份范围、事务内最新目标与回读结果。不能将拖动提案、标题排序或空库的模拟结果当作已批准的合并预览。禁止为补测另做预览页。</p>
+<p id="L83"><strong>用户确认与存储受理之间仍要解码。</strong> <code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkDialogs.kt:401-406,449-476</code> 用 saving 锁定按钮，失败保留草稿。<code>apps/android/src/test/java/com/kiyori/feature/browser/BrowserModalUiTest.kt:256-289</code> 模拟写失败再成功，未卸载整个宿主。文件与文本的解码仍在组合范围中。这里要区分确认前主动取消、确认后组合退出、事务开始后退出和进程死亡。</p>
+<h2 id="L85">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L87">
+<th>编号</th>
+<th>等级</th>
+<th>位置与符号</th>
+<th>触发与影响</th>
+<th>根因及已有保护缺口</th>
+<th>难度</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L89">
+<td>F78-01</td>
+<td>P1</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/browser/WebSessionBookmarkPolicy.kt:479-482,503-516</code> mergeBookmarks，<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionHistoryStore.kt:385-393</code> decodeBookmarkCollection</td>
+<td>目标同级同址同 order，刷新元数据改变回读次序，原备份重导会再次改写对应 ID 的标题和图标</td>
+<td>目标按 updatedAt 倒序破平局，写回时刷新同一字段。有效结构仅验证身份与拓扑</td>
+<td>中</td>
+<td>保留 ID、创建时间和相对位置，兼容策略只读</td>
+</tr>
+<tr id="L90">
+<td>F78-02</td>
+<td>P2</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/browser/WebSessionBookmarkPolicy.kt:480-481,490-499</code> includeBookmark 与 place，<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BookmarkMergePlan.java:85-88,133-140</code> byUrl</td>
+<td>旧库若有可规范化但未规范化的地址，原样导出后导回同库可多一条</td>
+<td>目标按存量原文分组，导入按规范地址查找。存储结构验证不要求 URL 已规范化</td>
+<td>中</td>
+<td>不改写旧址，不去重删除历史条目</td>
+</tr>
+<tr id="L91">
+<td>F78-03</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/browser/BrowserBookmarkFiles.kt:68-83,114-129</code> runTransfer，<code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkSheet.kt:890-896</code> Import，<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionHistoryStore.kt:217-225</code> applyBookmarkMutation</td>
+<td>已选非空文件或已点文本导入，若组合在后台解码返回前释放，本次有效导入可未交存储</td>
+<td>请求空间冻结、防双击及 edit 的不可取消区均未覆盖这段交接</td>
+<td>中</td>
+<td>取消选择零写，不扩大 URI 授权，不承诺跨进程保活</td>
+</tr>
+<tr id="L92">
+<td>F78-04</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkSheet.kt:260-288,478-490</code> archiveSnapshot 与 shownBookmarks</td>
+<td>子目录搜索可看到目录外命中，导出或复制却含本树未命中项、漏掉树外命中项，用户难据菜单判断范围</td>
+<td>搜索投影按全空间，备份按当前树。冻结正确但入口未标明作用范围</td>
+<td>低</td>
+<td>只澄清现有动作，不增加筛选导出或预览</td>
+</tr>
+<tr id="L93">
+<td>F78-05</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkDialogs.kt:459-468</code> 文本确认，<code>apps/android/src/main/java/com/kiyori/feature/browser/BrowserBookmarkFiles.kt:41-45</code> decodeBookmarkArchive，<code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/BookmarkArchiveIO.java:69-85</code> read、checkText</td>
+<td>手动粘贴含首尾空白且原文超限，裁剪后可通过文本预算，同字节文件被拒</td>
+<td>共用对话框先 trim，严格 UTF-8 计数只能看到裁剪后文本。自动预填上限不约束手动输入</td>
+<td>低</td>
+<td>保留 16 MiB、剪贴板上限和普通命名表单语义</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L95"><strong>F78-01 手算反例。</strong> 同父两条 /a，order 均为 7。ID 22 的 updatedAt 为 90，ID 11 为 80，故旧手动序为 22、11。备份两项按序 X、Y，标题和图标均与旧值不同。时刻 100 首次写 22=X、11=Y，二者时间同为 100，读出按 ID 成 11=Y、22=X。时刻 120 再导，11=X、22=Y，两次内容归属不同。并列序号能通过当前解码，是否存在于历史实库未知。若目标序号唯一或输入元数据全相同，不触发上述交换。</p>
+<p id="L97"><strong>F78-02 自身往返。</strong> 普通根仅一条 <code>HTTPS://MARKS.TEST:443/a</code>，结构可读，导出验证成功，目标分组键仍为大写原文，导入键是 <code>https://marks.test/a</code>。第一轮新增规范副本，第二轮能命中副本。若再把两条一起导出后回灌，规范地址组需要两个位置，仍可能增一。经策略 269–304 行常规新存已规范化，不能推断当前所有库都会增长。完整导航地址以外的同名、同域不应折叠。</p>
+<p id="L99"><strong>F78-03 至 05 的界线。</strong> 文件选择取消和已进入 edit 的路径均有保护。交接风险只在进程存活、组合被销毁且交接未完成时成立。搜索样本在 A 内搜“顶层”，列表命中 e，备份含 A、C、a、b、c，不含 e。两种空间仍隔离。文本样本取合法小归档，在尾部补 ASCII 空格至 16 MiB 加一字节，静态上两入口判断不同。设备输入法能否提交大文本待验。未发现外部文件的部分写入能让本地两个键只提交其一的路径。</p>
+<h2 id="L101">5. 分阶段打磨与重构方案</h2>
+<p id="L103">第 50 篇 558–1389 行唯一写权表逐路径检索以下文件均未登记。304 行把抽屉列作 G064 证据，1232–1245 行 W078 写集未列抽屉，故不据此扩大旧写权。再对已归档 51–76 第 5 章用下列完整文件名核对，无同文件持有人。以下均为待统一签发的建议，不授权直接写仓。若同轮先行入册，以最早持有人接收差量和断言，重核依赖后再做。W078 只接返回验收，W060、W032 不领书签改动。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L105">
+<th>单与唯一负责人</th>
+<th>独占路径</th>
+<th>关联与交付</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L107">
+<td>78-A 书签存储维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionHistoryStore.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/browser/browser/BrowserLibraryTransactionTest.kt</code></td>
+<td>F78-01/02 → V78-01/02/03/07。仅在 ImportArchive 分支准备目标、核对计划结果与持久化差量</td>
+</tr>
+<tr id="L108">
+<td>78-B 文件传输维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/browser/BrowserBookmarkFiles.kt</code>、拟增 <code>apps/android/src/test/java/com/kiyori/feature/browser/BookmarkImportTransferTest.kt</code></td>
+<td>F78-03/05 → V78-04/05/07。统一已确认输入交接，沿用原解码、回调与选择器</td>
+</tr>
+<tr id="L109">
+<td>78-C 抽屉维护者</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkSheet.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkDialogs.kt</code>、<code>apps/android/src/test/java/com/kiyori/feature/browser/BrowserModalUiTest.kt</code></td>
+<td>F78-03/04/05 → V78-04/05/06/07。将文本接入 B，保留非导入表单，明确原有范围，向 W078 交返回断言</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L111"><strong>第一阶段，78-A 固定身份。</strong> 在 edit 内取 current，以现有手动比较器冻结每个目标父级的旧 ID 序。仅对导入构造短生命周期的目标视图，合法旧地址用现有规范器作匹配键，不能解析的旧值原样保留且不能命中合法输入。把视图交给现有 applyWebSessionBookmarkMutation，一次执行计划，按旧 ID 恢复原 URL。对有并列且预计回读会换位的受影响同级，按旧序后接新项，复用 BrowserRecordOrder.permutation 仅重编该组手动序号。其他父级、空间、未动元数据与时间逐项断言。若必须保留数值序号且无法兼得，先拒绝有歧义的整笔提交并显示失败，不能擅自跑全库迁移。仅在最终结果与原集合不同才写对应键。不得引入第二个合并器或修改兼容源码。</p>
+<p id="L113"><strong>第二阶段，78-B 交接已确认输入。</strong> 保留空 URI、目标不匹配、未点确认的立即退出。有效选择回调和文本确认都立即进入同一个挂起操作，建议 <code>acceptConfirmed(input, frozenSpace, commit)</code>。文件从回调以 UNDISPATCHED 启动，入口即进入受限的 NonCancellable 区，内部只包现有后台有界读取、解码和一次原存储回调。读取和解码不得阻塞主线程。只持应用上下文的 resolver、输入与原存储回调，不留 Activity，不延长 URI 许可。用 use 关流。字节上界不能约束阻塞时长，打开文件时由传输层接入支持取消信号的提供方接口，读取中断由传输层关闭本次流并报错，不能靠取消界面兜底。出区校验宿主活性再更新反馈，操作失败与取消分流，不把取消变成重试。该边界不包系统选择等待、导出、UI 反馈或整张抽屉。</p>
+<p id="L115"><strong>第三阶段，78-C 接入并验收。</strong> 导入专用提交传原文给 B，原文先过 checkText，再按原有文本语义去首尾空白并用 decodeBookmarkArchive，普通新建和改名沿用 trim。搜索中复用原菜单文案标清“当前文件夹及子目录”或“当前空间全部书签”，复制同范围。保留现有搜索、手动排序和弹层返回顺序。按 C → B → A 逆序撤接线、交接及目标视图，先排空已受理事务并冻结有歧义输入。代码回退不能撤销已写入的标题、顺序或外部文件，恢复只核对获得授权且同代的双键副本，不自动导回覆盖。</p>
+<h2 id="L117">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L119">
+<th>约束</th>
+<th>维持项与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L121">
+<td>R48-01/04/05</td>
+<td>自有版本 0.1.0/1、库 0.1.0、com.kiyori、com.ai.assistance.operit、历史路由、AIDL/JNI、协议与兼容入口冻结。reader 不依赖 app，Nightmare 命名空间和执行器、webtoapp:shell 独立性、上游及来源锁不动，terminal 只核父仓</td>
+</tr>
+<tr id="L122">
+<td>R48-02/03/06</td>
+<td>唯一写者仍为 WebSessionHistoryStore，保留 web_session_browser_store、bookmarks_json、bookmark_folders_json、v1、旧扁平默认值及 ObjectBox 版本、UID 和备份。秘密空间只做隐藏筛选。发现跨空间、读坏写空、失败报成功即停。禁止静默回根、猜测修复、自动重导</td>
+</tr>
+<tr id="L123">
+<td>R48-07/08</td>
+<td>离线输入、授权文件、署名、许可、双语 README、历史验证和恢复记录原样保留。忽略的本机依赖缺失只限制实测。导出只用用户选择的 URI，不扫描共享目录</td>
+</tr>
+<tr id="L124">
+<td>R48-09/10</td>
+<td>以下均为未来授权环境的建议。只在隔离测试进程与合成数据验证，拒绝读取、留存或上报真实书签、剪贴板和 URI。未运行、跳过、零命中均不能验收。签发前重检 50 与后续新篇路径</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L126">7. 防退化制度与自动化守卫设计</h2>
+<ul>
+<li id="L128">78-A 在真实策略和原序列化器外包固定时钟的纯测试。生成器固定种子，交叉普通/秘密、根/子树、有无重复兄弟、同址 0/1/2/3 条、并列/唯一序号。预期表用手写 ID 序及字段，不调用被测 plan 生成真值。把目标地址改回原文建桶、去掉并列重排时，对应反例必须变红。</li>
+<li id="L129">78-B 用可控流在读取前、解码后、首次 edit 内和关闭时设栅栏，计受理、提交、失败及关闭次数。故障只在测试替身注入。用隔离的临时 Preferences 在同一 edit 第二键赋值前抛错，重开核双键同代。导出故障单独断言无成功提示，不以文件存在为成功。</li>
+<li id="L130">78-C 在浏览器与负一屏共用抽屉夹具检查可见行、作用范围、实际解码树和回读。切到标题排序后备份仍保留手动相对序。比较手动拖动前后、成员变化拒绝和同成员重排被接受三种情况。只留匿名样本号、计数、阶段和断言结果，禁止原文及地址日志。</li>
+<li id="L131"><code>docs/TODO/kiyori_browser_product_completion/10_validation_build_git_and_device_acceptance.md:9-14,32-34,54</code> 的宿主结果使用临时副本，Kotlin 与设备项仍各自待验。工单验收须逐个核实际执行类、用例数、失败和跳过，不能借旧结果销项。</li>
+</ul>
+<h2 id="L133">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L135">U 指另获授权、产品根具备指定 JDK、Android SDK、离线依赖和 Gradle 包装器。D 另需可重置的隔离 Android 测试设备、测试提供方及授权安装的同提交 Debug 包。现有类中的增量断言和 78-B 新测试类均尚未编写。所有命令都未运行。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L137">
+<th>编号</th>
+<th>状态</th>
+<th>前提、工单与建议命令</th>
+<th>样本与通过、失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L139">
+<td>V78-01</td>
+<td>verification_pending</td>
+<td>U，F78-01 → 78-A，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BrowserLibraryTransactionTest&quot;</code></td>
+<td>用 22、11 并列样本，先序列化再回读，两次导入分取 100、120。首轮 22=X、11=Y 且相对位次保留，次轮逐字段不变才过。仅计数相等、换位或再刷时间均失败</td>
+</tr>
+<tr id="L140">
+<td>V78-02</td>
+<td>verification_pending</td>
+<td>U，F78-02 → 78-A，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BrowserLibraryTransactionTest&quot; --tests &quot;*BookmarkMergePlanTest&quot;</code></td>
+<td>旧大写主机加默认端口自导两轮，另加 /b、不同片段、不同查询顺序与异父同址。原 ID、原文和合法重复数不变才过。多一条或吞掉不同路径失败</td>
+</tr>
+<tr id="L141">
+<td>V78-03</td>
+<td>verification_pending</td>
+<td>U，F78-01/02 → 78-A，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BookmarkFolderIndexTest&quot; --tests &quot;*WebSessionBookmarkPolicyTest&quot; --tests &quot;*BrowserLibraryTransactionTest&quot; --tests &quot;*BrowserRecordOrderTest&quot;</code></td>
+<td>树样本分别导空库、秘密 S、单独 C。预期 3/5、3/5、1/0。互换 A/B 并回读再合并按新序配对。混源、断父、环、重复 ID、旧排列缺成员均应拒绝，误折叠、串空间或无效输入提交失败</td>
+</tr>
+<tr id="L142">
+<td>V78-04</td>
+<td>verification_pending</td>
+<td>U+D，F78-03 → 78-B/C，拟增 <code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BookmarkImportTransferTest&quot;</code>，设备双入口手动旋转与离开</td>
+<td>空 URI 零写，非空合法 URI 或文本确认后卡住解码再卸载，放行后仍按冻结空间一次提交。已进 edit 再退出也仅一次。旧页提示、改投普通空间、零次或双提交失败。杀进程不计入确认后离页样本</td>
+</tr>
+<tr id="L143">
+<td>V78-05</td>
+<td>verification_pending</td>
+<td>U，F78-05 → 78-B/C，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BookmarkArchiveIOTest&quot; --tests &quot;*BrowserBookmarkFilesTest&quot; --tests &quot;*BrowserModalUiTest&quot;</code></td>
+<td>合法 JSON 补空格到限值及多一字节，文件和文本前者可读后者零写。另测 BOM、非法 UTF-8、不完整代理对和剪贴板 100000/100001。丢草稿、越界接受、取消仍写或普通改名不裁剪失败</td>
+</tr>
+<tr id="L144">
+<td>V78-06</td>
+<td>verification_pending</td>
+<td>U+D，F78-04 → 78-C，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BrowserModalUiTest&quot;</code>，设备分别从两入口导出、复制</td>
+<td>在 A 搜“顶层”仅 e 命中，菜单明确按当前树，两种备份仅 A、C 和 a、b、c。根目录切标题/时间排序后再导仍为 3/5，手动序不变。文案暗示仅搜索结果、丢空盒或错误改变归档顺序失败</td>
+</tr>
+<tr id="L145">
+<td>V78-07</td>
+<td>verification_pending</td>
+<td>U+D，F78-01 至 05 → 78-A/B/C，<code>.\gradlew.bat :app:testDebugUnitTest --tests &quot;*BookmarkImportTransferTest&quot; --tests &quot;*BrowserLibraryTransactionTest&quot;</code>，设备用合成提供方中断输出</td>
+<td>插入新目录及内容时在第二键前抛错，重开仍见完整旧树。正常路径重开见完整新树。另测损坏原值、短读停滞、输出抛错、关闭失败、重建丢快照。须无替代空库、无成功提示、无自删外部文件。出现两键版本不一致、伪成功或自动重试失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L147">可核验源码摘录</h3>
+<h4 id="L149">F78-01 · mergeBookmarks 写回匹配项</h4>
+<p id="L151"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/browser/WebSessionBookmarkPolicy.kt:512-516</code></p>
+<pre><code id="L153" class="language-kotlin">            folderId = parent,
+            createdAt = previous?.createdAt ?: now,
+            updatedAt = now,
+            order = position.order,
+            secret = secret,
+</code></pre>
+<p id="L161">位置数值与旧创建时间能保留，更新时间却取本次时刻。并列项同次更新后，回读需要继续保持原有先后。</p>
+<h4 id="L163">F78-01 · decodeBookmarkCollection 的手动顺序</h4>
+<p id="L165"><code>apps/android/src/main/java/com/kiyori/runtime/browser/browser/WebSessionHistoryStore.kt:389-391</code></p>
+<pre><code id="L167" class="language-kotlin">        bookmarks = if (!sorted) bookmarkRows else bookmarkRows.sortedWith(
+            compareBy&lt;WebSessionBookmark&gt; { it.order }.thenByDescending { it.updatedAt }.thenBy { it.id },
+        ),
+</code></pre>
+<p id="L173">相同 order 先比较更新时间，再比较 ID。验收要把本轮重读的顺序带入下一次匹配。</p>
+<h4 id="L175">F78-02 · mergeBookmarks 登记目标地址</h4>
+<p id="L177"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/browser/WebSessionBookmarkPolicy.kt:479-482</code></p>
+<pre><code id="L179" class="language-kotlin">    val manualOrder = compareBy&lt;WebSessionBookmark&gt; { it.order }.thenByDescending { it.updatedAt }.thenBy { it.id }
+    for (item in bookmarks.sortedWith(manualOrder)) {
+        plan.includeBookmark(item.id, item.folderId, item.secret, item.url, item.order)
+    }
+</code></pre>
+<p id="L186">目标按手动序入队，传入的是已有 URL 原文。旧记录若有大小写或默认端口差异，需和入站端比较同一个键。</p>
+<h4 id="L188">F78-02 · mergeBookmarks 生成来源匹配键</h4>
+<p id="L190"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/tools/defaultTool/websession/browser/WebSessionBookmarkPolicy.kt:491-493</code></p>
+<pre><code id="L192" class="language-kotlin">    for (item in incoming) {
+        val url = requireNotNull(normalizeWebSessionBookmarkUrl(item.url))
+        val parent = fixedDestination ?: plan.destinationOf(item.folderId)
+</code></pre>
+<p id="L198">来源先规范化，再按映射后的目标目录查找。修复只改变匹配依据，旧值与不同路径仍须保留。</p>
+<h4 id="L200">F78-03 · rememberBrowserBookmarkFiles 的导入回调</h4>
+<p id="L202"><code>apps/android/src/main/java/com/kiyori/feature/browser/BrowserBookmarkFiles.kt:122-127</code></p>
+<pre><code id="L204" class="language-kotlin">        runTransfer(&quot;书签备份超过 16 MiB，未导入&quot;) {
+            val archive = withContext(Dispatchers.IO) {
+                val input = context.contentResolver.openInputStream(uri) ?: error(&quot;无法读取所选文件&quot;)
+                decodeBookmarkArchive(input.use(::readBrowserBookmarkArchiveText))
+            }
+            importArchive(archive, secret)
+</code></pre>
+<p id="L213">文件读取与解码在交给存储之前挂起。若组合范围已取消，回到调用方时可能无法执行最后一行。</p>
+<h4 id="L215">F78-03 · WebSessionBookmarkSheet 的文本确认</h4>
+<p id="L217"><code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkSheet.kt:891-895</code></p>
+<pre><code id="L219" class="language-kotlin">                        val space = secretMode
+                        try {
+                            val archive = withContext(Dispatchers.Default) { decodeBookmarkArchive(value) }
+                            onMutation(WebSessionBookmarkMutation.ImportArchive(archive, space))
+                            currentCoroutineContext().ensureActive()
+</code></pre>
+<p id="L227">文本同样先切换调度器解析。提交后的活性检查能保护旧页反馈，确认到正式受理的间隔仍要单独验证。</p>
+<h4 id="L229">F78-04 · archiveSnapshot 冻结范围</h4>
+<p id="L231"><code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkSheet.kt:260-264</code></p>
+<pre><code id="L233" class="language-kotlin">    fun archiveSnapshot(): () -&gt; WebSessionBookmarkArchive {
+        val frozenFolder = currentFolderId
+        val frozenSecret = secretMode
+        return { collection.buildBookmarkArchive(frozenFolder, frozenSecret) }
+    }
+</code></pre>
+<p id="L241">备份函数只冻结目录和空间，不带查询词。搜索态文案须与这棵实际导出的树一致。</p>
+<h4 id="L243">F78-05 · WebSessionBookmarkTextDialog 的 onConfirm</h4>
+<p id="L245"><code>apps/android/src/main/java/com/kiyori/feature/browser/WebSessionBookmarkDialogs.kt:464-468</code></p>
+<pre><code id="L247" class="language-kotlin">                            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                                try {
+                                    val validationError = onConfirm(value.trim())
+                                    ensureActive()
+                                    if (validationError == null) onDismiss() else error = validationError
+</code></pre>
+<p id="L255">共用确认逻辑先裁剪，后续的文本限额看不到原始空白。导入须先按原文核预算，其他表单继续按原规则处理。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

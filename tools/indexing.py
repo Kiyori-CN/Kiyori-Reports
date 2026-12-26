@@ -155,7 +155,8 @@ def boundaries(lib, rows):
             at = r["line"]
             start = re.match(r"^(#{1,6})\s", lines[at - 1])
             cutoff = len(start[1]) if start else 2
-            end = ends[at] - 1
+            # A table finding spans one physical line. Subsequent paragraphs belong to the report.
+            end = at if rec["parser"] == "full-audit-20261226" else ends[at] - 1
             fence = None
             for index in range(at, end):
                 s = lines[index]

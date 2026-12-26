@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>85 · 字幕、弹幕时间轴与轨道切换 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/85_player_timed_text.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L32">2. 现状量化画像与热点分布</a><a href="#L50">3. 制度性与根因诊断</a><a href="#L61">4. 发现清单（Findings）</a><a href="#L71">5. 分阶段打磨与重构方案</a><a href="#L95">6. 兼容性、风险与红线核对表</a><a href="#L104">7. 防退化制度与自动化守卫设计</a><a href="#L110">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L65">F85-01</a><a href="#L66">F85-02</a><a href="#L67">F85-03</a><a href="#L68">F85-04</a><a href="#L69">F85-05</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html" aria-current="page">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　86 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L32">2. 现状量化画像与热点分布</a><a href="#L50">3. 制度性与根因诊断</a><a href="#L61">4. 发现清单（Findings）</a><a href="#L71">5. 分阶段打磨与重构方案</a><a href="#L95">6. 兼容性、风险与红线核对表</a><a href="#L104">7. 防退化制度与自动化守卫设计</a><a href="#L110">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L65">F85-01</a><a href="#L66">F85-02</a><a href="#L67">F85-03</a><a href="#L68">F85-04</a><a href="#L69">F85-05</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html" aria-current="page">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">85 字幕、弹幕时间轴与轨道切换</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25">在同一段视频上，用户回退、关闭字幕、换清晰度或编辑屏蔽词后，下一帧、下一条命令和下一次读取各自认什么值？以双仓 main 的上述 HEAD 为准。只读检查两库 AGENTS、产品 CONTEXT、契约和代码，未运行程序、测试、脚本或网络请求。下文时间均为合成输入，执行结果全部待验。</p>
+<ul>
+<li id="L27">合同取 <code>docs/doc-src/dev-core/PLAYER_ARCHITECTURE.md:3-6,74-89,150</code>、<code>docs/doc-src/contracts/media_downloads.md:71-79</code>、<code>docs/user-guide/video_player.md:76-107,132-134</code> 与 <code>docs/doc-src/contracts/kazumi_anime.md:233-243,287-288</code>。媒体秒归 PlayerSession，mpv 执行选轨和字幕延迟，PlayerCompanions 管理弹幕数据，PlayerSettingsStore 持久化样式及屏蔽账本。</li>
+<li id="L28">旧批 <code>02-产品与功能设计/2026-10-18_播放器对照与小窗验收/22_video_player_experience.md:34-38,47</code> 留有真实字幕待验项。施工图 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md:27-33</code> 属 D2 窗口外观。检索其余 A/B/C/E 的播放器、字幕和弹幕引用，未见本篇的时序或合并判据。历史测试与布局结论不结转。</li>
+<li id="L29">按总索引、46 的 G 表、48 的 R48-01 至 R48-10 与 50 逐路径表核对。F04-02/G028、F13-01/G097、F31-01/G232、F31-02/G233 的窗口、焦点、连接和歌曲快照归 W042。F05-11/G042 的整帧大小与本篇选轨次序分开，服务与连接归 W041。F19-01/G143 凭据恢复归 W006，F23-06/G183 密文迁移归 W018，24 的缓存路径及 25 的客户端清单只作反证。读者侧 VideoPlayerScreen 属 W074。86 负责列表和分页，本篇只追踪解析成功后送入播放器的分集数据。</li>
+<li id="L30">用 <code>git ls-files</code> 取下表路径集，<code>git grep -l -E '([Dd]anmaku|[Ss]ubtitle|[Tt]rack[Dd]elay)' HEAD --</code> 后接同组路径，按文件去重。再用 <code>rg -n</code> 追踪 seek、loadGeneration、revision、shield、播放器面板与调用者。命中仅表示文本出现，未命中也可能负责关键转换。检索范围外只沿调用核点，未反编译 mpv、推断在线站点响应或遍历其他播放器。</li>
+</ul>
+<h2 id="L32">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L34">
+<th>产品根相对路径集</th>
+<th>文件</th>
+<th>词命中</th>
+<th>未命中</th>
+<th>深读热点与例外</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L36">
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/Player*.kt</code></td>
+<td>18</td>
+<td>9</td>
+<td>9</td>
+<td>Session、Models、Companions、Danmaku、Clock、OnlineSubtitle、SettingsStore，另补不含关键词的 PlayerQualitySwitch 与 PlayerDanmakuShieldSync</td>
+</tr>
+<tr id="L37">
+<td><code>apps/android/src/main/java/com/kiyori/feature/player/Player*.kt</code></td>
+<td>24</td>
+<td>10</td>
+<td>14</td>
+<td>面板、绘制、设置，全屏与浮窗两处生产显示入口共用同一层</td>
+</tr>
+<tr id="L38">
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/*.kt</code></td>
+<td>10</td>
+<td>6</td>
+<td>4</td>
+<td>只查 Connection、Service、MpvPlayerEngine 的命令与确认，插帧字幕保护不等于字幕轨</td>
+</tr>
+<tr id="L39">
+<td><code>apps/android/src/test/java/com/kiyori/runtime/player/Player*.kt</code></td>
+<td>10</td>
+<td>3</td>
+<td>7</td>
+<td>补读 PlayerQualitySwitchTest，未将搜索命中数当作覆盖率</td>
+</tr>
+<tr id="L40">
+<td>合计</td>
+<td>62</td>
+<td>28</td>
+<td>34</td>
+<td>62 份均作静态检索，未逐行审查全部文件。表外含分集来源、设置兼容模型、同步入口及番剧测试，不重复扩充分母</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L42">从分集到实际显示</h3>
+<ol>
+<li id="L44"><code>apps/android/src/main/java/com/kiyori/feature/bilibili/BiliLibraryActions.kt:81-90,102-114</code> 按 part 构造新 requestId、cid 和 SRT 闭包。<code>apps/android/src/main/java/com/kiyori/platform/bilibili/BiliLibraryApi.kt:125-132</code> 取字幕列表与正文，<code>apps/android/src/main/java/com/kiyori/platform/bilibili/BiliLibraryModels.kt:200-218</code> 以有限非负秒乘 1000 后截为 SRT 毫秒，ASS 才乘 100。例 12.375 秒为 <code>00:00:12,375</code>。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerOnlineSubtitle.kt:5-5</code> 只封装标题、语言与挂起加载器，不持有选择权。</li>
+<li id="L45"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:3134-3159,1220-1236</code> 在解析后核队列引用与代次，失败仅当前代报错，成功后真正换集才重开附加资源并作废字幕任务。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerModels.kt:611-623,746-784</code> 同请求可只改展示，新集构造新状态，字幕与音频延迟为零。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerCompanions.kt:17-24,41-50,80-81,155-168</code> 重开清来源、集表和延迟，旧 revision 不可提交；普通 clear 只清当前数据，保留同片延迟。</li>
+<li id="L46"><code>apps/android/src/main/java/com/kiyori/feature/player/PlayerPanels.kt:65-79,235-269,415-437</code> 核选择器 requestId，在线列表按请求与重试序号加载。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:1806-1855,2762-2765</code> 核在线文件 8 MiB、会话 32 份，取消清理临时件，关闭清已登记文件。<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/PlayerRuntimeService.kt:84-87,133-138,666-698</code> 在外轨增删及调延迟时核 load ID，增删会复用 onFileLoaded 刷新曲目。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:399-434</code> 由实际列表的单个 selected 推导轨号。</li>
+<li id="L47"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/MpvPlayerEngine.kt:489-505,542-548,831-831</code> 选择外挂，移除限外轨，字幕/音频延迟分别为 ±600/±30 秒。视频字幕由 mpv 渲染，听视频才投影 sub-text。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:350-387</code> 待跳转时保持目标并清字幕文字，未把该文字拿去驱动弹幕。</li>
+<li id="L48"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerDanmaku.kt:27-43,46-84,101-116</code> 取 XML 和 JSON 的首字段为秒，颜色分别在第 4 和第 3 项，过滤后按行排布。<code>apps/android/src/main/java/com/kiyori/feature/player/PlayerScreen.kt:251-251,519-519</code>、<code>apps/android/src/main/java/com/kiyori/feature/player/PlayerFloatingWindow.kt:96-96</code> 复用 <code>apps/android/src/main/java/com/kiyori/feature/player/PlayerDanmakuLayer.kt:24-55,60-74</code>。绘制二分查询 <code>媒体秒 − 弹幕延迟</code>，年龄达到 lifetime 即退出。设置 6 秒、2× 稳速，跟随打开时窗口 6 媒体秒即 3 实秒，关闭时 12 媒体秒即 6 实秒。正延迟 0.5 让 12.375 的弹幕在 12.875 起可见。换速会按新 duration 重排，连续帧效果待测。</li>
+</ol>
+<h2 id="L50">3. 制度性与根因诊断</h2>
+<p id="L52">渲染层能跳过中间状态，播放命令却依赖完整事件顺序。加载身份能区分集数，无法区分同集内两次选择。相同 requestId 也可对应两次 mpv load。以下轨迹分别检查事件、选择、加载、持久化和局部写入；每次只变一个条件。</p>
+<ul>
+<li id="L54"><strong>F85-01</strong>，从 90 秒回到 10 秒，两个绘制帧之间收到 SEEK 与 RESTART。下一帧仍为运行态，seeking 已回到 false，loadGeneration 不变。按 <code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerDanmakuClock.kt:13-38</code>，16 ms、1× 时从 90 前进到约 90.0152，向后样本不满足向前突变，最多减慢 5%。即使两事件之间画过一帧，普通关键帧 seek 的实际落点如 8 秒仍可能早于预置目标 10 秒。暂停、缓冲时保留旧位置本有必要，不能把所有迟到样本当跳转。</li>
+<li id="L55"><strong>F85-02</strong>，同集已有内嵌轨 1，用户先加载较慢的在线 A，再选轨 2 或关闭。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:1771-1789,1830-1850</code> 的在线序号未因手选而变化，A 可继续登记并提交 sub-add select。反例是再次选择在线 B 会取消 A。听视频自动列表入口 <code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:811-835</code> 也要在启动子任务前核对手选顺序。</li>
+<li id="L56"><strong>F85-03</strong>，先确认字幕 +1.5、音频 −0.25，再同 cid 换画质。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerQualitySwitch.kt:3-13</code> 保留 requestId 及最新目标。会话增加加载代、保留这两个值，内核新 load 归零，轨表回调不带延迟。此后只把音频调为 0 也会成对发出 (+1.5, 0)，字幕突然恢复旧偏移。普通调节失败同样仅提示错误，先写的值不会撤回。是否听见或看见错位取决于轨道和设备。</li>
+<li id="L57"><strong>F85-04</strong>，本地和远端各有 2000、2001 个互异已删词，活动文本均为空。合并 4001 个键仍投影为空串，可被编码，随后 decode 拒绝。<code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt:120-132</code> 在上传前也会编码合并结果，回读路径 <code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeBackupSelection.kt:25-30</code> 重新解码。纯本地 4000 个历史删除项再加一词也能触发。<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSettingsStore.kt:300-321,427-430</code> 初始化读显示设置，后续修改不透明度等才会再解账本，不能据此断言启动崩溃。</li>
+<li id="L58"><strong>F85-05</strong>，番剧搜索结果在 IO 构造整份状态后、主线程接收前，用户添加本地弹幕并改延迟。添加不改变 revision，回主线程只补新延迟，刚才输入的条目可消失。<code>apps/android/src/main/java/com/kiyori/feature/player/PlayerPanels.kt:275-297,612-612</code> 搜索与本地添加可以交叠。若单纯搜索未重叠、添加早于 IO 快照或发生在提交后则无此差异。显式换来源替换列表另验。</li>
+</ul>
+<h2 id="L61">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L63">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L65">
+<td>F85-01</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:485-517,535-578,1632-1645</code>、<code>apps/android/src/main/java/com/kiyori/feature/player/PlayerDanmakuLayer.kt:46-54</code>、<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerDanmakuClock.kt:19-34</code></td>
+<td>反向 seek 在两次帧采样之间完成时，字幕已回到前段，弹幕可能继续显示后段</td>
+<td>持续读瞬时布尔值，缺最后确认落点标识</td>
+<td>中</td>
+<td>只增主进程内存事实，保留 seek 协议</td>
+</tr>
+<tr id="L66">
+<td>F85-02</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:1771-1789,1806-1819,1823-1854</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/MpvPlayerEngine.kt:489-493</code></td>
+<td>慢在线字幕在手选内嵌、关闭或本地导入后仍可能被自动选中</td>
+<td>在线任务序号未涵盖其他字幕操作</td>
+<td>中</td>
+<td>保留临时文件、SAF、外轨与确认协议</td>
+</tr>
+<tr id="L67">
+<td>F85-03</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:149-164,201-207,1131-1141,1879-1889</code>、<code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/MpvPlayerEngine.kt:402-407,502-505</code></td>
+<td>同片换画质或延迟命令失败后面板可与实际值分离，调另一轨还会重发旧值</td>
+<td>意图、已确认值与新加载初值混用</td>
+<td>中</td>
+<td>只消费现有回执，不改 AIDL 与内核</td>
+</tr>
+<tr id="L68">
+<td>F85-04</td>
+<td>P1</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerDanmakuShieldSync.kt:8-23</code>、<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSettingsStore.kt:300-321</code></td>
+<td>有效词很少仍可因删除历史写出不可回读账本，后续设置及同步受阻</td>
+<td>读端限制键数，写端只限显示文本</td>
+<td>中</td>
+<td>需兼容设计，删除标记不得截断</td>
+</tr>
+<tr id="L69">
+<td>F85-05</td>
+<td>P2</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerCompanions.kt:82-86,115-140,155-166</code>、<code>apps/android/src/main/java/com/kiyori/feature/player/PlayerPanels.kt:289-297</code></td>
+<td>同代搜索提交可能撤回刚添加的本地弹幕，输入框已清空</td>
+<td>查询结果写回了非查询字段</td>
+<td>低</td>
+<td>保持本地不上传、来源加载可替换</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L71">5. 分阶段打磨与重构方案</h2>
+<p id="L73">在 50 的逐文件清单先查归属，再按下表文件名检索已归档 51–83 的第 5 章，未见新持有人。下列编号仅为本篇施工分工。已锁路径仅移交差量与断言；先串行确认 W041 已有命令语义，W042 在既有合并中接入，各调度点不产生第二个 Session。新文件均为拟建。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L75">
+<th>唯一负责人</th>
+<th>独占写入清单（产品根相对路径）</th>
+<th>交付与验收</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L77">
+<td>85-A 弹幕时钟维护人</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerModels.kt</code>、<code>apps/android/src/main/java/com/kiyori/feature/player/PlayerDanmakuLayer.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/player/PlayerDanmakuClockTest.kt</code></td>
+<td>F85-01，公开当前 load 内最后落点序号，帧消费一次，保持原 Clock 算法；V85-01、06</td>
+</tr>
+<tr id="L78">
+<td>85-B 轨道策略维护人</td>
+<td>拟建 <code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerTimedTextPolicy.kt</code>、<code>apps/android/src/test/java/com/kiyori/runtime/player/PlayerTrackIntentTest.kt</code>、<code>apps/android/src/androidTest/java/com/kiyori/runtime/player/PlayerTimedTextAndroidTest.kt</code></td>
+<td>F85-02、03，纯函数裁决任务、回执及延迟，设备夹具兼验 F85-01；V85-02、03、06</td>
+</tr>
+<tr id="L79">
+<td>W042 播放会话持有人</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt</code> 既有锁，85 不另写</td>
+<td>F85-01、02、03，唯一接入确认、作废、关闭，先落点再选轨再延迟；V85-01 至 03、06</td>
+</tr>
+<tr id="L80">
+<td>85-C 屏蔽账本维护人</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerDanmakuShieldSync.kt</code>、<code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSettingsStore.kt</code>、拟建 <code>apps/android/src/test/java/com/kiyori/runtime/player/PlayerShieldLedgerTest.kt</code></td>
+<td>F85-04，编码前集中预检和旧账识别；V85-04、07</td>
+</tr>
+<tr id="L81">
+<td>W006 设置页持有人</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/player/PlayerDanmakuSettingsUi.kt</code> 仅交错误呈现差量</td>
+<td>F85-04，添加、删除及样式失败都保留原值、提示原因；V85-04</td>
+</tr>
+<tr id="L82">
+<td>W018 番剧同步持有人</td>
+<td><code>apps/android/src/main/java/com/kiyori/feature/anime/AnimeSync.kt</code> 仅交上传前拒写断言</td>
+<td>F85-04，合并超限时阻止 PUT，保留 ETag 合同；V85-04</td>
+</tr>
+<tr id="L83">
+<td>85-D 附加资源维护人</td>
+<td><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerCompanions.kt</code>、拟建 <code>apps/android/src/test/java/com/kiyori/runtime/player/PlayerCompanionSearchTest.kt</code></td>
+<td>F85-05，IO 只回传本操作字段，主线程归并；V85-05、07</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L85"><strong>第一阶段，先固定可重放的边界。</strong> 85-A/B 用离散帧号、请求、load、命令号与合成轨号描述第 3 章事件，不依靠 sleep 命中竞态。85-C 让读取、合并、编码复用键数、单键合法性与有效词总长校验，保留同时间删除优先。先预检再写入原来的两个偏好键，任何失败均不得先发布新设置。已存在超限原文保持只读，标明同步受阻，不自动压缩、重建或上传；旧格式缺账本仍按现有活动词补时间零。W006 必须在新增拒写生效前接住错误，<code>apps/android/src/main/java/com/kiyori/feature/player/PlayerDanmakuSettingsUi.kt:143-147,339-346,384-386</code> 的入口目前处理不一致。样式未改词时可只更新原样式键，保留异常账本并明确显示同步异常。回撤按消费入口、写端、校验器逆序，冻结已异常副本，禁止旧写者继续扩大账本。</p>
+<p id="L87"><strong>第二阶段，按已确认状态推进。</strong></p>
+<ul>
+<li id="L89">85-A 给主进程 PlayerSessionState 增加仅内存的落点序号。W042 在匹配用户 RESTART 且无合并后继时登记等待，首个同 load、无 pending、有限位置快照与序号一起发布。再次 seek、换片、失败或关闭作废等待；内部 Surface seek 不登记。绘制用 <code>(loadGeneration, 落点序号)</code> 变化触发一次重定位，等待期间冻结原窗口或按已有明确目标预览，保留正常迟到样本的单调与一秒冻结。撤回时先断开帧消费者，再撤发布和字段。</li>
+<li id="L90">85-B 只提供无存储的判断函数。W042 持有 <code>(requestId, loadGeneration, subtitleRevision)</code>；在线、手动选轨、关闭、手动外挂字幕和听视频自动查询共享序号。手动切换受理后作废在途在线工作，下载转入内部提交时复核原票据且不自增。音轨操作不使字幕失效。过期结果仅清自己的临时文件，已交给内核的文件依原生命周期释放。已发命令仍按序收实际轨表，旧回执只结自己的记录，不清较新操作的忙态或错误。</li>
+<li id="L91">W042 把延迟命令登记为 <code>(runtime, load, command, 目标值对)</code>，分开保存最后确认值与最新编辑目标。一次只发一对，连续调节合并最新意图，成功才提升确认值。失败时显示未确认并停止后续自动提交，尤其不能假定两次属性写入原子成功。同 cid 换画质先作废旧命令，进入新 load 按内核零值记录；若同片已有非零确认值，在首个匹配轨表后仅提交一次以保持同片同步，成功后显示生效。外挂刷新复用 onFileLoaded 不重复发，切集永不沿用。若能力不足以确认，保留可见失败。回滚先排空在途命令，冻结回写，再成对撤会话接线与策略，无外部协议变更。</li>
+</ul>
+<p id="L93"><strong>第三阶段，收敛并发发布并联验。</strong> 85-D 将查询结果分成搜索集表与来源内容两类。主线程核 revision 和 requestId 后，搜索仅对最新值 <code>copy(episodes, loading, error)</code>，来源加载仅更新 source、entries、loading、error，保持 delaySeconds 及当前搜索结果。错误只写当前代，取消继续传播。撤回先作废在途任务，再撤结果映射。按 V85-06、07 联验，同一提交先审写集、再验分支、最后看实际时间点与已选轨，缺任一证据保留待验。</p>
+<h2 id="L95">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L97">
+<th>约束</th>
+<th>判据与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L99">
+<td>R48-01、04、05</td>
+<td>固定 0.1.0/1、com.kiyori、Gradle namespace、历史路由、AIDL/JNI、Parcelable 和 mpv 协议。兼容源码只作证据，reader 不反依赖 app，Nightmare 执行器和命名空间、WebToApp 独立壳与上游来源锁不动，terminal 仅父仓引用。发现接口差异停止合并</td>
+</tr>
+<tr id="L100">
+<td>R48-02、03</td>
+<td>UI 不维护第二时钟事实、不自动换源或重试。选轨及命令只经 PlayerSession，弹幕偏好只经原 Store。拒绝、取消和未知分开；附加失败不得导致主视频失败，不伪造已确认</td>
+</tr>
+<tr id="L101">
+<td>R48-06、07</td>
+<td>原键、JSON、墓碑、ObjectBox 版本与 UID 备份、离线播放、本机输入、外轨文件授权和清理边界不变。缺本机输入仅记前提，禁止删词、删库、跨会话保存外挂或扫描历史缓存</td>
+</tr>
+<tr id="L102">
+<td>R48-08 至 10</td>
+<td>README 双语、许可署名、历史交接物与旧待验状态保留；只用合成素材，不记原始字幕、URL、账号或凭据。不改 CI、无上游或旧卡并写，基线漂移先重查文件锁</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L104">7. 防退化制度与自动化守卫设计</h2>
+<ol>
+<li id="L106">帧测试直接调用生产层使用的重定位判断和原 Clock。固定 0、16、32 ms 帧，交换两个事件与绘制的先后，生成已观察、漏观察、内部 seek、两次合并四组。断言序号消费次数和首个落点，不能只检查排序助手。<code>apps/android/src/test/java/com/kiyori/runtime/player/PlayerDanmakuClockTest.kt:7-46</code> 的四例包含显式 seeking=true 与持续暂停，<code>apps/android/src/test/java/com/kiyori/runtime/player/PlayerCompanionPolicyTest.kt:48-52,80-106</code> 直接查窗口、速度与偏好；实际 Canvas 另有二分循环。</li>
+<li id="L107">轨道测试替身分别记录命令受理、轨表刷新与完成，人工控制异步完成次序。每个 load 最多一次延迟恢复，过期票据产生零次新增 sub-add。<code>apps/android/src/test/java/com/kiyori/runtime/player/PlayerQualitySwitchTest.kt:11-29</code> 现有三例关心同片、降档与位置，需补延迟。实际设备以已知提示音、画面时间码、字幕出现点和所选轨交叉核对，不能由 selected 一项证明渲染。</li>
+<li id="L108">存储断言 <code>decode(encode(valid)) == valid</code>，超限则比较原两个偏好值和模拟上传次数。<code>apps/android/src/test/java/com/kiyori/feature/anime/AnimeLibraryParityTest.kt:14-26</code> 已覆盖删除与旧副本重合并，补交集为空的阈值。搜索测试用可控调度器在 IO 完成与主线程发布之间插入本地写入，比较每个字段。每组记录合成编号、基线、命中例数和首差异；过滤器未命中、仅构建成功、跳过设备均不可放行。</li>
+</ol>
+<h2 id="L110">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L112">以下命令供后续获准后在产品根串行执行。各项均需兼容 JDK、Android SDK、Gradle 依赖与既有本地输入，拟建类及补例当前不存在。只允许隔离测试偏好与合成资料，禁止访问真实账号。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L114">
+<th>编号</th>
+<th>状态</th>
+<th>关联与额外前提</th>
+<th>建议命令</th>
+<th>样本与通过、失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L116">
+<td>V85-01</td>
+<td>verification_pending</td>
+<td>F85-01 / 85-A、W042，已有类待补可控帧</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests com.kiyori.runtime.player.PlayerDanmakuClockTest</code></td>
+<td>90→10、实落 8、连续 10→4、漏采 true、内部 seek 和暂停/缓冲。末次用户跳转只在匹配落点重定一次，正常迟样不倒退，停更一秒冻结才通过。旧窗继续或内部跳转重置即失败</td>
+</tr>
+<tr id="L117">
+<td>V85-02</td>
+<td>verification_pending</td>
+<td>F85-02 / 85-B、W042，拟建，挂起加载器</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests com.kiyori.runtime.player.PlayerTrackIntentTest --tests com.kiyori.runtime.player.PlayerCompanionPolicyTest</code></td>
+<td>延迟 A 后依次分试关闭、内嵌 2、本地字幕、在线 B、只调音频、换集。前四种及换集均不能再提交 A，只调音频不误取消，正常 A 仅一次。旧文件占用或错误覆盖新状态即失败</td>
+</tr>
+<tr id="L118">
+<td>V85-03</td>
+<td>verification_pending</td>
+<td>F85-03 / 85-B、W042，拟建轨道类，已有画质类</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests com.kiyori.runtime.player.PlayerTrackIntentTest --tests com.kiyori.runtime.player.PlayerQualitySwitchTest</code></td>
+<td>(+1.5, −0.25) 后换画质、刷新轨表两次、调音频、切集、晚到旧成功与新失败。只恢复一次，失败明示，切集全零且旧回执不改新值才通过。重复重发、未知冒充成功即失败</td>
+</tr>
+<tr id="L119">
+<td>V85-04</td>
+<td>verification_pending</td>
+<td>F85-04 / 85-C、W006、W018，拟建，隔离偏好和假上传端</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests com.kiyori.runtime.player.PlayerShieldLedgerTest</code></td>
+<td>4000 键、4001 键、有效词长 4000/4001、等时删除、原有超限本地账。合法往返，超限提示且无覆盖、无 PUT、不复活才通过。抛出未处理异常、丢墓碑或写后读不回即失败</td>
+</tr>
+<tr id="L120">
+<td>V85-05</td>
+<td>verification_pending</td>
+<td>F85-05 / 85-D，拟建，调度分离</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests com.kiyori.runtime.player.PlayerCompanionSearchTest</code></td>
+<td>搜索完成前后各加一条本地弹幕，插入调延迟、清空、换集或显式换源。查询只动集表及状态，换源可替换，旧代不写才通过。吞本地条目、恢复旧数据或误上传即失败</td>
+</tr>
+<tr id="L121">
+<td>V85-06</td>
+<td>verification_pending</td>
+<td>F85-01 至 03 / 85-A、85-B、W042，拟建设备类，兼容 ABI、固定 mpv、合成双轨及可控同片两档源</td>
+<td><code>.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kiyori.runtime.player.PlayerTimedTextAndroidTest</code></td>
+<td>用 12.375 秒字幕/弹幕，0.5 秒延迟，1×/2×、正反 seek、听视频、导入移除、换档与切集。稳态显示点与 12.875 的误差不超过夹具一帧加采样间隔，关闭无复选，切集归零才通过。记录间隔及实际轨号，错集、错轨、主视频因附加失败中止即失败</td>
+</tr>
+<tr id="L122">
+<td>V85-07</td>
+<td>verification_pending</td>
+<td>F85-04、05 / 85-C、85-D，已有回归类</td>
+<td><code>.\gradlew.bat :app:testDebugUnitTest --tests com.kiyori.feature.anime.AnimeLibraryParityTest --tests com.kiyori.runtime.player.PlayerCompanionPolicyTest</code></td>
+<td>旧副本、已删规则、合法 XML/JSON、重复条目、偏好往返。旧删除不复活、排序和来源过滤不变且两类均实际命中才通过。任何旧断言失败或零命中均失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L125">可核验源码摘录</h3>
+<h4 id="L127">F85-01 · PlayerDanmakuLayer 的逐帧输入</h4>
+<p id="L129"><code>apps/android/src/main/java/com/kiyori/feature/player/PlayerDanmakuLayer.kt:50-53</code></p>
+<pre><code id="L131" class="language-kotlin">        while (true) withFrameNanos {
+            val current = latestState
+            time = clock.frame(current.positionSeconds, SystemClock.elapsedRealtimeNanos(),
+                !current.paused &amp;&amp; !current.buffering &amp;&amp; !current.loading &amp;&amp; !current.seeking, current.speed, current.seeking)
+</code></pre>
+<p id="L138">每帧只读取当前 seeking。验收须把完整跳转放在相邻两帧之间，确认还能识别新的落点。</p>
+<h4 id="L140">F85-01 · PlayerDanmakuClock.frame 的突变方向</h4>
+<p id="L142"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerDanmakuClock.kt:17-19</code></p>
+<pre><code id="L144" class="language-kotlin">        val sampleChanged = mediaPosition != samplePosition
+        val expectedSample = samplePosition + if (wasRunning) ((nowNanos - sampleAt) / 1e9).coerceAtLeast(0.0) * speed else 0.0
+        val discontinuity = !first &amp;&amp; sampleChanged &amp;&amp; mediaPosition &gt; position &amp;&amp; abs(mediaPosition - expectedSample) &gt; speed.coerceAtLeast(1.0)
+</code></pre>
+<p id="L150">向前突变条件不能承接回退。只有确认的用户跳转才能绕过正常的防倒退规则。</p>
+<h4 id="L152">F85-02 · PlayerSession.loadOnlineSubtitle 的提交判断</h4>
+<p id="L154"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:1844-1849</code></p>
+<pre><code id="L156" class="language-kotlin">                if (revision != subtitleRevision || _state.value.request?.requestId != requestId) {
+                    downloaded.delete()
+                    return@launch
+                }
+                importedSubtitleFiles += downloaded
+                addExternalTrack(requestId, android.net.Uri.fromFile(downloaded).toString(), subtitle.title, true)
+</code></pre>
+<p id="L165">下载完成时只查在线序号及请求，同请求手选也必须使旧下载失效。过期文件不得占用已登记名额。</p>
+<h4 id="L167">F85-02 · MpvPlayerEngine.addExternalTrack</h4>
+<p id="L169"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/MpvPlayerEngine.kt:490-493</code></p>
+<pre><code id="L171" class="language-kotlin">        val before = readTracks().let { if (subtitle) it.subtitleTracks.size else it.audioTracks.size }
+        MPVLib.command(if (subtitle) &quot;sub-add&quot; else &quot;audio-add&quot;, target, &quot;select&quot;, title)
+        val after = readTracks().let { if (subtitle) it.subtitleTracks else it.audioTracks }
+        check(after.size &gt; before &amp;&amp; after.any { it.external &amp;&amp; it.selected }) { &quot;文件未产生可用轨道，请检查格式和内容&quot; }
+</code></pre>
+<p id="L178">添加会请求选中，旧任务可能真正改变字幕。主进程应在发送前判定，兼容层只读。</p>
+<h4 id="L180">F85-03 · PlayerSession.switchQuality</h4>
+<p id="L182"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerSession.kt:1138-1141</code></p>
+<pre><code id="L184" class="language-kotlin">                _state.value = current.copy(request = resolved, loadGeneration = current.loadGeneration + 1,
+                    mediaTransport = transport.transport.persistedId, companionLoading = false, seekPreview = null,
+                    pendingSeekTargetSeconds = null, seeking = false, positionSeconds = position)
+                try { startPendingMediaLoad() } finally { previous?.close() }
+</code></pre>
+<p id="L191">新加载复制当前会话，未重置或确认音频和字幕延迟。核验要同步查看新 load 的实际属性。</p>
+<h4 id="L193">F85-03 · MpvPlayerEngine.load</h4>
+<p id="L195"><code>apps/android/src/compatibility/java/com/ai/assistance/operit/core/player/runtime/MpvPlayerEngine.kt:403-407</code></p>
+<pre><code id="L197" class="language-kotlin">        applyExperienceSettings(settings)
+        setTrackDelays(0.0, 0.0)
+        setAbLoop(null, null)
+        MPVLib.setPropertyString(&quot;sid&quot;, &quot;auto&quot;)
+        MPVLib.setPropertyString(&quot;aid&quot;, &quot;auto&quot;)
+</code></pre>
+<p id="L205">内核对新 load 重置两种延迟并自动选轨。首份轨表与外轨刷新需要分辨，不能按相同 requestId 认定旧设置仍生效。</p>
+<h4 id="L207">F85-04 · decodePlayerShieldEntries</h4>
+<p id="L209"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerDanmakuShieldSync.kt:8-11</code></p>
+<pre><code id="L211" class="language-kotlin">internal fun decodePlayerShieldEntries(raw: String): Map&lt;String,PlayerShieldEntry&gt; {
+    val json = JSONObject(raw)
+    require(json.length() &lt;= 4000) { &quot;弹幕屏蔽同步条目过多&quot; }
+    return json.keys().asSequence().associateWith { word -&gt;
+</code></pre>
+<p id="L218">此处计入所有键，删除项也计数。拒写必须发生在持久化或上传前。</p>
+<h4 id="L220">F85-04 · mergePlayerShieldEntries 与 projectPlayerShieldWords</h4>
+<p id="L222"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerDanmakuShieldSync.kt:19-23</code></p>
+<pre><code id="L224" class="language-kotlin">internal fun mergePlayerShieldEntries(local: Map&lt;String,PlayerShieldEntry&gt;,remote: Map&lt;String,PlayerShieldEntry&gt;): Map&lt;String,PlayerShieldEntry&gt; =
+    (local.keys + remote.keys).associateWith { word -&gt; listOfNotNull(local[word],remote[word]).maxWith(compareBy({ it.updated },{ it.deleted })) }
+
+internal fun projectPlayerShieldWords(entries: Map&lt;String,PlayerShieldEntry&gt;): String = entries.filterValues { !it.deleted }.keys.sorted().joinToString(&quot;\n&quot;)
+    .also { require(it.length &lt;= 4000) { &quot;合并后的屏蔽词超过 4000 字符&quot; } }
+</code></pre>
+<p id="L232">合并取键并集，文本投影先滤掉删除项。须同时测总键数和活动词长度，等时删除优先继续保留。</p>
+<h4 id="L234">F85-05 · PlayerCompanions.search 组装查询结果</h4>
+<p id="L236"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerCompanions.kt:139-139</code></p>
+<pre><code id="L238" class="language-kotlin">            mutable.value.copy(episodes = episodes, loading = false, error = if (episodes.isEmpty()) &quot;没有找到匹配剧集&quot; else null)
+</code></pre>
+<p id="L242">工作线程复制了包括 entries 在内的整份状态。搜索应只产生与剧集查询有关的字段。</p>
+<h4 id="L244">F85-05 · PlayerCompanions.launch 发布结果</h4>
+<p id="L246"><code>apps/android/src/main/java/com/kiyori/runtime/player/PlayerCompanions.kt:161-163</code></p>
+<pre><code id="L248" class="language-kotlin">                val result = withContext(Dispatchers.IO) { operation() }
+                if (token == revision) mutable.value = result.copy(delaySeconds = mutable.value.delaySeconds)
+            } catch (error: CancellationException) { throw error }
+</code></pre>
+<p id="L254">发布时只重取延迟。验收需在两个线程交接间新增一条本地弹幕，同时确认过期与取消仍不能发布。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

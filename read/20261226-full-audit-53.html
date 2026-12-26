@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>52 · 阅读翻页手势、仿真卷页与取消结算 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/52_reader_page_turn_state.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L58">3. 制度性与根因诊断</a><a href="#L76">4. 发现清单（Findings）</a><a href="#L93">5. 分阶段打磨与重构方案</a><a href="#L111">6. 兼容性、风险与红线核对表</a><a href="#L120">7. 防退化制度与自动化守卫设计</a><a href="#L132">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L80">F52-01</a><a href="#L81">F52-02</a><a href="#L82">F52-03</a><a href="#L83">F52-04</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html" aria-current="page">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　53 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L27">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L58">3. 制度性与根因诊断</a><a href="#L76">4. 发现清单（Findings）</a><a href="#L93">5. 分阶段打磨与重构方案</a><a href="#L111">6. 兼容性、风险与红线核对表</a><a href="#L120">7. 防退化制度与自动化守卫设计</a><a href="#L132">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L80">F52-01</a><a href="#L81">F52-02</a><a href="#L82">F52-03</a><a href="#L83">F52-04</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html" aria-current="page">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">52 阅读翻页手势、仿真卷页与取消结算</h1>
+<p id="L23">同一次翻页有两个可以提交的时刻，动画自然结束和下一指按下。正常情况下，两者共用一份待提交方向，先消费的一方会清空它。需要优先堵住的缺口发生在这两个时刻之前。重排可能只停掉动画，拖动中的自动翻页可能先把当前页推进，之后旧手势仍可作用于新窗口。</p>
+<p id="L25">导航　<a href="#L27">范围</a> · <a href="#L36">量化</a> · <a href="#L58">根因</a> · <a href="#L76">发现</a> · <a href="#L93">工单</a> · <a href="#L111">红线</a> · <a href="#L120">守卫</a> · <a href="#L132">实测</a> · <a href="#L145">摘录</a></p>
+<h2 id="L27">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L29">两库 main 的 HEAD 与页首一致。按 <code>CONTEXT.md:69,136-143</code>、<code>docs/doc-src/contracts/legado_md3_reading.md:8-24,89-96,164</code>，正文页和进度属同 APK 独立阅读进程，画布负责手势和转场。用合成三页 A、B、C 指代页表相邻项。验收单位是从捕获到终止的一次操作。有效操作最多一次调用翻页宿主，取消或失效为零次，宿主拒绝时不得把动画终点当作已移动。</p>
+<ul>
+<li id="L31">以 <code>git ls-files</code> 对 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/</code> 下的 <code>core/transition/**/*.kt</code>（含直属文件）、<code>components</code> 和 <code>platform</code> 下的 googlecurl、ioscurl 两树及 ReaderCanvasSurface、ReaderPageNavigator、ReaderGestureSettingsPolicy 三文件取并集。test、androidTest 用同一目录规则和对应 Test 后缀。两份 curl 的 LICENSE.txt 仅作为来源边界，不计 Kotlin。另对 main 搜 <code>ReaderCanvasSurface(</code>、<code>completeComposePageTurn</code>、<code>composePageTurns</code>、<code>PageAnimChanged</code>，上溯入口并追踪回调。控制器、路由、设置页和模型是旁证，未加到 36 份分母。</li>
+<li id="L32">旧批 <code>04-架构与代码质量/2026-12-26_wave0-deadcode-arch-docs/report.md:261-263</code> 点名画布体量，建议手势留宿主。核对 <code>work/20261226-blueprint-a-subprocesses/blueprint.md:129,173,181</code> 的 R02-01 背景采样和 <code>work/20261226-blueprint-d-ui-gaps/blueprint.md:78-80</code> 的样式交互。按 <a href="../read/20261226-full-audit-49.html">48</a> F48-02 的 A 单写、D 补验执行。其余 B/C/E 图未命中上述画布或路由、控制器文件名。此次不拆大文件，不改采样或样式设置。</li>
+<li id="L33">对照 <a href="../read/20261226-full-audit-47.html">46</a> 与 <a href="../read/20261226-full-audit-51.html">50</a>。F09-05/G068 是书架 Back，F13-05/G101/W072 是反馈与位移总控，F14-01/G105/W074 是书架派生，14 的 V14-09 已列翻页帧采样，F18-02/G136/W058 涉及头像和底图缓存。此处补的是正文操作归属和绘制终止。51 的文本偏移、系统返回、触感与缓存预算均不计入本题。</li>
+<li id="L34">只读查符号、逐行核分支和历史报告。未运行脚本、构建、测试、设备或网络。没有设备帧、发生率、内存曲线和耗时结论，completed 只表静态交付完成。</li>
+</ul>
+<h2 id="L36">2. 现状量化画像与热点分布</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L38">
+<th>热点</th>
+<th class="align-right">main Kotlin 文件</th>
+<th class="align-right">JVM / 设备测试文件</th>
+<th>检查深度</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L40">
+<td>core/transition 直属</td>
+<td class="align-right">6</td>
+<td class="align-right">9 / 0</td>
+<td>方向、时长、提交、回滚、滚动、自动和图层，含 ReaderPageTransition.kt 279 行</td>
+</tr>
+<tr id="L41">
+<td>Google 几何、栈与绘制器</td>
+<td class="align-right">3</td>
+<td class="align-right">1 / 1</td>
+<td>72、136、79 行，核双页准备、就绪、端点和关闭</td>
+</tr>
+<tr id="L42">
+<td>iOS 算法、栈、操作与绘制器</td>
+<td class="align-right">24</td>
+<td class="align-right">3 / 1</td>
+<td>21 个算法文件加栈、操作、绘制器。重点核识别、松手、帧等待与 391 行 EGL 适配，未逐顶点验证网格</td>
+</tr>
+<tr id="L43">
+<td>画布、导航与手势设置</td>
+<td class="align-right">3</td>
+<td class="align-right">2 / 0</td>
+<td>3,931、292、28 行。重点核身份、热路径窗口、输入分派、快照和边界</td>
+</tr>
+<tr id="L44">
+<td>合计</td>
+<td class="align-right">36</td>
+<td class="align-right">15 / 2</td>
+<td>对两组测试分别用 <code>rg '@Test\b'</code> 计 128 / 3 个匹配行。未换算运行用例、通过率或覆盖率</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L46">真实入口只有一处生产调用。全 main 命中画布声明和调用各一次。<code>libraries/reader/app/src/main/java/io/legado/app/ui/main/MainNavGraph.kt:967-976,1050-1054</code> 用两个 ViewModel 记住控制器。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt:181-186,626-641,674-688,701-711,735-752,770-774</code> 取会话窗口，短空窗保留上一可读窗，排版错误独立，尺寸传回控制器，页码前后回调和外部 Flow 送入画布。设置入口 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/sheet/ReaderMoreActionsSheet.kt:455-476</code> 允许选择九种模式与沿用默认。实际模式由 <code>libraries/reader/app/src/main/java/io/legado/app/model/ReadBook.kt:1859-1861</code> 和 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/transition/ReaderPageTransition.kt:6-29</code> 解析。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L48">
+<th>后端和输入</th>
+<th>真实结算位置</th>
+<th>已有保护及边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L50">
+<td>覆盖 0、滑动 1、淡入 4、视差 8</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:573-635,1540-1556,1704-1795</code></td>
+<td>共用位移或透明度，动画完毕由 finishPageTurn 提交。淡入传 0 速度和 0.1 进度阈值，不读末次方向</td>
+</tr>
+<tr id="L51">
+<td>仿真 2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:546-556,668-677,1393-1409,1680-1703,2308-2312,2398-2429</code></td>
+<td>角点揭开与匀速收尾分开，反向交换底页和揭示页。几何退化已有同两页绘制，缺邻页在更早处返回</td>
+</tr>
+<tr id="L52">
+<td>iOS 6</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/components/ioscurl/IosCurlTurn.kt:50-68,85-112,123-162,175-190</code></td>
+<td>手动识别必须 Ended 且方向相符。自动点翻走 automatic，预热与收尾最多各等 30 个帧时钟信号，动画本身不写页码</td>
+</tr>
+<tr id="L53">
+<td>Google 7</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:198,610-635,1660-1679</code> 和 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/components/googlecurl/GoogleCurlPageStack.kt:51-56,72-101,104-133</code></td>
+<td>等待上限也是 30 个帧信号，无目标时画当前页并通知就绪。ready 只解除等待，不提交。帧时钟停摆时没有墙钟上限</td>
+</tr>
+<tr id="L54">
+<td>无动画 5 与滚动 3</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:567-572,678-707,720-749,1500-1538</code></td>
+<td>NONE 同步消费后复位。滚动无动画只跳过点击插值，仍算保留一行的步距。滚动惯性每帧取新窗，可合法多次跨页，不能按一次分页限制</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L56">检索 test 与 androidTest 未见 <code>ReaderCanvasSurface(</code> 或 <code>completeComposePageTurn(</code> 直接调用。<code>libraries/reader/app/src/test/java/io/legado/app/feature/reader/core/transition/ReaderPageTransitionTest.kt:58-62,115-149,235-252</code> 已测忙态、锁向、反向和取消。<code>libraries/reader/app/src/test/java/io/legado/app/feature/reader/core/navigation/ReaderPageNavigatorTest.kt:136-152,363-425</code> 已测窗口回声、连续返回、占位和业务邻章。<code>libraries/reader/app/src/test/java/io/legado/app/feature/reader/components/ioscurl/IosCurlTurnTest.kt:112-178</code> 覆盖冷启动、密度、第二指和端点。未发现这些单测组合验证同一画布重排后下一指的回调次数。未据此排除从整应用间接进入的测试。</p>
+<h2 id="L58">3. 制度性与根因诊断</h2>
+<h3 id="L60">操作身份和绘制身份的差别</h3>
+<p id="L62"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/model/ReaderPage.kt:5,358-370</code> 的页号只含章号和章内页序，尺寸及 layoutRevision 另存。<code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:947-975,1813-1827</code> 允许时间、朗读等仅改视觉 revision，同几何替换会继承布局代。快照键已经同时含两代和尺寸（<code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:2466-2479,2492-2504</code>）。待提交方向只绑页号，拖动到松手才取该号。这使旧手势不能准确回答它最初在翻哪一页。</p>
+<h3 id="L64">正常链、取消和连续输入</h3>
+<ol>
+<li id="L66"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/gesture/ReaderGestureSettingsPolicy.kt:5-7,16-19,27</code> 用原始像素正值或平台阈值，拖选另算。画布 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:1021-1055,1177-1205,1315-1343,1379-1418</code> 在 DOWN 先结上次已决定的翻页，达到阈值再仲裁书签、滚动和横翻。iOS 另由 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/transition/ioscurl/gesture/CurlPan.kt:181-238</code> 判定，识别前的异指会失败。</li>
+<li id="L67"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/transition/ReaderPageTransition.kt:104-126,179-224</code> 从捕获点计算位移，锁定方向，反拖到原点以上只能钳回零。除淡入与 iOS 外，末个非零横向增量优先于进度与速度。反拖时不改翻另一页，短距离同向可提交属现有语义。画布 1181-1182、1447-1465、1540-1559 对被消费或丢指取消。若循环用 break 正常退出且仍在拖动，finally 和其后 release 都可能请求取消收尾，后者先停前 Job，二者均不挂提交方向。不能据两处调用判作双提交。</li>
+<li id="L68"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:517-542,557-573,591-595,1033-1049</code> 在调用宿主前清方向和起点，正常收尾与再按中断只能先到先消费。正常收尾的 null 返回清位移，返回不同页时保留末帧待组合。窗口优先级见 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/navigation/ReaderPageNavigator.kt:47-53</code>，允许同页重包。画布 852-880 清回声。已提交帧由 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/transition/ReaderPageTransition.kt:76-86,132-140</code> 在目标或第三页出现后释放。这些保护均不能撤销已经交给宿主的进度。</li>
+<li id="L69"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/navigation/ReaderPageNavigator.kt:84-93,106-110,123-128</code> 把邻页和业务邻章分开。无二者时点按直接报边界，拖动不可用时不结算。控制器 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:2935-3001,3007-3012,3027-3054,3059-3094</code> 再按<strong>当下</strong>页表取相邻项，流式未齐时限制跨章，已到目标章不重复推进。缺邻页可请求装载或发占位，当前占位不能靠越界分支串向更远章。真实页才走 1189-1202 的进度、预取及朗读联动，不能用占位页位置覆盖上一章末尾。</li>
+</ol>
+<h3 id="L71">绘制与资源所有者</h3>
+<ul>
+<li id="L73"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:378-386,2337-2361,2516-2571</code> 用会话图层，重绘代替换时清三项访问序缓存。未就绪不入池。三项只限池内条目，另有临时图片、输出和图层。2544 的 runCatching 会把捕获异常折为 null，Google 和 iOS 栈对 null 还会直接取图。外层显式重抛取消不能证明内层总是传播。并入同一画布清理，禁止取消后再取图。未实证平台取图一定抛出取消。</li>
+<li id="L74"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/platform/googlecurl/GoogleCurlRenderer.kt:26-40,59-78</code> 端点直接画对应位图，关闭仅断引用和 shader。栈第 72 行离开组合关闭。<code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/components/ioscurl/IosCurlPageStack.kt:58-63,76-117,131-156,197-208</code> 释放上传时临时副本，不回收还可能被 Canvas 使用的输出。后端 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/platform/ioscurl/IosCurlRenderer.kt:113-115,150-167,343-387</code> 在 finally 尝试恢复原 EGL 绑定，关闭时清纹理、程序、surface、context 及回读引用。共享 display 不归每页独占。恢复和销毁的布尔结果未逐个断言，不能推出泄漏，也不能宣称真机释放成功。若方向未清，栈仍在组合时，onDispose 尚无机会执行。</li>
+</ul>
+<h2 id="L76">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L78">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L80">
+<td>F52-01</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:350-374,517-530,557-558,861-879,1031-1049</code></td>
+<td>已决定提交后同页号重排，动画被取消，下一次普通按下仍能提交旧方向。取消分支也可能残留位移</td>
+<td>中断只终止 Job，待提交只核页号</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L81">
+<td>F52-02</td>
+<td>P1</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:543-558,899-925,953-965,1021-1031,1083-1087,1379-1392,1540-1556</code></td>
+<td>手动横拖尚未松手，自动翻页先换窗，旧手势可继续在新页上提交，跳过刚显示的页</td>
+<td>捕获时未冻结原窗，结算时反取新起点</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L82">
+<td>F52-03</td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:638-665,720-749,789-799,815-831</code></td>
+<td>同一画布内切换动画后，按键仍可能按旧模式走滚动步距、整页或旧卷页等待</td>
+<td>长驻收集器直接调用旧模式闭包</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L83">
+<td>F52-04</td>
+<td>P2</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:638-647,1602-1609,1680-1704,2308-2312</code></td>
+<td>业务有邻章但当前仅一页占位，仿真拖动使整层失去纸页和消息，直到撤销或换窗</td>
+<td>把业务可翻等同于双页可绘</td>
+<td>低</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L85"><strong>F52-01 · 取消后下一指。</strong> 以 A 为第 0 页，点 NEXT 已经填入 pending，结束帧之前拖动分屏边界。路由的 onSizeChanged 到 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:773-812,1344-1349,1418-1438,1821-1825</code> 可令新布局仍在第 0 页。条件是画布仍在组合、未切模式、期间没有中间的不同页号。365-373 的清理只停 pageMotionJob 并复位 iOS，873 又因同号不清 pending。下一指即使准备长按，1039 仍先走 completePendingTurn，宿主按新页表推进并可能记录进度。若是取消回弹，pending 方向已为 null，不误交，仍需归零过渡层。切模式已有较完整清理，页号改变已有保护，正常动画完成后也不再挂方向。修复须把布局失效与允许新按下加速结算分开，见 52-A/B、V52-01/02。</p>
+<p id="L87"><strong>F52-02 · 持续拖动与外部推进。</strong> 菜单关闭且开启自动阅读，停在章中 A，横拖 NEXT 后保持按下跨过自动计时终点。路由 748-749、771 的暂停输入是菜单可见，交互通知接 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:1997-1999,3308-3314</code> 的息屏计时。画布 917 只挡滚动运动，924 或 962 能先请求 B。若 B 已组合且尺寸和模式相同，pointerInput 不重启，横拖的 pending 起点尚未设置，873 的页号保护无从生效。再同向移动并松手，558 才把 B 写成起点，结算可再请求 C。这里是两个来源各发一次，不能推断同一回调被执行两遍。若首个自动请求遭拒或页尺寸变化，序列不一定成立。按键和语义动作的 802、817 也只看运动 Job，手持拖动时不一定有 Job。应把手势身份定在接管时，外部窗获胜后旧事件只可清理，见 52-A/B、V52-01/03。</p>
+<p id="L89"><strong>F52-03 · 按键切模式。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:402-403,2808-2841,2886-2909,3271-3281</code> 证明非菜单状态的 PAGE_DOWN 可经 keyPage 向同一 SharedFlow 发信号，条件是页表非空且 tryEmit 成功。切换选择走 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookViewModel.kt:1621-1623</code> 与控制器 2553-2555 重载内容。路由仍显示有效窗时并无按模式重建控制器的要求。外部 collector 只以 Flow 为键。已有速度、窗口、滚动无动画开关现读和模式退出清理，均未更新 dispatchTapAction 捕获的 transitionMode。由 SCROLL 切 NONE 后仍可能走 720 的步距与偏移，画面却进入分页分支。反向切换可能直接整页前进。新建画布或重新订阅后不存在这条旧闭包路径。用单一订阅现读整段分派，见 52-B、V52-04。</p>
+<p id="L91"><strong>F52-04 · 先有可读占位，后有可折邻页。</strong> <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:1300-1307,2998-3001,3101-3122</code> 在当前章输入尚未取得时能发布只含 current 的非空窗。选一本已有目录、仍有下一章的书，此时可以满足 canTurnNext。即使已有常规邻章补位（1166-1187），占位自身也不外扩。仿真栈缺任一面直接返回，且 <code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/transition/ReaderViewportLayerPolicy.kt:4-9</code> 仅在滚动绘制固定背景。自动阅读关闭、没有覆盖层时，若停留至少一帧，根容器颜色仍在，消息和纸面不在。Google、iOS 在相同条件下保留当前内容，2406 的几何退化保护在此处尚不可达。若页表为空，宿主 2936 会拒绝，不能据此声称会跳章。只修展示分支，保留能交给宿主的合法边界，见 52-B/C、V52-05/06。</p>
+<h2 id="L93">5. 分阶段打磨与重构方案</h2>
+<p id="L95">以下是建议写集，未动产品。52-A、52-B、52-C 的文件互斥，后序只消费前序接口。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L97">
+<th>阶段 / 唯一责任人</th>
+<th>对应</th>
+<th>独占写集与交付</th>
+<th>回退</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L99">
+<td>Phase 1 · 52-A 阅读转场策略维护者</td>
+<td>F52-01、F52-02 → V52-01</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/core/transition/ReaderPageTransition.kt</code> 增加内部纯判定。拟增 <code>libraries/reader/app/src/test/java/io/legado/app/feature/reader/core/transition/ReaderTurnWindowTest.kt</code>。先将旧正常路径和负例固定，无新协程或存储</td>
+<td>若改变原锁向、逐页时长或已提交帧释放，撤判定和对应新测，保留原测试</td>
+</tr>
+<tr id="L100">
+<td>Phase 2 · 52-B 阅读画布维护者</td>
+<td>F52-01 至 F52-04 → V52-02 至 V52-06</td>
+<td><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt</code> 为唯一生产集成文件。拟增 <code>libraries/reader/app/src/test/java/io/legado/app/feature/reader/ReaderTurnInterruptionTest.kt</code>、<code>libraries/reader/app/src/test/java/io/legado/app/feature/reader/ReaderTurnDispatchTest.kt</code>。依次合入失效、外部输入、单页展示三小步，各自运行定向用例</td>
+<td>按展示、输入、失效逆序撤对应增量。终止在途画布再复测，不提交补偿翻页、不重写进度</td>
+</tr>
+<tr id="L101">
+<td>Phase 3 · 52-C 阅读绘制验证维护者</td>
+<td>F52-04、F52-01 → V52-05/06</td>
+<td>拟增 <code>libraries/reader/app/src/test/java/io/legado/app/feature/reader/ReaderTurnStackTest.kt</code>。仅扩充 <code>libraries/reader/app/src/androidTest/java/io/legado/app/feature/reader/platform/googlecurl/GoogleCurlRendererDeviceTest.kt</code> 与 <code>libraries/reader/app/src/androidTest/java/io/legado/app/feature/reader/platform/ioscurl/IosCurlRendererDeviceTest.kt</code>，核反复准备、关闭及重建</td>
+<td>隔离不可靠的新夹具，保留失败证据。实机出错退 52-B 对应增量，不能删旧断言换通过</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L103">交接接口与操作顺序</h3>
+<ul>
+<li id="L105">52-A 只比较值。建议 <code>sameOrigin(token, window, mode)</code> 核当前 id、layoutRevision、宽高、占位身份与模式。令 token 含每次接管递增的本地序号、原页、方向以及捕获时的目标身份。已有真实目标要求仍为同向同页且布局相符。原先缺页或为占位时，允许同一预期相邻章装载，章内流式尾页仅允许对应页就绪，继续交宿主决定能否移动。改变时间、电量或装饰 revision 不失效。不要把整窗引用相等作为条件。</li>
+<li id="L106">52-B 仍由画布持有一个活动操作。新 DOWN 先对上一笔<strong>已决定提交且同代</strong>的操作执行 <code>takeForCommit(sequence, currentPageWindow())</code>，先摘除再回调。新手势用同步返回窗作起点。横拖接管时以 downWindow 核对现窗，按键或点翻以分派时的窗建同型操作。失效时先作废序号、清方向，再停运动和揭开 Job、复位 iOS 与就绪位、偏移、转场，令旧帧和旧 finally 按序号无操作。一次失效拖动直到抬手都不能重领，不能转成 tap。保留正常反向回弹和已提交末帧到达前的保留。未释放的 break 只走一次取消收尾，滚动跨页另走原折算。</li>
+<li id="L107">自动操作已换窗则它的结果有效，禁止旧拖动继续提交。外部按键和语义动作共用现有忙态判定并覆盖已接管的手动横拖，不添加排队、重放或第二个订阅。用 <code>rememberUpdatedState</code> 持有含模式决策的最新分派函数，collector 收到事件才取函数。仅更新回调中的速度或 Flow 引用不足以修复。</li>
+<li id="L108">双页齐备才进入 SimulationPageStack，缺页期间保留当前 ReaderPageCanvas 和同一动作，目标就绪后按身份重验。不得生成假页、改成另一动画或改业务 canTurn。捕获代码在协程取消时重抛 CancellationException，旧序号不得再发准备或发布位图。保留两种现有 renderer 的释放接口和已记录图层所有权，不加静默重试。</li>
+<li id="L109">W072 独占 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt</code>、W073 独占 <code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookRouteScreen.kt</code>，本篇均只读。F51-06/07 的 51-E 持有 ReaderPageNavigator.kt 与 ReaderPageNavigatorTest.kt，52 仅提供边界样例并消费导航结果。W025 持有 ReadBook.kt。若 51-F 与本篇均需控制器配合，W072 合并 G060、G101 和两篇接口请求，重定位后单次接线。若需在宿主副作用前验证尚未回到 Compose 的页表变动，只向 W072 提交同一身份判据，涉及回调签名由 W073 配合原单一次接入，不再建写者。画布侧只能验证可见窗口和同步返回窗，不能宣称覆盖尚未发布的宿主内部修改。</li>
+</ul>
+<h2 id="L111">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L113">
+<th>约束</th>
+<th>本题落实及停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L115">
+<td>R48-01、02、03</td>
+<td>维持自有 APK 0.1.0 / 1 和库 0.1.0。画布拥有瞬态，控制器与 ReadBook 持原页表、章节及进度。拒绝、取消和已交付分列。旧操作回写或重复提交即退</td>
+</tr>
+<tr id="L116">
+<td>R48-04、05</td>
+<td>阅读禁止反依赖 app。保留 <code>com.kiyori</code>、历史 namespace、路由、兼容层、AIDL/JNI、协议及各 PageAnim 编号与像素阈值。Nightmare 原执行器和身份、WebToApp 上游与来源锁、独立 shell、终端 gitlink 不在写集</td>
+</tr>
+<tr id="L117">
+<td>R48-06、07、08</td>
+<td>不改数据库、偏好、历史书签及备份，不动 ObjectBox 5.4.2、UID 与备份。离线书、许可、署名、双语 README、历史材料及两份 curl 许可证原样保留。忽略的本机输入不作缺陷</td>
+</tr>
+<tr id="L118">
+<td>R48-09、10</td>
+<td>只用合成页号和计数，禁止输出真实正文、书名和路径。旧图与同名写集按完整路径重核，来源需复核的阅读文件仅作本地适配设计。设备与后续实施按授权另行验证，缺用例或缺现场保持待验</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L120">7. 防退化制度与自动化守卫设计</h2>
+<p id="L122">采用 <code>libraries/reader/app/build.gradle.kts:190-195</code> 已有 Robolectric、协程测试与 Compose JUnit4。参考 <code>libraries/reader/app/src/test/java/io/legado/app/feature/settings/manga/MangaConfigScreenTest.kt:34</code> 建可控帧钟。夹具注入同一外部 Flow、合成页窗和记录型前后翻回调，分别模拟同步返回、延后回声、null 拒绝、另一次发布。按帧记输入来源、原页与目标、序号、授权结果、回调次数、最终画面。只在测试内保留计数。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L124">
+<th>守卫</th>
+<th>正例</th>
+<th>必须能拦下的反例</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L126">
+<td>52-A 身份</td>
+<td>装饰重包仍可提交，A→B→C 两笔各一次，外部跳 D 优先</td>
+<td>仅凭同页号放行尺寸变化、占位变正文或目标替换。注入旧序号的结束通知能清掉下一笔也失败</td>
+</tr>
+<tr id="L127">
+<td>52-B 时序</td>
+<td>同向正常松手后立刻按下，只提交前笔一次。反拖或竞争取消回原页，无动画不依赖后继帧</td>
+<td>取消后空白区 DOWN 写进度。A 上的手势在自动到 B 后又请求 C。切模式按键继续旧步距。失效后重领</td>
+</tr>
+<tr id="L128">
+<td>52-C 可见性与资源</td>
+<td>单面显示当前页、双面端点颜色正确。重建后两种 renderer 均可再次绘制并释放</td>
+<td>截到纯底色或旧目标、把图层仍使用的图提前回收、未恢复进入前 EGL 绑定。捕获取消后仍二次取图也失败</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L130">将 V52-01 至 05 纳入阅读 JVM 回归清单，画布或任一卷页栈变动需覆盖对应异名套件。F02-07/09 的分池规则仍生效，定向成功后独立运行无过滤任务核对类名和 XML。不要合并带过滤的其他任务。设备渲染器验证独立列证，不能用 JVM 截图替代。</p>
+<h2 id="L132">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L134">从产品根运行的候选入口见 <code>settings.gradle.kts:35,52-54</code>。J 需要具备工程规定的 JDK、Android SDK 和本地依赖，新增类须由相应工单先建，当前不存在。D 另需已授权的 Android 设备、有效 AndroidJUnit4 runner、GLES2 和可读回画面。以下均未执行，零发现测试、被跳过、缺环境或未到指定阶段都不通过验收。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L136">
+<th>验证单元</th>
+<th>状态</th>
+<th>前提、样本与建议命令</th>
+<th>通过与失败判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L138">
+<td>V52-01</td>
+<td>verification_pending</td>
+<td>F52-01/02 · 52-A。J，拟建 ReaderTurnWindowTest。800×1200 的 A/B/C，原页装饰重包、布局代加一、目标换章与同章占位转实页。运行 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReaderTurnWindowTest&quot; --tests &quot;*ReaderPageNavigatorTest&quot; --tests &quot;*ReaderCommittedTurnPolicyTest&quot;</code></td>
+<td>合法重包与预期邻章交接放行，旧布局、异目标和过期序号拒绝。反例放行或合法回声被挡即失败</td>
+</tr>
+<tr id="L139">
+<td>V52-02</td>
+<td>verification_pending</td>
+<td>F52-01 · 52-B。J，拟建 ReaderTurnInterruptionTest。覆盖、滑动、视差、淡入、三种卷页在首帧、半程、结束前分别插入同号变宽、变高、仅布局代变化、切模式与新 DOWN。运行 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReaderTurnInterruptionTest&quot; --tests &quot;*ReaderPageTransitionTest&quot;</code></td>
+<td>同代中断或自然结束各一次，失效或取消零次，末帧到达后位移清零。空按推进、旧方向挂起或回闪失败</td>
+</tr>
+<tr id="L140">
+<td>V52-03</td>
+<td>verification_pending</td>
+<td>F52-02 · 52-B。J，拟建 ReaderTurnInterruptionTest。自动阅读普通与墨水屏各在长拖中到点，另测外部按键、语义动作和被消费的 MOVE。运行 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReaderTurnInterruptionTest&quot; --tests &quot;*ReaderAutoPagePolicyTest&quot; --tests &quot;*IosCurlTurnTest&quot;</code></td>
+<td>自动 A→B 后旧 UP 无回调，反向拖回和被截取消不前进。重新按下独立翻 C 才可达。旧 UP 到 C、双重取消启动或误触点击失败</td>
+</tr>
+<tr id="L141">
+<td>V52-04</td>
+<td>verification_pending</td>
+<td>F52-03 · 52-B。J，拟建 ReaderTurnDispatchTest。固定 Flow 先滚动后无动画，再切 Google、iOS、覆盖和滚动，逐次注入前后按键。运行 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReaderTurnDispatchTest&quot; --tests &quot;*ReaderGestureSettingsPolicyTest&quot; --tests &quot;*ReaderScrollStateTest&quot;</code></td>
+<td>仅一订阅。NONE 同步一次，滚动按保留行步距，忙时无额外提交。旧等待、方向错、单键重复或卷页误作滚动失败</td>
+</tr>
+<tr id="L142">
+<td>V52-05</td>
+<td>verification_pending</td>
+<td>F52-04 · 52-B/C。J，拟建 ReaderTurnStackTest。合成首章、中章、末章和仅含当前占位窗，邻页延迟或拒绝，双向拖动停帧及回弹。运行 <code>.\gradlew.bat :reader:testDebugUnitTest --tests &quot;*ReaderTurnStackTest&quot; --tests &quot;*PageCurlGeometryTest&quot; --tests &quot;*GoogleCurlGeometryTest&quot;</code></td>
+<td>无业务邻章且无邻页时零提交，有邻章无页时纸面仍可见，拒绝不写进度，真实目标按原方向显示一次。露底、越章或错误边界失败</td>
+</tr>
+<tr id="L143">
+<td>V52-06</td>
+<td>verification_pending</td>
+<td>F52-01/04 · 52-B/C。J+D，先独立运行 <code>.\gradlew.bat :reader:testDebugUnitTest --no-daemon</code>，再 <code>.\gradlew.bat :reader:connectedDebugAndroidTest --no-daemon</code>。核现有 GoogleCurlRendererDeviceTest、IosCurlRendererDeviceTest 与拟增重复关闭断言。320×480、480×320 正反各 20 轮，另在授权阅读界面冷捕获时变尺寸和离页</td>
+<td>全量中拟建四类均有本轮结果。设备端点和取消色块正确、恢复 EGL、重入可用，画布退出不再取图或提交。任一缺报、旧帧复现、残留绑定或额外回调均失败</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L145">可核验源码摘录</h3>
+<h4 id="L147">F52-01 · DisposableEffect 的布局清理</h4>
+<p id="L149"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:371-372</code></p>
+<pre><code id="L151" class="language-kotlin">            if (!wasScrollMode) pageMotionJob?.cancel()
+            if (!wasScrollMode) iosCurl.reset()
+</code></pre>
+<p id="L156">尺寸或布局代变化时这个分支取消分页动画。与模式切换清理相比，此处没有撤销已挂起的翻页意图。</p>
+<h4 id="L158">F52-01 · completePendingTurn</h4>
+<p id="L160"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:517-520</code></p>
+<pre><code id="L162" class="language-kotlin">    fun completePendingTurn(): ReaderPageWindow? {
+        val direction = pendingTurn.takeIf { pendingTurnOrigin == currentPageWindow().current?.id }
+        pendingTurn = null
+        pendingTurnOrigin = null
+</code></pre>
+<p id="L169">先取再清保护正常单次消费，判断只比较当前页号。同页号换几何时应在消费前拒绝旧意图。</p>
+<h4 id="L171">F52-01 · awaitEachGesture</h4>
+<p id="L173"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:1038-1039</code></p>
+<pre><code id="L175" class="language-kotlin">                val turnOriginId = pendingTurnOrigin
+                val turnedWindow = completePendingTurn()
+</code></pre>
+<p id="L180">新 DOWN 也能取走待提交方向。用没有后续位移的第一次按下即可观测旧意图是否遗留。</p>
+<h4 id="L182">F52-02 · 自动翻页的 latestNextPage</h4>
+<p id="L184"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:958-963</code></p>
+<pre><code id="L186" class="language-kotlin">                    if (!canTurn(ReaderTurnDirection.NEXT)) {
+                        latestAutoPageStop()
+                        break
+                    }
+                    latestNextPage()
+                    autoRevealPx = 0f
+</code></pre>
+<p id="L195">普通屏分页自动揭示达到页高时直接调用宿主。只有确实换到 B 且画布仍保留原手势，才适用后续时序。</p>
+<h4 id="L197">F52-02 · settlePageTurn</h4>
+<p id="L199"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:557-558</code></p>
+<pre><code id="L201" class="language-kotlin">        pendingTurn = transition.direction.takeIf { decision.commit }
+        pendingTurnOrigin = currentPageWindow().current?.id
+</code></pre>
+<p id="L206">这里才从实时窗口取起点。若拖动起于 A、此时已在 B，后续仅核这个字段就不能排除旧手势。</p>
+<h4 id="L208">F52-03 · externalPageTurns</h4>
+<p id="L210"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:815-819</code></p>
+<pre><code id="L212" class="language-kotlin">    LaunchedEffect(externalPageTurns) {
+        externalPageTurns.collect { direction -&gt;
+            if (!ReaderProgrammaticTurnPolicy.shouldAccept(pageMotionJob?.isActive == true)) {
+                return@collect
+            }
+</code></pre>
+<p id="L220">订阅键只有外部事件流，已有忙态检查。同一订阅持续存在时，必须另行保证调用的是最新分派逻辑。</p>
+<h4 id="L222">F52-03 · dispatchTapAction</h4>
+<p id="L224"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:792-794</code></p>
+<pre><code id="L226" class="language-kotlin">            ReaderTapAction.NEXT_PAGE -&gt; if (transitionMode == ReaderTransitionMode.SCROLL) {
+                tapScrollPage(ReaderTurnDirection.NEXT)
+            } else tapPageTurn(ReaderTurnDirection.NEXT)
+</code></pre>
+<p id="L232">收集器调用的局部函数读取组合入参。切换后以一条 NEXT 对照保留行步距和整页回调，能辨别是否仍在走旧分支。</p>
+<h4 id="L234">F52-04 · publishLoadingReaderWindow</h4>
+<p id="L236"><code>libraries/reader/app/src/main/java/io/legado/app/ui/book/read/ReadBookController.kt:3112-3115</code></p>
+<pre><code id="L238" class="language-kotlin">        val page = ReadBook.msg?.let(::readerMessagePage)
+            ?: placeholderReaderPage(ReadBook.durChapterIndex)
+            ?: return
+        updateReaderPageWindow(ReaderPageWindow(current = page))
+</code></pre>
+<p id="L245">占位构造成功即可发出没有邻页的当前窗。业务是否有相邻章节由另一个入口提供。</p>
+<h4 id="L247">F52-04 · SimulationPageStack</h4>
+<p id="L249"><code>libraries/reader/app/src/main/java/io/legado/app/feature/reader/ReaderCanvasSurface.kt:2309-2311</code></p>
+<pre><code id="L251" class="language-kotlin">    val basePage = if (direction == ReaderTurnDirection.NEXT) pages.current else pages.previous
+    val revealPage = if (direction == ReaderTurnDirection.NEXT) pages.next else pages.current
+    if (basePage == null || revealPage == null) return
+</code></pre>
+<p id="L257">两向缺目标都会在创建绘制节点前退出。目标未到时应让已有当前页继续显示，不提前改变可翻判断。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>

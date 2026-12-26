@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图 · Kiyori 报告库</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header><div class="bar"><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#13594b"/><path d="M9 8h5v22H9zm7 11L25 8h6l-9 11 9 11h-6z" fill="#f3f7e9"/><path d="M16 19h6l9 11h-6z" fill="#b5e19f"/></svg>Kiyori <span>报告库</span></a><div class="actions"><a href="../index.html#library?open=20261226-full-audit">资料目录</a><a href="../index.html#issues?batch=20261226-full-audit">本批清单 ↗</a><a href="../01-综合审查/2026-12-26_百篇静态审计与实施路线/reports/44_ci_governance_and_contract_guard_blueprint.md" download>下载原文 ↓</a></div></div></header>
+<div class="layout">
+<aside><a href="../index.html#library?open=20261226-full-audit" class="back">← 返回本批资料</a><h3>本页导航</h3><nav aria-label="页内目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L81">3. 制度性与根因诊断</a><a href="#L87">4. 发现清单（Findings）</a><a href="#L149">5. 分阶段打磨与重构方案</a><a href="#L179">6. 兼容性、风险与红线核对表</a><a href="#L189">7. 防退化制度与自动化守卫设计</a><a href="#L214">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L91">F44-01</a><a href="#L92">F44-02</a><a href="#L93">F44-03</a><a href="#L94">F44-04</a><a href="#L95">F44-05</a><a href="#L96">F44-06</a><a href="#L97">F44-07</a><a href="#L98">F44-08</a><a href="#L99">F44-09</a><a href="#L100">F44-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html" aria-current="page">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></aside>
+<main>
+<div class="meta"><span>综合审查</span><time>2026-12-26</time><span>Kiyori 百篇静态审计与实施路线　/　45 </span></div>
+<details class="mobile"><summary>展开阅读目录</summary><nav aria-label="移动版目录"><a href="#L23">1. 审计目标、范围、前置基线与扫描方法</a><a href="#L36">2. 现状量化画像与热点分布</a><a href="#L81">3. 制度性与根因诊断</a><a href="#L87">4. 发现清单（Findings）</a><a href="#L149">5. 分阶段打磨与重构方案</a><a href="#L179">6. 兼容性、风险与红线核对表</a><a href="#L189">7. 防退化制度与自动化守卫设计</a><a href="#L214">8. 后续实测与 verification_pending 清单</a><h3>原文编号</h3><div class="pills"><a href="#L91">F44-01</a><a href="#L92">F44-02</a><a href="#L93">F44-03</a><a href="#L94">F44-04</a><a href="#L95">F44-05</a><a href="#L96">F44-06</a><a href="#L97">F44-07</a><a href="#L98">F44-08</a><a href="#L99">F44-09</a><a href="#L100">F44-10</a></div><h3>同批资料</h3><a href="../read/20261226-full-audit-01.html">百篇总索引与实施路线</a><a href="../read/20261226-full-audit-02.html">01 · Gradle 构建速度、KAPT→KSP 与 18 模块依赖目录治理</a><a href="../read/20261226-full-audit-03.html">02 · 单测二阶提速与定向选测补盲</a><a href="../read/20261226-full-audit-04.html">03 · 全进程冷启提速与 ContentProvider/Startup 深扫（增量深挖）</a><a href="../read/20261226-full-audit-05.html">04 · 跨进程视觉/转场/任务栈融合补盲（增量深挖）</a><a href="../read/20261226-full-audit-06.html">05 · 多进程 IPC 健壮性、跨进程存储竞态与进程死亡恢复</a><a href="../read/20261226-full-audit-07.html">06 · dsh-Go UI 规范长尾盲区复核（增量深挖）</a><a href="../read/20261226-full-audit-08.html">07 · Design Token 收口、LiquidGlass 性能/一致性与对比度审计</a><a href="../read/20261226-full-audit-09.html">08 · Android 15/16 Edge-to-Edge、窗口 Insets 与废弃系统 API 清查</a><a href="../read/20261226-full-audit-10.html">09 · 预测性返回（Predictive Back）与全仓 Back 仲裁审计</a><a href="../read/20261226-full-audit-11.html">10 · 大屏/平板/折叠屏/横屏、280dp 窄屏、2.0× 大字号与 RTL 布局审计</a><a href="../read/20261226-full-audit-12.html">11 · 无障碍（TalkBack / 语义树 / 48dp 触控热区）全仓审计</a><a href="../read/20261226-full-audit-13.html">12 · 全应用空态、加载态、错误态、离线态与权限拒绝 UX 统一</a><a href="../read/20261226-full-audit-14.html">13 · 音频焦点、MediaSession、触感反馈与减弱动效体系审计</a><a href="../read/20261226-full-audit-15.html">14 · Compose 重组热点、状态稳定性与列表虚拟化深度审计（增量深挖）</a><a href="../read/20261226-full-audit-16.html">15 · Compose 后台 Flow 采集泄漏（collectAsState → collectAsStateWithLifecycle）审计</a><a href="../read/20261226-full-audit-17.html">16 · 结构化并发、CancellationException 吞噬与裸 Scope 清债</a><a href="../read/20261226-full-audit-18.html">17 · 主线程 I/O、runBlocking、锁竞争与 ANR 风险全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-19.html">18 · 内存泄漏、BitmapFactory 无界解码与 onTrimMemory 治理</a><a href="../read/20261226-full-audit-20.html">19 · 配置变更、深浅色切换与后台杀进程状态恢复审计</a><a href="../read/20261226-full-audit-21.html">20 · 后台功耗、WakeLock/前台服务（Android 14–16）与动态广播合规</a><a href="../read/20261226-full-audit-22.html">21 · Room 数据库（`:app`/`:reader`/`:webtoapp`）索引、查询与全链迁移审计</a><a href="../read/20261226-full-audit-23.html">22 · ObjectBox（记忆/向量）与题库双 SQLite 引擎性能与并发审计</a><a href="../read/20261226-full-audit-24.html">23 · 备份/恢复协议、崩溃自愈与敏感凭据隔离复审</a><a href="../read/20261226-full-audit-25.html">24 · 磁盘缓存、临时产物、回收站与存储膨胀治理审计</a><a href="../read/20261226-full-audit-26.html">25 · OkHttpClient 泛滥收口、连接泄漏与网络代理一致性审计</a><a href="../read/20261226-full-audit-27.html">26 · 静态资产去重、转 WebP 与按需交付深度评估（增量深挖）</a><a href="../read/20261226-full-audit-28.html">27 · 全仓 R8/ProGuard Keep 精简与死依赖/传递依赖审计（增量深挖）</a><a href="../read/20261226-full-audit-29.html">28 · AI 对话执行链路、流提交、中断恢复与多引擎融合审计</a><a href="../read/20261226-full-audit-30.html">29 · 子智能体编队、对话项目/计划模式与完整审计链路体检</a><a href="../read/20261226-full-audit-31.html">30 · 共享浏览器、WebView 安全与生命周期、下载器与广告拦截审计</a><a href="../read/20261226-full-audit-32.html">31 · 播放器、小窗、音乐、剪辑与图片编辑工作台边缘态审计</a><a href="../read/20261226-full-audit-33.html">32 · 文件管理、文档工作台、题库、天气、语音与性能监控审计</a><a href="../read/20261226-full-audit-34.html">33 · 账号中心、权益门禁、AI 控屏与番剧/哔哩哔哩模块审计</a><a href="../read/20261226-full-audit-35.html">34 · 空安全崩溃隐患、日期 Locale 与单调时钟陷阱全仓审计（增量深挖）</a><a href="../read/20261226-full-audit-36.html">35 · Android 安全边界、组件暴露、TLS/PendingIntent 与裸日志审计（增量深挖）</a><a href="../read/20261226-full-audit-37.html">36 · 7 语种真·国际化闭环与全仓硬编码中文抽取方案</a><a href="../read/20261226-full-audit-38.html">37 · apps/android/lint-baseline.xml 全量告警分级清零路线</a><a href="../read/20261226-full-audit-39.html">38 · 资源/资产/测试夹具与长尾死代码安全盘点（增量深挖）</a><a href="../read/20261226-full-audit-40.html">39 · 剩余 177 条长尾架构违例与 Top 30 巨石文件同包拆分（增量深挖）</a><a href="../read/20261226-full-audit-41.html">40 · Rust 四个 Crate 的工程安全、JNI 可靠性与性能审计</a><a href="../read/20261226-full-audit-42.html">41 · 7 个 C/C++ 原生库、JNI 边界安全与 16 KB 对齐审计</a><a href="../read/20261226-full-audit-43.html">42 · 内置 JS/TS 扩展包（`extensions/` 与 `assets/packages/`）专项审计</a><a href="../read/20261226-full-audit-44.html">43 · WebChat 前端与 Codex/Antigravity 配套运行时审计</a><a href="../read/20261226-full-audit-45.html" aria-current="page">44 · CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</a><a href="../read/20261226-full-audit-46.html">45 · 领域契约与用户指南深度内容漂移核查（增量深挖）</a><a href="../read/20261226-full-audit-47.html">46 · 跨报告去重、冲突仲裁与全局 Finding 总库</a><a href="../read/20261226-full-audit-48.html">47 · 全局 ROI 优先级矩阵与分阶段打磨总排期图</a><a href="../read/20261226-full-audit-49.html">48 · 全方案红线、状态所有权与兼容性红队总复核</a><a href="../read/20261226-full-audit-50.html">49 · 防退化自动化守卫与最小验证命令总矩阵</a><a href="../read/20261226-full-audit-51.html">50 · 面向后续主开发机实施期的《无冲突可执行工单总集》</a><a href="../read/20261226-full-audit-52.html">51 · 阅读分页、字符边界与语义位置回读</a><a href="../read/20261226-full-audit-53.html">52 · 阅读翻页手势、仿真卷页与取消结算</a><a href="../read/20261226-full-audit-54.html">53 · 本地书籍多格式导入、章节寻址与重开</a><a href="../read/20261226-full-audit-55.html">54 · 书源解析、链式规则与分页去重</a><a href="../read/20261226-full-audit-56.html">55 · 离线章节队列、公平调度与缓存对账</a><a href="../read/20261226-full-audit-57.html">56 · WebDAV 阅读进度、多端冲突与同步回执</a><a href="../read/20261226-full-audit-58.html">57 · 订阅源更新、文章去重与已读收藏一致性</a><a href="../read/20261226-full-audit-59.html">58 · 漫画跨章加载、双页布局与阅读位置</a><a href="../read/20261226-full-audit-60.html">59 · 漫画翻译图层、坐标变换与模型可用性</a><a href="../read/20261226-full-audit-61.html">60 · 多角色朗读、分段音轨与试听缓存</a><a href="../read/20261226-full-audit-62.html">61 · 对话归档、回收站与历史还原</a><a href="../read/20261226-full-audit-63.html">62 · 多模态附件、引用与请求绑定</a><a href="../read/20261226-full-audit-64.html">63 · 人设、群聊与提示词激活</a><a href="../read/20261226-full-audit-65.html">64 · 推理请求并发、限流与配置换代</a><a href="../read/20261226-full-audit-66.html">65 · 令牌计量、费用与统计对账</a><a href="../read/20261226-full-audit-67.html">66 · 托管搜索引用、来源与证据卡片</a><a href="../read/20261226-full-audit-68.html">67 · 长期记忆自动保存、重建与增量确认</a><a href="../read/20261226-full-audit-69.html">68 · 记忆检索评分、知识切片与分页稳定性</a><a href="../read/20261226-full-audit-70.html">69 · 工具调用登记、同意与结果投递</a><a href="../read/20261226-full-audit-71.html">70 · 长对话摘要、裁剪与上下文重放</a><a href="../read/20261226-full-audit-72.html">71 · 工作流依赖、失败传播与定时触发</a><a href="../read/20261226-full-audit-73.html">72 · 工具包发现、注册与热重载</a><a href="../read/20261226-full-audit-74.html">73 · 扩展钩子次序、预算与界面回执</a><a href="../read/20261226-full-audit-75.html">74 · MCP 部署状态、共享连接与工具目录</a><a href="../read/20261226-full-audit-76.html">75 · 扩展市场下载、安装标识与本地状态</a><a href="../read/20261226-full-audit-77.html">76 · 工作区文本编辑、差异复核与撤销</a><a href="../read/20261226-full-audit-78.html">77 · 浏览器用户脚本的更新、启停与同步</a><a href="../read/20261226-full-audit-79.html">78 · 浏览器书签导入、目录合并与回读</a><a href="../read/20261226-full-audit-80.html">79 · 办公扩展工具协议与文件往返</a><a href="../read/20261226-full-audit-81.html">80 · 外部对话任务、排队与流式回执</a><a href="../read/20261226-full-audit-82.html">81 · 本地生图模型、断点传输与安装确认</a><a href="../read/20261226-full-audit-83.html">82 · Anima 画布、原生推理与资源复用</a><a href="../read/20261226-full-audit-84.html">83 · 虚拟形象多后端渲染与情绪状态</a><a href="../read/20261226-full-audit-85.html">84 · 本地音乐扫描、歌单与备份往返</a><a href="../read/20261226-full-audit-86.html">85 · 字幕、弹幕时间轴与轨道切换</a><a href="../read/20261226-full-audit-87.html">86 · 哔哩哔哩列表、分集与收藏对账</a><a href="../read/20261226-full-audit-88.html">87 · 宿主语音合成队列、流式音频与中转</a><a href="../read/20261226-full-audit-89.html">88 · 悬浮对话模式切换与语音转写交接</a><a href="../read/20261226-full-audit-90.html">89 · 代理配置切换、VPN 生命周期与进程回收</a><a href="../read/20261226-full-audit-91.html">90 · 文档批注、印刷坐标与编辑草稿</a><a href="../read/20261226-full-audit-92.html">91 · 文件文本窗口、分段替换与原件保护</a><a href="../read/20261226-full-audit-93.html">92 · 代码检索、结果续页与跨端上下文</a><a href="../read/20261226-full-audit-94.html">93 · 引导权限、设置检索与来源恢复</a><a href="../read/20261226-full-audit-95.html">94 · 长对话自有列表、窗口分页与滚动锚点</a><a href="../read/20261226-full-audit-96.html">95 · 可视化回答、结构化渲染与回放</a><a href="../read/20261226-full-audit-97.html">96 · 百篇审计的增量归并与冲突裁决</a><a href="../read/20261226-full-audit-98.html">97 · 跨域优先级、投入与分期验收</a><a href="../read/20261226-full-audit-99.html">98 · 增量方案红线复核及百篇实施约束</a><a href="../read/20261226-full-audit-100.html">99 · 百篇证据映射与增量验证矩阵</a><a href="../read/20261226-full-audit-101.html">100 · 百篇实施总工单与最终交接</a><a href="../read/20261226-full-audit-102.html">审校台账与交接摘要</a></nav></details>
+<div class="note">按首日归档，观察跨 2026-12-26 至 27 日。报告库基线 7836cea5c594eda3c1b6e283ca54e457912efe05，交接包当时未跟踪。保留 739 条领域发现（735 个主组）及 40 条治理发现。877 项验证和 136 张工单均为建议，尚未实测或执行。<br>代码基线　<code>dea7eaf4fc44d36b76078ce55f704d2ed20ec3ac</code></div>
+<article id="article"><h1 id="L21">44 CI/脚本制度、质量门禁完整性与防退化契约测试蓝图</h1>
+<h2 id="L23">1. 审计目标、范围、前置基线与扫描方法</h2>
+<p id="L25"><strong>首先纠正冷检出的顺序。</strong> 两份技术流水线都在准备终端子模块之前运行强制读取其源码的 readiness。即使只改文档，标准全新 runner 也会走到这个矛盾。优先恢复既有检查的可执行性，再增加质量断言。这里评估工作流定义，远端是否启用、是否受分支保护、实际运行结果均未确认。</p>
+<p id="L27">按总索引提供的两库 main 快照，读取双方 <code>AGENTS.md</code>、产品 <code>CONTEXT.md</code>、<code>ci/README.md:9–20,90–135</code>、<code>docs/doc-src/dev-core/QUALITY_VALIDATION.md:3–13,79–121</code>、<code>docs/TODO/formal_development_readiness/03_ci_and_security_gates.md:3–17,29–40</code>、<code>docs/doc-src/dev-core/REPOSITORY_LAYOUT.md:122–131,184–188</code> 及相关运行时契约。只用 PowerShell 文本读取、rg 枚举检索。逐行还原三份 YAML，沿事件、输入、路径分类、步骤条件、脚本返回、归并及上传追踪。脚本按入口、导入与消费者交叉查，工具全量盘点路径并深读关键调用点。未逐行审查所有实验工具、外部依赖或终端实现，未执行仓内命令、访问网络或改代码。绝不把新机上未物化的构建输入列为产品缺陷。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L29">
+<th>前置材料，路径相对报告库</th>
+<th>已有范围</th>
+<th>本篇增量</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L31">
+<td><code>work/20261226-blueprint-a-subprocesses/blueprint.md:726–730</code>、<code>work/20261226-blueprint-d-ui-gaps/blueprint.md:105–110</code></td>
+<td>子进程阶段验收、控件、语言、焦点</td>
+<td>让进程表、主题样本与失败用例在候选树上有确定的执行者</td>
+</tr>
+<tr id="L32">
+<td><code>work/20261226-blueprint-b-arch-deadcode/blueprint.md:243,278–286</code>、<code>work/20261226-blueprint-c-docs/blueprint.md:46–52</code></td>
+<td>逐边清债、日志、文档四类规则</td>
+<td>审查规则上游与结果消费，保留旧检查，规则本身仍归原单</td>
+</tr>
+<tr id="L33">
+<td><code>work/20261226-blueprint-e-perf-apk/blueprint.md:54–57</code></td>
+<td>定向测试、包体与实包核验</td>
+<td>比较手动和推送的实际步骤，区分上传、签名核对、导出和设备验收</td>
+</tr>
+<tr id="L34">
+<td>本轮 02、03、07、11、21 及 36–40 各第 7 章，41–43 第 5 章</td>
+<td>选测映射、进程、对比度、语义、迁移、资源、Lint、保留理由、架构、Rust/JNI、扩展、配套组件</td>
+<td>不重算领域债务，不改领域实现。只统一选路、输入就绪、必跑证据及单一写入方。45 负责文档事实，49 合成全仓命令矩阵</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L36">2. 现状量化画像与热点分布</h2>
+<h3 id="L38">2.1 事件和执行边界</h3>
+<p id="L40"><code>rg --files --hidden</code> 在三处目标根下枚举到 3 个工作流、25 个脚本和 648 个工具文件。行数按文本行计。步骤以 YAML 六空格的 <code>- name:</code> 为准，非命令条数。三份各一个 job，无跨 job 的 <code>needs</code>。下表的必跑指事件已命中且前置成功时流程要求，不能推断 GitHub 强制合并策略。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L42">
+<th>工作流</th>
+<th class="align-right">行数 / 步骤</th>
+<th>触发与权限</th>
+<th>按定义承担的检查</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L44">
+<td><code>.github/workflows/pr-check.yml:3–36,46–58</code></td>
+<td class="align-right">580 / 40</td>
+<td>对 main 的 opened、synchronize、reopened、edited、ready_for_review，无 paths 过滤。按 PR 取消旧运行，contents 只读</td>
+<td>同一合并候选，完整历史。单状态 Candidate checks，240 分钟上限，不上传包</td>
+</tr>
+<tr id="L45">
+<td><code>.github/workflows/android-build.yml:3–112</code></td>
+<td class="align-right">385 / 31</td>
+<td>main push 按第 30–84 行 55 条路径筛选，或手工五个任务选项。按事件、ref、任务取消旧运行，contents 只读</td>
+<td>单提交浅检出，构建与审计，240 分钟。push 固定 app Debug，手工 JVM 和 Lint 均默认关</td>
+</tr>
+<tr id="L46">
+<td><code>.github/workflows/close-title-only-issues.yml:3–32,36–56</code></td>
+<td class="align-right">57 / 1</td>
+<td>issues.opened 或手工，唯一 issues 写权限</td>
+<td>选择单 issue 或分页取所有打开项，排除 PR、非空正文和已有评论，依次标记、评论、关闭。没有技术门禁职责</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L48"><strong>PR 快检。</strong> <code>ci/script/pr_check.py:219–249</code> 核对合并提交恰有两个有序父提交，比较 base 到 candidate，禁重命名折叠且包含删除。第 108–134 行输出十个布尔域，docs、ci 两个仅作摘要，八个进入工作流条件。第 264–291 行只展示前 100 个路径，分类用全量。<code>.github/workflows/pr-check.yml:60–149,195–247</code> 九个步骤允许收集失败后继续，最终 <code>always()</code> 读原始 outcome。八个固定项含 plan、readiness、architecture、fresh-clone、gate-tests、hygiene、lint-baseline、markdown，另有 localization 和 yaml 两个条件项。任一应跑项非 success 即失败，不能把九个 continue-on-error 计成软门禁。plan 自身失败会导致后续默认步骤跳过。</p>
+<p id="L50"><strong>PR 慢检。</strong> <code>ci/script/pr_check.py:159–202</code> 使 full 优先于 JVM，JVM 优先于资源，web、toolpkg 独立叠加。<code>.github/workflows/pr-check.yml:249–345,347–402,423–462,483–580</code> 中 full 会带入 Web、MCP 和扩展示例检查，测试包同步另受 toolpkg 控制。纯翻译只要命中资源分支就用 AAPT2 编译整个宿主 res，无 link。默认 strings 走 JVM。JVM 明列 nightmare、app 两项单测和 app Lint，full 固定三项模块单测、app Debug、app Lint、buildSrc 测试，再按三段 diff 增选 reader、Codex、Antigravity。仅宿主 androidTest 路径使两项测试编译任务加入，无设备执行。Gradle 入口与 <code>settings.gradle.kts:26–60</code> 的 18 个项目映射口径不同，不能对每个项目假定存在相同测试任务。</p>
+<p id="L52"><strong>Android Build。</strong> <code>.github/workflows/android-build.yml:204–281,293–385</code> 重建 Rust/JNI、桥、Web 和部分示例，Gradle 前准备集成输入，push 或手动勾选才在构建成功且未取消时跑四模块 JVM、单模块 Lint。报告上传用 always，缺文件仅 warn。产物上传用 success，空集 error，保留 14 天。两条工作流的 Gradle 或准备步骤均引用平台提供的 github.token，见 PR 第 507、525 行与 Build 第 298 行。仅保留只读、最小步骤范围，不把“无需私有签名”误写为“没有运行凭证”。</p>
+<h3 id="L54">2.2 脚本与工具全量边界</h3>
+<p id="L56">25 份脚本共 19,982 行。按到达方式互斥分组，省略表中共同路径 <code>ci/script/</code>，每组列全文件名。拟定责任角色用于划分变更，未推断实际账号或远端审批配置。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L58">
+<th class="align-right">数量</th>
+<th>入口或依赖</th>
+<th>调用与责任</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L60">
+<td class="align-right">6</td>
+<td><code>pr_check.py</code>、<code>check_repo_hygiene.py</code>、<code>normalize_lint_baseline.py</code>、<code>check_markdown_links.py</code>、<code>check_documentation.py</code>、<code>check_localizations.py</code></td>
+<td>仅 PR 直接执行。CI 编排、仓库卫生、37、C/45、36 分别持有</td>
+</tr>
+<tr id="L61">
+<td class="align-right">5</td>
+<td><code>check_formal_readiness.py</code>、<code>check_architecture_boundaries.py</code>、<code>check_fresh_clone.py</code>、<code>download_android_dependencies.sh</code>、<code>prepare_android_dependencies.py</code></td>
+<td>两条技术流程直接执行，前三个强制，后两个按档位和缓存。工程准备、39、构建输入维护者负责</td>
+</tr>
+<tr id="L62">
+<td class="align-right">4</td>
+<td><code>check_builtin_accessibility.py</code>、<code>check_output.py</code>、<code>markdown_structure.py</code>、<code>prepare_mpv_player_dependency.py</code></td>
+<td>依次经架构、诊断、文档、Android 依赖导入。最后一个也出现在 push.paths，不能据此算直接执行</td>
+</tr>
+<tr id="L63">
+<td class="align-right">5</td>
+<td><code>check_android_r8.py</code>、<code>check_message_processing_dex.py</code>、<code>check_ubuntu_apk_packaging.py</code>、<code>check_ubuntu_install_contract.py</code>、<code>check_ubuntu_rootfs_asset.py</code></td>
+<td>两 YAML 未直调这些专项 CLI。收缩、终端交付维护者分别保留，测试脚本实现不证明目标 APK、安装或映射已验</td>
+</tr>
+<tr id="L64">
+<td class="align-right">5</td>
+<td><code>build_player_native_closure.py</code>、<code>audit_player_native_closure.py</code>、<code>build_ffmpegkit_native_closure.py</code>、<code>audit_ffmpegkit_native_closure.py</code>、<code>fetch_player_native_source.py</code></td>
+<td>播放器原生维护者负责独立构建、取源和审计。<code>ci/script/prepare_mpv_player_dependency.py:391–425,868–903</code> 区分候选审计与普通物化所需的已审 AAR</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L66">热点为 <code>ci/script/check_architecture_boundaries.py:11290–11361</code> 所在文件 11,425 行，40 个注册检查，另有条件 M-01。<code>ci/script/check_formal_readiness.py:403–413</code> 11 项直接调用。<code>ci/test/test_pr_check.py:28–235</code> 计 23 个 test_ 方法，其中 21 个分类、2 个候选。<code>ci/test</code> 共 58 文件，57 个 <code>test_*.py</code>，另一个 <code>ci/test/music_source_bridge.test.cjs</code> 不会被 Python discover 收录。PR 第 82–102 行同一步还有 12 条针对 tools 的 Python discover 和两组 C++ 宿主编译执行。前一命令失败可能使该步骤后半未运行。</p>
+<p id="L68">工具量化按 <code>tools/</code> 下 27 个一级目录与两个根文件分组。两列命中是把每个实际路径转正斜杠后在整份 YAML 中查完整路径子串，每个文件每份 YAML 最多一次。包括路径条件，排除目录通配、脚本间接调用和命令里的分拆路径，<strong>不可换算成测试覆盖率</strong>。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L70">
+<th>工具目录或根文件</th>
+<th class="align-right">文件</th>
+<th class="align-right">PR 命中</th>
+<th class="align-right">Build 命中</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L72">
+<td>anima、local_image_generation</td>
+<td class="align-right">225 + 108</td>
+<td class="align-right">5</td>
+<td class="align-right">1</td>
+<td>含数值宿主探针与按文件名发现的测试，非整目录执行</td>
+</tr>
+<tr id="L73">
+<td>android</td>
+<td class="align-right">23</td>
+<td class="align-right">8</td>
+<td class="align-right">7</td>
+<td>包括四个宿主 Java 入口，选择器自身只生成命令</td>
+</tr>
+<tr id="L74">
+<td>example_packages、compose_dsl、mcp_bridge</td>
+<td class="align-right">41 + 13 + 9</td>
+<td class="align-right">17</td>
+<td class="align-right">12</td>
+<td>MCP 由 npm 间接选中</td>
+</tr>
+<tr id="L75">
+<td>nightmare_mobile、webtoapp、realsr_runtime、mihomo_runtime</td>
+<td class="align-right">12 + 4 + 11 + 12</td>
+<td class="align-right">6</td>
+<td class="align-right">6</td>
+<td>准备、成品和链路回归用途不同</td>
+</tr>
+<tr id="L76">
+<td>shower、ffmpegkit_native_build、office_native_build、player_native_build</td>
+<td class="align-right">69 + 43 + 18 + 3</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td>独立工程、构建锁与打包依赖沿消费者查</td>
+</tr>
+<tr id="L77">
+<td>adb、browser、cmake、design、environment、github、legado_md3、localization</td>
+<td class="align-right">8 + 4 + 1 + 3 + 2 + 3 + 16 + 5</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td>清单、夹具、环境或人工入口</td>
+</tr>
+<tr id="L78">
+<td>mihomo_parent_launcher、scene、search_packages、shell_identity_launcher、toolpkg、README.md、sandboxpackage_dev_install_or_update.js</td>
+<td class="align-right">2 + 1 + 1 + 5 + 4 + 1 + 1</td>
+<td class="align-right">0</td>
+<td class="align-right">0</td>
+<td>含两个 Gradle 原生输入、开发安装稳定入口与实网工具</td>
+</tr>
+<tr id="L79">
+<td>合计</td>
+<td class="align-right">648</td>
+<td class="align-right">36</td>
+<td class="align-right">26</td>
+<td><code>tools/README.md:11–34</code> 标注副作用，未被直接点名不构成删除依据</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L81">3. 制度性与根因诊断</h2>
+<ol>
+<li id="L83"><strong>输入没有在消费者之前声明就绪条件。</strong> <code>.gitmodules:1–3</code> 只给地址和路径，索引模式只能证明 gitlink 存在。主工作树、临时克隆和 Markdown 所需的两棵树是三个不同的输入。类似地，下载、归档检验、物化和依赖消费者之间缺少统一的作用域边界。</li>
+<li id="L84"><strong>构建图与路径表分别维护。</strong> <code>ci/script/pr_check.py:15–104</code>、<code>.github/workflows/android-build.yml:29–84</code> 和 <code>.github/workflows/pr-check.yml:535–549</code> 三次选择。<code>tools/android/select_targeted_tests.py:13–23,91–145</code> 又有独立的本地建议映射，它没有负责 CI。现有分类单测只断言布尔值时，无法发现下游没任务、未选择测试文件或没有新报告。</li>
+<li id="L85"><strong>缺少从可信规则到最终证据的独立比对。</strong> 当前候选内的脚本、锁和测试往往一起变化。<code>ci/script/check_output.py:72–102</code> 只把 errors 折成失败，notes 和 warnings 服务诊断。<code>ci/script/check_architecture_boundaries.py:11233–11246,11405–11421</code> 则按阶段输出完整错误并非零退出。必须保留这类强合同，同时把领域治理目标单独转成可核对的增量限制。上传成功、文件存在、脚本零退出分别不足以证明这些限制成立。</li>
+</ol>
+<h2 id="L87">4. 发现清单（Findings）</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L89">
+<th>Finding ID</th>
+<th>严重度</th>
+<th>位置（<code>path:line</code>）</th>
+<th>现象与影响</th>
+<th>根因归类</th>
+<th>修复难度</th>
+<th>是否触及红线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L91">
+<td>F44-01</td>
+<td>P0</td>
+<td><code>.github/workflows/pr-check.yml:36,63,127,235</code>、<code>.github/workflows/android-build.yml:112,123,136</code></td>
+<td>标准全新 runner 上两条技术流程的强制检查都先消费尚未检出的终端源码，正常候选被拦</td>
+<td>前置条件倒置</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L92">
+<td>F44-02</td>
+<td>P1</td>
+<td><code>ci/script/prepare_android_dependencies.py:19–28,102–110,141–159</code>、<code>ci/script/download_android_dependencies.sh:19,32–40</code></td>
+<td>归档摘要未锁，按根重建会覆盖同根预置输入。后续失败时原输入可能已丢失</td>
+<td>制品身份与写入范围</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L93">
+<td>F44-03</td>
+<td>P1</td>
+<td><code>ci/script/pr_check.py:42–98</code>、<code>apps/android/build.gradle.kts:1313–1325,1340–1349</code></td>
+<td>两个实际参与 APK 的 launcher 源码未触发 PR full，主分支路径也不对称</td>
+<td>生产者与触发脱节</td>
+<td>中</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L94">
+<td>F44-04</td>
+<td>P1</td>
+<td><code>.github/workflows/android-build.yml:9–16,318–341,374–384</code></td>
+<td>默认手动 app Debug 不进审计和导出步骤，但成功后可进入上传步骤</td>
+<td>任务别名未归并</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L95">
+<td>F44-05</td>
+<td>P1</td>
+<td><code>.github/workflows/pr-check.yml:69–71,112–115,137–144</code>、<code>ci/script/check_localizations.py:393–431</code></td>
+<td>当前摘要、锁、资源报告并未构成可信的新增违例与语义回归统一守卫</td>
+<td>规则与基准耦合</td>
+<td>高</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L96">
+<td>F44-06</td>
+<td>P1</td>
+<td><code>.github/workflows/pr-check.yml:298–342</code>、<code>.github/workflows/android-build.yml:251–281</code>、<code>package.json:17–19</code></td>
+<td>两套手列 Node 清单不同，修改测试文件本身不一定选中对应测试</td>
+<td>发现与触发脱节</td>
+<td>中</td>
+<td>否</td>
+</tr>
+<tr id="L97">
+<td>F44-07</td>
+<td>P2</td>
+<td><code>tools/android/audit_android.py:296–305,427,462</code>、<code>.github/workflows/pr-check.yml:566–569</code></td>
+<td>同包图像运行时重复核验，另有已被通用发现覆盖的 Python 模块重复调用</td>
+<td>证据生产与复用</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L98">
+<td>F44-08</td>
+<td>P2</td>
+<td><code>ci/script/check_repo_hygiene.py:37–64,175–205</code></td>
+<td>空白检查的非零状态依赖诊断行解析。未解析到时有漏报可能，文件计数混合跳过项</td>
+<td>退出状态与计量</td>
+<td>低</td>
+<td>否</td>
+</tr>
+<tr id="L99">
+<td>F44-09</td>
+<td>P2</td>
+<td><code>ci/script/check_ubuntu_install_contract.py:200,247–265</code></td>
+<td>仅做语法检查时仍输出迁移、恢复等行为通过</td>
+<td>手动证据不分级</td>
+<td>低</td>
+<td>需兼容设计</td>
+</tr>
+<tr id="L100">
+<td>F44-10</td>
+<td>P2</td>
+<td><code>.github/workflows/close-title-only-issues.yml:19–56</code></td>
+<td>列表快照到关闭之间未重读，刚补充的信息可能未被计入，部分写入后也难重试</td>
+<td>工单状态并发</td>
+<td>中</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L102">4.1 阻断链和上游依赖</h3>
+<p id="L104"><strong>F44-01。</strong> 两次 checkout 均显式 <code>submodules: false</code>，此后只有 Python 环境以及 PR 计划步骤。<code>ci/script/check_formal_readiness.py:96–106</code> 的 <code>check_submodule</code> 只读 URL 和暂存项，未初始化。第 266–275 行 <code>check_generated_native_inputs</code> 对 TerminalManager.kt 缺失记错，第 302–319 行 <code>check_ssh_secret_transport</code> 对 SSHFileConnectionManager.kt 缺失也记错，第 409–419 行汇总返回 1。对照第 171 行，OutputProcessor 采用可选存在检查，不能据此把前两项也视为可选。<code>ci/test/test_formal_readiness.py:179,355</code> 的临时夹具已准备源码，不能发现 runner 顺序错误。</p>
+<p id="L106">PR 即使继续执行，<code>ci/script/check_fresh_clone.py:29–41</code> 只在临时 clone 初始化，<code>.github/workflows/pr-check.yml:126–130,409–411</code> 才准备原工作区，均不会重算 readiness。第 199、221、235、245–246 行按原失败结果拒绝。Android Build 没有该步骤的继续开关，正常顺序下到不了后续初始化。这是对工作流和父仓脚本的确定性推演，与当前机器缺文件无关。若未来改成预置工作区或检查已拆层，需按新输入重评。<code>ci/script/check_architecture_boundaries.py:2448–2457</code> 的 ARCH014 在提供 base 时还会独立拒绝 terminal 差异，路径能选 full 不代表允许更新 gitlink。</p>
+<p id="L108"><strong>F44-02。</strong> <code>.github/workflows/pr-check.yml:423–462</code> 和 <code>.github/workflows/android-build.yml:175–192</code> 用 OS 与下载、准备脚本摘要构成缓存键，命中跳过下载，仍执行准备。下载只检查非空。JVM 一包、full 四包，<code>ci/README.md:135–137</code> 也明确未锁这些归档的内容。反证是 <code>ci/script/prepare_android_dependencies.py:29–80,93–100</code> 有大小、路径、成员与链接检查，<code>ci/script/prepare_mpv_player_dependency.py:868–903</code> 对两份已存在 AAR 核验结构、摘要及相应尺寸。这些保护没有给四个外层归档建立身份。</p>
+<p id="L110"><code>extract_archive</code> 在各包校验后逐一调用 <code>reset_output_root</code>。libs 的根正是 <code>apps/android/libs</code>，包含 <code>apps/android/build.gradle.kts:451–453,1228–1235</code> 默认办公输入。若有人先供给该目录再运行准备，根重建会一并移除，归档未必补回。后两个 materialize 实际要求文件已经存在。第 225–235 行甚至在解包后才检查 full 的 NDK 参数。风险限定于已有输入复用或中途失败，未断言现有归档缺件或真实发生损失。<code>docs/TODO/refactor_building_sys/03_external_artifact_manifest.md:53–64</code> 已有取证计划，只补缓存与事务边界，不另造未知摘要。</p>
+<h3 id="L112">4.2 从路径到最终任务的反例</h3>
+<p id="L114"><strong>F44-03。</strong> 下表是假定单路径变动、两技术流程已启用且 F44-01 已修的静态预期。快检均保留。“无”指没有对应 Android 慢检或未命中 push 路径。人工抽查 10 个真实输入断点，其中 8 个 PR 与 push 选择不同或共同漏掉，另两行为对照。不是随机抽样或全库漏检率。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L116">
+<th>路径</th>
+<th>PR 分类</th>
+<th>main push</th>
+<th>实际消费方或反证</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L118">
+<td><code>tools/shell_identity_launcher/native-lib.cpp</code></td>
+<td>无</td>
+<td>无</td>
+<td><code>apps/android/build.gradle.kts:1319,1387</code> 生成 asset。readiness 第 249–255 行有标记检查</td>
+</tr>
+<tr id="L119">
+<td><code>tools/mihomo_parent_launcher/native-lib.cpp</code></td>
+<td>无</td>
+<td>有</td>
+<td><code>apps/android/build.gradle.kts:1344,1405</code> 进入 jniLibs</td>
+</tr>
+<tr id="L120">
+<td><code>tools/ffmpegkit_native_build/closure_manifest.json</code></td>
+<td>无</td>
+<td>无</td>
+<td><code>ci/script/prepare_mpv_player_dependency.py:47–48,885–898</code> 的 FFmpeg 输出合同</td>
+</tr>
+<tr id="L121">
+<td><code>tools/office_native_build/source_lock.json</code></td>
+<td>full</td>
+<td>无</td>
+<td><code>apps/android/src/main/cpp/office/CMakeLists.txt:2–5</code> 与 Gradle 共用</td>
+</tr>
+<tr id="L122">
+<td><code>tools/realsr_runtime/source.properties</code></td>
+<td>full</td>
+<td>无</td>
+<td><code>apps/android/build.gradle.kts:1355–1356</code> 读取运行时锁</td>
+</tr>
+<tr id="L123">
+<td><code>apps/codex-runtime/build.gradle.kts</code></td>
+<td>full</td>
+<td>无</td>
+<td><code>.github/workflows/pr-check.yml:539–543</code> 追加独立测试和构建</td>
+</tr>
+<tr id="L124">
+<td><code>apps/antigravity-runtime/build.gradle.kts</code></td>
+<td>full</td>
+<td>无</td>
+<td><code>.github/workflows/pr-check.yml:544–549</code> 限制为宿主协议测试</td>
+</tr>
+<tr id="L125">
+<td><code>libraries/agent-runtime-contract/src/main/aidl/com/kiyori/engine/ipc/RuntimeHello.aidl</code></td>
+<td>full</td>
+<td>无</td>
+<td>PR 两组配套任务共享的协议依赖</td>
+</tr>
+<tr id="L126">
+<td><code>tools/mcp_bridge/package-lock.json</code></td>
+<td>full</td>
+<td>有</td>
+<td><code>.github/workflows/pr-check.yml:275–288</code> 核已提交 bridge 资产</td>
+</tr>
+<tr id="L127">
+<td><code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt</code></td>
+<td>full</td>
+<td>有</td>
+<td>PR 第 535–538 行追加阅读任务</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L129"><code>ci/test/test_pr_check.py:73</code> 用协议库下的 <code>src/main/AndroidManifest.xml</code> 做分类样本。本次该文件不在枚举中。它作为合成前缀用例成立，却不能证明实际输入存在，故上表选现存 AIDL。另有两个边界。其一，<code>ci/test/test_pr_check.py:69–76</code> 断言 AcpConnection.kt 命中 full，但 <code>.github/workflows/pr-check.yml:539–549</code> 的 ACP 目录只进 Antigravity 那段条件，不能把 full 视作两组件都测了。其二，<code>tools/shower/app/build.gradle.kts:12–17</code> 有独立身份，readiness 第 91–93 行检查版本，既不是 <code>libraries/shower</code> 也不在根聚合内，独立 JAR 验证另见 <code>docs/doc-src/dev-core/QUALITY_VALIDATION.md:91–100</code>。两者应明确登记所需行为，不主张每个工具变动都构建宿主。</p>
+<p id="L131"><strong>F44-04。</strong> <code>.github/workflows/android-build.yml:302–316</code> 手工原样传入任务。第 321 行匹配 push 或无前缀的 <code>assembleDebug</code>，两个 Debug 选择只有一个能走审计；默认带前缀的那个会漏掉四个审计调用及导出。上传匹配 APK、旁车、AAB 的并集，APK 单独存在也可满足非空要求。第 325–329 行的定向工具测试也受同一条件限制。反证是 push 明确命中，PR full 第 558–573 行独立核包。<code>tools/android/export_android.py:155–179</code> 书面区分 signature 未验与元数据通过，导出不能代替 <code>tools/android/audit_android.py:482–485</code> 的签名与对齐验证。其他三个变体不能借用 Debug 结论。</p>
+<h3 id="L133">4.3 规则效果与诊断可信度</h3>
+<p id="L135"><strong>F44-05。</strong> 现有保护并不薄弱。<code>ci/script/check_architecture_boundaries.py:2416–2428,11290–11319</code> 验证兼容关键文件摘要、归属、Manifest 和持久化调用；<code>ci/test/test_architecture_layout.py:74–99</code> 已有重复次数和兼容源集反例。<code>ci/script/normalize_lint_baseline.py:23,152–154</code> 校验审阅摘要。缺口在于 PR 调用的是候选脚本和候选锁，未见来自受信基准的独立校验去区分“正常修订”与“规则及期望同时放宽”。平台外部是否已有此控制待核。不能据此推断已出现违规。</p>
+<p id="L137"><code>ci/script/check_localizations.py:17–26,244–327,364–431</code> 按宿主资源快照拒绝重复、额外键、类型、占位符、登记等新增或触碰错误；缺译数、与中文相同数、非中文值中汉字数只是 notes。单独改 Kotlin 界面文本不触发该域。<code>ci/script/check_builtin_accessibility.py:21–48</code> 的 ARCH045 核服务身份与能力声明，不证明可操作节点有标签。<code>ci/script/check_formal_readiness.py:68–93,348–375</code> 核主应用、桌面标记、Shower 及工作流平台字符串。<code>apps/codex-runtime/build.gradle.kts:44–48</code> 与 <code>apps/antigravity-runtime/build.gradle.kts:64–68</code> 已符合冻结版本，但这两份不在该函数的读取清单。第 7 章补的重点是端到端有证据的零新增规则，不重设历史计数。</p>
+<p id="L139"><strong>F44-06。</strong> <code>tools</code> 以 <code>test_*.py</code>、<code>*.test.mjs</code>、<code>*.test.cjs</code> 列出 53、29、1 个文件。对 30 个 Node 文件，只统计命令显式路径及 <code>package.json:17</code> 和 <code>tools/mcp_bridge/package.json:13–14</code> 两条确定的间接调用，不把测试内 import 计成单独执行。PR 最大路径可见 18 个入口（示例 14、DSL 3、MCP 1），Build 12 个（8、3、1）。与 <code>docs/doc-src/dev-core/QUALITY_VALIDATION.md:35–45</code> 的维护矩阵对比，未显式选中的分别有 12、18 个；该矩阵只在全面维护时适用，差异本身不等于失败。实质例子是 <code>tools/compose_dsl/toolpkg_api_runtime.test.mjs:8,26–58</code> 检查生产 Kotlin 投影。改此文件会触发 toolpkg，却不在 PR 第 321 行的三项列表。改 <code>tools/example_packages/qweather.test.mjs</code> 则连 toolpkg 都不触发。根 <code>test:toolpkg:types</code> 与 <code>ci/test/music_source_bridge.test.cjs</code> 亦未在两 YAML 显式出现。此前 42 的分发内容与缓存问题仍由原工单处理。</p>
+<p id="L141"><strong>F44-07。</strong> <code>tools/android/audit_android.py:427,462,486–490</code> 已调用并保留 imageProcessingRuntime，子进程入口是 <code>tools/realsr_runtime/audit_apk.py:20–26,68–75</code>。两流程又分别在 <code>.github/workflows/pr-check.yml:568–569</code>、<code>.github/workflows/android-build.yml:335–336</code> 传相同 APK 生成独立报告。第二次有单独证据价值，可校验摘要后从第一次结果导出。PR 第 82 行的发现模式也已包含 <code>ci/test/test_anima_native_build.py</code>，第 530 行再点名；两次环境和阶段不同，先核结果等价再合并，不能直接删断言或预估节省秒数。</p>
+<p id="L143"><strong>F44-08。</strong> <code>whitespace_errors</code> 容许 Git 返回 2 以便解析 <code>路径:行: 消息</code>。若输出格式或位置不同且无行匹配，空列表继续交给 report。正常 Git 格式能处理，未观测到真实漏报。第 67–108 行另有 HEAD 与脏树拒绝，不能以此代替失败状态。第 111–115 行非 UTF-8 跳过文本扫描，第 183–205 行链接拒绝、非文件跳过，末尾却按候选路径总量写 Checked。<code>ci/test/test_repo_hygiene.py:28–59</code> 已覆盖脏工作区，应补解析和分母反例。删除由路由和 <code>ci/script/check_markdown_links.py:329–357</code> 的双树差分负责，卫生脚本刻意剔除删除不算遗漏。</p>
+<p id="L145"><strong>F44-09。</strong> <code>ci/script/check_ubuntu_install_contract.py:247–265</code> 的 shell 语法检查必跑，行为 harness 仅在未跳过时执行，最后两条 passed 描述没有条件。这里只确认独立 CLI 的输出错误，两份 YAML 未直调该命令，不外推为实际 CI 绿灯。</p>
+<p id="L147"><strong>F44-10。</strong> <code>.github/workflows/close-title-only-issues.yml:19–32</code> 正确排除 PR 和已有内容，后续三次写入没有新的资格核对。倘若列表过期或用户在途中补充信息，关闭决定仍基于原快照。若评论成功而关闭失败，手动再跑可能因已评论而跳过。仅为条件性竞争，未操作真实工单。</p>
+<h2 id="L149">5. 分阶段打磨与重构方案</h2>
+<p id="L151">下列均为后续建议。每个文件只有一个写入方，新增路径均为提案。CI 维护者先合最小冷启动修正，再在同一文件责任下串行接线。各校验器可以独立开发，未实现的入口不得提前注册成已通过。</p>
+<h3 id="L153">Phase 1　先恢复执行并校准证据</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L155">
+<th>后续工单与责任</th>
+<th>独占文件</th>
+<th>接口、顺序及收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L157">
+<td>44-A，CI 集成人员，01、03–07</td>
+<td><code>.github/workflows/pr-check.yml</code>、<code>.github/workflows/android-build.yml</code>，新增 <code>ci/test/test_workflow_execution.py</code></td>
+<td>首个补丁仅纠正两条链的输入顺序。随后由同一人归并 Debug 任务、使用路由输出、收慢检结果。用事件夹具证明“就绪先于消费、审计先于交付”</td>
+</tr>
+<tr id="L158">
+<td>44-B，工程准备，01、05</td>
+<td><code>ci/script/check_formal_readiness.py</code>、<code>ci/test/test_formal_readiness.py</code></td>
+<td>抽出 <code>verify_terminal_ref(root, expected_url, expected_path) -&gt; PinnedRef</code>，限定路径、URL、160000 模式及候选对象。完整 main 默认仍强制两份文件。补辅助 APK 版本、SDK 安装有效命令与工具链身份差异测试</td>
+</tr>
+<tr id="L159">
+<td>44-C，仓库卫生，08</td>
+<td><code>ci/script/check_repo_hygiene.py</code>、<code>ci/test/test_repo_hygiene.py</code></td>
+<td><code>parse_diff_check(status, stdout, stderr) -&gt; list[Diagnostic]</code> 对非零无诊断仍给阻断错误。分列枚举、文本、结构化、跳过与错误数量，未知编码按受管文本类型拒绝或二进制显式分类</td>
+</tr>
+<tr id="L160">
+<td>44-D，终端边界维护者，09</td>
+<td><code>ci/script/check_ubuntu_install_contract.py</code>，新增 <code>ci/test/test_ubuntu_install_evidence.py</code></td>
+<td><code>summarize(syntax, harness)</code> 区分通过、失败、未执行。仅语法模式允许本地单独使用，要求行为证据的消费者拒绝 skipped</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L162"><strong>01 最小修正。</strong> 先在受信准备步骤校验固定路径、URL、候选 gitlink 和策略，再在原工作树只读准备该精确引用，验证到位后运行完整 readiness。没有可信输入时明确失败，禁止跳过文件断言。受信校验不得只靠 PR 自己修改的 URL 常量。PR 继续核两父与 ARCH014；Markdown 只补 base/candidate 对应对象，Gradle 确实需要的递归内容按原受信策略准备。fresh-clone 保持独立空目录。不要直接对任意候选递归检出或增加写权限。44-B 未落地前，44-A 可先按基准仓既有固定引用做等价前检，正式切换后只保留一个校验实现。</p>
+<h3 id="L164">Phase 2　让任务随真实输入变化</h3>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L166">
+<th>后续工单与责任</th>
+<th>独占文件</th>
+<th>接口、顺序及收益</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L168">
+<td>44-E，构建输入，02</td>
+<td><code>ci/script/prepare_android_dependencies.py</code>、<code>ci/script/download_android_dependencies.sh</code>、<code>ci/test/test_android_dependencies.py</code>，按既有制品计划登记唯一清单位置</td>
+<td><code>preflight(profile, archives, reviewed_manifest, ndk) -&gt; VerifiedInputs</code> 先验参数、全部锁与归档，缓存键纳入清单摘要，命中也验。<code>stage(inputs, fresh_root)</code> 只写全新受控暂存，所有输出及 AAR 验完才向隔离构建工作区发布。已有根、链接、非所属目录拒绝替换。办公使用受保护独立输入或既有属性显式指定，保留默认路径</td>
+</tr>
+<tr id="L169">
+<td>44-F，路由维护者，03、06</td>
+<td><code>ci/script/pr_check.py</code>，新增 <code>ci/test/test_route_coverage.py</code>、<code>config/ci/routes.toml</code></td>
+<td><code>plan(events, old_paths, new_paths) -&gt; ScopePlan</code> 保留旧输出，增加 reader、codex、antigravity、shower、offline_node 和必验 ID。统一记录输入、消费者、PR/push 差异理由、构建层与单测 ID。推送过滤由该表投影，44-A 负责提交 YAML，测试对比投影。未映射的新生产输入拒绝并交 owner 认领</td>
+</tr>
+<tr id="L170">
+<td>44-G，证据维护者，04–07</td>
+<td>新增 <code>ci/script/check_gate_results.py</code>、<code>ci/test/test_gate_results.py</code>、<code>config/ci/required-evidence.toml</code></td>
+<td><code>verify(plan, observations, base_policy) -&gt; Verdict</code> 核验 SHA、任务、报告新鲜度、总数和跳过项。<code>emit_image_report(audit, apk_digest, fresh_path)</code> 限定新文件。两种 Debug 路径都先验签、模式、审计、旁车，再上传</td>
+</tr>
+<tr id="L171">
+<td>44-H，契约测试维护者，05</td>
+<td>新增 <code>ci/contract/GuardSuite.java</code>、<code>ci/contract/GuardCases.java</code>、<code>ci/script/collect_contract_facts.py</code>、<code>ci/test/test_contract_facts.py</code></td>
+<td>只做领域事实的适配和纯 JVM 判定。用同一组基准和候选事实启动，约束见第 7 章。无新 Gradle 插件，无宿主依赖</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L173">Phase 3　收敛重复调用与边缘命令</h3>
+<p id="L175"><strong>44-I，自动化维护者，10。</strong> 独占 <code>.github/workflows/close-title-only-issues.yml</code> 与拟增 <code>ci/test/test_issue_workflow.py</code>。在内存夹具中测试同一 issue 串行、写前重读、写后重新确认仍只有本次机器人说明、部分完成时人工复核。任一人工评论、正文、关闭状态或身份不明时停止后续写入。保留平台可能发生最后一刻变化的剩余风险，不申请额外权限。</p>
+<p id="L177"><strong>共享文件冲突表。</strong> 37-G、40-A、42-乙对技术 YAML 的占用合并进 44-A 唯一串行队列，顺序为冷检出修复、Debug 条件、37 的 Lint 差分、40 的 JNI/Clippy、42 的示例验收、44-F/G/H 输出接线。各领域只交步骤合同和验收样本，若已有文件锁先交还再排队，不并行改。同理，<code>ci/test/test_pr_check.py</code> 归 40-A，<code>ci/README.md</code> 归 37-G 整合，<code>tools/android/audit_android.py</code> 归 41-B，<code>tools/android/select_targeted_tests.py</code> 归 02，未在 44 重开。平台组将阶段证据与执行说明交 45 的文档单。仅结果等价的探针才合并，验收前保留原调用。</p>
+<h2 id="L179">6. 兼容性、风险与红线核对表</h2>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L181">
+<th>范围</th>
+<th>只读白名单与强制约束</th>
+<th>回滚和拒绝条件</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L183">
+<td>平台与身份</td>
+<td>原生 Kotlin/Compose + 既有 Android Rust/JNI。自有应用与辅助 APK 冻结 0.1.0/1，<code>apps/android/build.gradle.kts:503–504</code>。库版本保持 0.1.0。<code>com.kiyori</code>、<code>com.ai.assistance.operit</code>、<code>com.ai.assistance.operit.terminal</code> 与已有变体身份分开核</td>
+<td>拒绝通过改版本、自动降级工具链或恢复退役产品规避失败。撤回新增解析器，旧冻结断言保留</td>
+</tr>
+<tr id="L184">
+<td>状态与进程</td>
+<td><code>KiyoriShellState</code>、<code>PlayerSession</code>、网络、数据库、偏好仅由原 owner 持有。<code>:reader</code> 禁反向依赖 app，<code>:nightmare</code> 原 MainActivity、HarnessViewModel、执行器及命名空间不动，<code>:webtoapp:shell</code> 不混宿主。<code>docs/doc-src/contracts/webtoapp_packaging.md:15–21</code> 明确同 UID 边界</td>
+<td>未知进程不得套主进程权限。规则不一致时保留旧强门禁，撤新适配，不能改产品初始化迎合测试</td>
+</tr>
+<tr id="L185">
+<td>互操作与存储</td>
+<td><code>apps/android/src/compatibility/java</code>、<code>apps/android/src/compatibility/aidl</code>、JNI 签名、native 协议、历史路由、<code>.operit/config.json</code>、<code>BuildConfig.OPERIT_MARKET_COMPAT_VERSION</code>、Room 持久格式、ObjectBox 版本和 UID 备份全部保留</td>
+<td>拒绝自动重录锁、以清库修测试、引入静默回退。仅回退检查及经审差量，不碰用户数据</td>
+</tr>
+<tr id="L186">
+<td>子模块与离线输入</td>
+<td><code>libraries/terminal</code> 仅父仓固定引用，维护独立。Office、Ubuntu、FFmpeg、ONNX、Mihomo、本地 <code>apps/android/libs/office-runtime-arm64</code>、<code>local.properties</code>、<code>work/</code> 恢复证据受保护。外部组件许可和配套账号边界不动</td>
+<td>不启用强制联网，不将私有程序、日志或凭据放进 CI。暂存失败停止发布，保留上次有效输入，不能静默复用当次旧结果</td>
+</tr>
+<tr id="L187">
+<td>文档、平台设置与交付</td>
+<td>根 README 两语默认不改。若另有依据，须按目标读者、变更理由、权威来源、排版验证、双语核对五项办理。不改历史 TODO 与许可证原义</td>
+<td>不修改 Actions 开关、合并规则、权限、真实 issue、签名或发布。撤装新规则仍须显式列出缺验项，已证实的冷启动阻断不得以放宽断言处理</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="L189">7. 防退化制度与自动化守卫设计</h2>
+<h3 id="L191">7.1 统一候选证据</h3>
+<ul>
+<li id="L193"><strong>受信基准。</strong> 固定 <code>base_sha/head_sha/candidate_sha</code> 与事件。PR 从已验证第一父的策略取得最小必验集，在独立受信上下文校核配置差分。候选只在无写权限、无私有凭据的工作区运行。候选改动工作流、规则、测试、例外或基准时，受信侧另核路径、删除、启用范围、预期用例与授权评审。平台必须能提供独立校核与必需状态才可宣称强制合并；未配置时明确标记需要独立复核，不以同一份可编辑 YAML 自证。</li>
+<li id="L194"><strong>事实与结果。</strong> <code>Plan(ruleId, owner, reason, inputs, commands, required, expectedSuites)</code> 只由路由产生。<code>Observation(ruleId, candidate, runId, inputDigest, toolchain, status, examined, skipped, violations, reportDigest)</code> 由实际步骤提供。把准备、执行、报告解析分开。required 项缺失、重复、取消、过期、范围缩小、应有测试全跳过、预期用例未发现、SHA 不符或结果不可读均拒绝。零命中必须能证明分母非空或有合法无关路径判定。无设备授权时独立标待验，绝不伪造通过。</li>
+<li id="L195"><strong>失败传播。</strong> 保留 PR 现行八固定两条件汇总。新增一次慢检结果汇总，按 plan 逐项消费单测 XML、Lint 及审计 JSON。PR 只给脱敏摘要，不上传 APK。Build 将 Debug 的审计、同一 SHA-256 的 APK、旁车完整性与成功结果放在上传之前。失败不得通过报告上传或 <code>continue-on-error</code> 冲抵。<code>ci/README.md:106</code> 要求阅读全量合并两个 XML 目录，定向只取普通任务目录。与 02 的类名、方法、分池去重规则共用。</li>
+<li id="L196"><strong>白名单。</strong> 每条以规则、模块、相对路径、符号、输入指纹和允许次数为键，带理由、状态 owner、审阅人、来源提交、失效日期。基准与候选作多重集差，新增一条同时消掉一条也须拒绝新增。逾期、空泛目录、星号、无消费者、扩大次数和同轮自批一律不通过。原生稳定身份和法定归属另作永久精确保护，不随临时豁免到期删除。新启发式先对既有对照样本只报告，确定性正反样本通过再转必验，既有硬检查全程保留。</li>
+</ul>
+<h3 id="L198">7.2 快速纯 JVM 与领域守卫</h3>
+<p id="L200">44-H 拟在 <code>ci/contract</code> 放无 Android、Gradle、Robolectric 和外部依赖的 Java 源文件模式入口。受信适配器读取上一节的领域事实并输出 UTF-8 定长列 TSV，字段含 schema、规则、源路径、符号、证据来源、输入指纹和参数。文本字段用无换行编码，拒绝未知版本、重复 ID、缺列、非法数值及不全输入。<code>GuardSuite.evaluate(base, candidate, exceptions) -&gt; List&lt;Violation&gt;</code> 只做确定性比较。<code>GuardCases</code> 提供正反对照，自测与真实候选各跑一次。JDK 取 <code>toolchains.json:33–38</code> 的固定版本，PR 当前第 354–359 行只在 Android 两档按主版本准备 JDK，接入时应将所需 JDK 校验前移并复用，不让资源、文档候选因未装 SDK 而无法做静态检查。JVM 用时、准备耗时和命中数分开记录，不声称已加速。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L202">
+<th>规则及领域 owner</th>
+<th>取事实、校核方法</th>
+<th>最小反例与阻断线</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L204">
+<td>ARCH，39 与 B</td>
+<td><code>ci/script/check_architecture_boundaries.py:11290–11361</code> 继续全量。39 提供 owner 到目标、引用类别、次数及列举分母。JVM 检查唯一归属和受信多重集。兼容引用有独立稳定 ID</td>
+<td>加一条 reader→app 或将旧引用替换成另一个禁目标，即使总数持平也失败。注释、只改行号应通过。零新增不抵消旧硬错误</td>
+</tr>
+<tr id="L205">
+<td>TEXT，36-H</td>
+<td><code>ci/script/check_localizations.py:364–390</code> 保留宿主 XML 差分。36-H 按生产源集、七语与生成映射提供资源事实；Kotlin PSI/UAST 追 Text、Toast、contentDescription 等展示点和一跳常量，Python 文本预筛只定位。确定性事实交 JVM 比较</td>
+<td>新增 <code>Text(&quot;保存&quot;)</code>、插值中固定中文、展示常量间接进入按钮、新增自有可译键缺一路均拒绝。已资源化显示和受保护协议字面量正确放行；动态未决项交人工，不统计为零</td>
+</tr>
+<tr id="L206">
+<td>PROC，03</td>
+<td><code>apps/android/src/main/java/com/kiyori/app/KiyoriApplication.kt:141–160,314–327,794–803</code> 对照 attach、provider、onCreate 顺序，消费 03 输出的进程名、UID 类别、阶段、初始化 owner、调用次数。按实际包名展开，相同前缀不可混用</td>
+<td>隔离 UID 读取宿主偏好、reader 创建第二个宿主 DB、nightmare 再建代理、未知进程沿主路径或恢复通过前读取正常数据均失败。保留各自合法桥。<code>apps/android/src/test/java/com/kiyori/app/KiyoriIsolatedProcessPolicyTest.kt:15–31</code> 是补充 Robolectric 证据</td>
+</tr>
+<tr id="L207">
+<td>ROOM，21</td>
+<td><code>apps/android/src/compatibility/java/com/ai/assistance/operit/data/db/AppDatabase.kt:90–91,1402–1454,1520</code> 当前 37，关闭导出，取真正注册数组及探针。<code>libraries/reader/app/src/main/java/io/legado/app/data/AppDatabase.kt:131–140</code> 为 133；<code>libraries/webtoapp/upstream/app/src/main/java/com/webtoapp/data/database/AppDatabase.kt:22–23,1352–1395</code> 为 47。按限定类、支持起点和生成后的实际 builder 建图</td>
+<td>主库 1→37 的 36 条相邻边须恰一次，移除 36→37 注册即拒绝。阅读自动边及已知重叠单审，打包允许跳边，禁新增 destructive 或空夹具。<code>libraries/reader/app/src/androidTest/java/io/legado/app/MigrationTest.kt:19–21,31–42</code> 的空数组不能充当全链证据。图通不证明 SQL 保数据</td>
+</tr>
+<tr id="L208">
+<td>A11Y，11-I</td>
+<td><code>apps/android/src/test/java/com/kiyori/ui/components/KiyoriDshControlsTest.kt:22–63</code> 负责控件来源，11 的 <code>check_compose_accessibility.py</code> 提供动作角色、名称来源、合并父节点与尺寸事实。JVM 比较每个动作可辨识性，实际触摸另验</td>
+<td>无名独立点击、吞掉唯一语义、可证最终有效热区不足 48dp 时拒绝。装饰图标已有同一操作父标签可过。仅图标尺寸不足不能判定热区失败</td>
+</tr>
+<tr id="L209">
+<td>COLOR，07</td>
+<td>生产角色取自 <code>docs/doc-src/architecture/material_design_system.md:24–32</code> 对应主题与实际绘制组合，<code>apps/android/src/test/java/com/kiyori/design/theme/KiyoriColorAccessibilityTest.kt:14–45</code> 有阈值。明暗、状态、容器、前景和透明叠加逐对导出，JVM 对 sRGB 分量归一化后线性化，按 0.2126、0.7152、0.0722 求亮度，比较 (亮值+0.05)/(暗值+0.05)</td>
+<td>普通正文 4.499、功能图标或关键边界 2.999 拒绝，4.5 和 3.0 本身通过。不能先四舍五入。动态背景、玻璃与实际系统高对比度交截图和设备复核</td>
+</tr>
+<tr id="L210">
+<td>交付，37、38、40–43</td>
+<td>候选 Lint 只减、资源移除证据、两 JNI 行为测试、native 对齐、生成资产、配套协议按各原单提供 ID；文档 C/45 的结构与链接沿原入口。<code>docs/doc-src/contracts/android_rust_runtime_boundary.md:152</code> 的跨语言夹具保留</td>
+<td>删除受保护资产、扩大 suppression、空测试列表、仅编译未执行却报绿、包与审计摘要不一致都拒绝。手动实网、设备、发行与私有程序分开登记</td>
+</tr>
+</tbody>
+</table></div>
+<p id="L212"><strong>交给 49。</strong> 按“事件、输入匹配原因、候选身份、规则 ID、领域 owner、前置、命令、证据类型、必跑条件、跳过理由、负样本、状态”合并。F44-01 是远端技术链先决条件。44-F 只负责 CI 选择，02 本地定向建议不能覆盖必验集。39 架构和 37 Lint 锁只存一份。03、07、11、21、36 的事实输出未实现前分别保留人工或领域验证，不能把拟定 GuardSuite 算现有测试。40–43 的额外构建共用一次串行构建结果，并核实精确变体和摘要。另列授权与现场条件，不合并成“自动通过”。</p>
+<h2 id="L214">8. 后续实测与 <code>verification_pending</code> 清单</h2>
+<p id="L216">以下均未执行。命令由后续获准开发人员从产品根在固定环境运行，Python 使用项目虚拟环境。拟增测试须在对应工单交付后执行。Gradle 串行，临时夹具不得指向工作区真实输入。远端只读查询仅限以后获得授权时，不触发新运行或写操作。</p>
+<div tabindex="0" role="region" aria-label="可横向滚动的表格" class="tablewrap"><table>
+<thead>
+<tr id="L218">
+<th>编号</th>
+<th>状态</th>
+<th>对应发现与建议命令</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr id="L220">
+<td>V44-01</td>
+<td>verification_pending</td>
+<td>F44-01。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_formal_readiness ci.test.test_workflow_execution</code>。有授权后 <code>gh run view $runId --json event,headSha,conclusion,jobs</code> 分别核两条流程</td>
+<td>冷检出先验固定引用再准备源码，完整 readiness 成功才继续。两必需文件分别缺失、错误引用、准备失败都阻断。PR 仍可收失败摘要，Build 不交付。查实际 required check 与候选 SHA，若无运行保留待验</td>
+</tr>
+<tr id="L221">
+<td>V44-02</td>
+<td>verification_pending</td>
+<td>F44-02。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_android_dependencies</code></td>
+<td>在隔离新根用合成一包、四包对照缓存命中和未命中，摘要不符、最后一包坏、NDK 缺项、已有受保护目录和链接全部先拒绝。原文件逐字不变。真实归档锁须独立核准后才验消费</td>
+</tr>
+<tr id="L222">
+<td>V44-03</td>
+<td>verification_pending</td>
+<td>F44-03。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_pr_check ci.test.test_route_coverage</code></td>
+<td>第 4 章十个现存样本、改名、删除、混合、未知输入、共用构建脚本均回放，核 PR、push、最终 Gradle 任务及登记差异。保留合成前缀测试</td>
+</tr>
+<tr id="L223">
+<td>V44-04</td>
+<td>verification_pending</td>
+<td>F44-04。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_workflow_execution ci.test.test_android_export ci.test.test_android_audit</code>。获准完整 Debug 构建并经原审计导出后 <code>.\.venv\Scripts\python.exe -B tools/android/export_android.py --verify</code></td>
+<td>push 与两个 Debug 名称同验签、审计、旁车，缺任何一项禁止上传。其余三个任务不伪报 Debug 验收，真实分发另授权</td>
+</tr>
+<tr id="L224">
+<td>V44-05</td>
+<td>verification_pending</td>
+<td>F44-05。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_contract_facts ci.test.test_gate_results ci.test.test_architecture_layout ci.test.test_localizations</code>，<code>java ci/contract/GuardSuite.java --self-test</code>，<code>.\.venv\Scripts\python.exe -B ci/script/check_architecture_boundaries.py --repository . --phase m03 --json</code></td>
+<td>第 7 章每组正反样本得到准确规则 ID。篡改基准、减少分母或跳过必验不得绿。原架构检查全量结论单列。真实迁移按 V21-02/03，设备语义按 11、主题按 07 独立复核</td>
+</tr>
+<tr id="L225">
+<td>V44-06</td>
+<td>verification_pending</td>
+<td>F44-06。依已锁离线测试依赖 <code>node --test tools/compose_dsl/toolpkg_api_runtime.test.mjs tools/example_packages/qweather.test.mjs ci/test/music_source_bridge.test.cjs</code>，<code>npm run test:toolpkg:types</code></td>
+<td>对照全部 30 个工具 Node 入口和额外音乐桥，逐个具备触发归属或明确排除理由。新增、删除测试及空发现回放，未启动 live 工具</td>
+</tr>
+<tr id="L226">
+<td>V44-07</td>
+<td>verification_pending</td>
+<td>F44-07。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_android_audit ci.test.test_anima_native_build ci.test.test_gate_results</code></td>
+<td>同摘要同工具输入只生产一次图像结果，独立报告和嵌套结果逐字段等价，变更 APK 或缺字段必须失败。两阶段 Python 测试仅在输入与覆盖确证相同时归并</td>
+</tr>
+<tr id="L227">
+<td>V44-08</td>
+<td>verification_pending</td>
+<td>F44-08。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_repo_hygiene</code></td>
+<td>模拟 Git 0、2、其他错误与无可解析行，状态 2 永不变绿。另验脏树、二进制、受管编码错误、坏 JSON/XML 和候选计数守恒</td>
+</tr>
+<tr id="L228">
+<td>V44-09</td>
+<td>verification_pending</td>
+<td>F44-09。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_ubuntu_install_evidence</code>。在独立授权的终端输入与 Bash 环境 <code>.\.venv\Scripts\python.exe -B ci/script/check_ubuntu_install_contract.py --repository . --skip-execution</code>，另次去掉跳过参数</td>
+<td>语法、跳过、执行失败、完整通过四种结果可区分。跳过模式不出现行为通过，需行为证据时明确拒绝</td>
+</tr>
+<tr id="L229">
+<td>V44-10</td>
+<td>verification_pending</td>
+<td>F44-10。<code>.\.venv\Scripts\python.exe -B -m unittest ci.test.test_issue_workflow</code></td>
+<td>仅模拟 API，覆盖打开与分页、PR、正文补充、人工评论、部分成功、重试、并发。状态冲突停止写入，无真实工单操作</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="L231">可核验源码摘录</h3>
+<h4 id="L233">F44-01 · PR 检出策略</h4>
+<p id="L235"><code>.github/workflows/pr-check.yml:33-36</code></p>
+<pre><code id="L237" class="language-yaml">          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+</code></pre>
+<p id="L244">取候选完整历史只覆盖父仓。全新工作区仍缺终端文件，不能以 gitlink 存在代替检出。</p>
+<h4 id="L246">F44-01 · PR 的 readiness 步骤</h4>
+<p id="L248"><code>.github/workflows/pr-check.yml:60-63</code></p>
+<pre><code id="L250" class="language-yaml">      - name: Check formal development readiness
+        id: readiness
+        continue-on-error: true
+        run: python3 -B ci/script/check_formal_readiness.py --repository &quot;$GITHUB_WORKSPACE&quot;
+</code></pre>
+<p id="L257">第 63 行直接检查当前工作区。允许继续只为汇集诊断，计划步骤未提前准备子模块。</p>
+<h4 id="L259">F44-01 · PR 的 Markdown 准备</h4>
+<p id="L261"><code>.github/workflows/pr-check.yml:125-127</code></p>
+<pre><code id="L263" class="language-yaml">          set -euo pipefail
+          git submodule sync -- libraries/terminal
+          git submodule update --init --depth 1 libraries/terminal
+</code></pre>
+<p id="L269">第一次初始化位于后续文档检查。即使这里成功，也不能回写第 63 行的原始结果。</p>
+<h4 id="L271">F44-01 · Android Build 检出策略</h4>
+<p id="L273"><code>.github/workflows/android-build.yml:109-112</code></p>
+<pre><code id="L275" class="language-yaml">          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: false
+</code></pre>
+<p id="L282">浅检出同样关闭子模块，适用于命中的 push 和手工任务。</p>
+<h4 id="L284">F44-01 · Android Build 的 readiness 步骤</h4>
+<p id="L286"><code>.github/workflows/android-build.yml:122-123</code></p>
+<pre><code id="L288" class="language-yaml">      - name: Check formal development readiness
+        run: python3 -B ci/script/check_formal_readiness.py --repository &quot;$GITHUB_WORKSPACE&quot;
+</code></pre>
+<p id="L293">普通 run 步骤没有继续开关，必须先返回零。下游的任务选项不会改变此前提。</p>
+<h4 id="L295">F44-01 · Android Build 初始化顺序</h4>
+<p id="L297"><code>.github/workflows/android-build.yml:134-137</code></p>
+<pre><code id="L299" class="language-yaml">          set -euo pipefail
+          git submodule sync -- libraries/terminal
+          git submodule update --init --recursive --depth 1 libraries/terminal
+          git submodule status -- libraries/terminal
+</code></pre>
+<p id="L306">主工作区的初始化排在检查之后。两条流程均应先物化候选锁定的版本，保留文档双树所需的额外准备。</p>
+<h4 id="L308">F44-01 · check_generated_native_inputs 的 required_markers</h4>
+<p id="L310"><code>ci/script/check_formal_readiness.py:266-269</code></p>
+<pre><code id="L312" class="language-python">        root / &quot;libraries/terminal/src/main/java/com/ai/assistance/operit/terminal/TerminalManager.kt&quot;: (
+            &quot;installSudoShim&quot;,
+            &quot;Files.deleteIfExists(sudoFile.toPath())&quot;,
+            &quot;#!/system/bin/sh&quot;,
+</code></pre>
+<p id="L319">父仓把终端管理器列入必读输入。这里只核对父仓声明，未检查子模块实现。</p>
+<h4 id="L321">F44-01 · required_markers 的缺失分支</h4>
+<p id="L323"><code>ci/script/check_formal_readiness.py:272-276</code></p>
+<pre><code id="L325" class="language-python">    for path, markers in required_markers.items():
+        if not path.is_file():
+            errors.append(f&quot;required generated-native input is missing: {path.relative_to(root)}&quot;)
+            continue
+        text = path.read_text(encoding=&quot;utf-8&quot;)
+</code></pre>
+<p id="L333">不存在即累积错误，存在才读取并继续核标记。仅验证 URL 或暂存项不能满足这个检查。</p>
+<h4 id="L335">F44-01 · check_ssh_secret_transport 的另一个必要文件</h4>
+<p id="L337"><code>ci/script/check_formal_readiness.py:313-318</code></p>
+<pre><code id="L339" class="language-python">        / &quot;terminal&quot;
+        / &quot;utils&quot;
+        / &quot;SSHFileConnectionManager.kt&quot;
+    )
+    if not path.is_file():
+        errors.append(f&quot;required SSH transport owner is missing: {path.relative_to(root)}&quot;)
+</code></pre>
+<p id="L348">路径从第 304–305 行的根与 libraries/terminal 开始。该文件也必须存在，与第 171 行可选的终端显示检查不同。</p>
+<h4 id="L350">F44-01 · main 对两项检查的调度</h4>
+<p id="L352"><code>ci/script/check_formal_readiness.py:409-413</code></p>
+<pre><code id="L354" class="language-python">    check_generated_native_inputs(root, errors)
+    check_native_source_pins(root, errors)
+    check_ssh_secret_transport(root, errors)
+    check_ci_android_toolchain(root, errors)
+    check_retired_platforms(root, errors)
+</code></pre>
+<p id="L362">两个检查都写同一 errors，无需传入 require-main，也不以变更涉及终端为前提。</p>
+<h4 id="L364">F44-01 · main 的退出值</h4>
+<p id="L366"><code>ci/script/check_formal_readiness.py:415-419</code></p>
+<pre><code id="L368" class="language-python">    if errors:
+        print(&quot;Formal development readiness: FAIL&quot;, file=sys.stderr)
+        for error in errors:
+            print(f&quot;- {error}&quot;, file=sys.stderr)
+        return 1
+</code></pre>
+<p id="L376">任一错误令 readiness 非零。推论以干净、未预置子模块的工作区为前提，与本机权限和远端运行记录无关。</p>
+<h4 id="L378">F44-01 · PR 汇总读取原结果</h4>
+<p id="L380"><code>.github/workflows/pr-check.yml:198-200</code></p>
+<pre><code id="L382" class="language-yaml">          PLAN_OUTCOME: ${{ steps.plan.outcome }}
+          READINESS_OUTCOME: ${{ steps.readiness.outcome }}
+          ARCHITECTURE_OUTCOME: ${{ steps.architecture.outcome }}
+</code></pre>
+<p id="L388">汇总读取 outcome，继续执行不能把原失败改成 success。</p>
+<h4 id="L390">F44-01 · check_stage 的判据</h4>
+<p id="L392"><code>.github/workflows/pr-check.yml:221-224</code></p>
+<pre><code id="L394" class="language-yaml">            if [[ &quot;$required&quot; == &quot;true&quot; &amp;&amp; &quot;$outcome&quot; != &quot;success&quot; ]]; then
+              echo &quot;Required fast check failed: $name ($outcome)&quot; &gt;&amp;2
+              failures=$((failures + 1))
+            fi
+</code></pre>
+<p id="L401">必跑项只接受 success，其他值均计入 failures。</p>
+<h4 id="L403">F44-01 · PR 指定必跑项</h4>
+<p id="L405"><code>.github/workflows/pr-check.yml:234-236</code></p>
+<pre><code id="L407" class="language-yaml">          check_stage candidate true &quot;$PLAN_OUTCOME&quot;
+          check_stage readiness true &quot;$READINESS_OUTCOME&quot;
+          check_stage architecture true &quot;$ARCHITECTURE_OUTCOME&quot;
+</code></pre>
+<p id="L413">readiness 明列 true。第 245–246 行对正失败数退出 1，文档候选也受这一关约束。这里不推断远端分支保护。</p>
+<h4 id="L415">F44-02 · download 的落盘检查</h4>
+<p id="L417"><code>ci/script/download_android_dependencies.sh:31-32</code></p>
+<pre><code id="L419" class="language-bash">    --output &quot;$destination/$file_name&quot;
+  test -s &quot;$destination/$file_name&quot;
+</code></pre>
+<p id="L424">完成条件包含文件非空，不能据此区分同名不同内容。下载与缓存命中都需对照同一已审归档身份。</p>
+<h4 id="L426">F44-02 · PROFILE_ARCHIVES 与共享根</h4>
+<p id="L428"><code>ci/script/prepare_android_dependencies.py:19-24</code></p>
+<pre><code id="L430" class="language-python">PROFILE_ARCHIVES = {
+    &quot;jvm&quot;: (&quot;libs.zip&quot;,),
+    &quot;full&quot;: (&quot;libs.zip&quot;, &quot;models.zip&quot;, &quot;subpack.zip&quot;, &quot;jniLibs.zip&quot;),
+}
+ARCHIVE_ROOTS = {
+    &quot;libs.zip&quot;: &quot;apps/android/libs&quot;,
+</code></pre>
+<p id="L439">两档均使用 libs.zip，输出根覆盖整个 libs。真实包是否含齐预置输入要另核。</p>
+<h4 id="L441">F44-02 · extract_archive 的写入时点</h4>
+<p id="L443"><code>ci/script/prepare_android_dependencies.py:148-153</code></p>
+<pre><code id="L445" class="language-python">            validate_archive(stream, allowed_root)
+        except ValueError as error:
+            raise ValueError(f&quot;invalid Android dependency archive {archive}: {error}&quot;) from error
+        reset_output_root(repository, allowed_root)
+        outputs: set[Path] = set()
+        for info in stream.infolist():
+</code></pre>
+<p id="L454">单包结构验证确实先行，但同一次准备尚未全部完成就重建输出根。后包失败应保持原输入可用。</p>
+<h4 id="L456">F44-02 · reset_output_root 的作用范围</h4>
+<p id="L458"><code>ci/script/prepare_android_dependencies.py:105-109</code></p>
+<pre><code id="L460" class="language-python">    if output_root.exists():
+        if not output_root.is_dir():
+            raise ValueError(f&quot;Android dependency output root is not a directory: {allowed_root}&quot;)
+        shutil.rmtree(output_root)
+    output_root.mkdir(parents=True)
+</code></pre>
+<p id="L468">已有目录整根重建，影响范围超过清单内单个文件。应以隔离夹具核实无关文件、固定办公输入及失败回滚，不能操作真实预置目录。</p>
+<h4 id="L470">F44-03 · classify_paths 的 full 判定</h4>
+<p id="L472"><code>ci/script/pr_check.py:169-173</code></p>
+<pre><code id="L474" class="language-python">    android_full = any(
+        path_matches(path, ANDROID_FULL_PATTERNS)
+        or any(path == root or path.startswith(f&quot;{root}/&quot;) for root in ANDROID_MODULE_ROOTS)
+        for path in normalized_paths
+    )
+</code></pre>
+<p id="L482">交叉检查第 42–98 行两个集合，均不含下列两个 launcher 根。单改源文件时需核最终任务，不能从其他目录的匹配推断覆盖。</p>
+<h4 id="L484">F44-03 · buildShellIdentityLauncher 输入</h4>
+<p id="L486"><code>apps/android/build.gradle.kts:1317-1321</code></p>
+<pre><code id="L488" class="language-kotlin">        sourceFile.set(
+            rootProject.layout.projectDirectory.file(
+                &quot;tools/shell_identity_launcher/native-lib.cpp&quot;
+            )
+        )
+</code></pre>
+<p id="L496">此路径为实际构建输入，变更应引出对应产物核验。readiness 只查标记。</p>
+<h4 id="L498">F44-03 · buildMihomoParentDeathLauncher 输入</h4>
+<p id="L500"><code>apps/android/build.gradle.kts:1342-1345</code></p>
+<pre><code id="L502" class="language-kotlin">        description = &quot;Builds the arm64 launcher that terminates Mihomo with the Kiyori process.&quot;
+        sourceFile.set(
+            rootProject.layout.projectDirectory.file(&quot;tools/mihomo_parent_launcher/native-lib.cpp&quot;)
+        )
+</code></pre>
+<p id="L509">这里使用 parent_launcher，PR 第 82 行匹配的 mihomo_runtime 是另一个目录。Android Build 的 push.paths 第 80 行反而显式包括前者。</p>
+<h4 id="L511">F44-04 · gradle_task 的两个 Debug 选项</h4>
+<p id="L513"><code>.github/workflows/android-build.yml:9-13</code></p>
+<pre><code id="L515" class="language-yaml">        default: ':app:assembleDebug'
+        type: choice
+        options:
+          - ':app:assembleDebug'
+          - assembleDebug
+</code></pre>
+<p id="L523">默认手工任务带模块前缀。两个选项都要单独验明产物、签名、审计与导出。</p>
+<h4 id="L525">F44-04 · Audit and export 的条件</h4>
+<p id="L527"><code>.github/workflows/android-build.yml:318-321</code></p>
+<pre><code id="L529" class="language-yaml">      - name: Audit and export complete Debug APK
+        if: &gt;-
+          steps.gradle-build.outcome == 'success' &amp;&amp;
+          (github.event_name == 'push' || inputs.gradle_task == 'assembleDebug')
+</code></pre>
+<p id="L536">push 或不带前缀的手工任务可命中。仅默认任务成功不满足此条件。</p>
+<h4 id="L538">F44-04 · Upload successful Android outputs</h4>
+<p id="L540"><code>.github/workflows/android-build.yml:374-376</code></p>
+<pre><code id="L542" class="language-yaml">      - name: Upload successful Android outputs
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+</code></pre>
+<p id="L548">上传只要求成功，第 380–384 行以匹配集合非空为条件。跳过审计而其余步骤成功时，单独的 APK 也可命中。</p>
+<h4 id="L550">F44-05 · PR 的 lint-baseline 调用</h4>
+<p id="L552"><code>.github/workflows/pr-check.yml:112-115</code></p>
+<pre><code id="L554" class="language-yaml">      - name: Check Android lint baseline
+        id: lint-baseline
+        continue-on-error: true
+        run: python3 ci/script/normalize_lint_baseline.py --check
+</code></pre>
+<p id="L561">工作区内执行候选检查器，未在此步骤传入基准版本。是否另有外部审核需独立核实。</p>
+<h4 id="L563">F44-05 · normalize_lint_baseline 的摘要比较</h4>
+<p id="L565"><code>ci/script/normalize_lint_baseline.py:151-155</code></p>
+<pre><code id="L567" class="language-python">        actual_sha256 = hashlib.sha256(candidate.encode(&quot;utf-8&quot;)).hexdigest()
+        if actual_sha256 != EXPECTED_SHA256:
+            print(
+                f&quot;{args.path}: checksum changed from {EXPECTED_SHA256} &quot;
+                f&quot;to {actual_sha256}; review the baseline diff and update its recorded checksum&quot;
+</code></pre>
+<p id="L575">已有摘要检验能截住与记录不符的更改。规则和期望值同步修订时，还需由可信基准或审批记录核准。</p>
+<h4 id="L577">F44-05 · quality_notes 的语种计数</h4>
+<p id="L579"><code>ci/script/check_localizations.py:408-412</code></p>
+<pre><code id="L581" class="language-python">    return [
+        f&quot;Languages: {len(snapshot.entries)}; missing translations: {missing_total}; identical to zh: {untranslated_total}.&quot;,
+        f&quot;Non-zh values containing Han characters: {han_total}.&quot;,
+        f&quot;Existing localization diagnostic(s) outside this candidate: {existing_issue_count}.&quot;,
+    ]
+</code></pre>
+<p id="L589">缺译、同文及汉字数进入说明。含汉字本身不能判定错译。</p>
+<h4 id="L591">F44-05 · Localization 的报告通道</h4>
+<p id="L593"><code>ci/script/check_localizations.py:428-432</code></p>
+<pre><code id="L595" class="language-python">    return report(
+        &quot;Localization&quot;,
+        errors,
+        notes=quality_notes(candidate, existing_count),
+    )
+</code></pre>
+<p id="L603">第 423–427 行独立构造 blocking 诊断。语义样本与新增违规应分别验收，不能把 notes 数当阻断数。</p>
+<h4 id="L605">F44-06 · PR 的手列 Node 测试</h4>
+<p id="L607"><code>.github/workflows/pr-check.yml:333-336</code></p>
+<pre><code id="L609" class="language-yaml">          node --test tools/example_packages/windows_control.test.mjs
+          node --test tools/example_packages/sidebar_account_book_runtime.test.mjs
+          node --test tools/example_packages/windows_headless_runtime.test.mjs
+          node --test tools/example_packages/ai_tool_feedback.test.mjs tools/example_packages/code_runner_python.test.mjs tools/example_packages/terminal_input.test.mjs tools/example_packages/terminal_timeout.test.mjs
+</code></pre>
+<p id="L616">该分支显式点名 Windows 控制和四个示例测试，对照 Build 相邻清单可见执行集合不同。</p>
+<h4 id="L618">F44-06 · Build 示例测试末段</h4>
+<p id="L620"><code>.github/workflows/android-build.yml:275-279</code></p>
+<pre><code id="L622" class="language-yaml">          node --test tools/example_packages/kiyori_editor.test.mjs tools/example_packages/remote_kiyori.test.mjs
+          node node_modules/typescript/bin/tsc extensions/music.ts extensions/types/index.d.ts --target es2020 --module commonjs --strict --skipLibCheck --noEmit --pretty false
+          node --test tools/example_packages/music.test.mjs
+          node --test tools/example_packages/sidebar_account_book_runtime.test.mjs
+          node --test tools/example_packages/windows_headless_runtime.test.mjs
+</code></pre>
+<p id="L630">按第 251–281 行整段核实，两条流程共享若干样本，但未共同点名前述全部测试。维护矩阵与每次必跑集需分开定义。</p>
+<h4 id="L632">F44-06 · PR 的 DSL 选择</h4>
+<p id="L634"><code>.github/workflows/pr-check.yml:320-322</code></p>
+<pre><code id="L636" class="language-yaml">          git diff --exit-code -- extensions/deepseek_web_search/dist
+          node --test tools/compose_dsl/module_resolution.test.mjs tools/compose_dsl/toolbox_workbenches.test.mjs tools/compose_dsl/toolbox_plugin_forms.test.mjs
+          npm run build:examples:github
+</code></pre>
+<p id="L642">此处列三项，未列 toolpkg_api_runtime.test.mjs。修改该测试应核对计划和实际运行清单两端。</p>
+<h4 id="L644">F44-06 · 独立的 test:toolpkg:types</h4>
+<p id="L646"><code>package.json:17-19</code></p>
+<pre><code id="L648" class="language-json">    &quot;test:examples:academic&quot;: &quot;node --test ./tools/example_packages/academic_packages.test.mjs&quot;,
+    &quot;test:toolpkg:types&quot;: &quot;tsc -p tools/compose_dsl/tsconfig.contracts.json --pretty false&quot;,
+    &quot;prepare:runtime-tests&quot;: &quot;node tools/example_packages/prepare_runtime_test_dependencies.mjs&quot;,
+</code></pre>
+<p id="L654">调用学术示例测试不会自动执行独立的类型合同。需要按变更域给每个必跑项匹配实际命令和产出。</p>
+<h4 id="L656">F44-07 · verify_image_process_runtime 的子审计</h4>
+<p id="L658"><code>tools/android/audit_android.py:299-303</code></p>
+<pre><code id="L660" class="language-python">    verifier = Path(__file__).resolve().parents[1] / &quot;realsr_runtime/audit_apk.py&quot;
+    result = json.loads(execute([sys.executable, &quot;-B&quot;, verifier, apk]))
+    if (result.get(&quot;sha256&quot;) != sha256(apk) or result.get(&quot;isolatedElfCount&quot;) != 13 or
+            result.get(&quot;modelPresets&quot;) != 30 or result.get(&quot;modelWeightsBundled&quot;) is not False or
+            any(result.get(key) is not True for key in (&quot;allElf16KB&quot;, &quot;cppClosureVerified&quot;, &quot;runtimeAssetsChecksumVerified&quot;))):
+</code></pre>
+<p id="L668">父审计已对同包调用图像运行时审计，并核对包摘要与内容条件。第 427、462 行把结果写回总报告。</p>
+<h4 id="L670">F44-07 · PR 对同一 APK 的两次入口</h4>
+<p id="L672"><code>.github/workflows/pr-check.yml:566-569</code></p>
+<pre><code id="L674" class="language-yaml">          python3 -B tools/android/audit_android.py build/android/app/outputs/apk/debug/app-debug.apk \
+            --expected-certificate-sha256 &quot;$signer_sha&quot; --report build/reports/android/apk-audit.json
+          python3 -B tools/realsr_runtime/audit_apk.py build/android/app/outputs/apk/debug/app-debug.apk \
+            --report build/reports/android/image-processing-audit.json
+</code></pre>
+<p id="L681">同一包又单独生成图像报告，Build 第 333–336 行同样处理。复用时保留独立报告与所有判据，包或工具版本变化就重验。</p>
+<h4 id="L683">F44-07 · PR 的 Python 发现入口</h4>
+<p id="L685"><code>.github/workflows/pr-check.yml:81-82</code></p>
+<pre><code id="L687" class="language-yaml">        run: |
+          python3 -B -m unittest discover -s ci/test -p 'test_*.py'
+</code></pre>
+<p id="L692">发现模式覆盖 test_anima_native_build.py。覆盖文件名不能证明不同解释器下结果等价。</p>
+<h4 id="L694">F44-07 · PR 后段显式测试</h4>
+<p id="L696"><code>.github/workflows/pr-check.yml:530-530</code></p>
+<pre><code id="L698" class="language-yaml">          .venv/bin/python -B -m unittest ci.test.test_anima_native_build
+</code></pre>
+<p id="L702">核对虚拟环境、输入、执行阶段及产出后才能决定能否共享证据。这里不估算耗时。</p>
+<h4 id="L704">F44-08 · whitespace_errors 的退出码</h4>
+<p id="L706"><code>ci/script/check_repo_hygiene.py:43-46</code></p>
+<pre><code id="L708" class="language-python">    )
+    if result.returncode not in {0, 2}:
+        raise subprocess.CalledProcessError(
+            result.returncode,
+</code></pre>
+<p id="L715">状态 2 进入解析。若诊断格式无法解析，仍应保留非零失败事实。</p>
+<h4 id="L717">F44-08 · whitespace_errors 的记录入口</h4>
+<p id="L719"><code>ci/script/check_repo_hygiene.py:52-56</code></p>
+<pre><code id="L721" class="language-python">    diagnostics: list[Diagnostic] = []
+    for line in result.stdout.splitlines():
+        match = DIFF_CHECK_RE.match(line)
+        if match:
+            diagnostics.append(
+</code></pre>
+<p id="L729">只有匹配 stdout 的行才加入诊断，第 64 行直接返回。正常格式能报错，需补无匹配和部分匹配样本。</p>
+<h4 id="L731">F44-08 · 卫生检查的候选分母</h4>
+<p id="L733"><code>ci/script/check_repo_hygiene.py:202-205</code></p>
+<pre><code id="L735" class="language-python">    return report(
+        &quot;Repository hygiene&quot;,
+        errors,
+        notes=[f&quot;Checked {len(files)} added or modified candidate file(s).&quot;],
+</code></pre>
+<p id="L742">第 192–193 行跳过非文件，文本还可能跳过非 UTF-8。摘要仍使用候选总数，实际检查量应逐类记录。</p>
+<h4 id="L744">F44-09 · skip_execution 的行为边界</h4>
+<p id="L746"><code>ci/script/check_ubuntu_install_contract.py:247-252</code></p>
+<pre><code id="L748" class="language-python">    syntax = run_shell(shell + [&quot;-n&quot;], install_function)
+    if syntax.returncode != 0:
+        sys.stderr.write(output_text(syntax))
+        raise SystemExit(&quot;generated installUbuntu function failed shell syntax validation&quot;)
+    if not args.skip_execution:
+        result = run_shell(shell, harness(install_function))
+</code></pre>
+<p id="L757">语法检查始终执行，行为夹具只在未跳过时执行。两种模式应有独立结果。</p>
+<h4 id="L759">F44-09 · 安装合同最终输出</h4>
+<p id="L761"><code>ci/script/check_ubuntu_install_contract.py:262-265</code></p>
+<pre><code id="L763" class="language-python">    print(&quot;Ubuntu install contract: PASS&quot;)
+    print(&quot;- generated installUbuntu shell syntax: valid&quot;)
+    print(&quot;- legacy marker migration, staged upgrade, idempotent reuse, corrupt archive and health-failure restore: passed&quot;)
+    return 0
+</code></pre>
+<p id="L770">行为通过文字在条件之外。只做语法检查时应标为未执行，不能据此推断终端现场或远端 CI 通过。</p>
+<h4 id="L772">F44-10 · issues 的资格判断</h4>
+<p id="L774"><code>.github/workflows/close-title-only-issues.yml:28-33</code></p>
+<pre><code id="L776" class="language-yaml">            for (const issue of issues) {
+              const bodyIsEmpty = issue.body === null || issue.body.trim() === &quot;&quot;;
+              const hasNoComments = issue.comments === 0;
+
+              if (issue.pull_request || !bodyIsEmpty || !hasNoComments) {
+                continue;
+</code></pre>
+<p id="L785">在事件或分页快照上排除了 PR、有正文与已有评论的条目。后续编辑需要写前重新核对。</p>
+<h4 id="L787">F44-10 · createComment 的独立写入</h4>
+<p id="L789"><code>.github/workflows/close-title-only-issues.yml:43-46</code></p>
+<pre><code id="L791" class="language-yaml">              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+</code></pre>
+<p id="L798">第 36 行加标后再发评论。若评论成功而关闭失败，下轮已有评论可能阻止继续，恢复要区分自动记录和用户新信息。</p>
+<h4 id="L800">F44-10 · issues.update 的关闭目标</h4>
+<p id="L802"><code>.github/workflows/close-title-only-issues.yml:50-55</code></p>
+<pre><code id="L804" class="language-yaml">              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: &quot;closed&quot;,
+                state_reason: &quot;not_planned&quot;,
+</code></pre>
+<p id="L813">第 36–56 行未见重新读取，状态变化时应停止后续关闭。复核只限静态顺序，未操作真实工单。</p>
+</article>
+<footer><a href="../index.html#library?open=20261226-full-audit">返回本批资料</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div><a class="top" aria-label="回到顶部" href="#top">↑</a></body>
+</html>
