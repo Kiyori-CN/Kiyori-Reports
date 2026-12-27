@@ -20,7 +20,7 @@ Codex、Antigravity 和网页端 Gemini 都可按上述能力选路径。浏览�
 ~~~powershell
 python -B -X utf8 tools/review.py config
 python -B -X utf8 tools/review.py config --mode submit --names portable
-python -B -X utf8 tools/review.py config --repo "D:\10_Project\Kiyori"
+python -B -X utf8 tools/review.py config --repo "F:\Project\Kiyori"
 ~~~
 
 `--names portable` 仅改变对外名称，例如 `reports_get_spec` 对应 `reports.get_spec`。对仅允许字母、数字和下划线的调用环境可选这一方式。`--repo` 是**额外选择**，须由本机操作者指定可信的绝对路径。启用后允许获取已跟踪源码区间的哈希与即时定位，工具参数不能切换仓库。迁移后重新生成配置。
@@ -32,7 +32,7 @@ python -B -X utf8 tools/review.py config --repo "D:\10_Project\Kiyori"
   "mcpServers": {
     "kiyori-reports-read": {
       "command": "D:\\01_Environment\\Toolchains\\Python\\current\\python.exe",
-      "args": ["-I", "-B", "-X", "utf8", "D:\\10_Project\\Kiyori-Reports\\tools\\mcp_server.py", "--mode", "read"]
+      "args": ["-I", "-B", "-X", "utf8", "F:\\Project\\Kiyori-Reports\\tools\\mcp_server.py", "--mode", "read"]
     }
   }
 }

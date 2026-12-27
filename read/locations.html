@@ -73,7 +73,7 @@ python -B -X utf8 tools/review.py resolve 20261218-full/GROUP-07
 python -B -X utf8 tools/review.py resolve 20261218-full/GROUP-07 --live
 </code></pre>
 <p>第一条仅示范如何采集<strong>当前文件</strong>的指定区间。若需要复现历史判断，请先读原报告并用第三条核对，再根据当下实际位置采集。执行 <code>capture</code> 后，把返回的 <code>location</code> 放入发现的 <code>locations</code>。保留返回的工作区状态。不要让模型猜测哈希。整个仓库干净也需确认本次所读文件版本。</p>
-<p><code>--live</code> 只读本地同级工程。移库后可显式追加 <code>--repo &quot;D:\10_Project\Kiyori&quot;</code>。使用 Git 查询已跟踪文件、历史对象和重命名，不切换工作树、不拉取缺失对象。采集完成前再次核对 HEAD 和读取的工作区文件。存在并发变化时整次重试。只读查询不更新保存的快照。</p>
+<p><code>--live</code> 只读本地同级工程。移库后可显式追加 <code>--repo &quot;F:\Project\Kiyori&quot;</code>。使用 Git 查询已跟踪文件、历史对象和重命名，不切换工作树、不拉取缺失对象。采集完成前再次核对 HEAD 和读取的工作区文件。存在并发变化时整次重试。只读查询不更新保存的快照。</p>
 <h2 id="section-3">比对方法</h2>
 <ol>
 <li>将 CRLF 统一为 LF。文件摘要保留末尾换行，片段摘要使用各逻辑行之间的 LF，不附额外末尾换行。上下文由前后各三行以一个零字节分隔。</li>

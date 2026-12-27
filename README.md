@@ -26,7 +26,7 @@
 
 ## 常用命令
 
-在 `D:\10_Project\Kiyori-Reports` 运行。下列操作都可只读执行。工具环境与主工程分开，见 [维护说明](docs/maintenance.md)。
+在 `F:\Project\Kiyori-Reports` 运行。下列操作都可只读执行。工具环境与主工程分开，见 [维护说明](docs/maintenance.md)。
 
 ~~~powershell
 python -B -X utf8 tools/review.py find --file FunctionalPrompts.kt

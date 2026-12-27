@@ -914,24 +914,24 @@
       "sha256": "acaa9c0e12f262a9c13501f7c6da1e06f25e6450a6fc7bb5b4830b1b03c41a63"
     },
     "read/guide.html": {
-      "bytes": 9573,
-      "sha256": "c0bacb4b3ccc7ae98f15a7b963d5e8e71061567371f23d9aef55d4ff9b5dc52b"
+      "bytes": 9570,
+      "sha256": "24cf7d100dc2326cf618722980c9fcf7fb6fe6c0af923ba44f2ae816852d159c"
     },
     "read/implementation.html": {
       "bytes": 8126,
       "sha256": "71464eaefe833177628cf1ba81111fd172fabb4d595d10af45aed968d5b943f8"
     },
     "read/locations.html": {
-      "bytes": 10591,
-      "sha256": "4c799526a2c8561b200a0a3990a5a9efab8208c5a8226a178891f13bebc76547"
+      "bytes": 10588,
+      "sha256": "231e3e4d2f0b63760ca44138a43f9559e99387c588cdfbe195d89d64b6d1bca3"
     },
     "read/maintenance.html": {
-      "bytes": 15471,
-      "sha256": "98f3f74e6653506939f84d03647cf667b9d391615758cb7a038aaae9d73b9ae1"
+      "bytes": 15468,
+      "sha256": "30301486543c6912b17c9fa67104585c2e529fc6a558bb5f3ec1d643df2d7fe1"
     },
     "read/mcp.html": {
-      "bytes": 12265,
-      "sha256": "74fa93d45180fe48c9667b964ae7dab4cc8a6dacf2bddc207e4919e261f052b6"
+      "bytes": 12259,
+      "sha256": "31e00e0b3be0601d177ece933b68b831fb25254016ff2f0739bc02d0a29254f4"
     },
     "read/reader.css": {
       "bytes": 5833,

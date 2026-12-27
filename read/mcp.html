@@ -51,7 +51,7 @@
 <p>在报告库根目录执行。默认指向运行此命令的解释器与本库实际位置，命令只打印 JSON。将片段中对应条目合并到支持该结构的客户端，核对客户端的实际配置格式，无须覆盖其他服务。</p>
 <pre><code class="language-powershell">python -B -X utf8 tools/review.py config
 python -B -X utf8 tools/review.py config --mode submit --names portable
-python -B -X utf8 tools/review.py config --repo &quot;D:\10_Project\Kiyori&quot;
+python -B -X utf8 tools/review.py config --repo &quot;F:\Project\Kiyori&quot;
 </code></pre>
 <p><code>--names portable</code> 仅改变对外名称，例如 <code>reports_get_spec</code> 对应 <code>reports.get_spec</code>。对仅允许字母、数字和下划线的调用环境可选这一方式。<code>--repo</code> 是<strong>额外选择</strong>，须由本机操作者指定可信的绝对路径。启用后允许获取已跟踪源码区间的哈希与即时定位，工具参数不能切换仓库。迁移后重新生成配置。</p>
 <p>以下示意展示了一种仅允许读取的本机入口。实际以本库当前路径与可用解释器为准。</p>
@@ -59,7 +59,7 @@ python -B -X utf8 tools/review.py config --repo &quot;D:\10_Project\Kiyori&quot;
   &quot;mcpServers&quot;: {
     &quot;kiyori-reports-read&quot;: {
       &quot;command&quot;: &quot;D:\\01_Environment\\Toolchains\\Python\\current\\python.exe&quot;,
-      &quot;args&quot;: [&quot;-I&quot;, &quot;-B&quot;, &quot;-X&quot;, &quot;utf8&quot;, &quot;D:\\10_Project\\Kiyori-Reports\\tools\\mcp_server.py&quot;, &quot;--mode&quot;, &quot;read&quot;]
+      &quot;args&quot;: [&quot;-I&quot;, &quot;-B&quot;, &quot;-X&quot;, &quot;utf8&quot;, &quot;F:\\Project\\Kiyori-Reports\\tools\\mcp_server.py&quot;, &quot;--mode&quot;, &quot;read&quot;]
     }
   }
 }

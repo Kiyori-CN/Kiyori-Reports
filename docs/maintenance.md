@@ -1,6 +1,6 @@
 # 入库、跟踪与恢复步骤
 
-当前工作目录为 `D:\10_Project\Kiyori-Reports`。工具从脚本所在目录定位资料库。已验证的本机解释器为 `D:\01_Environment\Toolchains\Python\current\python.exe`，维护工具已在 Python 3.14.7、markdown-it-py 4.3.0、Pydantic 2.14.3 下验证。本地图片附证还需 Pillow 13.0.0。版本清单见 [requirements.txt](../requirements.txt)。维护与浏览无需主工程虚拟环境，只有即时定位和刷新源码快照需访问本地 Git 仓库。页面可直接用浏览器打开。下文命令使用已配置的同一 Python 解释器。
+当前工作目录为 `F:\Project\Kiyori-Reports`。工具从脚本所在目录定位资料库。已验证的本机解释器为 `D:\01_Environment\Toolchains\Python\current\python.exe`，维护工具已在 Python 3.14.7、markdown-it-py 4.3.0、Pydantic 2.14.3 下验证。本地图片附证还需 Pillow 13.0.0。版本清单见 [requirements.txt](../requirements.txt)。维护与浏览无需主工程虚拟环境，只有即时定位和刷新源码快照需访问本地 Git 仓库。页面可直接用浏览器打开。下文命令使用已配置的同一 Python 解释器。
 
 ## 新标准报告
 
